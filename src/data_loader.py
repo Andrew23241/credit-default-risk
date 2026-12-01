@@ -64,7 +64,59 @@ def _aggregate_bureau(bureau: pd.DataFrame) -> pd.DataFrame:
     balance["bureau_debt_to_credit"] = (
         balance["bureau_debt"] / balance["bureau_credit_limit"].replace(0, np.nan)
     )
-    return balance
+    return balance.reset_index()
+
+
+def _aggregate_previous(previous: pd.DataFrame) -> pd.DataFrame:
+    if "SK_ID_CURR" not in previous:
+        return pd.DataFrame(index=[] )
+    return previous.groupby("SK_ID_CURR").agg(
+        previous_application_count=("SK_ID_PREV", "size"),
+        previous_approved_count=("NAME_CONTRACT_STATUS", lambda x: (x == "Approved").sum()),
+        previous_refused_count=("NAME_CONTRACT_STATUS", lambda x: (x == "Refused").sum()),
+        previous_credit_mean=("AMT_CREDIT", "mean"),
+        previous_annuity_mean=("AMT_ANNUITY", "mean"),
+        previous_days_decision_mean=("DAYS_DECISION", "mean"),
+    ).reset_index()
+
+
+def _aggregate_installments(installments: pd.DataFrame) -> pd.DataFrame:
+    if "SK_ID_CURR" not in installments:
+        return pd.DataFrame(index=[] )
+    working = installments.copy()
+    working["payment_ratio"] = (
+        working["AMT_PAYMENT"] / working["AMT_INSTALMENT"].replace(0, np.nan)
+    )
+    working["dpd"] = (working["DAYS_ENTRY_PAYMENT"] - working["DAYS_INSTALMENT"]).clip(lower=0)
+    return working.groupby("SK_ID_CURR").agg(
+        installment_payment_ratio_mean=("payment_ratio", "mean"),
+        installment_dpd_mean=("dpd", "mean"),
+        installment_late_count=("dpd", lambda x: (x > 0).sum()),
+    ).reset_index()
+
+
+def _aggregate_pos_cash(pos: pd.DataFrame) -> pd.DataFrame:
+    if "SK_ID_CURR" not in pos:
+        return pd.DataFrame(index=[] )
+    return pos.groupby("SK_ID_CURR").agg(
+        pos_completed_count=("NAME_CONTRACT_STATUS", lambda x: (x == "Completed").sum()),
+        pos_dpd_mean=("SK_DPD", "mean"),
+        pos_dpd_def_mean=("SK_DPD_DEF", "mean"),
+    ).reset_index()
+
+
+def _aggregate_credit_card(card: pd.DataFrame) -> pd.DataFrame:
+    if "SK_ID_CURR" not in card:
+        return pd.DataFrame(index=[] )
+    card = card.copy()
+    card["utilization"] = (
+        card["AMT_BALANCE"] / card["AMT_CREDIT_LIMIT_ACTUAL"].replace(0, np.nan)
+    )
+    return card.groupby("SK_ID_CURR").agg(
+        card_utilization_mean=("utilization", "mean"),
+        card_drawings_mean=("AMT_DRAWINGS_CURRENT", "mean"),
+        card_dpd_mean=("SK_DPD", "mean"),
+    ).reset_index()
 
 
 def load_application(raw_dir: str | Path = "data/raw",
@@ -87,10 +139,60 @@ def load_application(raw_dir: str | Path = "data/raw",
     if "DAYS_EMPLOYED" in frame:
         frame["DAYS_EMPLOYED"] = frame["DAYS_EMPLOYED"].replace(365243, np.nan)
 
-    bureau_path = raw_dir / "bureau.csv"
-    if bureau_path.exists():
-        bureau = pd.read_csv(bureau_path)
-        frame = frame.merge(_aggregate_bureau(bureau), on="SK_ID_CURR", how="left")
+    if sample_frac >= 1.0:
+        bureau_path = raw_dir / "bureau.csv"
+        if bureau_path.exists():
+            bureau = pd.read_csv(
+                bureau_path,
+                usecols=["SK_ID_CURR", "SK_ID_BUREAU", "AMT_CREDIT_SUM_DEBT",
+                         "AMT_CREDIT_SUM_LIMIT", "CREDIT_DAY_OVERDUE"],
+            )
+            frame = frame.merge(_aggregate_bureau(bureau), on="SK_ID_CURR", how="left")
+
+        previous_path = raw_dir / "previous_application.csv"
+        previous_map = None
+        if previous_path.exists():
+            previous = pd.read_csv(
+                previous_path,
+                usecols=["SK_ID_PREV", "SK_ID_CURR", "NAME_CONTRACT_STATUS",
+                         "AMT_CREDIT", "AMT_ANNUITY", "DAYS_DECISION"],
+            )
+            frame = frame.merge(
+                _aggregate_previous(previous), on="SK_ID_CURR", how="left"
+            )
+            previous_map = previous[["SK_ID_PREV", "SK_ID_CURR"]]
+
+        pos_path = raw_dir / "POS_CASH_balance.csv"
+        if pos_path.exists():
+            pos = pd.read_csv(
+                pos_path,
+                usecols=["SK_ID_CURR", "NAME_CONTRACT_STATUS", "SK_DPD", "SK_DPD_DEF"],
+            )
+            frame = frame.merge(_aggregate_pos_cash(pos), on="SK_ID_CURR", how="left")
+
+        installments_path = raw_dir / "installments_payments.csv"
+        if installments_path.exists() and previous_map is not None:
+            installments = pd.read_csv(
+                installments_path,
+                usecols=["SK_ID_PREV", "DAYS_INSTALMENT", "DAYS_ENTRY_PAYMENT",
+                         "AMT_INSTALMENT", "AMT_PAYMENT"],
+            ).merge(
+                previous_map, on="SK_ID_PREV", how="left"
+            )
+            frame = frame.merge(
+                _aggregate_installments(installments),
+                on="SK_ID_CURR",
+                how="left",
+            )
+
+        card_path = raw_dir / "credit_card_balance.csv"
+        if card_path.exists():
+            card = pd.read_csv(
+                card_path,
+                usecols=["SK_ID_CURR", "AMT_BALANCE", "AMT_CREDIT_LIMIT_ACTUAL",
+                         "AMT_DRAWINGS_CURRENT", "SK_DPD"],
+            )
+            frame = frame.merge(_aggregate_credit_card(card), on="SK_ID_CURR", how="left")
 
     if {"AMT_INCOME_TOTAL", "AMT_ANNUITY", "AMT_CREDIT"}.issubset(frame):
         frame["annuity_to_income"] = frame["AMT_ANNUITY"] / frame["AMT_INCOME_TOTAL"].replace(0, np.nan)

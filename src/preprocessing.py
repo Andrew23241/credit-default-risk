@@ -20,6 +20,7 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
 
     def fit(self, X, y=None):
         X = np.asarray(X, dtype=float)
+        X = np.where(np.isinf(X), np.nan, X)
         self.n_features_in_ = X.shape[1]
         self.lower_ = np.nanpercentile(X, 1.0, axis=0)
         self.upper_ = np.nanpercentile(X, 99.0, axis=0)
@@ -43,9 +44,14 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
             finite = np.all(np.isfinite(clipped), axis=1)
             if finite.sum() >= 20 and len(np.unique(y[finite])) >= 2:
                 try:
+                    mi_limit = min(50000, finite.sum())
+                    mi_indices = np.flatnonzero(finite)
+                    if mi_limit < len(mi_indices):
+                        rng = np.random.default_rng(42)
+                        mi_indices = rng.choice(mi_indices, size=mi_limit, replace=False)
                     mi = mutual_info_classif(
-                        np.nan_to_num(clipped[finite], nan=0.0),
-                        y[finite],
+                        np.nan_to_num(clipped[mi_indices], nan=0.0),
+                        y[mi_indices],
                         random_state=42,
                     )
                     self.weights_ = np.maximum(mi, 1e-6)
@@ -78,6 +84,7 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
 
     def transform(self, X, return_mask=False):
         X = np.asarray(X, dtype=float)
+        X = np.where(np.isinf(X), np.nan, X)
         X = np.clip(X, self.lower_, self.upper_)
         mask = (~np.isnan(X)).astype(float)
         scaled = self._scale(X)

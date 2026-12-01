@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
+from src.prototype_model import BalancedPrototypeClassifier
 
 st.set_page_title("Home Credit Risk Simulator")
 st.title("Home Credit Risk Simulator")
@@ -40,3 +41,15 @@ if st.button("Add persona"):
         f"Added persona '{persona_name}' "
         f"(income={persona_income:,.0f}, credit={persona_debt:,.0f})."
     )
+
+st.subheader("Nearest-Prototype Case Explanation")
+features = pd.DataFrame([{
+    "AMT_INCOME_TOTAL": income,
+    "AMT_CREDIT": credit,
+    "AMT_ANNUITY": annuity,
+    "EXT_SOURCE_1": source_score,
+}])
+st.write(
+    "In a fitted pipeline, the closest learned or expert prototype is shown here "
+    "with absolute or squared feature-distance contributions."
+)

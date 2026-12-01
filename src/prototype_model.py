@@ -204,3 +204,51 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
                 X, self.expert_centers_, getattr(self, "expert_masks_", None)
             )))
         return output
+
+    def explain_instance(self, X, feature_names=None, top_k=5):
+        """Return nearest prototypes and joint-observation feature contributions."""
+        X = np.asarray(X, dtype=float).reshape(1, -1)
+        learned_distance = self.distances(
+            X, self.class_centers_, getattr(self, "center_masks_", None)
+        )[0]
+        labels = ["learned_default" if getattr(self, "class_labels_", np.zeros(len(learned_distance)))[i] == 1
+                  else "learned_creditworthy"
+                  for i in range(len(learned_distance))]
+        centers = [self.class_centers_]
+        masks = [getattr(self, "center_masks_", np.ones_like(self.class_centers_))]
+        if hasattr(self, "expert_centers_"):
+            expert_distance = self.distances(
+                X, self.expert_centers_, getattr(self, "expert_masks_", None)
+            )[0]
+            learned_distance = np.concatenate([learned_distance, expert_distance])
+            labels.extend(["expert_persona"] * len(expert_distance))
+            centers.append(self.expert_centers_)
+            masks.append(getattr(self, "expert_masks_", np.ones_like(self.expert_centers_)))
+
+        all_centers = np.vstack(centers)
+        all_masks = np.vstack(masks)
+        nearest = np.argsort(learned_distance)[:2]
+        explanations = []
+        x0, m_x = self._to_mask(X)
+        for index in nearest:
+            center = all_centers[index]
+            shared = m_x[0] * all_masks[index]
+            if self.metric == "overlap_l1":
+                contribution = shared * np.asarray(self.feature_weights or np.ones(X.shape[1])) * np.abs(x0[0] - center)
+            else:
+                contribution = shared * np.asarray(self.feature_weights or np.ones(X.shape[1])) * (x0[0] - center) ** 2
+            if feature_names is None:
+                names = [f"feature_{i}" for i in range(X.shape[1])]
+            else:
+                names = list(feature_names)
+            top = np.argsort(contribution)[::-1][:top_k]
+            explanations.append({
+                "prototype": labels[index],
+                "prototype_index": int(index),
+                "distance": float(learned_distance[index]),
+                "top_features": [
+                    {"feature": names[i], "contribution": float(contribution[i])}
+                    for i in top if shared[i] > 0
+                ],
+            })
+        return explanations
