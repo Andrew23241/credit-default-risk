@@ -31,7 +31,7 @@ def run(args):
 
     row_counts = []
     application_path = raw_dir / "application_train.csv"
-    row_counts.append({"table": "application_train", "rows": len(pd.read_csv(application_path))})
+    row_counts.append({"table": "application_train", "rows": len(frame) if not application_path.exists() else len(pd.read_csv(application_path, usecols=["SK_ID_CURR"]))})
     for name in ("bureau", "bureau_balance", "previous_application", "POS_CASH_balance",
                  "installments_payments", "credit_card_balance"):
         path = raw_dir / f"{name}.csv"

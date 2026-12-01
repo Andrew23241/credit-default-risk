@@ -188,7 +188,8 @@ def explain_applicant_cases():
         how="left",
     )
     true_positive = merged[(merged["TARGET"] == 1) & (merged["PREDICTION"] >= 0.5)].head(1)
-    thin = merged[[c for c in ("EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3") if c in merged].isna().sum(axis=1) >= 2]
+    ext_columns = [c for c in ("EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3") if c in merged]
+    thin = (merged[ext_columns].isna().sum(axis=1) >= 2) if ext_columns else pd.Series(False, index=merged.index)
     true_negative = merged[(merged["TARGET"] == 0) & (merged["PREDICTION"] < 0.5) & thin].head(1)
     false_negative = merged[(merged["TARGET"] == 1) & (merged["PREDICTION"] < 0.5)].head(1)
     cases = []

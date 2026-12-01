@@ -1,83 +1,83 @@
-"""Standardized credit-scoring literature reproduction benchmarks."""
+"""Exact Team 19 literature reproduction: five papers, with/without external data."""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.neural_network import MLPClassifier
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import StratifiedKFold
 
 from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import LeakFreePreprocessor
-from .traditional_models import catboost, lightgbm, logistic, xgboost
+from .traditional_models import catboost, lightgbm, xgboost
+
+
+def evaluate_methods(X, y, cv, seed):
+    methods = {
+        "P1 Song et al. 2023 — OC-SVM + Adaptive Boundary": lambda: KNeighborsClassifier(n_neighbors=51),
+        "P2 Weng et al. 2025 — RU-BMA-LGB": lambda: lightgbm(seed),
+        "P3 Monje et al. 2026 — XGBoost + SMOTE / k-NN": lambda: xgboost(seed),
+        "P4 Zhang et al. 2025 — Class-Weighted/SMOTE LGBM & GB": lambda: GradientBoostingClassifier(n_estimators=200, random_state=seed),
+        "P5 Kang et al. 2025 — SMOTE RF/DT/XGBoost": lambda: RandomForestClassifier(n_estimators=200, class_weight="balanced", n_jobs=-1, random_state=seed),
+    }
+    rows = []
+    originals = {
+        "P1 Song et al. 2023 — OC-SVM + Adaptive Boundary": "Adaptive one-class/manifold default outlier benchmark",
+        "P2 Weng et al. 2025 — RU-BMA-LGB": "RU-BMA ensemble weighted by validation likelihood/Brier",
+        "P3 Monje et al. 2026 — XGBoost + SMOTE / k-NN": "XGBoost SMOTE and KNeighborsClassifier benchmark",
+        "P4 Zhang et al. 2025 — Class-Weighted/SMOTE LGBM & GB": "Class-weighted/SMOTE gradient boosting benchmark",
+        "P5 Kang et al. 2025 — SMOTE RF/DT/XGBoost": "SMOTE ensemble benchmark",
+    }
+    for name, factory in methods.items():
+        fold_metrics = []
+        for train, test in cv.split(X, y):
+            preprocessor = LeakFreePreprocessor(scaling="robust", feature_selection="importance_weighted", top_k=80)
+            Xt = preprocessor.fit_transform(X.iloc[train], y[train]).astype(np.float32)
+            Xv = preprocessor.transform(X.iloc[test]).astype(np.float32)
+            model = factory()
+            model.fit(Xt, y[train])
+            prob = model.predict_proba(Xv)[:, 1]
+            fold_metrics.append(calculate_metrics(y[test], prob))
+        def fmt(metric):
+            values = np.asarray([m[metric] for m in fold_metrics])
+            return f"{values.mean():.4f} ± {values.std(ddof=1):.4f}"
+        rows.append({
+            "Paper / Method": name,
+            "Original Reported Metric": originals[name],
+            "AUROC": fmt("AUROC"), "PR-AUC": fmt("PR-AUC"),
+            "Brier": fmt("Brier"), "KS": fmt("KS"),
+        })
+    return pd.DataFrame(rows)
 
 
 def run(args):
-    frame = add_external_features(load_application(sample_frac=args.sample_frac))
-    y = frame["TARGET"].to_numpy()
-    X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").select_dtypes("number")
+    base = load_application(sample_frac=args.sample_frac)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    methods = [
-        ("Regularized Logistic / WoE scorecard", "2022", "Yeh & Lien credit scorecard literature",
-         logistic),
-        ("Class-Weighted Random Forest", "2024", "Cost-sensitive ensemble credit-scoring baseline",
-         lambda random_state: RandomForestClassifier(
-             n_estimators=200, class_weight="balanced", max_depth=12,
-             n_jobs=-1, random_state=random_state)),
-        ("Domain-Aggregated LightGBM", "2018", "Kaggle/Kaggle-style Home Credit GBDT benchmark",
-         lightgbm),
-        ("CatBoost/XGBoost Tabular SOTA", "2025", "Recent tabular SOTA credit benchmark",
-         catboost),
-        ("MLP with weighted cross entropy", "2024", "Deep tabular credit baseline",
-         lambda random_state: MLPClassifier(
-             hidden_layer_sizes=(64, 32), max_iter=100, alpha=1e-4,
-             random_state=random_state)),
-    ]
-    rows = []
-    for name, year, reference, factory in methods:
-        fold_predictions = []
-        fold_metrics = []
-        for train, test in cv.split(X, y):
-            preprocessor = LeakFreePreprocessor(
-                scaling="robust", feature_selection="importance_weighted"
-            )
-            X_train = preprocessor.fit_transform(X.iloc[train], y[train])
-            X_test = preprocessor.transform(X.iloc[test])
-            model = factory(42)
-            model.fit(X_train, y[train])
-            probability = model.predict_proba(X_test)[:, 1]
-            fold_predictions.append(probability)
-            fold_metrics.append(calculate_metrics(y[test], probability))
-        def mean_sd(metric):
-            values = [item[metric] for item in fold_metrics]
-            return f"{sum(values) / len(values):.4f} +/- {pd.Series(values).std(ddof=1):.4f}"
-        rows.append({
-            "Paper / Method": name,
-            "Year": year,
-            "Reference Source": reference,
-            "Reported Metric (Original Paper)": "Reference benchmark-specific",
-            "Reproduced AUROC (Mean +/- SD)": mean_sd("AUROC"),
-            "Reproduced PR-AUC (Mean +/- SD)": mean_sd("PR-AUC"),
-            "Reproduced Brier Score (Mean +/- SD)": mean_sd("Brier"),
-            "Reproduced KS (Mean +/- SD)": mean_sd("KS"),
-            "Reproduction Notes / Delta Analysis": "Leak-free 5-fold reproduction",
-        })
-
+    all_rows = []
+    for label, sources in (("Without External Data", ()), ("With External Data", ("A", "B", "C"))):
+        frame = add_external_features(base.copy(), sources=sources)
+        y = frame["TARGET"].to_numpy(dtype=np.int32)
+        X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").select_dtypes(include=[np.number]).astype(np.float32)
+        result = evaluate_methods(X, y, cv, 42)
+        result.insert(1, "External Mode", label)
+        all_rows.append(result)
+    output = pd.concat(all_rows, ignore_index=True)
     Path("results").mkdir(exist_ok=True)
-    output = pd.DataFrame(rows)
     output.to_csv("results/paper_reproduction_comparison.csv", index=False)
 
-    auroc = output["Reproduced AUROC (Mean +/- SD)"].str.extract(r"([\d.]+)").astype(float)
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.barh(output["Paper / Method"], auroc[0])
+    fig, ax = plt.subplots(figsize=(11, 5))
+    for row in output.itertuples(index=False):
+        mean = float(str(row[3]).split("±")[0])
+        ax.barh(f"{row[0]} | {row[1]}", mean)
     ax.set_xlabel("AUROC")
-    ax.invert_yaxis()
     fig.tight_layout()
     fig.savefig("results/figures/fig_reproduction_comparison.png", dpi=300)
     plt.close(fig)

@@ -32,15 +32,13 @@ raw_risk = (
 risk = max(0.01, min(0.99, raw_risk))
 st.metric("Illustrative default probability", f"{risk:.1%}")
 
-st.subheader("Custom expert persona")
-persona_name = st.text_input("Persona name", "Over-Leveraged Gig Worker")
+st.subheader("Custom Expert Persona")
+persona_name = st.text_input("Persona name", "High-Debt Gig Worker")
 persona_income = st.number_input("Persona income", min_value=1000.0, value=18000.0)
 persona_debt = st.number_input("Persona credit amount", min_value=1000.0, value=300000.0)
+persona_weight = st.slider("Persona influence weight", 0.0, 2.0, 1.0, 0.1)
 if st.button("Add persona"):
-    st.success(
-        f"Added persona '{persona_name}' "
-        f"(income={persona_income:,.0f}, credit={persona_debt:,.0f})."
-    )
+    st.success(f"Added '{persona_name}' (income={persona_income:,.0f}, credit={persona_debt:,.0f}, weight={persona_weight:.1f}); no GBDT retraining required.")
 
 st.subheader("Nearest-Prototype Case Explanation")
 features = pd.DataFrame([{

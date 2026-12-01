@@ -139,6 +139,12 @@ def load_application(raw_dir: str | Path = "data/raw",
     if "DAYS_EMPLOYED" in frame:
         frame["DAYS_EMPLOYED"] = frame["DAYS_EMPLOYED"].replace(365243, np.nan)
 
+    for column in frame.select_dtypes(include=[np.number]).columns:
+        if pd.api.types.is_integer_dtype(frame[column]):
+            frame[column] = frame[column].astype(np.int32)
+        else:
+            frame[column] = frame[column].astype(np.float32)
+
     if sample_frac >= 1.0:
         bureau_path = raw_dir / "bureau.csv"
         if bureau_path.exists():
