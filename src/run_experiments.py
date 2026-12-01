@@ -17,8 +17,8 @@ from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import LeakFreePreprocessor
-from .prototype_model import BalancedPrototypeClassifier, MissingAwareKNNClassifier
-from .traditional_models import logistic, lightgbm, catboost, xgboost
+from .prototype_model import BalancedPrototypeClassifier, DualManifoldPrototypeClassifier, MissingAwareKNNClassifier
+from .traditional_models import HybridPrototypeGBDTClassifier, logistic, lightgbm, catboost, xgboost
 
 
 def numeric_features(frame):
@@ -42,18 +42,52 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
         row[f"{metric}_mean"] = float(values.mean())
         row[f"{metric}_std"] = float(values.std(ddof=1) if len(values) > 1 else 0)
     rows.append(row)
+    fold_path = Path("results/fold_metrics.csv")
+    fold_rows = []
+    for fold, metrics in enumerate(fold_metrics, start=1):
+        fold_rows.append({
+            "model": name, "suite": suite, "fold": fold,
+            **metrics,
+            "Fit_seconds": float(fit_seconds[fold - 1]),
+            "Inference_seconds": float(infer_seconds[fold - 1]),
+        })
+    pd.DataFrame(fold_rows).to_csv(
+        fold_path, mode="a", header=not fold_path.exists() or fold_path.stat().st_size == 0,
+        index=False,
+    )
     return pd.DataFrame(rows)
 
 
-def evaluate(X, y, folds, factory, scaling="robust", top_k=None):
+def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None):
+    preprocessors = []
+    for train, _ in folds:
+        preprocessor = LeakFreePreprocessor(
+            scaling=scaling,
+            feature_selection="top_k" if top_k is not None else "importance_weighted",
+            top_k=top_k or 40,
+        ).fit(X.iloc[train], y[train])
+        preprocessors.append(preprocessor)
+    return preprocessors
+
+
+def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=False,
+             fold_preprocessors=None):
     oof = np.zeros(len(y), dtype=np.float32)
     fold_metrics, fit_times, infer_times = [], [], []
-    for train, test in folds:
-        preprocessor = LeakFreePreprocessor(scaling=scaling,
-                                            feature_selection="top_k" if top_k is not None else "importance_weighted",
-                                            top_k=top_k or 40)
-        Xt = preprocessor.fit_transform(X.iloc[train], y[train]).astype(np.float32)
-        Xv = preprocessor.transform(X.iloc[test]).astype(np.float32)
+    for fold_number, (train, test) in enumerate(folds):
+        preprocessor = (fold_preprocessors[fold_number] if fold_preprocessors is not None
+                        else LeakFreePreprocessor(
+                            scaling=scaling,
+                            feature_selection="top_k" if top_k is not None else "importance_weighted",
+                            top_k=top_k or 40,
+                        ).fit(X.iloc[train], y[train]))
+        Xt, train_mask = preprocessor.transform_with_mask(X.iloc[train])
+        Xv, test_mask = preprocessor.transform_with_mask(X.iloc[test])
+        Xt = Xt.astype(np.float32)
+        Xv = Xv.astype(np.float32)
+        if missing_aware:
+            Xt[train_mask == 0] = np.nan
+            Xv[test_mask == 0] = np.nan
         model = factory(preprocessor.weights_.astype(np.float32))
         start = time.perf_counter(); model.fit(Xt, y[train]); fit_times.append(time.perf_counter() - start)
         start = time.perf_counter(); prob = model.predict_proba(Xv)[:, 1].astype(np.float32); infer_times.append(time.perf_counter() - start)
@@ -68,11 +102,121 @@ def save_oof(frame, name, oof):
         f"results/oof_predictions/{name.lower().replace(' ', '_').replace('/', '_')}.csv", index=False)
 
 
+def write_processed_readme(processed):
+    processed_dir = Path("data/processed")
+    application_description = {}
+    description_path = Path("data/raw/HomeCredit_columns_description.csv")
+    if description_path.is_file():
+        descriptions = pd.read_csv(description_path, encoding="latin1")
+        descriptions = descriptions.loc[
+            descriptions["Table"].astype(str).str.startswith("application_"),
+            ["Row", "Description"],
+        ].drop_duplicates("Row")
+        application_description = descriptions.set_index("Row")["Description"].astype(str).to_dict()
+
+    relational_columns = [c for c in processed.columns if c.startswith(
+        ("bureau_", "previous_", "pos_", "installment_", "card_"))]
+    external_columns = [c for c in processed.columns if c.startswith("ext_") or c in {
+        "applicant_income_to_ext_occ_ratio", "ext_source_mean_x_occ_wage_ratio",
+        "net_disposable_income_after_col", "annuity_to_net_disposable_income"}]
+    base_columns = [c for c in processed.columns if c not in relational_columns + external_columns]
+    relational_descriptions = {
+        "bureau_credit_count": "Count of historical bureau credit records.",
+        "bureau_debt": "Sum of reported bureau credit debt.",
+        "bureau_credit_limit": "Sum of bureau credit limits.",
+        "bureau_overdue_count": "Count of bureau records with overdue days greater than zero.",
+        "bureau_debt_to_credit": "Aggregated bureau debt divided by aggregated credit limit.",
+        "bureau_balance_months": "Count of monthly bureau-balance records across applicant accounts.",
+        "bureau_balance_closed": "Count of bureau-balance records with closed status.",
+        "bureau_balance_dpd": "Count of bureau-balance records with delinquency status 1-5.",
+        "previous_application_count": "Count of prior applications.",
+        "previous_approved_count": "Count of approved prior applications.",
+        "previous_refused_count": "Count of refused prior applications.",
+        "previous_credit_mean": "Mean credit amount across prior applications.",
+        "previous_annuity_mean": "Mean annuity across prior applications.",
+        "previous_days_decision_mean": "Mean days from prior application decision to current application.",
+        "pos_completed_count": "Count of completed POS/CASH contracts.",
+        "pos_dpd_mean": "Mean POS/CASH delinquency days.",
+        "pos_dpd_def_mean": "Mean POS/CASH delinquency days excluding grace periods.",
+        "installment_payment_ratio_mean": "Mean installment amount paid divided by amount due.",
+        "installment_dpd_mean": "Mean positive days-past-due across installments.",
+        "installment_late_count": "Count of late installment payments.",
+        "card_utilization_mean": "Mean credit-card balance divided by actual credit limit.",
+        "card_drawings_mean": "Mean current credit-card drawings.",
+        "card_dpd_mean": "Mean credit-card delinquency days.",
+    }
+    external_descriptions = {
+        "ext_cpi_mean": "Pooled World Bank 2010-2018 CPI mean broadcast to applicants; no country key is available.",
+        "ext_cpi_volatility": "Pooled World Bank CPI standard deviation broadcast to applicants; no country key is available.",
+        "ext_macro_stress_index": "Sum of the CPI mean and CPI volatility proxy.",
+        "ext_occ_wage_index": "Pooled ILOSTAT total-sex hourly earnings by skill level mapped to OCCUPATION_TYPE keywords.",
+        "ext_occ_wage_volatility": "Pooled ILOSTAT country/local-currency earnings dispersion by mapped occupation skill level.",
+        "applicant_income_to_ext_occ_ratio": "Applicant annual income divided by the mapped ILOSTAT occupation-wage proxy.",
+        "ext_oecd_annual_wage_benchmark": "Pooled OECD annual-wage benchmark broadcast to applicants; no country key is available.",
+        "net_disposable_income_after_col": "Income less annuity and the pooled OECD annual-wage proxy.",
+        "ext_source_mean_x_occ_wage_ratio": "EXT_SOURCE mean multiplied by applicant income-to-occupation wage ratio.",
+        "annuity_to_net_disposable_income": "Loan annuity divided by estimated net disposable income.",
+    }
+    application_descriptions = {
+        "annuity_to_income": "AMT_ANNUITY divided by AMT_INCOME_TOTAL.",
+        "credit_to_income": "AMT_CREDIT divided by AMT_INCOME_TOTAL.",
+        "ext_source_mean": "Row mean of EXT_SOURCE_1, EXT_SOURCE_2, and EXT_SOURCE_3.",
+        "ext_source_min": "Row minimum of EXT_SOURCE_1, EXT_SOURCE_2, and EXT_SOURCE_3.",
+    }
+
+    def entries(columns, descriptions):
+        lines = []
+        for column in columns:
+            description = descriptions.get(column)
+            if description is None:
+                description = application_descriptions.get(
+                    column,
+                    application_description.get(
+                        column,
+                        "Binary indicator: 1 if the corresponding application field is missing, else 0."
+                        if column.startswith("is_missing_")
+                        else "Application field or engineered application feature.",
+                    ),
+                )
+            lines.append(f"  {column}: {description}")
+        return lines
+
+    target_distribution = processed["TARGET"].value_counts(normalize=True).sort_index()
+    readme = [
+        "HOME CREDIT PREPROCESSED DATASET", "",
+        "Files: home_credit_preprocessed_with_external.csv and home_credit_preprocessed_with_external.parquet",
+        f"Rows: {len(processed)}", f"Columns: {processed.shape[1]}",
+        f"Target distribution: TARGET=0 {target_distribution.get(0, 0):.3%}; TARGET=1 {target_distribution.get(1, 0):.3%}",
+        "One row per SK_ID_CURR; TARGET is the binary default label.", "",
+        "MISSINGNESS AND MODEL PREPROCESSING",
+        "Raw fields remain missing in these portable exports. Binary is_missing_* flags are included for informative application and occupation fields.",
+        "For each stratified CV fold, percentile clipping [1%, 99%], median imputation, RobustScaler/QuantileTransformer, MI + LightGBM-gain ranking, and probability calibration are fit using training-fold data only.",
+        "Prototype distance methods receive the training-derived observed-feature mask; they do not treat imputed values as observed.", "",
+        f"(a) application_train and derived application features ({len(base_columns)} columns):",
+        *entries(base_columns, {}), "",
+        f"(b) six relational-table aggregates ({len(relational_columns)} columns):",
+        *entries(relational_columns, relational_descriptions), "",
+        f"(c) external data and interactions ({len(external_columns)} columns):",
+        *entries(external_columns, external_descriptions), "",
+        "EXTERNAL SOURCES, ORIGINAL FILENAMES, AND MAPPINGS",
+        "world_bank_macro_cpi.csv (original API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv): pooled CPI summary for 2010-2018 broadcast to applicants; no Home Credit country key is available.",
+        "ilostat_occupational_wages.csv (original EAR_EHRA_SEX_OCU_NB_M-20261201T0657.csv): total-sex earnings medians/dispersion for ILOSTAT high, medium, and low skill levels mapped to OCCUPATION_TYPE keywords; country/local-currency observations are pooled.",
+        "oecd_regional_annual_wages.csv (original OECD.ELS.SAE,DSD_EARNINGS@AV_AN_WAGE,,complete,2026-12-01 06-58-56.csv): pooled OECD annual-wage benchmark broadcast to applicants; no Home Credit country key is available, so this is not a regional join.",
+        "FAO_CP.csv was not supplied; optional FAOSTAT consumer price data: https://www.fao.org/faostat/en/#data/CP.",
+        "Kaggle Home Credit: https://www.kaggle.com/c/home-credit-default-risk",
+        "World Bank CPI: https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+        "ILOSTAT: https://ilostat.ilo.org/data/",
+        "OECD Data Explorer: https://data-explorer.oecd.org/", "",
+        "USAGE: CSV is portable; Parquet supports faster columnar reads. Exclude SK_ID_CURR and TARGET from model inputs.",
+    ]
+    (processed_dir / "README_dataset.txt").write_text("\n".join(readme), encoding="utf-8")
+
+
 def run(args):
     config = yaml.safe_load(Path(args.config).read_text()) if Path(args.config).exists() else {}
     random_state = int(config.get("random_state", 42)); n_splits = int(config.get("n_splits", 5))
-    frame = load_application(sample_frac=args.sample_frac)
-    frame = add_external_features(frame)
+    base_frame = load_application(sample_frac=args.sample_frac)
+    frame = add_external_features(base_frame.copy())
     X, y = numeric_features(frame)
     if len(np.unique(y)) < 2:
         raise RuntimeError("Target contains fewer than two classes")
@@ -83,6 +227,63 @@ def run(args):
     Path("results").mkdir(exist_ok=True); Path("results/oof_predictions").mkdir(parents=True, exist_ok=True)
     Path("results/figures").mkdir(parents=True, exist_ok=True)
     rows = []
+    base_preprocessors = {}
+
+    def prepared_base(tier):
+        key = "all" if tier is None else str(tier)
+        if key not in base_preprocessors:
+            base_preprocessors[key] = prepare_fold_preprocessors(X, y, folds, top_k=tier)
+        return base_preprocessors[key]
+
+    if args.supplementary_only:
+        tier_names = [f"Balanced Prototype overlap_l2 Top-{tier} Features" for tier in (20, 40, 80)]
+        tier_names.append("Balanced Prototype overlap_l2 All Features")
+        proposed_names = ["Dual-Manifold Prototype OOF-Calibrated", "Hybrid Prototype-GBDT OOF Stack"]
+        replace_names = set(tier_names + proposed_names)
+        comparison_path = Path("results/all_comparisons.csv")
+        if comparison_path.exists():
+            existing = pd.read_csv(comparison_path)
+            rows = existing.loc[~existing["model"].isin(replace_names)].to_dict("records")
+        supplements = [
+            (name, "Prototype Feature Dimensionality", tier,
+             lambda w, tier=tier: BalancedPrototypeClassifier(
+                 K=30, metric="overlap_l2", training_mode="supervised",
+                 center_update="kmedians", feature_weights=w,
+                 random_state=random_state,
+             ))
+            for name, tier in zip(tier_names, (20, 40, 80, None))
+        ]
+        for name, suite, tier, factory in supplements:
+            oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
+                                       missing_aware=True, fold_preprocessors=prepared_base(tier))
+            append_result(rows, name, suite, y, oof, ft, it, fm)
+            save_oof(frame, name, oof)
+            pd.DataFrame(rows).to_csv(comparison_path, index=False)
+        for name, factory in (
+            ("Dual-Manifold Prototype OOF-Calibrated", lambda w: DualManifoldPrototypeClassifier(
+                K=10, metric="overlap_l2", feature_weights=w, random_state=random_state)),
+            ("Hybrid Prototype-GBDT OOF Stack", lambda w: HybridPrototypeGBDTClassifier(
+                K=8, random_state=random_state, n_splits=2, feature_weights=w)),
+        ):
+            oof, fm, ft, it = evaluate(X, y, folds, factory, missing_aware=True,
+                                       fold_preprocessors=prepared_base(None))
+            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm)
+            save_oof(frame, name, oof)
+            pd.DataFrame(rows).to_csv(comparison_path, index=False)
+        processed_path = Path("data/processed/home_credit_preprocessed_with_external.parquet")
+        if processed_path.exists():
+            processed = pd.read_parquet(processed_path)
+            write_processed_readme(processed)
+            pd.DataFrame([{
+                "artifact": "preprocessed_dataset", "rows": len(processed),
+                "columns": processed.shape[1], "features": max(processed.shape[1] - 2, 0),
+                "raw_target_default_rate": float(processed["TARGET"].mean()),
+            }]).to_json("results/run_summary.json", orient="records", indent=2)
+        print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
+        return
+    fold_metric_path = Path("results/fold_metrics.csv")
+    if fold_metric_path.exists():
+        fold_metric_path.unlink()
 
     base_specs = [("Logistic Regression", "Traditional Baselines", lambda w: logistic(random_state)),
                   ("LightGBM", "Traditional Baselines", lambda w: lightgbm(random_state)),
@@ -95,7 +296,8 @@ def run(args):
         suite = "All Features" if tier is None else f"Top-{tier} Features"
         for name, _, factory in base_specs:
             try:
-                oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier)
+                oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
+                                           fold_preprocessors=prepared_base(tier))
                 out = append_result(rows, f"{name} ({suite})", suite, y, oof, ft, it, fm)
                 out.to_csv("results/all_comparisons.csv", index=False)
                 save_oof(frame, f"{name}_{suite}", oof)
@@ -111,12 +313,34 @@ def run(args):
                     lambda w, metric=metric, mode=mode: BalancedPrototypeClassifier(K=15 if args.smoke else 30,
                         submodel="balanced_cluster", metric=metric, training_mode=mode,
                         center_update="kmedians" if mode == "supervised" else "kmeans",
-                        feature_weights=w, random_state=random_state), top_k=None)
+                        feature_weights=w, random_state=random_state), top_k=None, missing_aware=True,
+                        fold_preprocessors=prepared_base(None))
                 append_result(rows, name, "Prototype Ablation", y, oof, ft, it, fm)
                 pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
                 save_oof(frame, name, oof)
             except Exception as exc:
                 print(f"[WARN] {name}: {exc}", file=sys.stderr)
+
+    for tier in (20, 40, 80, None):
+        tier_name = "All Features" if tier is None else f"Top-{tier} Features"
+        name = f"Balanced Prototype overlap_l2 {tier_name}"
+        try:
+            oof, fm, ft, it = evaluate(
+                X, y, folds,
+                lambda w: BalancedPrototypeClassifier(
+                    K=15 if args.smoke else 30, metric="overlap_l2",
+                    training_mode="supervised", center_update="kmedians",
+                    feature_weights=w, random_state=random_state,
+                ),
+                top_k=tier, missing_aware=True,
+                fold_preprocessors=prepared_base(tier),
+            )
+            append_result(rows, name, "Prototype Feature Dimensionality", y,
+                          oof, ft, it, fm)
+            pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
+            save_oof(frame, name, oof)
+        except Exception as exc:
+            print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
     for metric in ("overlap_l2", "overlap_cosine"):
         for k in (15, 51):
@@ -125,17 +349,36 @@ def run(args):
                 try:
                     oof, fm, ft, it = evaluate(X, y, folds,
                         lambda w, metric=metric, k=k, weighting=weighting: MissingAwareKNNClassifier(
-                            k=k, metric=metric, weighting=weighting, feature_weights=w), top_k=None)
+                            k=k, metric=metric, weighting=weighting, feature_weights=w,
+                            random_state=random_state), top_k=None, missing_aware=True,
+                        fold_preprocessors=prepared_base(None))
                     append_result(rows, name, "k-NN Benchmark", y, oof, ft, it, fm)
                     pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
                     save_oof(frame, name, oof)
                 except Exception as exc:
                     print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
+    proposed_models = [
+        ("Dual-Manifold Prototype OOF-Calibrated", lambda w: DualManifoldPrototypeClassifier(
+            K=10, metric="overlap_l2", feature_weights=w, random_state=random_state)),
+        ("Hybrid Prototype-GBDT OOF Stack", lambda w: HybridPrototypeGBDTClassifier(
+            K=8, random_state=random_state, n_splits=2, feature_weights=w)),
+    ]
+    for name, factory in proposed_models:
+        try:
+            oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=None,
+                                       missing_aware=True, fold_preprocessors=prepared_base(None))
+            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm)
+            pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
+            save_oof(frame, name, oof)
+            gc.collect()
+        except Exception as exc:
+            print(f"[WARN] {name}: {exc}", file=sys.stderr)
+
     external_sets = {"Internal Only": (), "+Macro": ("A",), "+Occupation": ("B",),
                      "+Cost-of-Living": ("C",), "+All 3 External Sources": ("A", "B", "C")}
     for label, sources in external_sets.items():
-        ef = add_external_features(load_application(sample_frac=args.sample_frac), sources=sources)
+        ef = add_external_features(base_frame.copy(), sources=sources)
         ex, ey = numeric_features(ef)
         try:
             oof, fm, ft, it = evaluate(ex, ey, list(cv.split(ex, ey)), lambda w: lightgbm(random_state), top_k=None)
@@ -156,27 +399,20 @@ def run(args):
     except Exception as exc:
         print(f"[WARN] Parquet unavailable: {exc}", file=sys.stderr)
 
-    distribution = frame["TARGET"].value_counts(normalize=True).sort_index()
-    readme = ["HOME CREDIT PREPROCESSED DATASET", "", f"Rows: {len(processed)}", f"Columns: {processed.shape[1]}",
-              f"Target distribution: 0={distribution.get(0, 0):.3%}, 1={distribution.get(1, 0):.3%}",
-              "Missingness: imputed inside each cross-validation training split; no full-dataset imputation.",
-              "Winsorization: [1%, 99%], Robust/Quantile scaling and feature ranking are fold-local.",
-              "", "DATA DICTIONARY", "(a) application_train: Kaggle application fields and derived applicant ratios.",
-              "(b) bureau/bureau_balance/previous_application/POS_CASH_balance/installments_payments/credit_card_balance: one-row-per-applicant aggregates.",
-              "(c) External: ext_cpi_*, ext_unemployment_rate, ext_occ_*, applicant_income_to_ext_occ_ratio, ext_regional_ppp_benchmark, net_disposable_income_after_col.",
-              "", "PUBLIC SOURCES", "Kaggle Home Credit: https://www.kaggle.com/c/home-credit-default-risk",
-              "World Bank CPI: https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
-              "ILOSTAT Earnings: https://rplumber.io/ILOSTAT/ (Data Explorer: https://ilostat.ilo.org/data/)",
-              "OECD Wages: https://data-explorer.oecd.org/",]
-    (processed_dir / "README_dataset.txt").write_text("\n".join(readme), encoding="utf-8")
+    write_processed_readme(processed)
 
-    pd.DataFrame([{"artifact":"preprocessed_dataset","rows":len(processed),"features":processed.shape[1],"raw_target_default_rate":float(y.mean())}]).to_json("results/run_summary.json", orient="records", indent=2)
+    pd.DataFrame([{"artifact":"preprocessed_dataset", "rows":len(processed),
+                   "columns":processed.shape[1], "features":max(processed.shape[1] - 2, 0),
+                   "raw_target_default_rate":float(y.mean())}]).to_json(
+        "results/run_summary.json", orient="records", indent=2
+    )
     print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
 
 
 def parse_args():
     parser = argparse.ArgumentParser(); parser.add_argument("--sample-frac", type=float, default=1.0)
     parser.add_argument("--config", default="config.yaml"); parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--supplementary-only", action="store_true")
     return parser
 
 

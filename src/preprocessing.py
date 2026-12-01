@@ -23,34 +23,55 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
         X = np.asarray(X, dtype=np.float32)
         X = np.where(np.isinf(X), np.nan, X)
         self.n_features_in_ = X.shape[1]
+        self.all_missing_features_ = np.all(np.isnan(X), axis=0)
+        percentile_input = X.copy()
+        percentile_input[:, self.all_missing_features_] = 0.0
         low_q, high_q = self.winsor_limits
-        self.lower_ = np.nanpercentile(X, low_q * 100 if low_q <= 1 else low_q, axis=0).astype(np.float32)
-        self.upper_ = np.nanpercentile(X, high_q * 100 if high_q <= 1 else high_q, axis=0).astype(np.float32)
+        self.lower_ = np.nanpercentile(percentile_input, low_q * 100 if low_q <= 1 else low_q, axis=0).astype(np.float32)
+        self.upper_ = np.nanpercentile(percentile_input, high_q * 100 if high_q <= 1 else high_q, axis=0).astype(np.float32)
         self.lower_[~np.isfinite(self.lower_)] = np.float32(0)
         self.upper_[~np.isfinite(self.upper_)] = np.float32(0)
         clipped = np.clip(X, self.lower_, self.upper_).astype(np.float32)
+        self.raw_imputer_ = SimpleImputer(strategy="median", keep_empty_features=True).fit(clipped)
+        imputed = self.raw_imputer_.transform(clipped).astype(np.float32)
 
         if self.scaling == "robust":
-            self.scaler_ = RobustScaler().fit(clipped)
+            self.scaler_ = RobustScaler().fit(imputed)
         elif self.scaling == "quantile":
             self.scaler_ = QuantileTransformer(
                 n_quantiles=min(1000, max(10, clipped.shape[0] // 5)),
                 output_distribution="normal", random_state=42,
-            ).fit(np.nan_to_num(clipped, nan=0.0))
+            ).fit(imputed)
         else:
             self.scaler_ = None
 
-        finite = np.all(np.isfinite(clipped), axis=1)
+        finite = np.all(np.isfinite(imputed), axis=1)
         if y is not None and finite.sum() >= 20 and len(np.unique(y[finite])) >= 2:
             try:
                 mi_indices = np.flatnonzero(finite)
                 if len(mi_indices) > 50000:
                     mi_indices = np.random.default_rng(42).choice(mi_indices, 50000, replace=False)
                 mi = mutual_info_classif(
-                    np.nan_to_num(clipped[mi_indices], nan=0.0).astype(np.float32),
+                    imputed[mi_indices],
                     np.asarray(y)[mi_indices], random_state=42,
                 )
-                self.feature_scores_ = np.maximum(mi.astype(np.float32), np.float32(1e-6))
+                mi = np.maximum(mi.astype(np.float32), np.float32(1e-6))
+                gain = np.ones(self.n_features_in_, dtype=np.float32)
+                try:
+                    from lightgbm import LGBMClassifier
+
+                    ranker = LGBMClassifier(
+                        n_estimators=40, learning_rate=0.08, num_leaves=15,
+                        class_weight="balanced", importance_type="gain",
+                        random_state=42, verbosity=-1, n_jobs=4,
+                    )
+                    ranker.fit(imputed[mi_indices], np.asarray(y)[mi_indices])
+                    gain = np.asarray(ranker.feature_importances_, dtype=np.float32)
+                except ImportError:
+                    pass
+                mi /= max(float(mi.mean()), 1e-12)
+                gain /= max(float(gain.mean()), 1e-12)
+                self.feature_scores_ = np.maximum(0.5 * mi + 0.5 * gain, np.float32(1e-6))
             except Exception:
                 self.feature_scores_ = np.ones(self.n_features_in_, dtype=np.float32)
         else:
@@ -72,14 +93,13 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
             self.selected_features_ = np.arange(self.n_features_in_, dtype=int)
             self.weights_ = np.ones(self.n_features_in_, dtype=np.float32)
 
-        scaled = self._scale(clipped).astype(np.float32)
-        self.imputer_ = SimpleImputer(strategy="median").fit(np.nan_to_num(scaled, nan=0.0))
         return self
 
     def _scale(self, X):
+        X = self.raw_imputer_.transform(X).astype(np.float32)
         if self.scaler_ is None:
-            return np.asarray(X, dtype=np.float32)
-        return np.asarray(self.scaler_.transform(np.nan_to_num(X, nan=0.0)), dtype=np.float32)
+            return X
+        return np.asarray(self.scaler_.transform(X), dtype=np.float32)
 
     def transform(self, X, return_mask=False):
         X = np.asarray(X, dtype=np.float32)
@@ -87,7 +107,6 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
         observed = (~np.isnan(X)).astype(np.float32)
         X = np.clip(X, self.lower_, self.upper_).astype(np.float32)
         scaled = self._scale(X)
-        scaled = np.asarray(self.imputer_.transform(np.nan_to_num(scaled, nan=0.0)), dtype=np.float32)
         if len(self.selected_features_) != X.shape[1]:
             scaled = scaled[:, self.selected_features_]
             observed = observed[:, self.selected_features_]

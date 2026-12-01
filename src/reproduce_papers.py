@@ -10,68 +10,154 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import OneClassSVM
+from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.metrics import brier_score_loss
+from imblearn.over_sampling import SMOTE
+from imblearn.under_sampling import RandomUnderSampler
 
 from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import LeakFreePreprocessor
-from .traditional_models import catboost, lightgbm, xgboost
+from .traditional_models import lightgbm, xgboost
 
 
 def evaluate_methods(X, y, cv, seed):
-    methods = {
-        "P1 Song et al. 2023 — OC-SVM + Adaptive Boundary": lambda: KNeighborsClassifier(n_neighbors=51),
-        "P2 Weng et al. 2025 — RU-BMA-LGB": lambda: lightgbm(seed),
-        "P3 Monje et al. 2026 — XGBoost + SMOTE / k-NN": lambda: xgboost(seed),
-        "P4 Zhang et al. 2025 — Class-Weighted/SMOTE LGBM & GB": lambda: GradientBoostingClassifier(n_estimators=200, random_state=seed),
-        "P5 Kang et al. 2025 — SMOTE RF/DT/XGBoost": lambda: RandomForestClassifier(n_estimators=200, class_weight="balanced", n_jobs=-1, random_state=seed),
+    methods = [
+        ("P1 Song et al. 2023 — OC-SVM + Adaptive Boundary", "ocsvm"),
+        ("P2 Weng et al. 2025 — RU-BMA-LGB", "ru_bma"),
+        ("P3 Monje et al. 2026 — XGBoost + SMOTE", "xgb_smote"),
+        ("P3 Monje et al. 2026 — k-NN", "knn"),
+        ("P4 Zhang et al. 2025 — Class-Weighted LightGBM", "weighted_lgbm"),
+        ("P4 Zhang et al. 2025 — SMOTE Gradient Boosting", "smote_gb"),
+        ("P5 Kang et al. 2025 — SMOTE Random Forest", "smote_rf"),
+        ("P5 Kang et al. 2025 — SMOTE Decision Tree", "smote_dt"),
+        ("P5 Kang et al. 2025 — SMOTE XGBoost", "smote_xgb"),
+    ]
+    originals = {
+        "ocsvm": "One-Class SVM on y=0 training cases with train-only logistic boundary adjustment.",
+        "ru_bma": "Three-seed random-undersampling LightGBM ensemble weighted by inner-validation Brier loss.",
+        "xgb_smote": "XGBoost fitted after fold-local SMOTE.",
+        "knn": "51-neighbor distance-weighted k-NN; reference set capped at 20,000 training rows for tractable inference.",
+        "weighted_lgbm": "Class-weighted LightGBM.",
+        "smote_gb": "Gradient Boosting fitted after fold-local SMOTE.",
+        "smote_rf": "Random Forest fitted after fold-local SMOTE.",
+        "smote_dt": "Decision Tree fitted after fold-local SMOTE.",
+        "smote_xgb": "XGBoost fitted after fold-local SMOTE.",
     }
     rows = []
-    originals = {
-        "P1 Song et al. 2023 — OC-SVM + Adaptive Boundary": "Adaptive one-class/manifold default outlier benchmark",
-        "P2 Weng et al. 2025 — RU-BMA-LGB": "RU-BMA ensemble weighted by validation likelihood/Brier",
-        "P3 Monje et al. 2026 — XGBoost + SMOTE / k-NN": "XGBoost SMOTE and KNeighborsClassifier benchmark",
-        "P4 Zhang et al. 2025 — Class-Weighted/SMOTE LGBM & GB": "Class-weighted/SMOTE gradient boosting benchmark",
-        "P5 Kang et al. 2025 — SMOTE RF/DT/XGBoost": "SMOTE ensemble benchmark",
-    }
-    for name, factory in methods.items():
+    oof_predictions = {}
+    for name, kind in methods:
         fold_metrics = []
-        for train, test in cv.split(X, y):
+        oof = np.zeros(len(y), dtype=np.float32)
+        for fold, (train, test) in enumerate(cv.split(X, y)):
             preprocessor = LeakFreePreprocessor(scaling="robust", feature_selection="importance_weighted", top_k=80)
-            Xt = preprocessor.fit_transform(X.iloc[train], y[train]).astype(np.float32)
+            preprocessor.fit(X.iloc[train], y[train])
+            Xt = preprocessor.transform(X.iloc[train]).astype(np.float32)
             Xv = preprocessor.transform(X.iloc[test]).astype(np.float32)
-            model = factory()
-            model.fit(Xt, y[train])
-            prob = model.predict_proba(Xv)[:, 1]
-            fold_metrics.append(calculate_metrics(y[test], prob))
+            y_train = y[train]
+
+            if kind == "ocsvm":
+                normal = np.flatnonzero(y_train == 0)
+                rng = np.random.default_rng(seed + fold)
+                if len(normal) > 12000:
+                    normal = rng.choice(normal, size=12000, replace=False)
+                detector = OneClassSVM(kernel="rbf", nu=0.08, gamma="scale").fit(Xt[normal])
+                train_score = detector.decision_function(Xt).ravel()
+                test_score = detector.decision_function(Xv).ravel()
+                boundary = LogisticRegression(max_iter=300).fit(train_score.reshape(-1, 1), y_train)
+                probability = boundary.predict_proba(test_score.reshape(-1, 1))[:, 1]
+            elif kind == "ru_bma":
+                fit_idx, valid_idx = train_test_split(np.arange(len(y_train)), test_size=0.15,
+                                                      stratify=y_train, random_state=seed + fold)
+                candidates, scores = [], []
+                for model_seed in (seed, seed + 17, seed + 37):
+                    sampler = RandomUnderSampler(sampling_strategy=0.5, random_state=model_seed)
+                    sample_x, sample_y = sampler.fit_resample(Xt[fit_idx], y_train[fit_idx])
+                    candidate = lightgbm(model_seed).fit(sample_x, sample_y)
+                    candidates.append(candidate)
+                    scores.append(brier_score_loss(y_train[valid_idx], candidate.predict_proba(Xt[valid_idx])[:, 1]))
+                weights = np.exp(-np.asarray(scores) / 0.02)
+                weights /= weights.sum()
+                probability = sum(weight * model.predict_proba(Xv)[:, 1]
+                                  for weight, model in zip(weights, candidates))
+            elif kind == "knn":
+                rng = np.random.default_rng(seed + fold)
+                picks = []
+                for label in np.unique(y_train):
+                    candidates = np.flatnonzero(y_train == label)
+                    quota = max(1, round(20000 * len(candidates) / len(y_train)))
+                    picks.extend(rng.choice(candidates, min(quota, len(candidates)), replace=False))
+                picks = np.asarray(picks)
+                model = KNeighborsClassifier(n_neighbors=51, weights="distance", n_jobs=-1)
+                model.fit(Xt[picks], y_train[picks])
+                probability = model.predict_proba(Xv)[:, 1]
+            else:
+                if kind.startswith("smote"):
+                    Xt_fit, y_fit = SMOTE(random_state=seed + fold, k_neighbors=5).fit_resample(Xt, y_train)
+                else:
+                    Xt_fit, y_fit = Xt, y_train
+                if kind in {"xgb_smote", "smote_xgb"}:
+                    model = xgboost(seed + fold)
+                elif kind == "weighted_lgbm":
+                    model = lightgbm(seed + fold)
+                elif kind == "smote_gb":
+                    model = GradientBoostingClassifier(n_estimators=150, random_state=seed + fold)
+                elif kind == "smote_rf":
+                    model = RandomForestClassifier(n_estimators=150, n_jobs=-1, random_state=seed + fold)
+                else:
+                    model = DecisionTreeClassifier(class_weight="balanced", random_state=seed + fold)
+                model.fit(Xt_fit, y_fit)
+                probability = model.predict_proba(Xv)[:, 1]
+            fold_metrics.append(calculate_metrics(y[test], probability))
+            oof[test] = np.asarray(probability, dtype=np.float32)
+
         def fmt(metric):
             values = np.asarray([m[metric] for m in fold_metrics])
             return f"{values.mean():.4f} ± {values.std(ddof=1):.4f}"
         rows.append({
             "Paper / Method": name,
-            "Original Reported Metric": originals[name],
+            "Original Reported Method": originals[kind],
             "AUROC": fmt("AUROC"), "PR-AUC": fmt("PR-AUC"),
             "Brier": fmt("Brier"), "KS": fmt("KS"),
         })
-    return pd.DataFrame(rows)
+        oof_predictions[name] = oof
+    return pd.DataFrame(rows), oof_predictions
 
 
 def run(args):
     base = load_application(sample_frac=args.sample_frac)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     all_rows = []
+    paper_oof_dir = Path("results/paper_oof_predictions")
+    paper_oof_dir.mkdir(parents=True, exist_ok=True)
+    thin_file_rows = []
+    external_scores = base[[c for c in ("EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3") if c in base]]
+    thin_file = external_scores.isna().sum(axis=1).to_numpy() >= 2 if not external_scores.empty else np.zeros(len(base), dtype=bool)
     for label, sources in (("Without External Data", ()), ("With External Data", ("A", "B", "C"))):
         frame = add_external_features(base.copy(), sources=sources)
         y = frame["TARGET"].to_numpy(dtype=np.int32)
         X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").select_dtypes(include=[np.number]).astype(np.float32)
-        result = evaluate_methods(X, y, cv, 42)
+        result, oof_predictions = evaluate_methods(X, y, cv, 42)
         result.insert(1, "External Mode", label)
         all_rows.append(result)
+        for method_name, prediction in oof_predictions.items():
+            slug = "".join(character.lower() if character.isalnum() else "_" for character in method_name).strip("_")
+            output_path = paper_oof_dir / f"{slug}_{label.lower().replace(' ', '_')}.csv"
+            pd.DataFrame({"SK_ID_CURR": base["SK_ID_CURR"].to_numpy(),
+                          "TARGET": y, "PREDICTION": prediction}).to_csv(output_path, index=False)
+            thin_metrics = calculate_metrics(y[thin_file], prediction[thin_file]) if thin_file.any() else {}
+            thin_file_rows.append({"Paper / Method": method_name, "External Mode": label,
+                                   "Thin-File Rows": int(thin_file.sum()),
+                                   "Thin-File Default Rate": float(y[thin_file].mean()) if thin_file.any() else float("nan"),
+                                   **{f"Thin-File {key}": value for key, value in thin_metrics.items()}})
     output = pd.concat(all_rows, ignore_index=True)
     Path("results").mkdir(exist_ok=True)
     output.to_csv("results/paper_reproduction_comparison.csv", index=False)
+    pd.DataFrame(thin_file_rows).to_csv("results/paper_thin_file_audit.csv", index=False)
 
     fig, ax = plt.subplots(figsize=(11, 5))
     for row in output.itertuples(index=False):

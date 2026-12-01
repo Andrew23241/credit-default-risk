@@ -9,8 +9,34 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import ttest_rel, wilcoxon
+from sklearn.model_selection import StratifiedKFold
 
-from .data_loader import load_application
+from .metrics import calculate_metrics
+
+
+def _ordered_prediction_files(paths):
+    def rank(path):
+        stem = path.stem.lower()
+        if stem == "hybrid_prototype-gbdt_oof_stack":
+            return 0
+        if stem == "dual-manifold_prototype_oof-calibrated":
+            return 1
+        if stem.startswith("lightgbm") and "all_features" in stem:
+            return 2
+        if stem == "lightgbm_internal_only":
+            return 3
+        return 4
+
+    return sorted(paths, key=lambda path: (rank(path), path.stem))
+
+
+def _read_application_columns(columns):
+    path = Path("data/raw/application_train.csv")
+    if not path.is_file():
+        raise FileNotFoundError(f"Post-hoc audits require real application data: {path}")
+    available = pd.read_csv(path, nrows=0).columns
+    selected = [column for column in columns if column in available]
+    return pd.read_csv(path, usecols=selected)
 
 
 def _bootstrap_ci(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
@@ -24,37 +50,48 @@ def _bootstrap_ci(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
 
 def compute_statistical_significance():
     result_dir = Path("results")
+    fold_path = result_dir / "fold_metrics.csv"
     oof_dir = result_dir / "oof_predictions"
-    available = {p.stem: pd.read_csv(p) for p in oof_dir.glob("*.csv")}
+    predictions = sorted(oof_dir.glob("*.csv"))
+    if not predictions:
+        pd.DataFrame().to_csv(result_dir / "statistical_significance.csv", index=False)
+        return
+    y = pd.read_csv(predictions[0], usecols=["TARGET"])["TARGET"].to_numpy()
+    folds = list(StratifiedKFold(n_splits=5, shuffle=True, random_state=42).split(np.zeros(len(y)), y))
+    reconstructed = []
+    for path in predictions:
+        prediction = pd.read_csv(path)
+        if len(prediction) != len(y):
+            continue
+        for fold_number, (_, test) in enumerate(folds, start=1):
+            metrics = calculate_metrics(y[test], prediction["PREDICTION"].to_numpy()[test])
+            reconstructed.append({"model": path.stem.replace("_", " "),
+                                  "fold": fold_number, **metrics})
+    fold_metrics = pd.DataFrame(reconstructed)
+    fold_metrics.to_csv(fold_path, index=False)
     candidates = [
-        ("Internal Only", "LightGBM Internal + All External Data"),
-        ("Missing-Aware Overlap Prototype", "Standard Imputed Euclidean Prototype"),
-        ("LightGBM", "Hybrid GBDT + Prototype"),
+        ("LightGBM Internal Only", "LightGBM +All 3 External Sources"),
+        ("Dual-Manifold Prototype OOF-Calibrated", "LightGBM (All Features)"),
+        ("Hybrid Prototype-GBDT OOF Stack", "LightGBM (All Features)"),
     ]
     rows = []
+    normalize = lambda value: str(value).lower().replace("_", " ")
     for left_name, right_name in candidates:
-        left_keys = [k for k in available if left_name.lower() in k.lower()]
-        right_keys = [k for k in available if right_name.lower() in k.lower()]
-        if not left_keys or not right_keys:
+        left = fold_metrics.loc[fold_metrics["model"].map(normalize) == normalize(left_name)]
+        right = fold_metrics.loc[fold_metrics["model"].map(normalize) == normalize(right_name)]
+        if left.empty or right.empty:
             continue
-        left = available[left_keys[0]]
-        right = available[right_keys[0]]
-        common = left.merge(right, on=["SK_ID_CURR", "TARGET"], suffixes=("_left", "_right"))
+        common = left.merge(right, on="fold", suffixes=("_left", "_right"))
         if len(common) < 2:
             continue
-        a = common["PREDICTION_left"].to_numpy()
-        b = common["PREDICTION_right"].to_numpy()
-        for metric_name, metric_values in (
-            ("AUROC", (a, b)),
-            ("PR-AUC", (a, b)),
-            ("Brier", (a, b)),
-            ("KS", (a, b)),
-        ):
-            diff = metric_values[0] - metric_values[1]
-            ci_low, ci_high = _bootstrap_ci(metric_values[0], metric_values[1])
-            t_test = ttest_rel(metric_values[0], metric_values[1])
+        for metric_name in ("AUROC", "PR-AUC", "Brier", "KS"):
+            a = common[f"{metric_name}_left"].to_numpy(dtype=float)
+            b = common[f"{metric_name}_right"].to_numpy(dtype=float)
+            diff = a - b
+            ci_low, ci_high = _bootstrap_ci(a, b)
+            t_test = ttest_rel(a, b)
             try:
-                wilcoxon_test = wilcoxon(metric_values[0], metric_values[1])
+                wilcoxon_test = wilcoxon(a, b)
                 wilcoxon_p = float(wilcoxon_test.pvalue)
             except ValueError:
                 wilcoxon_p = float("nan")
@@ -70,14 +107,18 @@ def compute_statistical_significance():
                 "p-value": p_value,
                 "Wilcoxon p-value": wilcoxon_p,
                 "Significance": marker,
+                "Paired Folds": len(common),
             })
     pd.DataFrame(rows).to_csv(result_dir / "statistical_significance.csv", index=False)
 
 
 def run_subgroup_audit():
-    frame = load_application(sample_frac=1.0)
+    frame = _read_application_columns([
+        "SK_ID_CURR", "TARGET", "CODE_GENDER", "DAYS_BIRTH",
+        "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
+    ])
     oof_dir = Path("results/oof_predictions")
-    candidates = sorted(oof_dir.glob("*.csv"))
+    candidates = _ordered_prediction_files(oof_dir.glob("*.csv"))
     if not candidates:
         return
     predictions = pd.read_csv(candidates[0]).merge(
@@ -136,10 +177,10 @@ def run_subgroup_audit():
 
 def simulate_business_impact():
     oof_dir = Path("results/oof_predictions")
-    candidate_files = sorted(oof_dir.glob("*.csv"))
+    candidate_files = _ordered_prediction_files(oof_dir.glob("*.csv"))
     if not candidate_files:
         return
-    frame = load_application(sample_frac=1.0)[["SK_ID_CURR", "TARGET", "AMT_CREDIT"]]
+    frame = _read_application_columns(["SK_ID_CURR", "TARGET", "AMT_CREDIT"])
     rows = []
     approval_rates = [0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
     for path in candidate_files[:4]:
@@ -178,12 +219,15 @@ def simulate_business_impact():
 
 def explain_applicant_cases():
     oof_dir = Path("results/oof_predictions")
-    candidates = sorted(oof_dir.glob("*.csv"))
+    candidates = _ordered_prediction_files(oof_dir.glob("*.csv"))
     if not candidates:
         return
     predictions = pd.read_csv(candidates[0])
     merged = predictions.merge(
-        load_application(sample_frac=1.0),
+        _read_application_columns([
+            "SK_ID_CURR", "TARGET", "AMT_CREDIT", "AMT_INCOME_TOTAL",
+            "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
+        ]),
         on=["SK_ID_CURR", "TARGET"],
         how="left",
     )

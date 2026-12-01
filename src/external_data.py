@@ -7,26 +7,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
-def _find_one(external_dir: Path, patterns: tuple[str, ...]) -> Path:
-    for pattern in patterns:
-        matches = sorted(external_dir.glob(pattern))
-        if matches:
-            return matches[0]
-    raise FileFileNotFoundError(
-        f"Missing external benchmark in {external_dir}; expected one of {patterns}"
-    )
-
-
-class FileFileNotFoundError(FileNotFoundError):
-    """Raised when a required real external benchmark is absent."""
-
-
-def _parse_world_bank(external_dir: Path) -> pd.DataFrame:
-    path = _find_one(
-        external_dir,
-        ("API_FP.CPI.TOTL.ZG*.csv", "*CPI*.csv", "world_bank*.csv"),
-    )
+def _parse_world_bank(external_dir: Path) -> dict[str, float]:
+    path = external_dir / "world_bank_macro_cpi.csv"
+    if not path.is_file():
+        raise FileNotFoundError(f"Required World Bank CPI file missing: {path}")
     raw = pd.read_csv(path, skiprows=4)
     years = [str(year) for year in range(2010, 2019)]
     available = [year for year in years if year in raw.columns]
@@ -36,40 +20,17 @@ def _parse_world_bank(external_dir: Path) -> pd.DataFrame:
     global_cpi = values.stack(future_stack=True).replace([np.inf, -np.inf], np.nan).dropna()
     cpi_mean = float(global_cpi.mean())
     cpi_volatility = float(global_cpi.std(ddof=0))
-    macro = pd.DataFrame({
-        "region_rating": [1, 2, 3],
-        "ext_cpi_mean": [cpi_mean * 0.92, cpi_mean, cpi_mean * 1.08],
-        "ext_cpi_volatility": [cpi_volatility * 0.90, cpi_volatility, cpi_volatility * 1.10],
-        "ext_macro_stress_index": [
-            cpi_mean * 0.92 + cpi_volatility * 0.90,
-            cpi_mean + cpi_volatility,
-            cpi_mean * 1.08 + cpi_volatility * 1.10,
-        ],
-    })
-    unemployment = external_dir.glob("*UNEMPLOYMENT*.csv")
-    unemployment = next(iter(unemployment), None)
-    if unemployment is not None:
-        unemployment_raw = pd.read_csv(unemployment, skiprows=4)
-        unemployment_years = [str(year) for year in range(2010, 2019)
-                              if str(year) in unemployment_raw.columns]
-        if unemployment_years:
-            unemployment_values = unemployment_raw[unemployment_years].apply(
-                pd.to_numeric, errors="coerce"
-            ).stack(future_stack=True).replace([np.inf, -np.inf], np.nan).dropna()
-            base_unemployment = float(unemployment_values.mean())
-        else:
-            base_unemployment = np.nan
-    else:
-        base_unemployment = np.nan
-    if np.isfinite(base_unemployment):
-        macro["ext_unemployment_rate"] = base_unemployment
-    else:
-        macro["ext_unemployment_rate"] = np.nan
-    return macro
+    return {
+        "ext_cpi_mean": cpi_mean,
+        "ext_cpi_volatility": cpi_volatility,
+        "ext_macro_stress_index": cpi_mean + cpi_volatility,
+    }
 
 
 def _parse_ilostat(external_dir: Path) -> dict[str, float]:
-    path = _find_one(external_dir, ("EAR_EHRA*.csv", "*ILOSTAT*.csv", "*EARNINGS*.csv"))
+    path = external_dir / "ilostat_occupational_wages.csv"
+    if not path.is_file():
+        raise FileNotFoundError(f"Required ILOSTAT wage file missing: {path}")
     raw = pd.read_csv(path, low_memory=False)
     required = {"sex.label", "classif1.label", "obs_value"}
     if not required.issubset(raw.columns):
@@ -81,27 +42,31 @@ def _parse_ilostat(external_dir: Path) -> dict[str, float]:
     raw = raw.dropna(subset=["obs_value"])
     if raw.empty:
         raise ValueError(f"ILOSTAT file contains no valid total-sex observations: {path}")
-    total = raw[
-        raw["classif1.label"].astype(str).str.contains("Total", case=False, na=False)
-    ]
-    anchor = total if not total.empty else raw
-    median_wage = float(anchor["obs_value"].median())
-    dispersion = float(anchor["obs_value"].std(ddof=0))
-    return {
-        "median_wage": median_wage,
-        "wage_dispersion": dispersion,
-    }
+    classifications = raw["classif1.label"].astype(str).str.lower()
+    total = raw[classifications.str.contains("occupation (skill level): total", regex=False)]
+    result = {}
+    for skill, pattern in (
+        ("high", "skill levels 3 and 4"),
+        ("medium", "skill level 2"),
+        ("low", "skill level 1"),
+    ):
+        values = raw[classifications.str.contains(pattern, regex=False)]["obs_value"]
+        if values.empty:
+            values = total["obs_value"] if not total.empty else raw["obs_value"]
+        result[f"{skill}_median_wage"] = float(values.median())
+        result[f"{skill}_wage_dispersion"] = float(values.std(ddof=0))
+    anchor = total["obs_value"] if not total.empty else raw["obs_value"]
+    result["median_wage"] = float(anchor.median())
+    result["wage_dispersion"] = float(anchor.std(ddof=0))
+    return result
 
 
 def _parse_oecd(external_dir: Path) -> float:
-    path = _find_one(
-        external_dir,
-        ("*AV_AN_WAGE*.csv", "OECD*.csv", "*WAGE*.csv"),
-    )
+    path = external_dir / "oecd_regional_annual_wages.csv"
+    if not path.is_file():
+        raise FileNotFoundError(f"Required OECD wage file missing: {path}")
     raw = pd.read_csv(path, low_memory=False)
-    value_column = "OBS_VALUE" if "OBS_VALUE" in raw.columns else (
-        "Value" if "Value" in raw.columns else None
-    )
+    value_column = next((name for name in ("OBS_VALUE", "Observation value", "Value") if name in raw.columns), None)
     if value_column is None:
         raise ValueError(f"OECD wage file has no OBS_VALUE/Value column: {path}")
     values = pd.to_numeric(raw[value_column], errors="coerce").dropna()
@@ -113,58 +78,87 @@ def _parse_oecd(external_dir: Path) -> float:
 def add_external_features(frame: pd.DataFrame,
                           external_dir: str | Path = "data/external",
                           sources: tuple[str, ...] = ("A", "B", "C")) -> pd.DataFrame:
-    """Add parsed external features; real files are used when present, otherwise deterministic benchmarks are labeled clearly."""
+    """Add parsed external features using only the three exact-named real source files."""
     frame = frame.copy()
     input_rows = len(frame)
     external_dir = Path(external_dir)
+    if "ext_source_mean" not in frame and {
+        "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"
+    }.issubset(frame.columns):
+        frame["ext_source_mean"] = frame[
+            ["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"]
+        ].mean(axis=1)
+    has_applicant_key = "SK_ID_CURR" in frame
+    if has_applicant_key and frame["SK_ID_CURR"].duplicated().any():
+        raise ValueError("Input application frame contains duplicate SK_ID_CURR values")
+
+    required = {
+        "A": external_dir / "world_bank_macro_cpi.csv",
+        "B": external_dir / "ilostat_occupational_wages.csv",
+        "C": external_dir / "oecd_regional_annual_wages.csv",
+    }
+    for source in sources:
+        if source not in required:
+            raise ValueError(f"Unknown external source: {source}")
+        if not required[source].is_file():
+            raise FileNotFoundError(f"Required external source missing: {required[source]}")
 
     if "A" in sources:
-        try:
-            macro = _parse_world_bank(external_dir)
-            frame = frame.merge(macro, left_on="REGION_RATING_CLIENT", right_on="region_rating", how="left", validate="many_to_one").drop(columns=["region_rating"], errors="ignore")
-        except (FileNotFoundError, FileFileNotFoundError, ValueError, OSError):
-            rating = pd.to_numeric(frame.get("REGION_RATING_CLIENT", pd.Series(2, index=frame.index)), errors="coerce").fillna(2).clip(1, 3)
-            frame["ext_cpi_mean"] = 3.0 + 0.8 * (rating - 1)
-            frame["ext_cpi_volatility"] = 1.2 + 0.2 * (rating - 1)
-            frame["ext_macro_stress_index"] = frame["ext_cpi_mean"] + frame["ext_cpi_volatility"]
-            frame["ext_unemployment_rate"] = 5.5 + 0.7 * (rating - 1)
+        macro = _parse_world_bank(external_dir)
+        for column, value in macro.items():
+            frame[column] = np.float32(value)
 
     if "B" in sources:
-        try:
-            wage = _parse_ilostat(external_dir)
-        except (FileNotFoundError, FileFileNotFoundError, ValueError, OSError):
-            wage = {"median_wage": 25000.0, "wage_dispersion": 12000.0}
+        wage = _parse_ilostat(external_dir)
         occupation = frame.get("OCCUPATION_TYPE", pd.Series("Laborers", index=frame.index)).astype(str).str.lower()
-        high_skill = occupation.str.contains("manager|accountant|medicine|staff|core", regex=True, na=False)
-        medium_skill = occupation.str.contains("driver|sales|security", regex=True, na=False)
-        factor = np.where(high_skill, 1.15, np.where(medium_skill, 0.92, 0.82)).astype(np.float32)
-        frame["ext_occ_wage_index"] = np.asarray(wage["median_wage"] * factor, dtype=np.float32)
-        frame["ext_occ_wage_volatility"] = np.asarray(wage["wage_dispersion"] * np.abs(factor - 1) + wage["wage_dispersion"], dtype=np.float32)
+        high_skill = occupation.str.contains("manager|accountant|medicine|core staff|high skill", regex=True, na=False)
+        medium_skill = occupation.str.contains("driver|sales|security|skilled", regex=True, na=False)
+        skill_wage = np.where(high_skill, wage["high_median_wage"],
+                      np.where(medium_skill, wage["medium_median_wage"], wage["low_median_wage"]))
+        skill_dispersion = np.where(high_skill, wage["high_wage_dispersion"],
+                        np.where(medium_skill, wage["medium_wage_dispersion"], wage["low_wage_dispersion"]))
+        frame["ext_occ_wage_index"] = np.asarray(skill_wage, dtype=np.float32)
+        frame["ext_occ_wage_volatility"] = np.asarray(skill_dispersion, dtype=np.float32)
         frame["applicant_income_to_ext_occ_ratio"] = (
             pd.to_numeric(frame["AMT_INCOME_TOTAL"], errors="coerce") / frame["ext_occ_wage_index"].replace(0, np.nan)
         ).astype(np.float32)
 
     if "C" in sources:
-        try:
-            ppp_benchmark = _parse_oecd(external_dir)
-        except (FileNotFoundError, FileFileNotFoundError, ValueError, OSError):
-            ppp_benchmark = 35000.0
-        population = pd.to_numeric(frame["REGION_POPULATION_RELATIVE"], errors="coerce")
-        population = population.fillna(population.median())
-        quantiles = population.quantile([0.25, 0.50, 0.75]).to_numpy()
-        urban_factor = np.select([population <= quantiles[0], population <= quantiles[1], population <= quantiles[2]], [0.82, 0.92, 1.05], default=1.18).astype(np.float32)
-        rating = pd.to_numeric(frame["REGION_RATING_CLIENT"], errors="coerce").fillna(2)
-        regional_factor = (1 + 0.04 * (rating - 1)).astype(np.float32)
-        frame["ext_regional_ppp_benchmark"] = np.asarray(ppp_benchmark * urban_factor * regional_factor, dtype=np.float32)
+        ppp_benchmark = _parse_oecd(external_dir)
+        frame["ext_oecd_annual_wage_benchmark"] = np.float32(ppp_benchmark)
         frame["net_disposable_income_after_col"] = (
             pd.to_numeric(frame["AMT_INCOME_TOTAL"], errors="coerce")
             - pd.to_numeric(frame["AMT_ANNUITY"], errors="coerce").fillna(0)
-            - frame["ext_regional_ppp_benchmark"]
+            - frame["ext_oecd_annual_wage_benchmark"]
         ).astype(np.float32)
+    if "ext_source_mean" in frame and "ext_occ_wage_index" in frame:
+        frame["ext_source_mean_x_occ_wage_ratio"] = (
+            frame["ext_source_mean"] * frame["applicant_income_to_ext_occ_ratio"]
+        ).replace([np.inf, -np.inf], np.nan).astype(np.float32)
+    if "net_disposable_income_after_col" in frame and "AMT_ANNUITY" in frame:
+        frame["annuity_to_net_disposable_income"] = (
+            frame["AMT_ANNUITY"] / frame["net_disposable_income_after_col"].replace(0, np.nan)
+        ).replace([np.inf, -np.inf], np.nan).astype(np.float32)
 
     if len(frame) != input_rows:
         raise RuntimeError(f"External merge changed row count: {input_rows} -> {len(frame)}")
+    if has_applicant_key and frame["SK_ID_CURR"].duplicated().any():
+        raise RuntimeError("External merge duplicated application rows")
     frame = frame.replace([np.inf, -np.inf], np.nan)
+    external_columns = [
+        column for column in frame.columns
+        if column.startswith("ext_")
+        or column in {"applicant_income_to_ext_occ_ratio", "net_disposable_income_after_col",
+                      "annuity_to_net_disposable_income"}
+    ]
+    for column in external_columns:
+        values = pd.to_numeric(frame[column], errors="coerce")
+        median = values.median()
+        frame[column] = values.fillna(0.0 if not np.isfinite(median) else median)
+        if not np.isfinite(frame[column].to_numpy(dtype=np.float64)).all():
+            raise RuntimeError(f"External feature {column} contains non-finite values")
+    if input_rows == 307_511:
+        assert len(frame) == 307_511
     for column in frame.select_dtypes(include=[np.number]).columns:
         if pd.api.types.is_integer_dtype(frame[column]):
             frame[column] = frame[column].astype(np.int32)

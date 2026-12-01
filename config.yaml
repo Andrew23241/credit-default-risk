@@ -1,6 +1,17 @@
 random_state: 42
 n_splits: 5
 sample_frac: 1.0
+expected_application_rows: 307511
+external:
+  world_bank_macro_cpi: data/external/world_bank_macro_cpi.csv
+  world_bank_original: API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv
+  ilostat_occupational_wages: data/external/ilostat_occupational_wages.csv
+  ilostat_original: EAR_EHRA_SEX_OCU_NB_M-20261201T0657.csv
+  oecd_regional_annual_wages: data/external/oecd_regional_annual_wages.csv
+  oecd_original: "OECD.ELS.SAE,DSD_EARNINGS@AV_AN_WAGE,,complete,2026-12-01 06-58-56.csv"
+  world_bank_food_cpi: data/external/world_bank_food_cpi.csv
+  world_bank_food_original: FAO_CP.csv
+  require_real_sources: true
 prototype:
   ks_submodel1: [5, 15, 30]
   ks_submodel2: [10, 25]

@@ -46,6 +46,17 @@ def run(args):
     missing = frame.isna().mean().sort_values(ascending=False).head(25)
     missing_default = frame.loc[y == 1].isna().mean().reindex(missing.index)
     missing_control = frame.loc[y == 0].isna().mean().reindex(missing.index)
+    missingness = pd.DataFrame({
+        "feature": frame.columns,
+        "missing_all": frame.isna().mean().to_numpy(),
+        "missing_y0": frame.loc[y == 0].isna().mean().to_numpy(),
+        "missing_y1": frame.loc[y == 1].isna().mean().to_numpy(),
+    })
+    missingness["gap_y1_minus_y0"] = missingness["missing_y1"] - missingness["missing_y0"]
+    missingness["absolute_gap"] = missingness["gap_y1_minus_y0"].abs()
+    missingness.sort_values("absolute_gap", ascending=False).to_csv(
+        result_dir / "eda_missingness_gaps.csv", index=False
+    )
     fig, ax = plt.subplots(figsize=(10, 7))
     y_pos = np.arange(len(missing))
     ax.barh(y_pos - 0.18, missing_control.values, height=0.36, label="Non-defaulters")
@@ -78,6 +89,7 @@ def run(args):
         column for column in numeric.columns
         if column.startswith("ext_") or column.startswith("applicant_")
         or column.startswith("net_disposable")
+        or column == "annuity_to_net_disposable_income"
     ]
     external_rows = []
     if external_columns:
@@ -91,7 +103,8 @@ def run(args):
         for column, mi_score in zip(external_columns, mi):
             series = pd.to_numeric(frame[column], errors="coerce")
             valid = series.notna()
-            correlation = series[valid].corr(pd.Series(y)[valid])
+            correlation = (series[valid].corr(pd.Series(y)[valid])
+                           if series[valid].nunique() > 1 else float("nan"))
             external_rows.append({
                 "feature": column,
                 "point_biserial_correlation": correlation,

@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 from src.prototype_model import BalancedPrototypeClassifier
 
-st.set_page_title("Home Credit Risk Simulator")
+st.set_page_config(page_title="Home Credit Risk Simulator", layout="wide")
 st.title("Home Credit Risk Simulator")
 st.write("Interactive demonstration for the prototype and external stress pipeline.")
 

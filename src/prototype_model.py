@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import numpy as np
+import warnings
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.cluster import KMeans
 from sklearn.linear_model import LogisticRegression
 from sklearn.isotonic import IsotonicRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.preprocessing import StandardScaler
 
 
@@ -32,12 +34,12 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         self.random_state = random_state
 
     def _to_mask(self, X):
-        X = np.asarray(X, dtype=float)
+        X = np.asarray(X, dtype=np.float32)
         if np.isnan(X).any():
-            mask = (~np.isnan(X)).astype(float)
+            mask = (~np.isnan(X)).astype(np.float32)
         else:
-            mask = np.ones_like(X)
-        return np.nan_to_num(X, nan=0.0), mask
+            mask = np.ones_like(X, dtype=np.float32)
+        return np.nan_to_num(X, nan=0.0).astype(np.float32), mask
 
     def distances(self, X, C, M_C=None, batch_size=15000):
         X0, M_X = self._to_mask(X)
@@ -63,9 +65,10 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
                 wx = xb * mb * weights
                 wc = C0 * M_Cv * weights
                 numerator = wx @ wc.T
-                norm_x = np.sqrt(np.maximum((wx * wx).sum(axis=1, keepdims=True), 0))
-                norm_c = np.sqrt(np.maximum((wc * wc).sum(axis=1, keepdims=True), 0)).T
-                output[start:stop] = np.clip(1 - numerator / (norm_x @ norm_c + np.float32(1e-6)), 0, 2)
+                norm_x_sq = (wx * wx) @ M_Cv.T
+                norm_c_sq = mb @ (wc * wc).T
+                denominator = np.sqrt(np.maximum(norm_x_sq, 0)) * np.sqrt(np.maximum(norm_c_sq, 0))
+                output[start:stop] = np.clip(1 - numerator / (denominator + np.float32(1e-6)), 0, 2)
             else:
                 l2 = (
                     (xb ** 2 * weights) @ M_Cv.T
@@ -83,19 +86,27 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
             if len(rows) == 0:
                 rows = X
             k = min(self.K, len(rows))
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                column_medians = np.nanmedian(rows, axis=0)
+            column_medians = np.where(np.isfinite(column_medians), column_medians, 0.0)
+            fit_rows = np.where(np.isfinite(rows), rows, column_medians).astype(np.float32)
             kmeans = KMeans(
                 n_clusters=k,
                 n_init=3,
                 random_state=self.random_state,
             )
-            kmeans.fit(np.nan_to_num(rows, nan=0.0))
+            kmeans.fit(fit_rows)
             center = kmeans.cluster_centers_
             mask = np.zeros_like(center)
             for cluster in range(k):
                 members = rows[kmeans.labels_ == cluster]
                 if self.center_update == "kmedians":
-                    center[cluster] = np.nanmedian(members, axis=0)
-                mask[cluster] = (~np.isnan(center[cluster])).astype(float)
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore", RuntimeWarning)
+                        median = np.nanmedian(members, axis=0)
+                    center[cluster] = np.where(np.isfinite(median), median, center[cluster])
+                mask[cluster] = np.any(np.isfinite(members), axis=0).astype(np.float32)
             centers.append(center)
             center_masks.append(mask)
         self.class_centers_ = np.vstack(centers)
@@ -129,10 +140,18 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         if self.submodel == "outlier_cluster":
             normal = X[y == 0]
             k = min(self.K, len(normal))
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                column_medians = np.nanmedian(normal, axis=0)
+            column_medians = np.where(np.isfinite(column_medians), column_medians, 0.0)
+            normal_fit = np.where(np.isfinite(normal), normal, column_medians).astype(np.float32)
             km = KMeans(n_clusters=k, n_init=3, random_state=self.random_state)
-            km.fit(np.nan_to_num(normal, nan=0.0))
+            km.fit(normal_fit)
             self.class_centers_ = km.cluster_centers_
-            self.center_masks_ = np.ones_like(self.class_centers_)
+            self.center_masks_ = np.zeros_like(self.class_centers_, dtype=np.float32)
+            for cluster in range(k):
+                members = normal[km.labels_ == cluster]
+                self.center_masks_[cluster] = np.any(np.isfinite(members), axis=0).astype(np.float32)
             assigned = km.labels_
             spreads = []
             distances = self.distances(normal, self.class_centers_, self.center_masks_)
@@ -157,15 +176,26 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
 
     def _support_scores(self, X):
         D = self.distances(X, self.class_centers_, self.center_masks_)
+        labels = self.class_labels_
+        weights = np.ones(D.shape[1], dtype=np.float32)
+        if hasattr(self, "expert_centers_"):
+            expert_distances = self.distances(X, self.expert_centers_, self.expert_masks_)
+            D = np.concatenate((D, expert_distances), axis=1)
+            labels = np.concatenate((labels, self.expert_labels_))
+            expert_weights = self.expert_weights_
+            if expert_weights is not None:
+                weights = np.concatenate((weights, np.asarray(expert_weights, dtype=np.float32).reshape(-1)))
+            else:
+                weights = np.ones(D.shape[1], dtype=np.float32)
         if self.prob_method == "inverse_dist_vote":
             nearest = np.argsort(D, axis=1)[:, :self.top_m]
             return np.mean(D[np.arange(len(D))[:, None], nearest], axis=1)
         similarities = np.exp(-self.gamma * D ** 2)
         return np.sum(
-            similarities * (self.class_labels_[None, :] == 1),
+            similarities * weights[None, :] * (labels[None, :] == 1),
             axis=1,
         ) / np.maximum(
-            np.sum(similarities, axis=1), 1e-12
+            np.sum(similarities * weights[None, :], axis=1), 1e-12
         )
 
     def _outlier_scores(self, X):
@@ -195,7 +225,9 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         expert_mask = (~np.isnan(expert_df)).astype(float)
         if not hasattr(self, "class_centers_"):
             raise RuntimeError("Fit the classifier before adding expert prototypes")
-        expert_labels = np.asarray(labels if labels is not None else np.zeros(len(expert_df)))
+        expert_labels = np.asarray(labels if labels is not None else np.zeros(len(expert_df)), dtype=np.int32)
+        if expert_labels.shape[0] != len(expert_df) or not np.isin(expert_labels, [0, 1]).all():
+            raise ValueError("Expert prototypes require one binary class label per row")
         self.expert_centers_ = expert_df
         self.expert_masks_ = expert_mask
         self.expert_labels_ = expert_labels
@@ -237,13 +269,16 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         nearest = np.argsort(learned_distance)[:2]
         explanations = []
         x0, m_x = self._to_mask(X)
+        feature_weights = (np.ones(X.shape[1], dtype=np.float32)
+                           if self.feature_weights is None
+                           else np.asarray(self.feature_weights, dtype=np.float32))
         for index in nearest:
             center = all_centers[index]
             shared = m_x[0] * all_masks[index]
             if self.metric == "overlap_l1":
-                contribution = shared * np.asarray(self.feature_weights or np.ones(X.shape[1])) * np.abs(x0[0] - center)
+                contribution = shared * feature_weights * np.abs(x0[0] - center)
             else:
-                contribution = shared * np.asarray(self.feature_weights or np.ones(X.shape[1])) * (x0[0] - center) ** 2
+                contribution = shared * feature_weights * (x0[0] - center) ** 2
             if feature_names is None:
                 names = [f"feature_{i}" for i in range(X.shape[1])]
             else:
@@ -265,27 +300,44 @@ class MissingAwareKNNClassifier(ClassifierMixin, BaseEstimator):
     """Lazy k-NN using the prototype overlap distances in float32 mini-batches."""
 
     def __init__(self, k=51, metric="overlap_l2", weighting="inverse_distance",
-                 feature_weights=None, batch_size=15000):
+                 feature_weights=None, batch_size=15000, max_reference=10000,
+                 query_batch_size=512, random_state=42):
         self.k = k
         self.metric = metric
         self.weighting = weighting
         self.feature_weights = feature_weights
         self.batch_size = batch_size
+        self.max_reference = max_reference
+        self.query_batch_size = query_batch_size
+        self.random_state = random_state
 
     def fit(self, X, y):
-        self.X_train_ = np.asarray(X, dtype=np.float32)
-        self.y_train_ = np.asarray(y, dtype=np.int32)
+        X = np.asarray(X, dtype=np.float32)
+        y = np.asarray(y, dtype=np.int32)
+        if len(y) > self.max_reference:
+            rng = np.random.default_rng(self.random_state)
+            keep = []
+            for label in np.unique(y):
+                candidates = np.flatnonzero(y == label)
+                quota = max(1, int(round(self.max_reference * len(candidates) / len(y))))
+                keep.extend(rng.choice(candidates, size=min(quota, len(candidates)), replace=False))
+            keep = np.asarray(sorted(keep), dtype=int)
+            if len(keep) > self.max_reference:
+                keep = rng.choice(keep, size=self.max_reference, replace=False)
+            self.X_train_, self.y_train_ = X[keep], y[keep]
+        else:
+            self.X_train_, self.y_train_ = X, y
         return self
 
     def predict_proba(self, X):
         X = np.asarray(X, dtype=np.float32)
         probabilities = np.empty((len(X), 2), dtype=np.float32)
-        for start in range(0, len(X), self.batch_size):
-            stop = min(start + self.batch_size, len(X))
+        for start in range(0, len(X), self.query_batch_size):
+            stop = min(start + self.query_batch_size, len(X))
             probe = BalancedPrototypeClassifier(
                 metric=self.metric, feature_weights=self.feature_weights
             )
-            D = probe.distances(X[start:stop], self.X_train_)
+            D = probe.distances(X[start:stop], self.X_train_, batch_size=self.query_batch_size)
             k = min(int(self.k), len(self.y_train_))
             nearest = np.argpartition(D, kth=k - 1, axis=1)[:, :k]
             neighbor_distance = np.take_along_axis(D, nearest, axis=1)
@@ -316,6 +368,26 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
     def fit(self, X, y):
         X = np.asarray(X, dtype=np.float32)
         y = np.asarray(y)
+        minimum_class_count = int(np.bincount(y.astype(int), minlength=2).min())
+        n_splits = min(3, minimum_class_count)
+        if n_splits < 2:
+            raise ValueError("Dual-Manifold calibration requires at least two rows per class")
+        meta_oof = np.zeros((len(y), 2), dtype=np.float32)
+        splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=self.random_state)
+        for train, valid in splitter.split(X, y):
+            balanced = BalancedPrototypeClassifier(
+                submodel="balanced_cluster", K=self.K, metric=self.metric,
+                training_mode="supervised", center_update="kmedians",
+                feature_weights=self.feature_weights, random_state=self.random_state,
+            ).fit(X[train], y[train])
+            outlier = BalancedPrototypeClassifier(
+                submodel="outlier_cluster", K=min(self.K, int(np.sum(y[train] == 0))),
+                metric=self.metric, outlier_score_mode="top_m", top_m=5,
+                feature_weights=self.feature_weights, random_state=self.random_state,
+            ).fit(X[train], y[train])
+            meta_oof[valid, 0] = balanced.predict_proba(X[valid])[:, 1]
+            meta_oof[valid, 1] = outlier.predict_proba(X[valid])[:, 1]
+
         self.balanced_ = BalancedPrototypeClassifier(
             submodel="balanced_cluster", K=self.K, metric=self.metric,
             training_mode="supervised", center_update="kmedians",
@@ -326,14 +398,15 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
             metric=self.metric, outlier_score_mode="top_m", top_m=5,
             feature_weights=self.feature_weights, random_state=self.random_state,
         ).fit(X, y)
-        meta = np.column_stack((
-            self.balanced_.predict_proba(X)[:, 1].astype(np.float32),
-            self.outlier_.predict_proba(X)[:, 1].astype(np.float32),
-        ))
         self.stack_ = LogisticRegression(class_weight="balanced", max_iter=300)
-        self.stack_.fit(meta, y)
-        raw = self.stack_.predict_proba(meta)[:, 1]
-        self.isotonic_ = IsotonicRegression(out_of_bounds="clip").fit(raw, y)
+        stack_oof = cross_val_predict(
+            LogisticRegression(class_weight="balanced", max_iter=300),
+            meta_oof, y, cv=StratifiedKFold(n_splits=n_splits, shuffle=True,
+                                           random_state=self.random_state),
+            method="predict_proba",
+        )[:, 1]
+        self.stack_.fit(meta_oof, y)
+        self.isotonic_ = IsotonicRegression(out_of_bounds="clip").fit(stack_oof, y)
         return self
 
     def predict_proba(self, X):
@@ -347,6 +420,19 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
 
     def predict(self, X):
         return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int32)
+
+    def add_expert_prototypes(self, expert_df, labels=None, weights=None):
+        self.balanced_.add_expert_prototypes(expert_df, labels=labels, weights=weights)
+        return self
+
+    def transform_meta_features(self, X):
+        """Return component probabilities and distances for downstream stacking."""
+        balanced_probability = self.balanced_.predict_proba(X)[:, 1]
+        outlier_probability = self.outlier_.predict_proba(X)[:, 1]
+        balanced_distances = self.balanced_.transform_distances(X)
+        outlier_distances = self.outlier_.transform_distances(X)
+        return np.column_stack((balanced_probability, outlier_probability,
+                                balanced_distances, outlier_distances)).astype(np.float32)
 
 
 def prototype_stratified_subset(X, y, retain=0.5, K=30, random_state=42):
