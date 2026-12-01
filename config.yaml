@@ -1,0 +1,35 @@
+random_state: 42
+n_splits: 5
+sample_frac: 1.0
+prototype:
+  ks_submodel1: [5, 15, 30]
+  ks_submodel2: [10, 25]
+  top_m: 5
+  gamma: 1.0
+weighting:
+  top_k: 40
+  strategy: importance_weighted
+preprocessing:
+  winsor_limits: [0.01, 0.99]
+  scaling: robust
+  feature_selection: importance_weighted
+external_personas:
+  - name: Over-Leveraged Gig Worker
+    DAYS_EMPLOYED: -400
+    AMT_INCOME_TOTAL: 9000
+    AMT_CREDIT: 250000
+    AMT_ANNUITY: 30000
+  - name: High-Annuity Subprime Borrower
+    AMT_INCOME_TOTAL: 18000
+    AMT_CREDIT: 450000
+    AMT_ANNUITY: 42000
+  - name: Tenured Civil Servant Homeowner
+    DAYS_EMPLOYED: -6500
+    AMT_INCOME_TOTAL: 48000
+    AMT_CREDIT: 550000
+    AMT_ANNUITY: 25000
+  - name: Low-Debt Prime Professional
+    DAYS_EMPLOYED: -4200
+    AMT_INCOME_TOTAL: 90000
+    AMT_CREDIT: 300000
+    AMT_ANNUITY: 18000

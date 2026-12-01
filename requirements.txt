@@ -1,0 +1,15 @@
+numpy>=2.0,<3
+pandas>=2.2,<3
+scikit-learn>=1.5,<2
+lightgbm>=4.5,<5
+xgboost>=2.1,<4
+catboost>=1.2,<2
+shap>=0.46,<1
+matplotlib>=3.9,<4
+seaborn>=0.13,<1
+streamlit>=1.40,<2
+tqdm>=4.66,<5
+joblib>=1.4,<2
+pyyaml>=6.0,<7
+pyarrow>=17,<24
+nbformat>=5.10,<6
