@@ -51,6 +51,7 @@ def evaluate_methods(X, y, cv, seed):
     rows = []
     oof_predictions = {}
     for name, kind in methods:
+        print(f"[paper] {name}", flush=True)
         fold_metrics = []
         oof = np.zeros(len(y), dtype=np.float32)
         for fold, (train, test) in enumerate(cv.split(X, y)):
@@ -156,6 +157,7 @@ def run(args):
                                    **{f"Thin-File {key}": value for key, value in thin_metrics.items()}})
     output = pd.concat(all_rows, ignore_index=True)
     Path("results").mkdir(exist_ok=True)
+    Path("results/figures").mkdir(parents=True, exist_ok=True)
     output.to_csv("results/paper_reproduction_comparison.csv", index=False)
     pd.DataFrame(thin_file_rows).to_csv("results/paper_thin_file_audit.csv", index=False)
 

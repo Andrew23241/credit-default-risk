@@ -153,8 +153,7 @@ def add_external_features(frame: pd.DataFrame,
     ]
     for column in external_columns:
         values = pd.to_numeric(frame[column], errors="coerce")
-        median = values.median()
-        frame[column] = values.fillna(0.0 if not np.isfinite(median) else median)
+        frame[column] = values.fillna(0.0)
         if not np.isfinite(frame[column].to_numpy(dtype=np.float64)).all():
             raise RuntimeError(f"External feature {column} contains non-finite values")
     if input_rows == 307_511:

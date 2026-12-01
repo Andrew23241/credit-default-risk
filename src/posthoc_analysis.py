@@ -141,7 +141,7 @@ def run_subgroup_audit():
             labels=["<30", "30-45", "45-60", "60+"],
         )
     rows = []
-    for column in ("credit_file_tier", "age_bracket"):
+    for column in ("credit_file_tier", "age_bracket", "CODE_GENDER"):
         if column not in predictions:
             continue
         for cohort, data in predictions.groupby(column, observed=True):
