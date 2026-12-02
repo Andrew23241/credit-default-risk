@@ -3,10 +3,165 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.preprocessing import RobustScaler, QuantileTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.feature_selection import mutual_info_classif
+from sklearn.model_selection import StratifiedKFold
+
+
+class FoldCategoricalEncoder:
+    """Encode selected categoricals without exposing training rows to their labels."""
+
+    def __init__(self, categorical_features=None, cohort_columns=None,
+                 n_splits: int = 5, smoothing: float = 20.0,
+                 random_state: int = 42):
+        self.categorical_features = categorical_features or (
+            "ORGANIZATION_TYPE", "OCCUPATION_TYPE",
+        )
+        self.cohort_columns = cohort_columns or (
+            "CODE_GENDER", "NAME_EDUCATION_TYPE", "NAME_INCOME_TYPE",
+        )
+        self.n_splits = n_splits
+        self.smoothing = smoothing
+        self.random_state = random_state
+
+    @staticmethod
+    def _values(frame, columns):
+        return (frame.loc[:, columns].fillna("__MISSING__").astype(str)
+                .agg("|".join, axis=1))
+
+    def _category_series(self, frame):
+        categories = {}
+        for column in self.categorical_features:
+            if column in frame:
+                categories[column] = frame[column].fillna("__MISSING__").astype(str)
+        if all(column in frame for column in self.cohort_columns):
+            name = "_gender_education_income_cohort"
+            categories[name] = self._values(frame, list(self.cohort_columns))
+        return categories
+
+    def _encode(self, frame, target_maps=None, prior=None, frequencies=None):
+        numeric = frame.select_dtypes(include=[np.number]).replace(
+            [np.inf, -np.inf], np.nan
+        )
+        blocks = [numeric.to_numpy(dtype=np.float32, copy=True)]
+        names = list(numeric.columns)
+        categories = self._category_series(frame)
+        for column, values in categories.items():
+            key = values.to_numpy(dtype=object)
+            target_map = (target_maps or {}).get(column, {})
+            frequency_map = (frequencies or {}).get(column, {})
+            target_values = np.fromiter(
+                (target_map.get(value, prior) for value in key),
+                dtype=np.float32, count=len(key),
+            )
+            frequency_values = np.fromiter(
+                (frequency_map.get(value, 0.0) for value in key),
+                dtype=np.float32, count=len(key),
+            )
+            blocks.extend((target_values[:, None], frequency_values[:, None]))
+            names.extend((f"{column}__target_mean", f"{column}__frequency"))
+        result = np.column_stack(blocks).astype(np.float32, copy=False)
+        return result, names
+
+    def _target_map(self, values, y, prior):
+        stats = pd.DataFrame({"category": values.to_numpy(), "target": y}).groupby(
+            "category", sort=False
+        )["target"].agg(["sum", "count"])
+        smoothed = (stats["sum"] + self.smoothing * prior) / (
+            stats["count"] + self.smoothing
+        )
+        return smoothed.to_dict()
+
+    def fit_transform(self, frame, y):
+        y = np.asarray(y, dtype=np.float32)
+        categories = self._category_series(frame)
+        self.prior_ = float(y.mean())
+        self.category_maps_ = {}
+        self.frequency_maps_ = {}
+        for column, values in categories.items():
+            self.frequency_maps_[column] = values.value_counts(normalize=True).to_dict()
+            self.category_maps_[column] = self._target_map(values, y, self.prior_)
+
+        encoded_targets = {}
+        counts = np.bincount(y.astype(np.int32), minlength=2)
+        n_splits = min(int(self.n_splits), int(counts.min()))
+        if n_splits >= 2:
+            splitter = StratifiedKFold(
+                n_splits=n_splits, shuffle=True, random_state=self.random_state
+            )
+            for column, values in categories.items():
+                output = np.full(len(frame), self.prior_, dtype=np.float32)
+                for train, held_out in splitter.split(np.zeros(len(y)), y):
+                    fold_prior = float(y[train].mean())
+                    mapping = self._target_map(values.iloc[train], y[train], fold_prior)
+                    output[held_out] = values.iloc[held_out].map(mapping).fillna(
+                        fold_prior
+                    ).to_numpy(dtype=np.float32)
+                encoded_targets[column] = output
+        else:
+            encoded_targets = {
+                column: np.full(len(frame), self.prior_, dtype=np.float32)
+                for column in categories
+            }
+
+        numeric = frame.select_dtypes(include=[np.number]).replace(
+            [np.inf, -np.inf], np.nan
+        )
+        blocks = [numeric.to_numpy(dtype=np.float32, copy=True)]
+        self.feature_names_out_ = list(numeric.columns)
+        for column, values in categories.items():
+            blocks.extend((
+                encoded_targets[column][:, None],
+                values.map(self.frequency_maps_[column]).to_numpy(
+                    dtype=np.float32
+                )[:, None],
+            ))
+            self.feature_names_out_.extend((
+                f"{column}__target_mean", f"{column}__frequency",
+            ))
+        self.training_features_ = np.column_stack(blocks).astype(
+            np.float32, copy=False
+        )
+        self.training_target_encodings_ = encoded_targets
+        training_features = self.training_features_
+        del self.training_features_
+        return training_features
+
+    def transform_training(self, frame):
+        """Rebuild the OOF-encoded outer-training matrix without storing it on fit."""
+        numeric = frame.select_dtypes(include=[np.number]).replace(
+            [np.inf, -np.inf], np.nan
+        )
+        blocks = [numeric.to_numpy(dtype=np.float32, copy=True)]
+        names = list(numeric.columns)
+        categories = self._category_series(frame)
+        for column, values in categories.items():
+            target_values = self.training_target_encodings_[column]
+            if len(target_values) != len(frame):
+                raise ValueError("Training rows do not match the fitted OOF encodings")
+            frequency_values = values.map(self.frequency_maps_[column]).to_numpy(
+                dtype=np.float32
+            )
+            blocks.extend((target_values[:, None], frequency_values[:, None]))
+            names.extend((f"{column}__target_mean", f"{column}__frequency"))
+        if names != self.feature_names_out_:
+            raise ValueError("Categorical encoder feature schema changed between fit and transform")
+        return np.column_stack(blocks).astype(np.float32, copy=False)
+
+    def fit(self, frame, y):
+        self.fit_transform(frame, y)
+        return self
+
+    def transform(self, frame):
+        encoded, names = self._encode(
+            frame, self.category_maps_, self.prior_, self.frequency_maps_
+        )
+        if names != self.feature_names_out_:
+            raise ValueError("Categorical encoder feature schema changed between fit and transform")
+        return encoded
 
 
 class LeakFreePreprocessor(BaseEstimator, TransformerMixin):

@@ -7,6 +7,7 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.linear_model import LogisticRegression
 from sklearn.isotonic import IsotonicRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from tqdm.auto import tqdm
 
 from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier
@@ -66,22 +67,32 @@ def catboost(random_state=42):
 class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
     """Cross-fitted prototype/GBDT stack with an outer-fold-local isotonic map."""
 
-    def __init__(self, K=8, random_state=42, n_splits=2, feature_weights=None):
+    def __init__(self, K=8, random_state=42, n_splits=2,
+                 feature_weights=None, fast_mode=False):
         self.K = K
         self.random_state = random_state
         self.n_splits = n_splits
         self.feature_weights = feature_weights
+        self.fast_mode = fast_mode
 
     def _new_base_models(self, seed=42):
         from .prototype_model import DualManifoldPrototypeClassifier
 
-        return [
+        models = [
             DualManifoldPrototypeClassifier(K=self.K, feature_weights=self.feature_weights,
                                             random_state=seed),
             lightgbm(seed),
             xgboost(seed),
             catboost(seed),
         ]
+        if self.fast_mode:
+            for model in models[1:]:
+                parameters = model.get_params(deep=False)
+                if "n_estimators" in parameters:
+                    model.set_params(n_estimators=24, n_jobs=2)
+                elif "iterations" in parameters:
+                    model.set_params(iterations=24, thread_count=2)
+        return models
 
     @staticmethod
     def _probabilities(models, X):
@@ -100,7 +111,10 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
         splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=self.random_state)
         oof = None
         self.fold_models_ = []
-        for fold, (train, valid) in enumerate(splitter.split(X, y)):
+        for fold, (train, valid) in enumerate(tqdm(
+            splitter.split(X, y), total=n_splits,
+            desc="Hybrid stack cross-fit", unit="fold", leave=False,
+        )):
             models = self._new_base_models(seed=self.random_state + fold)
             models[0].fit(X[train], y[train])
             from .prototype_model import prototype_stratified_subset
@@ -109,7 +123,7 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
                 X[train], y[train], retain=0.5, K=self.K,
                 random_state=self.random_state + fold,
             )
-            for model in models[1:]:
+            for model in tqdm(models[1:], desc="Hybrid base models", unit="model", leave=False):
                 model.fit(X[train][keep], y[train][keep])
             fold_features = self._probabilities(models, X[valid])
             if oof is None:
@@ -133,7 +147,7 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
         keep = prototype_stratified_subset(
             X, y, retain=0.5, K=self.K, random_state=self.random_state + 1000,
         )
-        for model in self.final_models_[1:]:
+        for model in tqdm(self.final_models_[1:], desc="Hybrid final models", unit="model", leave=False):
             model.fit(X[keep], y[keep])
         return self
 

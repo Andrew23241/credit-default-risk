@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import ttest_rel, wilcoxon
 from sklearn.model_selection import StratifiedKFold
+from tqdm.auto import tqdm
 
 from .metrics import calculate_metrics
 
@@ -59,7 +60,7 @@ def compute_statistical_significance():
     y = pd.read_csv(predictions[0], usecols=["TARGET"])["TARGET"].to_numpy()
     folds = list(StratifiedKFold(n_splits=5, shuffle=True, random_state=42).split(np.zeros(len(y)), y))
     reconstructed = []
-    for path in predictions:
+    for path in tqdm(predictions, desc="Post-hoc prediction files", unit="model"):
         prediction = pd.read_csv(path)
         if len(prediction) != len(y):
             continue
@@ -141,7 +142,8 @@ def run_subgroup_audit():
             labels=["<30", "30-45", "45-60", "60+"],
         )
     rows = []
-    for column in ("credit_file_tier", "age_bracket", "CODE_GENDER"):
+    for column in tqdm(("credit_file_tier", "age_bracket", "CODE_GENDER"),
+                       desc="Fairness cohort groups", unit="cohort"):
         if column not in predictions:
             continue
         for cohort, data in predictions.groupby(column, observed=True):
@@ -183,7 +185,7 @@ def simulate_business_impact():
     frame = _read_application_columns(["SK_ID_CURR", "TARGET", "AMT_CREDIT"])
     rows = []
     approval_rates = [0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
-    for path in candidate_files[:4]:
+    for path in tqdm(candidate_files[:4], desc="Business-impact models", unit="model"):
         predictions = pd.read_csv(path).merge(frame, on=["SK_ID_CURR", "TARGET"], how="left")
         for approval_rate in approval_rates:
             cutoff = np.quantile(predictions["PREDICTION"], approval_rate)
@@ -268,10 +270,15 @@ def explain_applicant_cases():
 
 def main():
     Path("results/figures").mkdir(parents=True, exist_ok=True)
-    compute_statistical_significance()
-    run_subgroup_audit()
-    simulate_business_impact()
-    explain_applicant_cases()
+    tasks = (
+        ("Significance", compute_statistical_significance),
+        ("Subgroups", run_subgroup_audit),
+        ("Business impact", simulate_business_impact),
+        ("Case studies", explain_applicant_cases),
+    )
+    for label, task in tqdm(tasks, desc="Post-hoc analyses", unit="task"):
+        tqdm.write(f"Running {label}")
+        task()
     print("Saved post-hoc analysis outputs to results/")
 
 

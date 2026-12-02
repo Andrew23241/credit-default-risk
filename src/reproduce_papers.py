@@ -17,11 +17,12 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.metrics import brier_score_loss
 from imblearn.over_sampling import SMOTE
 from imblearn.under_sampling import RandomUnderSampler
+from tqdm.auto import tqdm
 
 from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
-from .preprocessing import LeakFreePreprocessor
+from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .traditional_models import lightgbm, xgboost
 
 
@@ -50,15 +51,21 @@ def evaluate_methods(X, y, cv, seed):
     }
     rows = []
     oof_predictions = {}
-    for name, kind in methods:
-        print(f"[paper] {name}", flush=True)
+    for name, kind in tqdm(methods, desc="Paper model configurations", unit="model"):
         fold_metrics = []
         oof = np.zeros(len(y), dtype=np.float32)
-        for fold, (train, test) in enumerate(cv.split(X, y)):
+        fold_progress = tqdm(
+            enumerate(cv.split(X, y), start=1), total=cv.n_splits,
+            desc=name[:32], unit="fold", leave=False,
+        )
+        for fold, (train, test) in fold_progress:
+            encoder = FoldCategoricalEncoder().fit(X.iloc[train], y[train])
+            train_features = encoder.transform_training(X.iloc[train])
+            validation_features = encoder.transform(X.iloc[test])
             preprocessor = LeakFreePreprocessor(scaling="robust", feature_selection="importance_weighted", top_k=80)
-            preprocessor.fit(X.iloc[train], y[train])
-            Xt = preprocessor.transform(X.iloc[train]).astype(np.float32)
-            Xv = preprocessor.transform(X.iloc[test]).astype(np.float32)
+            preprocessor.fit(train_features, y[train])
+            Xt = preprocessor.transform(train_features).astype(np.float32)
+            Xv = preprocessor.transform(validation_features).astype(np.float32)
             y_train = y[train]
 
             if kind == "ocsvm":
@@ -113,8 +120,13 @@ def evaluate_methods(X, y, cv, seed):
                     model = DecisionTreeClassifier(class_weight="balanced", random_state=seed + fold)
                 model.fit(Xt_fit, y_fit)
                 probability = model.predict_proba(Xv)[:, 1]
-            fold_metrics.append(calculate_metrics(y[test], probability))
+            fold_result = calculate_metrics(y[test], probability)
+            fold_metrics.append(fold_result)
             oof[test] = np.asarray(probability, dtype=np.float32)
+            fold_progress.set_postfix(
+                fold=fold, AUROC=f"{fold_result['AUROC']:.4f}",
+                Brier=f"{fold_result['Brier']:.4f}",
+            )
 
         def fmt(metric):
             values = np.asarray([m[metric] for m in fold_metrics])
@@ -141,7 +153,9 @@ def run(args):
     for label, sources in (("Without External Data", ()), ("With External Data", ("A", "B", "C"))):
         frame = add_external_features(base.copy(), sources=sources)
         y = frame["TARGET"].to_numpy(dtype=np.int32)
-        X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").select_dtypes(include=[np.number]).astype(np.float32)
+        X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").copy()
+        numeric = X.select_dtypes(include=[np.number]).columns
+        X[numeric] = X[numeric].astype(np.float32)
         result, oof_predictions = evaluate_methods(X, y, cv, 42)
         result.insert(1, "External Mode", label)
         all_rows.append(result)

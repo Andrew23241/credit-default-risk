@@ -12,21 +12,25 @@ import numpy as np
 import pandas as pd
 import yaml
 from sklearn.model_selection import StratifiedKFold
+from tqdm.auto import tqdm
 
 from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
-from .preprocessing import LeakFreePreprocessor
+from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .prototype_model import BalancedPrototypeClassifier, DualManifoldPrototypeClassifier, MissingAwareKNNClassifier
 from .traditional_models import HybridPrototypeGBDTClassifier, logistic, lightgbm, catboost, xgboost
 
 
 def numeric_features(frame):
     y = frame["TARGET"].to_numpy(dtype=np.int32)
-    X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").select_dtypes(include=[np.number])
-    X = X.replace([np.inf, -np.inf], np.nan)
-    for c in X.select_dtypes(include=[np.number]).columns:
-        X[c] = X[c].astype(np.int32 if pd.api.types.is_integer_dtype(X[c]) else np.float32)
+    X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").copy()
+    numeric = X.select_dtypes(include=[np.number]).columns
+    X[numeric] = X[numeric].replace([np.inf, -np.inf], np.nan)
+    for column in numeric:
+        X[column] = X[column].astype(
+            np.int32 if pd.api.types.is_integer_dtype(X[column]) else np.float32
+        )
     return X, y
 
 
@@ -58,31 +62,47 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
     return pd.DataFrame(rows)
 
 
-def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None):
+def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None,
+                               fold_encoders=None):
     preprocessors = []
-    for train, _ in folds:
+    for fold_number, (train, _) in enumerate(tqdm(
+        folds, desc="Preprocessing folds", unit="fold", leave=False,
+    )):
+        encoder = (fold_encoders[fold_number] if fold_encoders is not None
+                   else FoldCategoricalEncoder().fit(X.iloc[train], y[train]))
         preprocessor = LeakFreePreprocessor(
             scaling=scaling,
             feature_selection="top_k" if top_k is not None else "importance_weighted",
             top_k=top_k or 40,
-        ).fit(X.iloc[train], y[train])
-        preprocessors.append(preprocessor)
+        ).fit(encoder.transform_training(X.iloc[train]), y[train])
+        preprocessors.append((encoder, preprocessor))
     return preprocessors
 
 
 def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=False,
-             fold_preprocessors=None):
+             fold_preprocessors=None, model_label=None):
     oof = np.zeros(len(y), dtype=np.float32)
     fold_metrics, fit_times, infer_times = [], [], []
-    for fold_number, (train, test) in enumerate(folds):
-        preprocessor = (fold_preprocessors[fold_number] if fold_preprocessors is not None
-                        else LeakFreePreprocessor(
+    fold_progress = tqdm(
+        enumerate(folds, start=1), total=len(folds),
+        desc=f"{model_label or 'CV'} folds", unit="fold", leave=False,
+    )
+    for fold_number, (train, test) in fold_progress:
+        if fold_preprocessors is not None:
+            encoder, preprocessor = fold_preprocessors[fold_number - 1]
+            train_features = encoder.transform_training(X.iloc[train])
+            validation_features = encoder.transform(X.iloc[test])
+        else:
+            encoder = FoldCategoricalEncoder().fit(X.iloc[train], y[train])
+            train_features = encoder.transform_training(X.iloc[train])
+            validation_features = encoder.transform(X.iloc[test])
+            preprocessor = LeakFreePreprocessor(
                             scaling=scaling,
                             feature_selection="top_k" if top_k is not None else "importance_weighted",
                             top_k=top_k or 40,
-                        ).fit(X.iloc[train], y[train]))
-        Xt, train_mask = preprocessor.transform_with_mask(X.iloc[train])
-        Xv, test_mask = preprocessor.transform_with_mask(X.iloc[test])
+                        ).fit(train_features, y[train])
+        Xt, train_mask = preprocessor.transform_with_mask(train_features)
+        Xv, test_mask = preprocessor.transform_with_mask(validation_features)
         Xt = Xt.astype(np.float32)
         Xv = Xv.astype(np.float32)
         if missing_aware:
@@ -92,7 +112,12 @@ def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=F
         start = time.perf_counter(); model.fit(Xt, y[train]); fit_times.append(time.perf_counter() - start)
         start = time.perf_counter(); prob = model.predict_proba(Xv)[:, 1].astype(np.float32); infer_times.append(time.perf_counter() - start)
         oof[test] = prob
-        fold_metrics.append(calculate_metrics(y[test], prob))
+        fold_result = calculate_metrics(y[test], prob)
+        fold_metrics.append(fold_result)
+        fold_progress.set_postfix(
+            fold=fold_number, model=model_label or getattr(factory, "__name__", "model"),
+            AUROC=f"{fold_result['AUROC']:.4f}", Brier=f"{fold_result['Brier']:.4f}",
+        )
     return oof, fold_metrics, np.asarray(fit_times), np.asarray(infer_times)
 
 
@@ -220,10 +245,15 @@ def run(args):
     X, y = numeric_features(frame)
     if len(np.unique(y)) < 2:
         raise RuntimeError("Target contains fewer than two classes")
-    for c in X.columns:
-        X[c] = X[c].replace([np.inf, -np.inf], np.nan).astype(np.float32)
+    for column in X.select_dtypes(include=[np.number]).columns:
+        X[column] = X[column].replace([np.inf, -np.inf], np.nan).astype(np.float32)
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     folds = list(cv.split(X, y))
+    fold_encoders = []
+    for fold_number, (train, _) in enumerate(tqdm(
+        folds, desc="OOF categorical encodings", unit="fold", leave=False,
+    )):
+        fold_encoders.append(FoldCategoricalEncoder().fit(X.iloc[train], y[train]))
     Path("results").mkdir(exist_ok=True); Path("results/oof_predictions").mkdir(parents=True, exist_ok=True)
     Path("results/figures").mkdir(parents=True, exist_ok=True)
     rows = []
@@ -232,7 +262,9 @@ def run(args):
     def prepared_base(tier):
         key = "all" if tier is None else str(tier)
         if key not in base_preprocessors:
-            base_preprocessors[key] = prepare_fold_preprocessors(X, y, folds, top_k=tier)
+            base_preprocessors[key] = prepare_fold_preprocessors(
+                X, y, folds, top_k=tier, fold_encoders=fold_encoders
+            )
         return base_preprocessors[key]
 
     if args.supplementary_only:
@@ -253,9 +285,12 @@ def run(args):
              ))
             for name, tier in zip(tier_names, (20, 40, 80, None))
         ]
-        for name, suite, tier, factory in supplements:
+        for name, suite, tier, factory in tqdm(
+            supplements, desc="Supplementary model configurations", unit="config",
+        ):
             oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
-                                       missing_aware=True, fold_preprocessors=prepared_base(tier))
+                                       missing_aware=True, fold_preprocessors=prepared_base(tier),
+                                       model_label=name)
             append_result(rows, name, suite, y, oof, ft, it, fm)
             save_oof(frame, name, oof)
             pd.DataFrame(rows).to_csv(comparison_path, index=False)
@@ -266,7 +301,7 @@ def run(args):
                 K=8, random_state=random_state, n_splits=2, feature_weights=w)),
         ):
             oof, fm, ft, it = evaluate(X, y, folds, factory, missing_aware=True,
-                                       fold_preprocessors=prepared_base(None))
+                                       fold_preprocessors=prepared_base(None), model_label=name)
             append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm)
             save_oof(frame, name, oof)
             pd.DataFrame(rows).to_csv(comparison_path, index=False)
@@ -280,6 +315,12 @@ def run(args):
                 "raw_target_default_rate": float(processed["TARGET"].mean()),
             }]).to_json("results/run_summary.json", orient="records", indent=2)
         print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
+        from .predict_kaggle import run as predict_kaggle
+
+        predict_kaggle(
+            sample_frac=args.sample_frac, config_path=args.config,
+            smoke=args.smoke, train_frame=frame,
+        )
         return
     fold_metric_path = Path("results/fold_metrics.csv")
     if fold_metric_path.exists():
@@ -292,12 +333,14 @@ def run(args):
     tiers = [None, 20, 40, 80]
     if args.smoke:
         tiers = [40]
-    for tier in tiers:
+        base_specs = [base_specs[1]]
+    for tier in tqdm(tiers, desc="Feature-tier configurations", unit="config"):
         suite = "All Features" if tier is None else f"Top-{tier} Features"
-        for name, _, factory in base_specs:
+        for name, _, factory in tqdm(base_specs, desc=f"{suite} models", unit="model", leave=False):
             try:
                 oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
-                                           fold_preprocessors=prepared_base(tier))
+                                           fold_preprocessors=prepared_base(tier),
+                                           model_label=f"{name} ({suite})")
                 out = append_result(rows, f"{name} ({suite})", suite, y, oof, ft, it, fm)
                 out.to_csv("results/all_comparisons.csv", index=False)
                 save_oof(frame, f"{name}_{suite}", oof)
@@ -305,8 +348,10 @@ def run(args):
             except Exception as exc:
                 print(f"[WARN] {name} {suite}: {exc}", file=sys.stderr)
 
-    for metric in ("overlap_l2", "overlap_l1", "overlap_cosine"):
-        for mode in ("supervised", "em"):
+    prototype_metrics = ("overlap_l2",) if args.smoke else ("overlap_l2", "overlap_l1", "overlap_cosine")
+    prototype_modes = ("supervised",) if args.smoke else ("supervised", "em")
+    for metric in tqdm(prototype_metrics, desc="Prototype metrics", unit="config"):
+        for mode in tqdm(prototype_modes, desc=f"{metric} modes", unit="mode", leave=False):
             name = f"Balanced Prototype {mode} {metric} K30"
             try:
                 oof, fm, ft, it = evaluate(X, y, folds,
@@ -314,14 +359,15 @@ def run(args):
                         submodel="balanced_cluster", metric=metric, training_mode=mode,
                         center_update="kmedians" if mode == "supervised" else "kmeans",
                         feature_weights=w, random_state=random_state), top_k=None, missing_aware=True,
-                        fold_preprocessors=prepared_base(None))
+                        fold_preprocessors=prepared_base(None), model_label=name)
                 append_result(rows, name, "Prototype Ablation", y, oof, ft, it, fm)
                 pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
                 save_oof(frame, name, oof)
             except Exception as exc:
                 print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
-    for tier in (20, 40, 80, None):
+    prototype_tiers = (40,) if args.smoke else (20, 40, 80, None)
+    for tier in tqdm(prototype_tiers, desc="Prototype feature tiers", unit="config"):
         tier_name = "All Features" if tier is None else f"Top-{tier} Features"
         name = f"Balanced Prototype overlap_l2 {tier_name}"
         try:
@@ -334,6 +380,7 @@ def run(args):
                 ),
                 top_k=tier, missing_aware=True,
                 fold_preprocessors=prepared_base(tier),
+                model_label=name,
             )
             append_result(rows, name, "Prototype Feature Dimensionality", y,
                           oof, ft, it, fm)
@@ -342,16 +389,20 @@ def run(args):
         except Exception as exc:
             print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
-    for metric in ("overlap_l2", "overlap_cosine"):
-        for k in (15, 51):
-            for weighting in ("uniform", "inverse_distance"):
+    knn_configs = [("overlap_l2", 15, "inverse_distance")] if args.smoke else [
+        (metric, k, weighting)
+        for metric in ("overlap_l2", "overlap_cosine")
+        for k in (15, 51)
+        for weighting in ("uniform", "inverse_distance")
+    ]
+    for metric, k, weighting in tqdm(knn_configs, desc="k-NN configurations", unit="config"):
                 name = f"Missing-Aware k-NN k{k} {weighting} {metric}"
                 try:
                     oof, fm, ft, it = evaluate(X, y, folds,
                         lambda w, metric=metric, k=k, weighting=weighting: MissingAwareKNNClassifier(
                             k=k, metric=metric, weighting=weighting, feature_weights=w,
                             random_state=random_state), top_k=None, missing_aware=True,
-                        fold_preprocessors=prepared_base(None))
+                        fold_preprocessors=prepared_base(None), model_label=name)
                     append_result(rows, name, "k-NN Benchmark", y, oof, ft, it, fm)
                     pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
                     save_oof(frame, name, oof)
@@ -360,14 +411,17 @@ def run(args):
 
     proposed_models = [
         ("Dual-Manifold Prototype OOF-Calibrated", lambda w: DualManifoldPrototypeClassifier(
-            K=10, metric="overlap_l2", feature_weights=w, random_state=random_state)),
+            K=3 if args.smoke else 10, metric="overlap_l2",
+            feature_weights=w, random_state=random_state)),
         ("Hybrid Prototype-GBDT OOF Stack", lambda w: HybridPrototypeGBDTClassifier(
-            K=8, random_state=random_state, n_splits=2, feature_weights=w)),
+            K=3 if args.smoke else 8, random_state=random_state, n_splits=2,
+            feature_weights=w, fast_mode=args.smoke)),
     ]
-    for name, factory in proposed_models:
+    for name, factory in tqdm(proposed_models, desc="Proposed model configurations", unit="config"):
         try:
             oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=None,
-                                       missing_aware=True, fold_preprocessors=prepared_base(None))
+                                       missing_aware=True, fold_preprocessors=prepared_base(None),
+                                       model_label=name)
             append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm)
             pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
             save_oof(frame, name, oof)
@@ -375,13 +429,18 @@ def run(args):
         except Exception as exc:
             print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
-    external_sets = {"Internal Only": (), "+Macro": ("A",), "+Occupation": ("B",),
-                     "+Cost-of-Living": ("C",), "+All 3 External Sources": ("A", "B", "C")}
-    for label, sources in external_sets.items():
+    external_sets = {"Internal Only": ()} if args.smoke else {
+        "Internal Only": (), "+Macro": ("A",), "+Occupation": ("B",),
+        "+Cost-of-Living": ("C",), "+All 3 External Sources": ("A", "B", "C")
+    }
+    for label, sources in tqdm(external_sets.items(), desc="External configurations", unit="config"):
         ef = add_external_features(base_frame.copy(), sources=sources)
         ex, ey = numeric_features(ef)
         try:
-            oof, fm, ft, it = evaluate(ex, ey, list(cv.split(ex, ey)), lambda w: lightgbm(random_state), top_k=None)
+            oof, fm, ft, it = evaluate(
+                ex, ey, list(cv.split(ex, ey)), lambda w: lightgbm(random_state),
+                top_k=None, model_label=f"LightGBM {label}",
+            )
             append_result(rows, f"LightGBM {label}", "External Ablation", ey, oof, ft, it, fm)
             pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
             save_oof(frame, f"LightGBM {label}", oof)
@@ -407,6 +466,12 @@ def run(args):
         "results/run_summary.json", orient="records", indent=2
     )
     print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
+    from .predict_kaggle import run as predict_kaggle
+
+    predict_kaggle(
+        sample_frac=args.sample_frac, config_path=args.config,
+        smoke=args.smoke, train_frame=frame,
+    )
 
 
 def parse_args():

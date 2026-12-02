@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from tqdm.auto import tqdm
 
 
 def _downcast_numeric(frame: pd.DataFrame) -> pd.DataFrame:
@@ -64,6 +65,27 @@ def generate_synthetic_application(n_rows: int = 4000, seed: int = 42) -> pd.Dat
     return frame
 
 
+def _windowed_means(frame: pd.DataFrame, time_column: str,
+                    metrics: dict[str, str], prefix: str,
+                    month_offsets: bool = False) -> pd.DataFrame:
+    windows = {
+        "6m": frame[time_column].ge(-6 if month_offsets else -180),
+        "12m": frame[time_column].ge(-12 if month_offsets else -365),
+        "historical": frame[time_column].lt(-12 if month_offsets else -365),
+    }
+    output = {}
+    for window, mask in windows.items():
+        grouped = frame.loc[mask].groupby("SK_ID_CURR", sort=False)
+        for metric, name in metrics.items():
+            output[f"{prefix}_{name}_{window}_mean"] = grouped[metric].mean()
+    for name in metrics.values():
+        output[f"{prefix}_{name}_recent_minus_historical_trend"] = (
+            output[f"{prefix}_{name}_12m_mean"]
+            - output[f"{prefix}_{name}_historical_mean"]
+        )
+    return pd.DataFrame(output).rename_axis("SK_ID_CURR").reset_index()
+
+
 def _aggregate_bureau(bureau: pd.DataFrame) -> pd.DataFrame:
     balance = bureau.groupby("SK_ID_CURR").agg(
         bureau_credit_count=("SK_ID_BUREAU", "size"),
@@ -74,7 +96,36 @@ def _aggregate_bureau(bureau: pd.DataFrame) -> pd.DataFrame:
     balance["bureau_debt_to_credit"] = (
         balance["bureau_debt"] / balance["bureau_credit_limit"].replace(0, np.nan)
     )
-    return balance.reset_index()
+    active = bureau.loc[bureau["CREDIT_ACTIVE"].eq("Active")].copy()
+    active_ratio = active.groupby("SK_ID_CURR", sort=False).agg(
+        _debt=("AMT_CREDIT_SUM_DEBT", "sum"),
+        _limit=("AMT_CREDIT_SUM_LIMIT", "sum"),
+    )
+    active_ratio["bureau_active_debt_ratio"] = (
+        active_ratio["_debt"] / active_ratio["_limit"].replace(0, np.nan)
+    )
+    active_ratio = active_ratio[["bureau_active_debt_ratio"]]
+    active_for_windows = active.assign(
+        _active_debt=active["AMT_CREDIT_SUM_DEBT"],
+        _active_limit=active["AMT_CREDIT_SUM_LIMIT"],
+    )
+    window_features = {}
+    for window, mask in {
+        "6m": active_for_windows["DAYS_CREDIT"].ge(-180),
+        "12m": active_for_windows["DAYS_CREDIT"].ge(-365),
+        "historical": active_for_windows["DAYS_CREDIT"].lt(-365),
+    }.items():
+        grouped = active_for_windows.loc[mask].groupby("SK_ID_CURR", sort=False)
+        sums = grouped[["_active_debt", "_active_limit"]].sum(min_count=1)
+        window_features[f"bureau_active_debt_ratio_{window}"] = (
+            sums["_active_debt"] / sums["_active_limit"].replace(0, np.nan)
+        )
+    window_features["bureau_active_debt_ratio_recent_minus_historical_trend"] = (
+        window_features["bureau_active_debt_ratio_12m"]
+        - window_features["bureau_active_debt_ratio_historical"]
+    )
+    recency = pd.DataFrame(window_features)
+    return (balance.join(active_ratio).join(recency).reset_index())
 
 
 def _aggregate_bureau_balance(bureau_balance: pd.DataFrame) -> pd.DataFrame:
@@ -106,21 +157,34 @@ def _aggregate_installments(installments: pd.DataFrame) -> pd.DataFrame:
         working["AMT_PAYMENT"] / working["AMT_INSTALMENT"].replace(0, np.nan)
     )
     working["dpd"] = (working["DAYS_ENTRY_PAYMENT"] - working["DAYS_INSTALMENT"]).clip(lower=0)
-    return working.groupby("SK_ID_CURR").agg(
+    working["underpayment_ratio"] = (1 - working["payment_ratio"]).clip(lower=0)
+    all_time = working.groupby("SK_ID_CURR").agg(
         installment_payment_ratio_mean=("payment_ratio", "mean"),
         installment_dpd_mean=("dpd", "mean"),
         installment_late_count=("dpd", lambda x: (x > 0).sum()),
-    ).reset_index()
+        installment_underpayment_ratio_mean=("underpayment_ratio", "mean"),
+    )
+    recency = _windowed_means(
+        working, "DAYS_INSTALMENT",
+        {"dpd": "late_days", "underpayment_ratio": "underpayment_ratio"},
+        "installment",
+    ).set_index("SK_ID_CURR")
+    return all_time.join(recency).reset_index()
 
 
 def _aggregate_pos_cash(pos: pd.DataFrame) -> pd.DataFrame:
     if "SK_ID_CURR" not in pos:
         return pd.DataFrame(index=[] )
-    return pos.groupby("SK_ID_CURR").agg(
+    all_time = pos.groupby("SK_ID_CURR").agg(
         pos_completed_count=("NAME_CONTRACT_STATUS", lambda x: (x == "Completed").sum()),
         pos_dpd_mean=("SK_DPD", "mean"),
         pos_dpd_def_mean=("SK_DPD_DEF", "mean"),
-    ).reset_index()
+    )
+    recency = _windowed_means(
+        pos, "MONTHS_BALANCE", {"SK_DPD": "dpd", "SK_DPD_DEF": "dpd_def"},
+        "pos", month_offsets=True,
+    ).set_index("SK_ID_CURR")
+    return all_time.join(recency).reset_index()
 
 
 def _aggregate_credit_card(card: pd.DataFrame) -> pd.DataFrame:
@@ -130,44 +194,58 @@ def _aggregate_credit_card(card: pd.DataFrame) -> pd.DataFrame:
     card["utilization"] = (
         card["AMT_BALANCE"] / card["AMT_CREDIT_LIMIT_ACTUAL"].replace(0, np.nan)
     )
-    return card.groupby("SK_ID_CURR").agg(
+    all_time = card.groupby("SK_ID_CURR").agg(
         card_utilization_mean=("utilization", "mean"),
         card_drawings_mean=("AMT_DRAWINGS_CURRENT", "mean"),
         card_dpd_mean=("SK_DPD", "mean"),
-    ).reset_index()
+    )
+    recency = _windowed_means(
+        card, "MONTHS_BALANCE", {"utilization": "utilization"},
+        "card", month_offsets=True,
+    ).set_index("SK_ID_CURR")
+    return all_time.join(recency).reset_index()
 
 
 def load_application(raw_dir: str | Path = "data/raw",
-                     sample_frac: float = 1.0) -> pd.DataFrame:
-    """Load application data and optional relational aggregates."""
+                     sample_frac: float = 1.0,
+                     application_file: str = "application_train.csv") -> pd.DataFrame:
+    """Load one application table and its applicant-level relational features."""
+    if not 0 < sample_frac <= 1:
+        raise ValueError("sample_frac must be in (0, 1]")
     raw_dir = Path(raw_dir)
-    application_path = raw_dir / "application_train.csv"
+    application_path = raw_dir / application_file
+    is_training = application_file == "application_train.csv"
     if application_path.exists():
         frame = pd.read_csv(application_path)
-        if sample_frac < 1.0:
+        if sample_frac < 1.0 and is_training:
             frame = frame.groupby("TARGET", group_keys=False).sample(
                 frac=sample_frac,
                 random_state=42,
             ).reset_index(drop=True)
-    elif sample_frac < 1.0:
+        elif sample_frac < 1.0 and not is_training:
+            raise ValueError("Sampling is supported only for application_train.csv")
+    elif sample_frac < 1.0 and is_training and not any(raw_dir.glob("*.csv")):
         frame = generate_synthetic_application(
             n_rows=max(400, int(4000 * sample_frac)),
         )
     else:
-        raise FileNotFoundError(f"Full-data run requires real application data: {application_path}")
+        raise FileNotFoundError(f"Real application data is required when raw CSVs are present: {application_path}")
 
-    if sample_frac >= 1.0 and application_path.exists():
-        required_tables = (
+    required_tables = (
             "bureau.csv", "bureau_balance.csv", "previous_application.csv",
             "POS_CASH_balance.csv", "installments_payments.csv", "credit_card_balance.csv",
-        )
-        missing_tables = [name for name in required_tables if not (raw_dir / name).is_file()]
+    )
+    missing_tables = [name for name in required_tables if not (raw_dir / name).is_file()]
+    if application_path.exists():
         if missing_tables:
-            raise FileNotFoundError(f"Full-data run missing relational inputs: {missing_tables}")
-        if len(frame) != 307_511:
-            raise ValueError(f"Expected 307,511 Home Credit training rows; found {len(frame)}")
+            raise FileNotFoundError(f"Missing relational inputs: {missing_tables}")
+    if sample_frac >= 1.0 and application_path.exists():
+        expected_rows = 307_511 if is_training else 48_744
+        if len(frame) != expected_rows:
+            raise ValueError(f"Expected {expected_rows:,} rows in {application_file}; found {len(frame):,}")
 
     if "DAYS_EMPLOYED" in frame:
+        frame["is_unemployed_pensioner"] = frame["DAYS_EMPLOYED"].eq(365243).astype(np.int32)
         frame["DAYS_EMPLOYED"] = frame["DAYS_EMPLOYED"].replace(365243, np.nan)
 
     for column in frame.select_dtypes(include=[np.number]).columns:
@@ -176,28 +254,37 @@ def load_application(raw_dir: str | Path = "data/raw",
         else:
             frame[column] = frame[column].astype(np.float32)
 
-    if sample_frac >= 1.0:
+    if application_path.exists():
+        applicant_ids = set(frame["SK_ID_CURR"].to_numpy(dtype=np.int64))
+        progress = tqdm(total=6, desc="Relational tables", unit="table")
         bureau_path = raw_dir / "bureau.csv"
         bureau_map = None
         if bureau_path.exists():
+            progress.set_postfix_str("bureau")
             bureau = pd.read_csv(
                 bureau_path,
                 usecols=["SK_ID_CURR", "SK_ID_BUREAU", "AMT_CREDIT_SUM_DEBT",
-                         "AMT_CREDIT_SUM_LIMIT", "CREDIT_DAY_OVERDUE"],
+                         "AMT_CREDIT_SUM_LIMIT", "CREDIT_DAY_OVERDUE", "CREDIT_ACTIVE", "DAYS_CREDIT"],
             )
+            bureau = bureau.loc[bureau["SK_ID_CURR"].isin(applicant_ids)]
             bureau = _downcast_numeric(bureau)
             bureau_map = bureau[["SK_ID_CURR", "SK_ID_BUREAU"]].drop_duplicates()
             bureau_features = _aggregate_bureau(bureau)
             frame = frame.merge(bureau_features, on="SK_ID_CURR", how="left", validate="one_to_one")
             del bureau_features, bureau
             gc.collect()
+            progress.update(1)
 
         bureau_balance_path = raw_dir / "bureau_balance.csv"
         if bureau_balance_path.exists() and bureau_map is not None:
+            progress.set_postfix_str("bureau_balance")
             bureau_balance = pd.read_csv(
                 bureau_balance_path,
                 usecols=["SK_ID_BUREAU", "MONTHS_BALANCE", "STATUS"],
             )
+            bureau_balance = bureau_balance.loc[bureau_balance["SK_ID_BUREAU"].isin(
+                bureau_map["SK_ID_BUREAU"]
+            )]
             bureau_balance = _downcast_numeric(bureau_balance)
             balance_by_bureau = _aggregate_bureau_balance(bureau_balance)
             del bureau_balance
@@ -211,15 +298,18 @@ def load_application(raw_dir: str | Path = "data/raw",
             frame = frame.merge(balance_by_applicant, on="SK_ID_CURR", how="left", validate="one_to_one")
             del balance_by_bureau, balance_by_applicant, bureau_map
             gc.collect()
+            progress.update(1)
 
         previous_path = raw_dir / "previous_application.csv"
         previous_map = None
         if previous_path.exists():
+            progress.set_postfix_str("previous_application")
             previous = pd.read_csv(
                 previous_path,
                 usecols=["SK_ID_PREV", "SK_ID_CURR", "NAME_CONTRACT_STATUS",
                          "AMT_CREDIT", "AMT_ANNUITY", "DAYS_DECISION"],
             )
+            previous = previous.loc[previous["SK_ID_CURR"].isin(applicant_ids)]
             previous = _downcast_numeric(previous)
             previous_features = _aggregate_previous(previous)
             previous_map = previous[["SK_ID_PREV", "SK_ID_CURR"]].copy()
@@ -229,29 +319,38 @@ def load_application(raw_dir: str | Path = "data/raw",
             )
             del previous_features, previous
             gc.collect()
+            progress.update(1)
 
         pos_path = raw_dir / "POS_CASH_balance.csv"
         if pos_path.exists():
+            progress.set_postfix_str("POS_CASH_balance")
             pos = pd.read_csv(
                 pos_path,
-                usecols=["SK_ID_CURR", "NAME_CONTRACT_STATUS", "SK_DPD", "SK_DPD_DEF"],
+                usecols=["SK_ID_CURR", "NAME_CONTRACT_STATUS", "SK_DPD", "SK_DPD_DEF", "MONTHS_BALANCE"],
             )
+            pos = pos.loc[pos["SK_ID_CURR"].isin(applicant_ids)]
             pos = _downcast_numeric(pos)
             pos_features = _aggregate_pos_cash(pos)
             frame = frame.merge(pos_features, on="SK_ID_CURR", how="left", validate="one_to_one")
             del pos_features, pos
             gc.collect()
+            progress.update(1)
 
         installments_path = raw_dir / "installments_payments.csv"
         if installments_path.exists() and previous_map is not None:
+            progress.set_postfix_str("installments_payments")
             installments = pd.read_csv(
                 installments_path,
                 usecols=["SK_ID_PREV", "DAYS_INSTALMENT", "DAYS_ENTRY_PAYMENT",
                          "AMT_INSTALMENT", "AMT_PAYMENT"],
             )
+            installments = installments.loc[installments["SK_ID_PREV"].isin(
+                previous_map["SK_ID_PREV"]
+            )]
             installments = _downcast_numeric(installments)
             installments["SK_ID_PREV"] = installments["SK_ID_PREV"].astype(np.int64)
-            installments = installments.merge(previous_map, on="SK_ID_PREV", how="left", validate="many_to_one")
+            installments = installments.merge(
+                previous_map, on="SK_ID_PREV", how="left", validate="many_to_one")
             installment_features = _aggregate_installments(installments)
             frame = frame.merge(
                 installment_features,
@@ -261,19 +360,24 @@ def load_application(raw_dir: str | Path = "data/raw",
             )
             del installments, installment_features, previous_map
             gc.collect()
+            progress.update(1)
 
         card_path = raw_dir / "credit_card_balance.csv"
         if card_path.exists():
+            progress.set_postfix_str("credit_card_balance")
             card = pd.read_csv(
                 card_path,
                 usecols=["SK_ID_CURR", "AMT_BALANCE", "AMT_CREDIT_LIMIT_ACTUAL",
-                         "AMT_DRAWINGS_CURRENT", "SK_DPD"],
+                         "AMT_DRAWINGS_CURRENT", "SK_DPD", "MONTHS_BALANCE"],
             )
+            card = card.loc[card["SK_ID_CURR"].isin(applicant_ids)]
             card = _downcast_numeric(card)
             card_features = _aggregate_credit_card(card)
             frame = frame.merge(card_features, on="SK_ID_CURR", how="left", validate="one_to_one")
             del card_features, card
             gc.collect()
+            progress.update(1)
+        progress.close()
 
     derived = {}
     if {"AMT_INCOME_TOTAL", "AMT_ANNUITY", "AMT_CREDIT"}.issubset(frame):
@@ -297,6 +401,14 @@ def load_application(raw_dir: str | Path = "data/raw",
     frame = frame.replace([np.inf, -np.inf], np.nan)
     for column in frame.select_dtypes(include=[np.number]).columns:
         frame[column] = frame[column].astype(np.int32 if pd.api.types.is_integer_dtype(frame[column]) else np.float32)
+    return frame
+
+
+def load_application_test(raw_dir: str | Path = "data/raw") -> pd.DataFrame:
+    """Load the official Kaggle test applications with the training feature schema."""
+    frame = load_application(raw_dir=raw_dir, application_file="application_test.csv")
+    if "TARGET" in frame.columns:
+        raise ValueError("application_test.csv must not contain TARGET")
     return frame
 
 
