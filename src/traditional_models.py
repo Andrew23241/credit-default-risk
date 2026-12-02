@@ -15,7 +15,7 @@ from catboost import CatBoostClassifier
 
 def logistic(random_state=42):
     return LogisticRegression(
-        max_iter=500,
+        max_iter=1500,
         class_weight="balanced",
         random_state=random_state,
     )
@@ -120,10 +120,10 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
         stack_cv = StratifiedKFold(n_splits=n_splits, shuffle=True,
                                    random_state=self.random_state + 101)
         stack_oof = cross_val_predict(
-            LogisticRegression(class_weight="balanced", max_iter=500),
+            LogisticRegression(class_weight="balanced", max_iter=1500),
             oof, y, cv=stack_cv, method="predict_proba",
         )[:, 1]
-        self.stack_ = LogisticRegression(class_weight="balanced", max_iter=500)
+        self.stack_ = LogisticRegression(class_weight="balanced", max_iter=1500)
         self.stack_.fit(oof, y)
         self.isotonic_ = IsotonicRegression(out_of_bounds="clip").fit(stack_oof, y)
         self.final_models_ = self._new_base_models(seed=self.random_state + 1000)
