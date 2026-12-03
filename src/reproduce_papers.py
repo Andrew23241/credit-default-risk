@@ -13,7 +13,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import OneClassSVM
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.model_selection import train_test_split
 from sklearn.metrics import brier_score_loss
 from imblearn.over_sampling import SMOTE
 from imblearn.under_sampling import RandomUnderSampler
@@ -21,6 +21,7 @@ from tqdm.auto import tqdm
 
 from .data_loader import load_application
 from .external_data import add_external_features
+from .folds import ensure_folds_sha256, get_folds
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .results_log import RunContext, metrics_to_master, slugify
@@ -52,11 +53,12 @@ def evaluate_methods(X, y, cv, seed, ctx=None, external_label=""):
     }
     rows = []
     oof_predictions = {}
+    splits = list(cv) if isinstance(cv, (list, tuple)) else list(cv.split(X, y))
     for name, kind in tqdm(methods, desc="Paper model configurations", unit="model"):
         fold_metrics = []
         oof = np.zeros(len(y), dtype=np.float32)
         fold_progress = tqdm(
-            enumerate(cv.split(X, y), start=1), total=cv.n_splits,
+            enumerate(splits, start=1), total=len(splits),
             desc=name[:32], unit="fold", leave=False,
         )
         for fold, (train, test) in fold_progress:
@@ -161,10 +163,10 @@ def evaluate_methods(X, y, cv, seed, ctx=None, external_label=""):
 def run(args):
     smoke = bool(getattr(args, "smoke", False))
     ctx = RunContext("reproduce_papers", sample_frac=args.sample_frac, smoke=smoke,
-                     args=args, seed=42)
+                     args=args, seed=42, folds_sha256=ensure_folds_sha256())
     print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
     base = load_application(sample_frac=args.sample_frac)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv = get_folds(base)  # fixed folds.csv; add_external_features keeps row order
     all_rows = []
     paper_oof_dir = ctx.run_dir / "paper_oof_predictions"
     paper_oof_dir.mkdir(parents=True, exist_ok=True)

@@ -10,9 +10,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import ttest_rel, wilcoxon
-from sklearn.model_selection import StratifiedKFold
 from tqdm.auto import tqdm
 
+from .folds import fold_assignment
 from .metrics import calculate_metrics
 from .results_log import RunContext, slugify
 
@@ -71,7 +71,9 @@ def compute_statistical_significance(oof_dir=DEFAULT_OOF_DIR, ctx=None):
         return
     reference = pd.read_csv(predictions[0], usecols=["SK_ID_CURR", "TARGET"])
     y = reference["TARGET"].to_numpy()
-    folds = list(StratifiedKFold(n_splits=5, shuffle=True, random_state=42).split(np.zeros(len(y)), y))
+    # Fold labels come from the fixed data/processed/folds.csv (joined on SK_ID_CURR).
+    fold_of_row = fold_assignment(reference)
+    folds = [(np.flatnonzero(fold_of_row != k), np.flatnonzero(fold_of_row == k)) for k in range(1, 6)]
     reconstructed = []
     excluded = []
     for path in tqdm(predictions, desc="Post-hoc prediction files", unit="model"):

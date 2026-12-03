@@ -1,0 +1,28 @@
+home_credit_occupation,code,code_level,title,weight,confidence,rationale
+Accountants,13-2011,soc_detailed,Accountants and Auditors,0.6,medium,Professional accountants
+Accountants,43-3031,soc_detailed,"Bookkeeping, Accounting, and Auditing Clerks",0.4,medium,Bookkeepers plausibly labelled Accountants (mirrors the ISCO 24/33 split)
+Cleaning staff,37-2011,soc_detailed,"Janitors and Cleaners, Except Maids and Housekeeping Cleaners",0.6,high,Direct match
+Cleaning staff,37-2012,soc_detailed,Maids and Housekeeping Cleaners,0.4,high,Direct match
+Cooking staff,35-2014,soc_detailed,"Cooks, Restaurant",0.7,medium,Most cooks; institutional and short-order cooks are not mapped separately
+Cooking staff,35-2021,soc_detailed,Food Preparation Workers,0.3,medium,Kitchen helpers (mirrors ISCO 94)
+Core staff,43-0000,soc_major,Office and Administrative Support Occupations,1.0,low,Core staff is undefined in Home Credit; office staff is the closest broad reading
+Drivers,53-3000,soc_minor,Motor Vehicle Operators,1.0,high,Truck bus taxi and delivery drivers
+High skill tech staff,17-0000,soc_major,Architecture and Engineering Occupations,1.0,medium,Engineers and engineering technicians
+HR staff,13-1071,soc_detailed,Human Resources Specialists,1.0,high,Direct match
+IT staff,15-1200,soc_minor,Computer Occupations,1.0,high,Direct match
+Laborers,47-2061,soc_detailed,Construction Laborers,0.4,medium,Manual labour in construction
+Laborers,53-7062,soc_detailed,"Laborers and Freight, Stock, and Material Movers, Hand",0.3,medium,Manual labour in transport/warehousing
+Laborers,51-0000,soc_major,Production Occupations,0.3,low,Semi-skilled manufacturing labour
+Low-skill Laborers,53-7062,soc_detailed,"Laborers and Freight, Stock, and Material Movers, Hand",0.5,medium,Elementary manual labour
+Low-skill Laborers,37-3011,soc_detailed,Landscaping and Groundskeeping Workers,0.5,low,Other elementary outdoor labour (proxy for ISCO 96)
+Managers,11-0000,soc_major,Management Occupations,1.0,high,Major-group match; US management pay is far above Home Credit levels so use only as a relative index
+Medicine staff,29-0000,soc_major,Healthcare Practitioners and Technical Occupations,0.6,medium,Doctors nurses and technicians
+Medicine staff,31-0000,soc_major,Healthcare Support Occupations,0.4,medium,Nursing assistants and aides
+Private service staff,39-0000,soc_major,Personal Care and Service Occupations,1.0,low,Private service is ambiguous
+Realty agents,41-9022,soc_detailed,Real Estate Sales Agents,1.0,high,Direct match
+Sales staff,41-2000,soc_minor,Retail Sales Workers,1.0,high,Cashiers and retail salespersons
+Secretaries,43-6014,soc_detailed,"Secretaries and Administrative Assistants, Except Legal, Medical, and Executive",1.0,high,Direct match
+Security staff,33-9032,soc_detailed,Security Guards,1.0,high,Direct match
+Waiters/barmen staff,35-3031,soc_detailed,Waiters and Waitresses,0.7,high,Direct match
+Waiters/barmen staff,35-3011,soc_detailed,Bartenders,0.3,high,Direct match
+(missing),MISSING,missing,No occupation reported,,n/a,"Not mapped to any wage bucket. 57.43% of missing train rows are pensioners (55357 of 96391, A0); the rest are unreported (mostly Working / Commercial associate / State servant). Handle as two explicit levels (pensioner_no_occupation / unreported); never impute a wage"

@@ -11,12 +11,12 @@ import pandas as pd
 import seaborn as sns
 from scipy.stats import ks_2samp
 from sklearn.feature_selection import mutual_info_classif
-from sklearn.model_selection import StratifiedKFold
 from sklearn.tree import DecisionTreeClassifier, _tree, export_text
 from tqdm.auto import tqdm
 
 from .data_loader import load_application
 from .external_data import add_external_features
+from .folds import ensure_folds_sha256, get_folds
 from .results_log import RunContext
 
 
@@ -168,7 +168,8 @@ def _write_iconic_tree_rules(frame, result_dir):
 def run(args):
     raw_dir = Path("data/raw")
     smoke = bool(getattr(args, "smoke", False))
-    ctx = RunContext("eda", sample_frac=args.sample_frac, smoke=smoke, args=args, seed=42)
+    ctx = RunContext("eda", sample_frac=args.sample_frac, smoke=smoke, args=args, seed=42,
+                     folds_sha256=ensure_folds_sha256())
     result_dir = ctx.run_dir / "eda"
     figure_dir = ctx.run_dir / "figures" / "eda"
     result_dir.mkdir(parents=True, exist_ok=True)
@@ -331,10 +332,10 @@ def run(args):
     _plot_iconic_default_rates(frame, figure_dir)
     _write_iconic_tree_rules(frame, result_dir)
 
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    folds = get_folds(frame, y)
     split_rows = []
     for fold, (_, test) in tqdm(
-        enumerate(cv.split(numeric, y), 1), total=cv.n_splits,
+        enumerate(folds, 1), total=len(folds),
         desc="EDA split consistency", unit="fold",
     ):
         split_rows.append({"fold": fold, "target_default_rate": float(y[test].mean())})

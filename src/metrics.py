@@ -1,17 +1,24 @@
-"""Classification and calibration metrics."""
+"""Classification, calibration, threshold and significance metrics."""
 
 from __future__ import annotations
 
 import numpy as np
+from scipy.stats import norm
 from sklearn.metrics import (
     average_precision_score,
     brier_score_loss,
+    precision_recall_curve,
     roc_auc_score,
+    roc_curve,
 )
 
 
 def ks_statistic(y_true, y_prob) -> float:
-    """Return the maximum Kolmogorov-Smirnov separation."""
+    """Legacy KS on a fixed 101-point threshold grid (kept for comparison as ``KS_grid``).
+
+    It under-estimates the exact KS when scores are compressed (audit R3.2-7); the
+    reported ``KS`` is :func:`ks_exact`.
+    """
     y_true = np.asarray(y_true)
     y_prob = np.asarray(y_prob)
     thresholds = np.linspace(0, 1, 101)
@@ -21,6 +28,15 @@ def ks_statistic(y_true, y_prob) -> float:
         return float("nan")
     tpr = np.asarray([(y_prob[positive] >= threshold).mean() for threshold in thresholds])
     fpr = np.asarray([(y_prob[negative] >= threshold).mean() for threshold in thresholds])
+    return float(np.max(np.abs(tpr - fpr)))
+
+
+def ks_exact(y_true, y_prob) -> float:
+    """Exact two-sample KS = max |TPR - FPR| over every distinct score threshold."""
+    y_true = np.asarray(y_true)
+    if len(np.unique(y_true)) < 2:
+        return float("nan")
+    fpr, tpr, _ = roc_curve(y_true, np.asarray(y_prob))
     return float(np.max(np.abs(tpr - fpr)))
 
 
@@ -38,13 +54,129 @@ def expected_calibration_error(y_true, y_prob, n_bins: int = 10) -> float:
 
 
 def calculate_metrics(y_true, y_prob) -> dict[str, float]:
-    """Calculate the report metrics for one out-of-fold prediction vector."""
+    """Threshold-free metrics for one prediction vector.
+
+    Keys kept from the original version: AUROC, PR-AUC, Brier, KS, ECE. ``KS`` is now the
+    exact max|TPR-FPR| (previously a 101-point grid, still available as ``KS_grid``).
+    Added: ``Gini`` = 2*AUROC - 1.
+    """
     y_true = np.asarray(y_true)
     y_prob = np.asarray(y_prob)
+    auroc = float(roc_auc_score(y_true, y_prob))
     return {
-        "AUROC": float(roc_auc_score(y_true, y_prob)),
+        "AUROC": auroc,
+        "Gini": 2.0 * auroc - 1.0,
         "PR-AUC": float(average_precision_score(y_true, y_prob)),
         "Brier": float(brier_score_loss(y_true, y_prob)),
-        "KS": ks_statistic(y_true, y_prob),
+        "KS": ks_exact(y_true, y_prob),
+        "KS_grid": ks_statistic(y_true, y_prob),
         "ECE": expected_calibration_error(y_true, y_prob),
     }
+
+
+def choose_threshold(y_inner, p_inner, rule: str = "f1") -> float:
+    """Pick a decision threshold on (inner, training-fold) OOF predictions.
+
+    ``rule='f1'`` maximises F1; ``rule='youden'`` maximises TPR - FPR. A case is predicted
+    positive when ``p >= threshold``.
+    """
+    y_inner = np.asarray(y_inner).astype(int)
+    p_inner = np.asarray(p_inner, dtype=np.float64)
+    if len(np.unique(y_inner)) < 2:
+        raise ValueError("threshold selection needs both classes")
+    if rule == "f1":
+        precision, recall, thresholds = precision_recall_curve(y_inner, p_inner)
+        precision, recall = precision[:-1], recall[:-1]
+        denominator = precision + recall
+        f1 = np.divide(2 * precision * recall, denominator,
+                       out=np.zeros_like(denominator), where=denominator > 0)
+        return float(thresholds[int(np.argmax(f1))])
+    if rule == "youden":
+        fpr, tpr, thresholds = roc_curve(y_inner, p_inner)
+        finite = np.isfinite(thresholds)
+        index = int(np.argmax((tpr - fpr)[finite]))
+        return float(thresholds[finite][index])
+    raise ValueError(f"unknown threshold rule: {rule}")
+
+
+def threshold_metrics(y, p, threshold: float) -> dict[str, float]:
+    """F1, sensitivity, specificity, precision and confusion counts at ``p >= threshold``."""
+    y = np.asarray(y).astype(int)
+    predicted = np.asarray(p) >= threshold
+    tp = int(np.sum(predicted & (y == 1)))
+    fp = int(np.sum(predicted & (y == 0)))
+    tn = int(np.sum(~predicted & (y == 0)))
+    fn = int(np.sum(~predicted & (y == 1)))
+    nan = float("nan")
+    return {
+        "threshold": float(threshold),
+        "F1": 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else nan,
+        "Sensitivity": tp / (tp + fn) if (tp + fn) else nan,
+        "Specificity": tn / (tn + fp) if (tn + fp) else nan,
+        "Precision": tp / (tp + fp) if (tp + fp) else nan,
+        "TP": tp, "FP": fp, "TN": tn, "FN": fn,
+    }
+
+
+def _midrank(x: np.ndarray) -> np.ndarray:
+    """1-based midranks (ties share their average rank)."""
+    order = np.argsort(x, kind="mergesort")
+    sorted_x = x[order]
+    n = len(x)
+    ranks_sorted = np.empty(n, dtype=np.float64)
+    i = 0
+    while i < n:
+        j = i
+        while j < n and sorted_x[j] == sorted_x[i]:
+            j += 1
+        ranks_sorted[i:j] = 0.5 * (i + j - 1) + 1
+        i = j
+    ranks = np.empty(n, dtype=np.float64)
+    ranks[order] = ranks_sorted
+    return ranks
+
+
+def _delong_components(y, scores):
+    """Fast DeLong (Sun & Xu, 2014): AUCs and the structural-component covariance."""
+    y = np.asarray(y).astype(int)
+    positive = scores[:, y == 1]
+    negative = scores[:, y == 0]
+    m, n = positive.shape[1], negative.shape[1]
+    if m == 0 or n == 0:
+        raise ValueError("DeLong test needs both classes")
+    k = scores.shape[0]
+    tx = np.empty((k, m)); ty = np.empty((k, n)); tz = np.empty((k, m + n))
+    for r in range(k):
+        tx[r] = _midrank(positive[r])
+        ty[r] = _midrank(negative[r])
+        tz[r] = _midrank(np.concatenate([positive[r], negative[r]]))
+    aucs = tz[:, :m].sum(axis=1) / (m * n) - (m + 1.0) / (2.0 * n)
+    v01 = (tz[:, :m] - tx) / n          # per positive: P(score_pos > score_neg)
+    v10 = 1.0 - (tz[:, m:] - ty) / m    # per negative: P(score_pos > score_neg)
+    sx = np.atleast_2d(np.cov(v01))
+    sy = np.atleast_2d(np.cov(v10))
+    covariance = sx / m + sy / n
+    return aucs, covariance
+
+
+def delong_test(y, p1, p2, alpha: float = 0.05) -> dict[str, float]:
+    """Paired DeLong test for AUC(p1) - AUC(p2) on the same rows.
+
+    Returns auc1, auc2, delta, se, z, two-sided p and a (1-alpha) CI for delta.
+    Complexity O(n log n) per model (sorting); ties handled by midranks.
+    """
+    scores = np.vstack([np.asarray(p1, dtype=np.float64), np.asarray(p2, dtype=np.float64)])
+    aucs, cov = _delong_components(y, scores)
+    delta = float(aucs[0] - aucs[1])
+    variance = float(cov[0, 0] + cov[1, 1] - 2 * cov[0, 1])
+    se = float(np.sqrt(max(variance, 0.0)))
+    if se > 0:
+        z = delta / se
+        p_value = float(2 * norm.sf(abs(z)))
+    else:
+        z = 0.0 if delta == 0 else float(np.sign(delta) * np.inf)
+        p_value = 1.0 if delta == 0 else 0.0
+    critical = float(norm.ppf(1 - alpha / 2))
+    return {"auc1": float(aucs[0]), "auc2": float(aucs[1]), "delta": delta, "se": se,
+            "z": float(z), "p": p_value,
+            "ci_low": delta - critical * se, "ci_high": delta + critical * se}

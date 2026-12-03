@@ -16,12 +16,12 @@ import yaml
 from scipy.stats import rankdata
 from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.linear_model import RidgeClassifier
-from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import RobustScaler
 from sklearn.impute import SimpleImputer
 
 from .data_loader import load_application, load_application_test
 from .external_data import add_external_features
+from .folds import ensure_folds_sha256, get_folds
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .results_log import RunContext, metrics_to_master
@@ -138,7 +138,7 @@ def run(sample_frac=1.0, config_path="config.yaml", smoke=False,
     ctx = run_ctx or RunContext(
         "ablation_e0_e9", sample_frac=sample_frac, smoke=smoke,
         args={"sample_frac": sample_frac, "config": config_path, "smoke": smoke},
-        seed=random_state)
+        seed=random_state, folds_sha256=ensure_folds_sha256())
     print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
     stage_order = [f"E{i}" for i in range(10)]
     stages = config.get("ablation", {}).get("stages", stage_order)
@@ -149,8 +149,7 @@ def run(sample_frac=1.0, config_path="config.yaml", smoke=False,
         test_frame = add_external_features(load_application_test())
 
     y = train_frame["TARGET"].to_numpy(dtype=np.int32)
-    splits = list(StratifiedKFold(n_splits=5, shuffle=True,
-                                  random_state=random_state).split(train_frame, y))
+    splits = get_folds(train_frame, y)
 
     all_rows = []
     medoid_profiles = {}

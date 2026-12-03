@@ -11,11 +11,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yaml
-from sklearn.model_selection import StratifiedKFold
 from tqdm.auto import tqdm
 
 from .data_loader import load_application
 from .external_data import add_external_features
+from .folds import check_split_config, ensure_folds_sha256, get_folds
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .results_log import RunContext, metrics_to_master, slugify
@@ -310,15 +310,16 @@ def run(args):
         raise RuntimeError("Target contains fewer than two classes")
     for column in X.select_dtypes(include=[np.number]).columns:
         X[column] = X[column].replace([np.inf, -np.inf], np.nan).astype(np.float32)
-    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
-    folds = list(cv.split(X, y))
+    check_split_config(n_splits, random_state)
+    folds_hash = ensure_folds_sha256()
+    folds = get_folds(frame, y)  # fixed data/processed/folds.csv joined on SK_ID_CURR
     fold_encoders = []
     for fold_number, (train, _) in enumerate(tqdm(
         folds, desc="OOF categorical encodings", unit="fold", leave=False,
     )):
         fold_encoders.append(FoldCategoricalEncoder().fit(X.iloc[train], y[train]))
     ctx = RunContext("run_experiments", sample_frac=args.sample_frac, smoke=args.smoke,
-                     args=args, seed=random_state)
+                     args=args, seed=random_state, folds_sha256=folds_hash)
     print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
     rows = []
     base_preprocessors = {}
@@ -508,7 +509,7 @@ def run(args):
         ex, ey = numeric_features(ef)
         try:
             oof, fm, ft, it = evaluate(
-                ex, ey, list(cv.split(ex, ey)), lambda w: lightgbm(random_state),
+                ex, ey, get_folds(ef, ey), lambda w: lightgbm(random_state),
                 top_k=None, model_label=f"LightGBM {label}",
             )
             append_result(rows, f"LightGBM {label}", "External Ablation", ey, oof, ft, it, fm,

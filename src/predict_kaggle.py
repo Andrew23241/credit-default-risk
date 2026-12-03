@@ -13,11 +13,11 @@ from scipy.special import expit
 from scipy.stats import rankdata, spearmanr
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.linear_model import RidgeClassifier
-from sklearn.model_selection import StratifiedKFold
 from tqdm.auto import tqdm
 
 from .data_loader import load_application, load_application_test
 from .external_data import add_external_features
+from .folds import check_split_config, ensure_folds_sha256, get_folds
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .results_log import RunContext, metrics_to_master
@@ -154,10 +154,11 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
     """
     config = yaml.safe_load(Path(config_path).read_text()) if Path(config_path).exists() else {}
     random_state = int(config.get("random_state", 42))
+    check_split_config(int(config.get("n_splits", 5)), random_state)
     ctx = run_ctx or RunContext(
         "predict_kaggle", sample_frac=sample_frac, smoke=smoke,
         args={"sample_frac": sample_frac, "config": config_path, "smoke": smoke},
-        seed=random_state)
+        seed=random_state, folds_sha256=ensure_folds_sha256())
     n_splits = int(config.get("n_splits", 5))
     if n_splits != 5:
         raise ValueError("Kaggle inference requires exactly five Stratified CV folds")
@@ -185,8 +186,7 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
     if not X_train[categorical_columns].dtypes.equals(X_test[categorical_columns].dtypes):
         raise TypeError("Train/test categorical feature dtypes differ")
 
-    splitter = StratifiedKFold(n_splits=5, shuffle=True, random_state=random_state)
-    folds = list(splitter.split(X_train, y))
+    folds = get_folds(train_frame, y)
     output_dir = ctx.run_dir / "submissions"
     output_dir.mkdir(parents=True, exist_ok=True)
     model_kinds = ("lightgbm", "xgboost", "catboost", "dual", "hybrid")

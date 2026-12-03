@@ -1,0 +1,31 @@
+home_credit_occupation,code,code_level,title,weight,confidence,rationale
+Accountants,24,isco08_2digit,Business and administration professionals,0.6,medium,ISCO-08 unit 2411 Accountants sits in sub-major 24; the Home Credit label probably also covers bookkeepers so part of the weight goes to 33
+Accountants,33,isco08_2digit,Business and administration associate professionals,0.4,medium,3313 Accounting associate professionals (bookkeepers) are a plausible share of applicants labelled Accountants
+Cleaning staff,91,isco08_2digit,Cleaners and helpers,1.0,high,Direct match: 911 Domestic hotel and office cleaners and helpers
+Cooking staff,51,isco08_2digit,Personal service workers,0.7,medium,5120 Cooks sits in sub-major 51 together with waiters and other personal services
+Cooking staff,94,isco08_2digit,Food preparation assistants,0.3,medium,941 Food preparation assistants (kitchen helpers) are plausibly included in Cooking staff
+Core staff,3,isco08_1digit,Technicians and associate professionals,0.5,low,Home Credit 'Core staff' is undefined; read as regular office/organisational staff and split between associate professionals and clerks; review required
+Core staff,4,isco08_1digit,Clerical support workers,0.5,low,See previous row; Core staff has 13313 higher-education and 12643 secondary-education train rows (A0) so it is not one skill level
+Drivers,83,isco08_2digit,Drivers and mobile plant operators,1.0,high,Direct match: 832 Car van and motorcycle drivers and 833 Heavy truck and bus drivers
+High skill tech staff,21,isco08_2digit,Science and engineering professionals,0.5,medium,High skill tech read as engineers/technical professionals (21) and engineering technicians (31); the split is a judgement call
+High skill tech staff,31,isco08_2digit,Science and engineering associate professionals,0.5,medium,See previous row
+HR staff,24,isco08_2digit,Business and administration professionals,0.7,medium,2423 Personnel and careers professionals sits in sub-major 24
+HR staff,33,isco08_2digit,Business and administration associate professionals,0.3,medium,Associate-level HR staff (e.g. 3333 employment agents / HR assistants)
+IT staff,25,isco08_2digit,Information and communications technology professionals,0.7,high,Direct match for developers / systems analysts / administrators
+IT staff,35,isco08_2digit,Information and communications technicians,0.3,high,ICT operations and user-support technicians
+Laborers,93,isco08_2digit,"Labourers in mining, construction, manufacturing and transport",0.5,medium,Home Credit separates Laborers from Low-skill Laborers so Laborers probably also covers semi-skilled manual and trades work
+Laborers,71,isco08_2digit,"Building and related trades workers, excluding electricians",0.25,low,Semi-skilled construction trades plausibly reported as Laborers
+Laborers,72,isco08_2digit,"Metal, machinery and related trades workers",0.25,low,Semi-skilled metal/machinery trades plausibly reported as Laborers
+Low-skill Laborers,93,isco08_2digit,"Labourers in mining, construction, manufacturing and transport",0.5,medium,Elementary manual labour
+Low-skill Laborers,96,isco08_2digit,Refuse workers and other elementary workers,0.5,medium,Other elementary occupations
+Managers,1,isco08_1digit,Managers,1.0,high,Major group 1 Managers (all sub-majors 11-14); no information to choose a sub-major
+Medicine staff,22,isco08_2digit,Health professionals,0.4,medium,Doctors and 2221 nursing professionals
+Medicine staff,32,isco08_2digit,Health associate professionals,0.6,medium,3221 Nursing associate professionals and medical technicians; probably the larger share
+Private service staff,51,isco08_2digit,Personal service workers,0.6,low,Private service is ambiguous (household / personal services); 51 covers hairdressers housekeepers etc.
+Private service staff,53,isco08_2digit,Personal care workers,0.4,low,Child-care and home-based personal care workers
+Realty agents,33,isco08_2digit,Business and administration associate professionals,1.0,high,3334 Real estate agents and property managers sits in sub-major 33
+Sales staff,52,isco08_2digit,Sales workers,1.0,high,Direct match: shop salespersons cashiers etc.
+Secretaries,41,isco08_2digit,General and keyboard clerks,1.0,high,4120 Secretaries (general) sits in sub-major 41
+Security staff,54,isco08_2digit,Protective services workers,1.0,high,5414 Security guards sits in sub-major 54
+Waiters/barmen staff,51,isco08_2digit,Personal service workers,1.0,high,5131 Waiters and 5132 Bartenders sit in sub-major 51
+(missing),MISSING,missing,No occupation reported,,n/a,"Not mapped to any wage bucket. 57.43% of missing train rows are pensioners (55357 of 96391, A0); the rest are unreported (mostly Working / Commercial associate / State servant). Handle as two explicit levels (pensioner_no_occupation / unreported); never impute a wage"
