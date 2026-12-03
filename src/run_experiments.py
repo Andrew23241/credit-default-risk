@@ -74,6 +74,7 @@ def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None,
             scaling=scaling,
             feature_selection="top_k" if top_k is not None else "importance_weighted",
             top_k=top_k or 40,
+            feature_names=encoder.feature_names_out_,
         ).fit(encoder.transform_training(X.iloc[train]), y[train])
         preprocessors.append((encoder, preprocessor))
     return preprocessors
@@ -100,6 +101,7 @@ def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=F
                             scaling=scaling,
                             feature_selection="top_k" if top_k is not None else "importance_weighted",
                             top_k=top_k or 40,
+                            feature_names=encoder.feature_names_out_,
                         ).fit(train_features, y[train])
         Xt, train_mask = preprocessor.transform_with_mask(train_features)
         Xv, test_mask = preprocessor.transform_with_mask(validation_features)

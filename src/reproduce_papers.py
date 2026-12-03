@@ -62,7 +62,10 @@ def evaluate_methods(X, y, cv, seed):
             encoder = FoldCategoricalEncoder().fit(X.iloc[train], y[train])
             train_features = encoder.transform_training(X.iloc[train])
             validation_features = encoder.transform(X.iloc[test])
-            preprocessor = LeakFreePreprocessor(scaling="robust", feature_selection="importance_weighted", top_k=80)
+            preprocessor = LeakFreePreprocessor(
+                scaling="robust", feature_selection="importance_weighted", top_k=80,
+                feature_names=encoder.feature_names_out_,
+            )
             preprocessor.fit(train_features, y[train])
             Xt = preprocessor.transform(train_features).astype(np.float32)
             Xv = preprocessor.transform(validation_features).astype(np.float32)

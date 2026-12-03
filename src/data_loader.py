@@ -96,6 +96,24 @@ def _aggregate_bureau(bureau: pd.DataFrame) -> pd.DataFrame:
     balance["bureau_debt_to_credit"] = (
         balance["bureau_debt"] / balance["bureau_credit_limit"].replace(0, np.nan)
     )
+    active_all = bureau["CREDIT_ACTIVE"].eq("Active")
+    closed_all = bureau["CREDIT_ACTIVE"].eq("Closed")
+    for label, selection in (("active", active_all), ("closed", closed_all)):
+        selected = bureau.loc[selection]
+        amounts = selected.groupby("SK_ID_CURR", sort=False).agg(
+            debt=("AMT_CREDIT_SUM_DEBT", "sum"),
+            credit=("AMT_CREDIT_SUM", "sum"),
+        )
+        balance[f"bureau_{label}_debt_to_credit"] = (
+            amounts["debt"] / amounts["credit"].replace(0, np.nan)
+        )
+    balance["bureau_active_most_recent_days_credit"] = (
+        bureau.loc[active_all].groupby("SK_ID_CURR", sort=False)["DAYS_CREDIT"].max()
+    )
+    balance["bureau_active_overdue_flag"] = (
+        bureau.loc[active_all].groupby("SK_ID_CURR", sort=False)["CREDIT_DAY_OVERDUE"]
+        .max().gt(0).astype(np.int32)
+    )
     active = bureau.loc[bureau["CREDIT_ACTIVE"].eq("Active")].copy()
     active_ratio = active.groupby("SK_ID_CURR", sort=False).agg(
         _debt=("AMT_CREDIT_SUM_DEBT", "sum"),
@@ -139,14 +157,60 @@ def _aggregate_bureau_balance(bureau_balance: pd.DataFrame) -> pd.DataFrame:
 def _aggregate_previous(previous: pd.DataFrame) -> pd.DataFrame:
     if "SK_ID_CURR" not in previous:
         return pd.DataFrame(index=[] )
-    return previous.groupby("SK_ID_CURR").agg(
+    working = previous.copy()
+    working["effective_interest_rate"] = (
+        working["AMT_ANNUITY"] * working["CNT_PAYMENT"] - working["AMT_CREDIT"]
+    ) / working["AMT_CREDIT"].replace(0, np.nan)
+    all_time = working.groupby("SK_ID_CURR", sort=False).agg(
         previous_application_count=("SK_ID_PREV", "size"),
         previous_approved_count=("NAME_CONTRACT_STATUS", lambda x: (x == "Approved").sum()),
         previous_refused_count=("NAME_CONTRACT_STATUS", lambda x: (x == "Refused").sum()),
         previous_credit_mean=("AMT_CREDIT", "mean"),
         previous_annuity_mean=("AMT_ANNUITY", "mean"),
         previous_days_decision_mean=("DAYS_DECISION", "mean"),
-    ).reset_index()
+        previous_yearly_effective_interest_mean=("effective_interest_rate", "mean"),
+    )
+    status_counts = working.groupby("SK_ID_CURR", sort=False)["NAME_CONTRACT_STATUS"].agg(
+        approved=lambda values: int(values.eq("Approved").sum()),
+        refused=lambda values: int(values.eq("Refused").sum()),
+    )
+    all_time["previous_refused_to_approved_ratio"] = (
+        status_counts["refused"] / status_counts["approved"].replace(0, np.nan)
+    )
+    all_time["previous_refused_rate"] = (
+        status_counts["refused"] / all_time["previous_application_count"]
+    )
+    ordered = working.sort_values(
+        ["SK_ID_CURR", "DAYS_DECISION"], ascending=[True, False], kind="stable"
+    )
+    recent_features = {}
+    means = ("AMT_CREDIT", "AMT_ANNUITY", "CNT_PAYMENT", "effective_interest_rate")
+    for count in (1, 3, 5):
+        recent = ordered.groupby("SK_ID_CURR", sort=False).head(count)
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        for column in means:
+            recent_features[f"previous_last_{count}_{column.lower()}_mean"] = grouped[column].mean()
+        recent_features[f"previous_last_{count}_refused_rate"] = grouped[
+            "NAME_CONTRACT_STATUS"
+        ].apply(lambda values: values.eq("Refused").mean())
+        recent_features[f"previous_last_{count}_approved_rate"] = grouped[
+            "NAME_CONTRACT_STATUS"
+        ].apply(lambda values: values.eq("Approved").mean())
+    first_two = ordered.groupby("SK_ID_CURR", sort=False).tail(2)
+    first_grouped = first_two.groupby("SK_ID_CURR", sort=False)
+    for column in means:
+        recent_features[f"previous_first_2_{column.lower()}_mean"] = first_grouped[column].mean()
+    latest = ordered.drop_duplicates("SK_ID_CURR", keep="first")
+    recent_features["previous_most_recent_product_combination"] = (
+        latest.set_index("SK_ID_CURR")["PRODUCT_COMBINATION"]
+    )
+    for days in (60, 90, 180, 365):
+        recent = ordered.loc[ordered["DAYS_DECISION"].ge(-days)].groupby("SK_ID_CURR", sort=False)
+        recent_features[f"previous_credit_{days}d_mean"] = recent["AMT_CREDIT"].mean()
+        recent_features[f"previous_annuity_{days}d_mean"] = recent["AMT_ANNUITY"].mean()
+        recent_features[f"previous_refused_{days}d_rate"] = recent["NAME_CONTRACT_STATUS"].apply(lambda x: x.eq("Refused").mean())
+    recent = pd.DataFrame(recent_features)
+    return all_time.join(recent).reset_index()
 
 
 def _aggregate_installments(installments: pd.DataFrame) -> pd.DataFrame:
@@ -157,19 +221,48 @@ def _aggregate_installments(installments: pd.DataFrame) -> pd.DataFrame:
         working["AMT_PAYMENT"] / working["AMT_INSTALMENT"].replace(0, np.nan)
     )
     working["dpd"] = (working["DAYS_ENTRY_PAYMENT"] - working["DAYS_INSTALMENT"]).clip(lower=0)
+    working["dbd"] = (working["DAYS_INSTALMENT"] - working["DAYS_ENTRY_PAYMENT"]).clip(lower=0)
+    working["underpayment_amount"] = (
+        working["AMT_INSTALMENT"] - working["AMT_PAYMENT"]
+    ).clip(lower=0)
     working["underpayment_ratio"] = (1 - working["payment_ratio"]).clip(lower=0)
+    working["time_weight"] = np.exp(working["DAYS_INSTALMENT"].clip(-3650, 0) / 365.0)
+    working["weighted_payment_ratio"] = working["payment_ratio"] * working["time_weight"]
     all_time = working.groupby("SK_ID_CURR").agg(
         installment_payment_ratio_mean=("payment_ratio", "mean"),
         installment_dpd_mean=("dpd", "mean"),
         installment_late_count=("dpd", lambda x: (x > 0).sum()),
         installment_underpayment_ratio_mean=("underpayment_ratio", "mean"),
+        installment_max_due=("AMT_INSTALMENT", "max"),
     )
     recency = _windowed_means(
         working, "DAYS_INSTALMENT",
         {"dpd": "late_days", "underpayment_ratio": "underpayment_ratio"},
         "installment",
     ).set_index("SK_ID_CURR")
-    return all_time.join(recency).reset_index()
+    features = all_time.join(recency)
+    metrics = ("dpd", "dbd", "underpayment_amount", "underpayment_ratio", "payment_ratio")
+    for days in (60, 90, 180, 365, 1000):
+        recent = working.loc[working["DAYS_INSTALMENT"].ge(-days)]
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        for metric in metrics:
+            features[f"installment_{metric}_{days}d_mean"] = grouped[metric].mean()
+    ordered = working.sort_values(
+        ["SK_ID_CURR", "DAYS_INSTALMENT"], ascending=[True, False], kind="stable"
+    )
+    for count in (2, 3, 5):
+        recent = ordered.groupby("SK_ID_CURR", sort=False).head(count)
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        for metric in metrics:
+            features[f"installment_{metric}_last_{count}_mean"] = grouped[metric].mean()
+    weighted = working.groupby("SK_ID_CURR", sort=False).agg(
+        _weighted_payment=("weighted_payment_ratio", "sum"),
+        _time_weight=("time_weight", "sum"),
+    )
+    features["installment_time_weighted_payment_ratio"] = (
+        weighted["_weighted_payment"] / weighted["_time_weight"].replace(0, np.nan)
+    )
+    return features.reset_index()
 
 
 def _aggregate_pos_cash(pos: pd.DataFrame) -> pd.DataFrame:
@@ -184,7 +277,23 @@ def _aggregate_pos_cash(pos: pd.DataFrame) -> pd.DataFrame:
         pos, "MONTHS_BALANCE", {"SK_DPD": "dpd", "SK_DPD_DEF": "dpd_def"},
         "pos", month_offsets=True,
     ).set_index("SK_ID_CURR")
-    return all_time.join(recency).reset_index()
+    all_time = all_time.join(recency)
+    for months in (3, 6, 12):
+        recent = pos.loc[pos["MONTHS_BALANCE"].ge(-months)]
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        all_time[f"pos_dpd_{months}m_mean"] = grouped["SK_DPD"].mean()
+        all_time[f"pos_dpd_def_{months}m_mean"] = grouped["SK_DPD_DEF"].mean()
+    # Day-equivalent behavior windows (MONTHS_BALANCE is recorded monthly).
+    for days in (60, 90, 180, 365):
+        month_cut = -(days / 30.4375)
+        recent = pos.loc[pos["MONTHS_BALANCE"].ge(month_cut)]
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        all_time[f"pos_dpd_{days}d_mean"] = grouped["SK_DPD"].mean()
+        all_time[f"pos_dpd_def_{days}d_mean"] = grouped["SK_DPD_DEF"].mean()
+    all_time["pos_dpd_recent_minus_12m_trend"] = (
+        all_time.get("pos_dpd_3m_mean") - all_time.get("pos_dpd_12m_mean")
+    )
+    return all_time.reset_index()
 
 
 def _aggregate_credit_card(card: pd.DataFrame) -> pd.DataFrame:
@@ -203,7 +312,24 @@ def _aggregate_credit_card(card: pd.DataFrame) -> pd.DataFrame:
         card, "MONTHS_BALANCE", {"utilization": "utilization"},
         "card", month_offsets=True,
     ).set_index("SK_ID_CURR")
-    return all_time.join(recency).reset_index()
+    all_time = all_time.join(recency)
+    for months in (3, 6, 12):
+        recent = card.loc[card["MONTHS_BALANCE"].ge(-months)]
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        all_time[f"card_utilization_{months}m_mean"] = grouped["utilization"].mean()
+        all_time[f"card_dpd_{months}m_mean"] = grouped["SK_DPD"].mean()
+    # Revolving balances are sparse in the Kaggle test population; retain explicit
+    # 60/90/180/365-day slices but avoid over-interpreting a train/test prevalence shift.
+    for days in (60, 90, 180, 365):
+        month_cut = -(days / 30.4375)
+        recent = card.loc[card["MONTHS_BALANCE"].ge(month_cut)]
+        grouped = recent.groupby("SK_ID_CURR", sort=False)
+        all_time[f"card_utilization_{days}d_mean"] = grouped["utilization"].mean()
+        all_time[f"card_dpd_{days}d_mean"] = grouped["SK_DPD"].mean()
+    all_time["card_utilization_recent_minus_all_trend"] = (
+        all_time["card_utilization_3m_mean"] - all_time["card_utilization_mean"]
+    )
+    return all_time.reset_index()
 
 
 def load_application(raw_dir: str | Path = "data/raw",
@@ -264,7 +390,8 @@ def load_application(raw_dir: str | Path = "data/raw",
             bureau = pd.read_csv(
                 bureau_path,
                 usecols=["SK_ID_CURR", "SK_ID_BUREAU", "AMT_CREDIT_SUM_DEBT",
-                         "AMT_CREDIT_SUM_LIMIT", "CREDIT_DAY_OVERDUE", "CREDIT_ACTIVE", "DAYS_CREDIT"],
+                         "AMT_CREDIT_SUM", "AMT_CREDIT_SUM_LIMIT", "CREDIT_DAY_OVERDUE",
+                         "CREDIT_ACTIVE", "DAYS_CREDIT"],
             )
             bureau = bureau.loc[bureau["SK_ID_CURR"].isin(applicant_ids)]
             bureau = _downcast_numeric(bureau)
@@ -307,7 +434,8 @@ def load_application(raw_dir: str | Path = "data/raw",
             previous = pd.read_csv(
                 previous_path,
                 usecols=["SK_ID_PREV", "SK_ID_CURR", "NAME_CONTRACT_STATUS",
-                         "AMT_CREDIT", "AMT_ANNUITY", "DAYS_DECISION"],
+                         "AMT_CREDIT", "AMT_ANNUITY", "DAYS_DECISION", "CNT_PAYMENT",
+                         "PRODUCT_COMBINATION"],
             )
             previous = previous.loc[previous["SK_ID_CURR"].isin(applicant_ids)]
             previous = _downcast_numeric(previous)
@@ -342,7 +470,7 @@ def load_application(raw_dir: str | Path = "data/raw",
             installments = pd.read_csv(
                 installments_path,
                 usecols=["SK_ID_PREV", "DAYS_INSTALMENT", "DAYS_ENTRY_PAYMENT",
-                         "AMT_INSTALMENT", "AMT_PAYMENT"],
+                         "AMT_INSTALMENT", "AMT_PAYMENT", "NUM_INSTALMENT_NUMBER"],
             )
             installments = installments.loc[installments["SK_ID_PREV"].isin(
                 previous_map["SK_ID_PREV"]
@@ -383,10 +511,43 @@ def load_application(raw_dir: str | Path = "data/raw",
     if {"AMT_INCOME_TOTAL", "AMT_ANNUITY", "AMT_CREDIT"}.issubset(frame):
         derived["annuity_to_income"] = frame["AMT_ANNUITY"] / frame["AMT_INCOME_TOTAL"].replace(0, np.nan)
         derived["credit_to_income"] = frame["AMT_CREDIT"] / frame["AMT_INCOME_TOTAL"].replace(0, np.nan)
+        derived["CREDIT_ANNUITY_RATIO"] = frame["AMT_CREDIT"] / frame["AMT_ANNUITY"].replace(0, np.nan)
+        implicit_annuity_numerator = frame["AMT_ANNUITY"] * frame["AMT_ANNUITY"].notna().astype(np.float32)
+        for n_months in range(6, 61, 6):
+            # If N payments amortize the credit, N*annuity/credit is a simple
+            # (1+r)^(N/12) bound proxy.  It is descriptive, not a contractual APR.
+            growth = (frame["AMT_ANNUITY"] * n_months) / frame["AMT_CREDIT"].replace(0, np.nan)
+            derived[f"implicit_interest_growth_{n_months}m"] = growth
+            derived[f"implicit_interest_rate_{n_months}m"] = (
+                np.power(growth.clip(lower=0), 12.0 / n_months) - 1.0
+            )
+        derived["implicit_interest_rate_min_60m"] = pd.concat(
+            [derived[f"implicit_interest_rate_{n}m"] for n in range(6, 61, 6)], axis=1
+        ).min(axis=1)
+        derived["implicit_interest_rate_max_60m"] = pd.concat(
+            [derived[f"implicit_interest_rate_{n}m"] for n in range(6, 61, 6)], axis=1
+        ).max(axis=1)
+    if {"AMT_GOODS_PRICE", "AMT_CREDIT"}.issubset(frame):
+        derived["downpayment_gap"] = frame["AMT_GOODS_PRICE"] - frame["AMT_CREDIT"]
+    if {"AMT_ANNUITY", "installment_max_due"}.issubset(frame):
+        derived["annuity_to_max_installment"] = (
+            frame["AMT_ANNUITY"] / frame["installment_max_due"].replace(0, np.nan)
+        )
+    if {"DAYS_EMPLOYED", "DAYS_BIRTH"}.issubset(frame):
+        derived["days_employed_to_birth"] = (
+            frame["DAYS_EMPLOYED"] / frame["DAYS_BIRTH"].replace(0, np.nan)
+        )
     if {"EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"}.issubset(frame):
         sources = frame[["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"]]
         derived["ext_source_mean"] = sources.mean(axis=1)
+        derived["ext_source_std"] = sources.std(axis=1)
         derived["ext_source_min"] = sources.min(axis=1)
+        derived["ext_source_max"] = sources.max(axis=1)
+        derived["ext_source_nan_count"] = sources.isna().sum(axis=1).astype(np.int32)
+        for left, right in ((1, 2), (1, 3), (2, 3)):
+            a, b = frame[f"EXT_SOURCE_{left}"], frame[f"EXT_SOURCE_{right}"]
+            derived[f"ext_source_{left}_{right}_product"] = a * b
+            derived[f"ext_source_{left}_{right}_ratio"] = a / b.replace(0, np.nan)
 
     for column in (
         "EMERGENCYSTATE_MODE", "TOTALAREA_MODE", "ENTRANCES_MODE",

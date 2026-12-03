@@ -140,23 +140,26 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
         self.stack_ = LogisticRegression(class_weight="balanced", max_iter=1500)
         self.stack_.fit(oof, y)
         self.isotonic_ = IsotonicRegression(out_of_bounds="clip").fit(stack_oof, y)
-        self.final_models_ = self._new_base_models(seed=self.random_state + 1000)
-        self.final_models_[0].fit(X, y)
-        from .prototype_model import prototype_stratified_subset
-
-        keep = prototype_stratified_subset(
-            X, y, retain=0.5, K=self.K, random_state=self.random_state + 1000,
-        )
-        for model in tqdm(self.final_models_[1:], desc="Hybrid final models", unit="model", leave=False):
-            model.fit(X[keep], y[keep])
+        self.final_models_ = None
         return self
 
     def predict_proba(self, X):
         X = np.asarray(X, dtype=np.float32)
-        meta = self._probabilities(self.final_models_, X)
-        raw = self.stack_.predict_proba(meta)[:, 1]
-        positive = np.clip(self.isotonic_.predict(raw).astype(np.float32), 0, 1)
+        fold_predictions = []
+        for models in tqdm(
+            self.fold_models_, desc="Hybrid inference folds", unit="fold", leave=False,
+        ):
+            meta = self._probabilities(models, X)
+            raw = self.stack_.predict_proba(meta)[:, 1]
+            fold_predictions.append(self.isotonic_.predict(raw).astype(np.float32))
+        positive = np.clip(np.mean(fold_predictions, axis=0), 0, 1)
         return np.column_stack((1 - positive, positive)).astype(np.float32)
+
+    def transform_meta_features(self, X):
+        """Average the same cross-fit meta-feature layout used to train the stack."""
+        X = np.asarray(X, dtype=np.float32)
+        fold_features = [self._probabilities(models, X) for models in self.fold_models_]
+        return np.mean(fold_features, axis=0, dtype=np.float32)
 
     def predict(self, X):
         return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int32)

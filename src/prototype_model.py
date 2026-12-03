@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import warnings
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.calibration import CalibratedClassifierCV
@@ -12,6 +13,7 @@ from sklearn.isotonic import IsotonicRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.preprocessing import StandardScaler
 from tqdm.auto import tqdm
+from .distances import weighted_overlap_distance
 
 
 class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
@@ -86,6 +88,17 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         return output
 
     def _fit_centers(self, X, y):
+        if self.center_update == "fl_median":
+            facility = FacilityLocationMedoidClassifier(
+                feature_weights=self.feature_weights,
+                random_state=self.random_state,
+            ).fit(X, y)
+            self.class_centers_ = facility.class_centers_
+            self.center_masks_ = facility.center_masks_
+            self.class_labels_ = facility.class_labels_
+            self.center_variances_ = facility.center_variances_
+            self.facility_location_ = facility
+            return
         centers = []
         center_masks = []
         center_variances = []
@@ -110,11 +123,15 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
             variance = np.ones_like(center, dtype=np.float32)
             for cluster in range(k):
                 members = rows[kmeans.labels_ == cluster]
-                if self.center_update == "kmedians":
+                if self.center_update in {"kmedian", "kmedians"}:
                     with warnings.catch_warnings():
                         warnings.simplefilter("ignore", RuntimeWarning)
                         median = np.nanmedian(members, axis=0)
                     center[cluster] = np.where(np.isfinite(median), median, center[cluster])
+                if self.center_update == "kmedoids":
+                    filled_members = np.where(np.isfinite(members), members, column_medians)
+                    nearest = np.square(filled_members - center[cluster]).sum(axis=1).argmin()
+                    center[cluster] = members[nearest]
                 mask[cluster] = np.any(np.isfinite(members), axis=0).astype(np.float32)
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", RuntimeWarning)
@@ -407,6 +424,191 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         return explanations
 
 
+class FacilityLocationMedoidClassifier(ClassifierMixin, BaseEstimator):
+    """Adaptive class-conditional facility-location model with observed-row medoids."""
+
+    def __init__(self, opening_cost=0.05, opening_cost_0=None, opening_cost_1=None,
+                 max_candidates=128, feature_weights=None, gamma=1.0,
+                 min_overlap_ratio=0.1, random_state=42):
+        self.opening_cost = opening_cost
+        self.opening_cost_0 = opening_cost_0
+        self.opening_cost_1 = opening_cost_1
+        self.max_candidates = max_candidates
+        self.feature_weights = feature_weights
+        self.gamma = gamma
+        self.min_overlap_ratio = min_overlap_ratio
+        self.random_state = random_state
+
+    def _opening_cost_for(self, label):
+        value = self.opening_cost_0 if label == 0 else self.opening_cost_1
+        value = self.opening_cost if value is None else value
+        if value < 0:
+            raise ValueError("opening costs must be non-negative")
+        return float(value)
+
+    def _pairwise(self, X, C):
+        return weighted_overlap_distance(
+            X, C, ranges=self.feature_ranges_,
+            feature_weights=self.feature_weights_, gamma=self.gamma,
+            min_overlap_ratio=self.min_overlap_ratio,
+        )
+
+    def fit(self, X, y):
+        input_frame = X if isinstance(X, pd.DataFrame) else None
+        values = np.asarray(X, dtype=np.float32)
+        if values.ndim != 2 or not np.isfinite(np.asarray(y, dtype=float)).all():
+            raise ValueError("X must be a 2D matrix and y must contain finite labels")
+        labels = np.asarray(y, dtype=np.int32)
+        if not np.isin(labels, (0, 1)).all():
+            raise ValueError("FacilityLocationMedoidClassifier supports binary labels 0 and 1")
+        if not np.any(labels == 0) or not np.any(labels == 1):
+            raise ValueError("Both classes must be represented")
+        self.X_train_ = values.copy()
+        self.y_train_ = labels.copy()
+        self.feature_names_in_ = (np.asarray(input_frame.columns, dtype=object)
+                                  if input_frame is not None else None)
+        self.feature_weights_ = (np.ones(values.shape[1], dtype=np.float32)
+                                 if self.feature_weights is None
+                                 else np.asarray(self.feature_weights, dtype=np.float32))
+        if self.feature_weights_.shape != (values.shape[1],):
+            raise ValueError("feature_weights must match the number of input features")
+        finite = values[np.isfinite(values)]
+        self.feature_ranges_ = np.nanmax(values, axis=0) - np.nanmin(values, axis=0)
+        self.feature_ranges_ = np.where(np.isfinite(self.feature_ranges_), self.feature_ranges_, 1.0)
+        self.feature_ranges_ = np.maximum(self.feature_ranges_, np.float32(1e-8))
+        rng = np.random.default_rng(self.random_state)
+        selected_indices = []
+        selected_labels = []
+        logs = {}
+        for label in (0, 1):
+            class_rows = np.flatnonzero(labels == label)
+            count = min(int(self.max_candidates), len(class_rows))
+            candidates = np.sort(rng.choice(class_rows, size=count, replace=False))
+            distance_matrix = self._pairwise(values[class_rows], values[candidates])
+            weights = np.full(len(class_rows), 1.0 / len(class_rows), dtype=np.float32)
+            opening_cost = self._opening_cost_for(label)
+            first_costs = (distance_matrix * weights[:, None]).sum(axis=0)
+            chosen = [int(np.argmin(first_costs))]
+            nearest = distance_matrix[:, chosen[0]].copy()
+            while len(chosen) < len(candidates):
+                gains = (np.maximum(nearest[:, None] - distance_matrix, 0.0)
+                         * weights[:, None]).sum(axis=0)
+                gains[chosen] = -np.inf
+                best = int(np.argmax(gains))
+                if gains[best] <= opening_cost:
+                    break
+                chosen.append(best)
+                nearest = np.minimum(nearest, distance_matrix[:, best])
+            # Greedy openings are followed by deterministic one-for-one swap refinement.
+            for _ in range(2):
+                changed = False
+                current_cost = float((nearest * weights).sum()) + opening_cost * len(chosen)
+                for position in range(len(chosen)):
+                    retained = [item for offset, item in enumerate(chosen) if offset != position]
+                    base = (distance_matrix[:, retained].min(axis=1)
+                            if retained else np.full(len(class_rows), np.inf, dtype=np.float32))
+                    candidate_costs = (np.minimum(base[:, None], distance_matrix)
+                                       * weights[:, None]).sum(axis=0) + opening_cost * len(chosen)
+                    candidate_costs[chosen] = np.inf
+                    replacement = int(np.argmin(candidate_costs))
+                    if candidate_costs[replacement] + 1e-8 < current_cost:
+                        chosen[position] = replacement
+                        nearest = np.minimum(base, distance_matrix[:, replacement])
+                        current_cost = float((nearest * weights).sum()) + opening_cost * len(chosen)
+                        changed = True
+                if not changed:
+                    break
+            medoid_indices = candidates[np.asarray(chosen, dtype=int)]
+            selected_indices.extend(medoid_indices.tolist())
+            selected_labels.extend([label] * len(medoid_indices))
+            assignment = distance_matrix[:, chosen].argmin(axis=1)
+            cluster_sizes = np.bincount(assignment, minlength=len(chosen))
+            assignment_cost = float((nearest * weights).sum())
+            logs[label] = {
+                "n_selected_prototypes": int(len(chosen)),
+                "opening_cost": float(opening_cost * len(chosen)),
+                "assignment_cost": assignment_cost,
+                "mean_within_cluster_distance": float(nearest.mean()),
+                "cluster_sizes": cluster_sizes.tolist(),
+            }
+        self.medoid_indices_ = np.asarray(selected_indices, dtype=np.int64)
+        self.class_centers_ = values[self.medoid_indices_].copy()
+        self.center_masks_ = np.isfinite(self.class_centers_).astype(np.float32)
+        self.class_labels_ = np.asarray(selected_labels, dtype=np.int32)
+        self.medoid_records_ = self.class_centers_.copy()
+        self.class_logs_ = logs
+        self.n_selected_prototypes_ = len(self.medoid_indices_)
+        self.center_variances_ = np.ones_like(self.class_centers_, dtype=np.float32)
+        self.class_dispersion_ = {
+            label: logs[label]["mean_within_cluster_distance"] for label in (0, 1)
+        }
+        self.geometry_feature_names_ = [
+            "min_dist_c0", "mean_top3_dist_c0", "cluster_dispersion_c0",
+            "min_dist_c1", "mean_top3_dist_c1", "cluster_dispersion_c1",
+            "normalized_class_margin", "normal_abnormality_score",
+        ]
+        geometry = self.transform_geometry_features(values)
+        self.calibrator_ = LogisticRegression(class_weight="balanced", max_iter=300)
+        self.calibrator_.fit(geometry, labels)
+        return self
+
+    def transform_geometry_features(self, X):
+        values = np.asarray(X, dtype=np.float32)
+        distances = self._pairwise(values, self.class_centers_)
+        output = []
+        class_minimums = []
+        for label in (0, 1):
+            class_distances = distances[:, self.class_labels_ == label]
+            sorted_distances = np.sort(class_distances, axis=1)
+            class_minimums.append(sorted_distances[:, 0])
+            output.extend((
+                sorted_distances[:, 0],
+                sorted_distances[:, :min(3, sorted_distances.shape[1])].mean(axis=1),
+                np.full(len(values), self.class_dispersion_[label], dtype=np.float32),
+            ))
+        d0, d1 = class_minimums
+        margin = (d1 - d0) / (d1 + d0 + np.float32(1e-8))
+        output.extend((margin, d0))
+        return np.column_stack(output).astype(np.float32)
+
+    def predict_proba(self, X):
+        return self.calibrator_.predict_proba(self.transform_geometry_features(X)).astype(np.float32)
+
+    def predict(self, X):
+        return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int32)
+
+
+def prototype_model_from_config(config, **overrides):
+    """Build a selectable prototype model from the repository's prototype config."""
+    settings = config.get("prototype", config)
+    algorithm = str(settings.get("algorithm", "kmedian")).lower().replace("-", "_")
+    common = {
+        "feature_weights": overrides.pop("feature_weights", None),
+        "random_state": overrides.pop("random_state", config.get("random_state", 42)),
+    }
+    if algorithm == "fl_median":
+        location = settings.get("facility_location", {})
+        return FacilityLocationMedoidClassifier(
+            opening_cost=location.get("opening_cost", 0.05),
+            opening_cost_0=location.get("opening_cost_0"),
+            opening_cost_1=location.get("opening_cost_1"),
+            max_candidates=location.get("max_candidates", 128),
+            gamma=location.get("gamma", 1.0),
+            min_overlap_ratio=location.get("min_overlap_ratio", 0.1),
+            **common, **overrides,
+        )
+    center_updates = {
+        "kmeans": "kmeans", "kmedoids": "kmedoids",
+        "kmedian": "kmedians", "kmedians": "kmedians",
+    }
+    if algorithm not in center_updates:
+        raise ValueError(f"Unsupported prototype algorithm: {algorithm}")
+    return BalancedPrototypeClassifier(
+        K=settings.get("K", 15), metric=settings.get("metric", "overlap_l2"),
+        center_update=center_updates[algorithm], **common, **overrides,
+    )
+
+
 class MissingAwareKNNClassifier(ClassifierMixin, BaseEstimator):
     """Lazy k-NN using the prototype overlap distances in float32 mini-batches."""
 
@@ -489,6 +691,7 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
             raise ValueError("Dual-Manifold calibration requires at least two rows per class")
         meta_oof = np.zeros((len(y), 2), dtype=np.float32)
         splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=self.random_state)
+        self.fold_models_ = []
         for train, valid in tqdm(
             splitter.split(X, y), total=n_splits,
             desc="Dual-Manifold calibration folds", unit="fold", leave=False,
@@ -503,6 +706,7 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
                 metric=self.metric, outlier_score_mode="top_m", top_m=5,
                 feature_weights=self.feature_weights, random_state=self.random_state,
             ).fit(X[train], y[train])
+            self.fold_models_.append((balanced, outlier))
             meta_oof[valid, 0] = balanced.predict_proba(X[valid])[:, 1]
             meta_oof[valid, 1] = outlier.predict_proba(X[valid])[:, 1]
 
@@ -528,12 +732,15 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
         return self
 
     def predict_proba(self, X):
-        meta = np.column_stack((
-            self.balanced_.predict_proba(X)[:, 1],
-            self.outlier_.predict_proba(X)[:, 1],
-        )).astype(np.float32)
-        raw = self.stack_.predict_proba(meta)[:, 1]
-        positive = np.clip(self.isotonic_.predict(raw).astype(np.float32), 0, 1)
+        fold_predictions = []
+        for balanced, outlier in self.fold_models_:
+            meta = np.column_stack((
+                balanced.predict_proba(X)[:, 1],
+                outlier.predict_proba(X)[:, 1],
+            )).astype(np.float32)
+            raw = self.stack_.predict_proba(meta)[:, 1]
+            fold_predictions.append(self.isotonic_.predict(raw).astype(np.float32))
+        positive = np.clip(np.mean(fold_predictions, axis=0), 0, 1)
         return np.column_stack((1 - positive, positive)).astype(np.float32)
 
     def predict(self, X):
@@ -545,15 +752,20 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
 
     def transform_meta_features(self, X):
         """Return component probabilities and distances for downstream stacking."""
-        balanced_probability = self.balanced_.predict_proba(X)[:, 1]
-        outlier_probability = self.outlier_.predict_proba(X)[:, 1]
-        balanced_distances = self.balanced_.transform_distances(X)
-        outlier_distances = self.outlier_.transform_distances(X)
-        balanced_geometry = self.balanced_.transform_geometry_features(X)
-        outlier_geometry = self.outlier_.transform_geometry_features(X)
-        return np.column_stack((balanced_probability, outlier_probability,
-                    balanced_distances, outlier_distances,
-                    balanced_geometry, outlier_geometry)).astype(np.float32)
+        fold_features = []
+        for balanced, outlier in self.fold_models_:
+            balanced_probability = balanced.predict_proba(X)[:, 1]
+            outlier_probability = outlier.predict_proba(X)[:, 1]
+            balanced_distances = balanced.transform_distances(X)
+            outlier_distances = outlier.transform_distances(X)
+            balanced_geometry = balanced.transform_geometry_features(X)
+            outlier_geometry = outlier.transform_geometry_features(X)
+            fold_features.append(np.column_stack((
+                balanced_probability, outlier_probability,
+                balanced_distances, outlier_distances,
+                balanced_geometry, outlier_geometry,
+            )).astype(np.float32))
+        return np.mean(fold_features, axis=0, dtype=np.float32)
 
 
 def prototype_stratified_subset(X, y, retain=0.5, K=30, random_state=42):
@@ -574,3 +786,89 @@ def prototype_stratified_subset(X, y, retain=0.5, K=30, random_state=42):
         distances = np.linalg.norm(np.nan_to_num(X[members], nan=0.0) - km.cluster_centers_[cluster], axis=1)
         kept.extend(members[np.argsort(distances)[:quota]])
     return np.sort(np.concatenate([np.asarray(kept, dtype=int), positive]))
+
+
+class FLMedianKMedoids:
+    """Adaptive missing-aware FL-Median style facility-location clustering.
+
+    This implementation minimizes sum of distances to facilities while selecting
+    facilities greedily and refining assignments.  It avoids a full n-by-n matrix.
+    """
+
+    def __init__(self, lambda_value=1.0, max_medoids=30, metric="overlap_l2",
+                 feature_weights=None, batch_size=4096, random_state=42):
+        self.lambda_value = float(lambda_value)
+        self.max_medoids = int(max_medoids)
+        self.metric = metric
+        self.feature_weights = feature_weights
+        self.batch_size = int(batch_size)
+        self.random_state = int(random_state)
+
+    def fit(self, X, sample_weight=None):
+        X = np.asarray(X, dtype=np.float32)
+        n = len(X)
+        if n == 0:
+            self.cluster_centers_ = np.empty((0, X.shape[1]), dtype=np.float32)
+            self.labels_ = np.empty(0, dtype=int)
+            self.n_medoids_ = 0
+            self.cost_ = 0.0
+            return self
+        probe = BalancedPrototypeClassifier(metric=self.metric, feature_weights=self.feature_weights)
+        rng = np.random.default_rng(self.random_state)
+        candidate_limit = min(n, max(256, min(n, self.max_medoids * 20)))
+        candidates = rng.choice(n, size=candidate_limit, replace=False) if candidate_limit < n else np.arange(n)
+        selected = [int(candidates[rng.integers(len(candidates))])]
+        weight = np.ones(n, dtype=np.float32) if sample_weight is None else np.asarray(sample_weight, dtype=np.float32)
+        best = probe.distances(X, X[selected], batch_size=self.batch_size)[:, 0] ** 2
+        for _ in range(min(self.max_medoids, len(candidates)) - 1):
+            gains = np.empty(len(candidates), dtype=np.float32)
+            for j, index in enumerate(candidates):
+                new = probe.distances(X, X[[index]], batch_size=self.batch_size)[:, 0] ** 2
+                gains[j] = np.dot(weight, np.maximum(best - np.minimum(best, new), 0.0))
+                gains[j] -= self.lambda_value
+            gain_index = int(np.argmax(gains))
+            if gains[gain_index] <= 0:
+                break
+            selected.append(int(candidates[gain_index]))
+            new = probe.distances(X, X[[selected[-1]]], batch_size=self.batch_size)[:, 0] ** 2
+            best = np.minimum(best, new)
+        self.cluster_centers_ = X[np.asarray(selected, dtype=int)].copy()
+        self.center_masks_ = (~np.isnan(self.cluster_centers_)).astype(np.float32)
+        distances = probe.distances(X, self.cluster_centers_, self.center_masks_, batch_size=self.batch_size)
+        self.labels_ = np.argmin(distances, axis=1).astype(int)
+        self.n_medoids_ = len(selected)
+        self.cost_ = float((weight * np.min(distances, axis=1)).sum())
+        return self
+
+    def predict(self, X):
+        probe = BalancedPrototypeClassifier(metric=self.metric, feature_weights=self.feature_weights)
+        D = probe.distances(X, self.cluster_centers_, self.center_masks_, batch_size=self.batch_size)
+        return np.argmin(D, axis=1).astype(int)
+
+    def transform(self, X):
+        probe = BalancedPrototypeClassifier(metric=self.metric, feature_weights=self.feature_weights)
+        return probe.distances(X, self.cluster_centers_, self.center_masks_, batch_size=self.batch_size)
+
+
+def build_hierarchical_prototypes(X, y=None, levels=(0.12, 0.20, 0.35),
+                                  random_state=42, smoke=False):
+    """Build coarse-to-fine FL-Median prototype levels on a bounded sample."""
+    X = np.asarray(X, dtype=np.float32)
+    n = len(X)
+    if n == 0:
+        return []
+    rng = np.random.default_rng(random_state)
+    sample_limit = min(n, 5000 if smoke else 30000)
+    keep = rng.choice(n, size=sample_limit, replace=False) if sample_limit < n else np.arange(n)
+    hierarchy = []
+    for level_index, lambda_value in enumerate(levels):
+        max_medoids = max(3, int(sample_limit * lambda_value))
+        model = FLMedianKMedoids(
+            lambda_value=lambda_value, max_medoids=max_medoids,
+            random_state=random_state + level_index,
+        ).fit(X[keep])
+        distances = model.transform(X)
+        hierarchy.append({"level": level_index + 1, "lambda": lambda_value,
+                          "model": model, "distances": distances,
+                          "n_prototypes": model.n_medoids_})
+    return hierarchy

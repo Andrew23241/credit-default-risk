@@ -6,3 +6,11 @@ data/external/*.csv
 data/processed/*
 results/
 *.pyc
+
+# Added on final-upgrade (Phase 2 safety rails)
+results_backup*/
+docs/course/
+*.zip
+*~
+catboost_info/
+.pytest_cache/
