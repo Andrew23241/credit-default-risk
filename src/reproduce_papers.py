@@ -23,10 +23,11 @@ from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
+from .results_log import RunContext, metrics_to_master, slugify
 from .traditional_models import lightgbm, xgboost
 
 
-def evaluate_methods(X, y, cv, seed):
+def evaluate_methods(X, y, cv, seed, ctx=None, external_label=""):
     methods = [
         ("P1 Song et al. 2023 — OC-SVM + Adaptive Boundary", "ocsvm"),
         ("P2 Weng et al. 2025 — RU-BMA-LGB", "ru_bma"),
@@ -131,6 +132,19 @@ def evaluate_methods(X, y, cv, seed):
                 Brier=f"{fold_result['Brier']:.4f}",
             )
 
+        if ctx is not None:
+            sources = "A,B,C" if external_label == "With External Data" else ""
+            ctx.log([ctx.master_row(
+                exp_id=slugify(f"{name} {external_label}"), model=name, feature_set="top80",
+                external_sources=sources, ablation_tag=f"paper:{external_label}",
+                fold=fold_number, n_features=80, **metrics_to_master(metrics))
+                for fold_number, metrics in enumerate(fold_metrics, start=1)]
+                + [ctx.master_row(
+                    exp_id=slugify(f"{name} {external_label}"), model=name, feature_set="top80",
+                    external_sources=sources, ablation_tag=f"paper:{external_label}",
+                    fold="all", n_features=80, n_rows=len(y),
+                    **metrics_to_master(calculate_metrics(y, oof)))])
+
         def fmt(metric):
             values = np.asarray([m[metric] for m in fold_metrics])
             return f"{values.mean():.4f} ± {values.std(ddof=1):.4f}"
@@ -145,10 +159,14 @@ def evaluate_methods(X, y, cv, seed):
 
 
 def run(args):
+    smoke = bool(getattr(args, "smoke", False))
+    ctx = RunContext("reproduce_papers", sample_frac=args.sample_frac, smoke=smoke,
+                     args=args, seed=42)
+    print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
     base = load_application(sample_frac=args.sample_frac)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     all_rows = []
-    paper_oof_dir = Path("results/paper_oof_predictions")
+    paper_oof_dir = ctx.run_dir / "paper_oof_predictions"
     paper_oof_dir.mkdir(parents=True, exist_ok=True)
     thin_file_rows = []
     external_scores = base[[c for c in ("EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3") if c in base]]
@@ -159,7 +177,7 @@ def run(args):
         X = frame.drop(columns=["TARGET", "SK_ID_CURR"], errors="ignore").copy()
         numeric = X.select_dtypes(include=[np.number]).columns
         X[numeric] = X[numeric].astype(np.float32)
-        result, oof_predictions = evaluate_methods(X, y, cv, 42)
+        result, oof_predictions = evaluate_methods(X, y, cv, 42, ctx=ctx, external_label=label)
         result.insert(1, "External Mode", label)
         all_rows.append(result)
         for method_name, prediction in oof_predictions.items():
@@ -173,10 +191,8 @@ def run(args):
                                    "Thin-File Default Rate": float(y[thin_file].mean()) if thin_file.any() else float("nan"),
                                    **{f"Thin-File {key}": value for key, value in thin_metrics.items()}})
     output = pd.concat(all_rows, ignore_index=True)
-    Path("results").mkdir(exist_ok=True)
-    Path("results/figures").mkdir(parents=True, exist_ok=True)
-    output.to_csv("results/paper_reproduction_comparison.csv", index=False)
-    pd.DataFrame(thin_file_rows).to_csv("results/paper_thin_file_audit.csv", index=False)
+    output.to_csv(ctx.path("paper_reproduction_comparison.csv"), index=False)
+    pd.DataFrame(thin_file_rows).to_csv(ctx.path("paper_thin_file_audit.csv"), index=False)
 
     fig, ax = plt.subplots(figsize=(11, 5))
     for row in output.itertuples(index=False):
@@ -184,12 +200,16 @@ def run(args):
         ax.barh(f"{row[0]} | {row[1]}", mean)
     ax.set_xlabel("AUROC")
     fig.tight_layout()
-    fig.savefig("results/figures/fig_reproduction_comparison.png", dpi=300)
+    fig.savefig(ctx.path("figures/fig_reproduction_comparison.png"), dpi=300)
     plt.close(fig)
+    for relative in ("paper_reproduction_comparison.csv", "paper_thin_file_audit.csv",
+                     "paper_oof_predictions", "figures"):
+        ctx.publish(relative)
     print(output.to_string(index=False))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample-frac", type=float, default=1.0)
+    parser.add_argument("--smoke", action="store_true")
     run(parser.parse_args())

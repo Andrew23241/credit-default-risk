@@ -11,6 +11,7 @@ seaborn>=0.13,<1
 streamlit>=1.40,<2
 tqdm>=4.66,<5
 joblib>=1.4,<2
+psutil>=5.9,<8
 pyyaml>=6.0,<7
 pyarrow>=17,<24
 nbformat>=5.10,<6

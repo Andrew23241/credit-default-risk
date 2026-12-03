@@ -20,6 +20,7 @@ from .data_loader import load_application, load_application_test
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
+from .results_log import RunContext, metrics_to_master
 from .prototype_model import DualManifoldPrototypeClassifier
 from .traditional_models import HybridPrototypeGBDTClassifier, catboost, lightgbm, xgboost
 
@@ -144,9 +145,19 @@ def _make_model(kind, random_state, smoke):
 
 
 def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
-        smoke: bool = False, train_frame: pd.DataFrame | None = None):
+        smoke: bool = False, train_frame: pd.DataFrame | None = None,
+        run_ctx: RunContext | None = None):
+    """Fit fold-local models and write submissions.
+
+    Outputs go to ``<run_dir>/submissions`` and ``<run_dir>/kaggle_*.csv``; they are
+    published to results/submissions and results/ only for official full runs.
+    """
     config = yaml.safe_load(Path(config_path).read_text()) if Path(config_path).exists() else {}
     random_state = int(config.get("random_state", 42))
+    ctx = run_ctx or RunContext(
+        "predict_kaggle", sample_frac=sample_frac, smoke=smoke,
+        args={"sample_frac": sample_frac, "config": config_path, "smoke": smoke},
+        seed=random_state)
     n_splits = int(config.get("n_splits", 5))
     if n_splits != 5:
         raise ValueError("Kaggle inference requires exactly five Stratified CV folds")
@@ -176,7 +187,7 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
 
     splitter = StratifiedKFold(n_splits=5, shuffle=True, random_state=random_state)
     folds = list(splitter.split(X_train, y))
-    output_dir = Path("results/submissions")
+    output_dir = ctx.run_dir / "submissions"
     output_dir.mkdir(parents=True, exist_ok=True)
     model_kinds = ("lightgbm", "xgboost", "catboost", "dual", "hybrid")
     oof_predictions = {
@@ -251,6 +262,11 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
             test_predictions[kind] += test_probability / np.float32(5)
             metrics = calculate_metrics(y[valid], validation_probability)
             fold_metric_rows.append({"model": kind, "fold": fold_number, **metrics})
+            ctx.log([ctx.master_row(
+                exp_id=f"kaggle_{kind}", model=f"kaggle_{kind}", feature_set="kaggle_pipeline",
+                external_sources="A,B,C", ablation_tag="kaggle", fold=fold_number,
+                train_time_s=time.perf_counter() - start_time, n_rows=len(valid),
+                **metrics_to_master(metrics))])
 
             if kind in {"dual", "hybrid"}:
                 validation_meta = model.transform_meta_features(X_valid_model)
@@ -331,6 +347,7 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
         output_path = output_dir / filename
         submission.to_csv(output_path, index=False)
         validate_submission(pd.read_csv(output_path), test_ids)
+        ctx.publish(Path("submissions") / filename)
         tqdm.write(f"Validated {output_path}")
 
     ridge_oof = ridge.predict_proba(rank_features_train)[:, 1].astype(np.float32)
@@ -339,12 +356,11 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
         + (1 - chosen_weight) * ridge_oof
     ).astype(np.float32)
     hybrid_oof_metrics = calculate_metrics(y, hybrid_oof)
-    Path("results").mkdir(exist_ok=True)
     pd.DataFrame(distribution_rows).to_csv(
-        "results/kaggle_distribution_diagnostics.csv", index=False
+        ctx.path("kaggle_distribution_diagnostics.csv"), index=False
     )
     pd.DataFrame(fold_metric_rows).to_csv(
-        "results/kaggle_fold_metrics.csv", index=False
+        ctx.path("kaggle_fold_metrics.csv"), index=False
     )
     pd.DataFrame([{
         "crossfit_hybrid_raw_test_std": prediction_std["hybrid"],
@@ -359,7 +375,10 @@ def run(sample_frac: float = 1.0, config_path: str = "config.yaml",
         "hybrid_oof_auroc": hybrid_oof_metrics["AUROC"],
         "hybrid_oof_pr_auc": hybrid_oof_metrics["PR-AUC"],
         "hybrid_oof_brier": hybrid_oof_metrics["Brier"],
-    }]).to_csv("results/kaggle_submission_diagnostics.csv", index=False)
+    }]).to_csv(ctx.path("kaggle_submission_diagnostics.csv"), index=False)
+    for name in ("kaggle_distribution_diagnostics.csv", "kaggle_fold_metrics.csv",
+                 "kaggle_submission_diagnostics.csv"):
+        ctx.publish(name)
     return output_dir
 
 

@@ -17,6 +17,7 @@ from tqdm.auto import tqdm
 
 from .data_loader import load_application
 from .external_data import add_external_features
+from .results_log import RunContext
 
 
 def _wilson_interval(defaults, rows, z=1.96):
@@ -166,8 +167,10 @@ def _write_iconic_tree_rules(frame, result_dir):
 
 def run(args):
     raw_dir = Path("data/raw")
-    result_dir = Path("results/eda")
-    figure_dir = Path("results/figures/eda")
+    smoke = bool(getattr(args, "smoke", False))
+    ctx = RunContext("eda", sample_frac=args.sample_frac, smoke=smoke, args=args, seed=42)
+    result_dir = ctx.run_dir / "eda"
+    figure_dir = ctx.run_dir / "figures" / "eda"
     result_dir.mkdir(parents=True, exist_ok=True)
     figure_dir.mkdir(parents=True, exist_ok=True)
 
@@ -346,10 +349,13 @@ def run(args):
                 statistic = ks_2samp(a, b).statistic
                 split_rows[-1][f"ks_{column}"] = float(statistic)
     pd.DataFrame(split_rows).to_csv(result_dir / "eda_split_consistency.csv", index=False)
-    print(f"Saved EDA outputs to {result_dir} and {figure_dir}")
+    ctx.publish("eda")
+    ctx.publish("figures")
+    print(f"Saved EDA outputs to {result_dir} and {figure_dir} (published={ctx.official})")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample-frac", type=float, default=1.0)
+    parser.add_argument("--smoke", action="store_true")
     run(parser.parse_args())

@@ -24,6 +24,7 @@ from .data_loader import load_application, load_application_test
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
+from .results_log import RunContext, metrics_to_master
 from .prototype_model import FLMedianKMedoids, BalancedPrototypeClassifier
 from .relational_clustering import BehavioralClusterer, static_and_behavioral_columns
 from .traditional_models import lightgbm, xgboost, catboost
@@ -131,9 +132,14 @@ def _memory_mb():
 
 
 def run(sample_frac=1.0, config_path="config.yaml", smoke=False,
-        train_frame=None, test_frame=None):
+        train_frame=None, test_frame=None, run_ctx=None):
     config = yaml.safe_load(Path(config_path).read_text()) if Path(config_path).exists() else {}
     random_state = int(config.get("random_state", 42))
+    ctx = run_ctx or RunContext(
+        "ablation_e0_e9", sample_frac=sample_frac, smoke=smoke,
+        args={"sample_frac": sample_frac, "config": config_path, "smoke": smoke},
+        seed=random_state)
+    print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
     stage_order = [f"E{i}" for i in range(10)]
     stages = config.get("ablation", {}).get("stages", stage_order)
 
@@ -148,7 +154,7 @@ def run(sample_frac=1.0, config_path="config.yaml", smoke=False,
 
     all_rows = []
     medoid_profiles = {}
-    output_dir = Path("results/submissions")
+    output_dir = ctx.run_dir / "submissions"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     for stage in stage_order:
@@ -252,17 +258,28 @@ def run(sample_frac=1.0, config_path="config.yaml", smoke=False,
             "elapsed_seconds": float(time.perf_counter() - stage_start),
         }
         all_rows.append(row)
+        ctx.log([ctx.master_row(
+            exp_id=f"ablation_{stage.lower()}", model=f"ablation_{stage}", feature_set=stage,
+            external_sources="A,B,C", ablation_tag=stage, fold=fold_number,
+            n_rows=len(valid_idx), **metrics_to_master(metrics))
+            for fold_number, (metrics, (_, valid_idx)) in enumerate(zip(fold_metrics, splits), start=1)]
+            + [ctx.master_row(
+                exp_id=f"ablation_{stage.lower()}", model=f"ablation_{stage}", feature_set=stage,
+                external_sources="A,B,C", ablation_tag=stage, fold="all", n_rows=len(y),
+                train_time_s=float(np.sum(fit_times)), **metrics_to_master(overall))])
 
         if stage == "E9":
             pd.DataFrame({"SK_ID_CURR": test_frame["SK_ID_CURR"].to_numpy(),
                           "TARGET": test_prob.astype(np.float32)}).to_csv(
                 output_dir / "sub_fl_medoid_hybrid_e9.csv", index=False
             )
+            ctx.publish("submissions/sub_fl_medoid_hybrid_e9.csv")
         gc.collect()
 
-    Path("results").mkdir(exist_ok=True)
-    pd.DataFrame(all_rows).to_csv("results/ablation_e0_e9.csv", index=False)
-    pd.DataFrame(all_rows).to_json("results/ablation_e0_e9.json", orient="records", indent=2)
+    pd.DataFrame(all_rows).to_csv(ctx.path("ablation_e0_e9.csv"), index=False)
+    pd.DataFrame(all_rows).to_json(ctx.path("ablation_e0_e9.json"), orient="records", indent=2)
+    ctx.publish("ablation_e0_e9.csv")
+    ctx.publish("ablation_e0_e9.json")
     return pd.DataFrame(all_rows)
 
 

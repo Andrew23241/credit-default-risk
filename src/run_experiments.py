@@ -18,6 +18,7 @@ from .data_loader import load_application
 from .external_data import add_external_features
 from .metrics import calculate_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
+from .results_log import RunContext, metrics_to_master, slugify
 from .prototype_model import BalancedPrototypeClassifier, DualManifoldPrototypeClassifier, MissingAwareKNNClassifier
 from .traditional_models import HybridPrototypeGBDTClassifier, logistic, lightgbm, catboost, xgboost
 
@@ -34,7 +35,13 @@ def numeric_features(frame):
     return X, y
 
 
-def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_metrics):
+def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_metrics,
+                  ctx=None, feature_set=None, external_sources="A,B,C", ablation_tag="",
+                  n_features=None, n_prototypes=None):
+    """Aggregate fold metrics; write per-fold rows into the run dir and results_master.
+
+    Without ``ctx`` nothing is written to disk (smoke-safe default).
+    """
     row = {"model": name, "suite": suite,
            "Fit_seconds_mean": float(fit_seconds.mean()),
            "Fit_seconds_std": float(fit_seconds.std(ddof=1) if len(fit_seconds) > 1 else 0),
@@ -46,7 +53,9 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
         row[f"{metric}_mean"] = float(values.mean())
         row[f"{metric}_std"] = float(values.std(ddof=1) if len(values) > 1 else 0)
     rows.append(row)
-    fold_path = Path("results/fold_metrics.csv")
+    if ctx is None:
+        return pd.DataFrame(rows)
+    fold_path = ctx.path("fold_metrics.csv")
     fold_rows = []
     for fold, metrics in enumerate(fold_metrics, start=1):
         fold_rows.append({
@@ -59,7 +68,37 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
         fold_path, mode="a", header=not fold_path.exists() or fold_path.stat().st_size == 0,
         index=False,
     )
+    ctx.publish("fold_metrics.csv")
+    common = dict(exp_id=slugify(name), model=name, feature_set=feature_set or suite,
+                  external_sources=external_sources, ablation_tag=ablation_tag or suite,
+                  n_features=n_features, n_prototypes=n_prototypes)
+    master_rows = []
+    for fold, metrics in enumerate(fold_metrics, start=1):
+        master_rows.append(ctx.master_row(
+            **common, fold=fold, train_time_s=float(fit_seconds[fold - 1]),
+            n_rows=metrics.get("n_rows"),
+            threshold_rule=metrics.get("threshold_rule"),
+            threshold_source=metrics.get("threshold_source"),
+            **metrics_to_master(metrics)))
+    master_rows.append(ctx.master_row(
+        **common, fold="all", train_time_s=float(np.sum(fit_seconds)), n_rows=len(y),
+        threshold_rule=fold_metrics[0].get("threshold_rule") if fold_metrics else None,
+        threshold_source=fold_metrics[0].get("threshold_source") if fold_metrics else None,
+        **metrics_to_master(_summary_metrics(y, prob, fold_metrics))))
+    ctx.log(master_rows)
     return pd.DataFrame(rows)
+
+
+def _summary_metrics(y, prob, fold_metrics):
+    """Pooled-OOF ranking metrics; threshold metrics from summed per-fold confusion counts
+    (each fold used its own training-fold threshold, so no single threshold is reported)."""
+    summary = calculate_metrics(y, prob)
+    if fold_metrics and all(key in fold_metrics[0] for key in ("TP", "FP", "TN", "FN")):
+        tp, fp, tn, fn = (sum(m[key] for m in fold_metrics) for key in ("TP", "FP", "TN", "FN"))
+        summary["Sensitivity"] = tp / (tp + fn) if tp + fn else float("nan")
+        summary["Specificity"] = tn / (tn + fp) if tn + fp else float("nan")
+        summary["F1"] = 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else float("nan")
+    return summary
 
 
 def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None,
@@ -123,14 +162,36 @@ def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=F
     return oof, fold_metrics, np.asarray(fit_times), np.asarray(infer_times)
 
 
-def save_oof(frame, name, oof):
-    Path("results/oof_predictions").mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"SK_ID_CURR": frame["SK_ID_CURR"].to_numpy(), "TARGET": oof * 0 + frame["TARGET"].to_numpy(), "PREDICTION": oof}).to_csv(
-        f"results/oof_predictions/{name.lower().replace(' ', '_').replace('/', '_')}.csv", index=False)
+def legacy_oof_name(name):
+    return name.lower().replace(' ', '_').replace('/', '_')
 
 
-def write_processed_readme(processed):
-    processed_dir = Path("data/processed")
+def save_oof(frame, name, oof, ctx=None, folds=None):
+    """Save OOF predictions to <run_dir>/oof/<exp_id>.csv and publish them to
+    results/oof_predictions/ only for official full runs. No-op without ``ctx``."""
+    if ctx is None:
+        return None
+    data = {"SK_ID_CURR": frame["SK_ID_CURR"].to_numpy(),
+            "TARGET": oof * 0 + frame["TARGET"].to_numpy(), "PREDICTION": oof}
+    if folds is not None:
+        fold_column = np.zeros(len(oof), dtype=np.int32)
+        for number, (_, valid) in enumerate(folds, start=1):
+            fold_column[valid] = number
+        data["fold"] = fold_column
+    path = ctx.oof_path(name)
+    pd.DataFrame(data).to_csv(path, index=False)
+    ctx.publish(path.relative_to(ctx.run_dir),
+                Path("oof_predictions") / f"{legacy_oof_name(name)}.csv")
+    return path
+
+
+def write_comparisons(ctx, rows):
+    pd.DataFrame(rows).to_csv(ctx.path("all_comparisons.csv"), index=False)
+    ctx.publish("all_comparisons.csv")
+
+
+def write_processed_readme(processed, processed_dir="data/processed"):
+    processed_dir = Path(processed_dir)
     application_description = {}
     description_path = Path("data/raw/HomeCredit_columns_description.csv")
     if description_path.is_file():
@@ -256,8 +317,9 @@ def run(args):
         folds, desc="OOF categorical encodings", unit="fold", leave=False,
     )):
         fold_encoders.append(FoldCategoricalEncoder().fit(X.iloc[train], y[train]))
-    Path("results").mkdir(exist_ok=True); Path("results/oof_predictions").mkdir(parents=True, exist_ok=True)
-    Path("results/figures").mkdir(parents=True, exist_ok=True)
+    ctx = RunContext("run_experiments", sample_frac=args.sample_frac, smoke=args.smoke,
+                     args=args, seed=random_state)
+    print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
     rows = []
     base_preprocessors = {}
 
@@ -275,7 +337,7 @@ def run(args):
         proposed_names = ["Dual-Manifold Prototype OOF-Calibrated", "Hybrid Prototype-GBDT OOF Stack"]
         replace_names = set(tier_names + proposed_names)
         comparison_path = Path("results/all_comparisons.csv")
-        if comparison_path.exists():
+        if ctx.official and comparison_path.exists():
             existing = pd.read_csv(comparison_path)
             rows = existing.loc[~existing["model"].isin(replace_names)].to_dict("records")
         supplements = [
@@ -293,9 +355,10 @@ def run(args):
             oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
                                        missing_aware=True, fold_preprocessors=prepared_base(tier),
                                        model_label=name)
-            append_result(rows, name, suite, y, oof, ft, it, fm)
-            save_oof(frame, name, oof)
-            pd.DataFrame(rows).to_csv(comparison_path, index=False)
+            append_result(rows, name, suite, y, oof, ft, it, fm, ctx=ctx,
+                          feature_set="all" if tier is None else f"top{tier}", n_features=tier)
+            save_oof(frame, name, oof, ctx, folds)
+            write_comparisons(ctx, rows)
         for name, factory in (
             ("Dual-Manifold Prototype OOF-Calibrated", lambda w: DualManifoldPrototypeClassifier(
                 K=10, metric="overlap_l2", feature_weights=w, random_state=random_state)),
@@ -304,29 +367,28 @@ def run(args):
         ):
             oof, fm, ft, it = evaluate(X, y, folds, factory, missing_aware=True,
                                        fold_preprocessors=prepared_base(None), model_label=name)
-            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm)
-            save_oof(frame, name, oof)
-            pd.DataFrame(rows).to_csv(comparison_path, index=False)
+            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm, ctx=ctx,
+                          feature_set="all")
+            save_oof(frame, name, oof, ctx, folds)
+            write_comparisons(ctx, rows)
         processed_path = Path("data/processed/home_credit_preprocessed_with_external.parquet")
         if processed_path.exists():
             processed = pd.read_parquet(processed_path)
-            write_processed_readme(processed)
+            write_processed_readme(processed, ctx.processed_dir())
             pd.DataFrame([{
                 "artifact": "preprocessed_dataset", "rows": len(processed),
                 "columns": processed.shape[1], "features": max(processed.shape[1] - 2, 0),
                 "raw_target_default_rate": float(processed["TARGET"].mean()),
-            }]).to_json("results/run_summary.json", orient="records", indent=2)
+            }]).to_json(ctx.path("run_summary.json"), orient="records", indent=2)
+            ctx.publish("run_summary.json")
         print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
         from .predict_kaggle import run as predict_kaggle
 
         predict_kaggle(
             sample_frac=args.sample_frac, config_path=args.config,
-            smoke=args.smoke, train_frame=frame,
+            smoke=args.smoke, train_frame=frame, run_ctx=ctx,
         )
         return
-    fold_metric_path = Path("results/fold_metrics.csv")
-    if fold_metric_path.exists():
-        fold_metric_path.unlink()
 
     base_specs = [("Logistic Regression", "Traditional Baselines", lambda w: logistic(random_state)),
                   ("LightGBM", "Traditional Baselines", lambda w: lightgbm(random_state)),
@@ -343,9 +405,11 @@ def run(args):
                 oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
                                            fold_preprocessors=prepared_base(tier),
                                            model_label=f"{name} ({suite})")
-                out = append_result(rows, f"{name} ({suite})", suite, y, oof, ft, it, fm)
-                out.to_csv("results/all_comparisons.csv", index=False)
-                save_oof(frame, f"{name}_{suite}", oof)
+                append_result(rows, f"{name} ({suite})", suite, y, oof, ft, it, fm, ctx=ctx,
+                              feature_set="all" if tier is None else f"top{tier}",
+                              n_features=tier)
+                write_comparisons(ctx, rows)
+                save_oof(frame, f"{name}_{suite}", oof, ctx, folds)
                 gc.collect()
             except Exception as exc:
                 print(f"[WARN] {name} {suite}: {exc}", file=sys.stderr)
@@ -362,9 +426,10 @@ def run(args):
                         center_update="kmedians" if mode == "supervised" else "kmeans",
                         feature_weights=w, random_state=random_state), top_k=None, missing_aware=True,
                         fold_preprocessors=prepared_base(None), model_label=name)
-                append_result(rows, name, "Prototype Ablation", y, oof, ft, it, fm)
-                pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
-                save_oof(frame, name, oof)
+                append_result(rows, name, "Prototype Ablation", y, oof, ft, it, fm, ctx=ctx,
+                              feature_set="all")
+                write_comparisons(ctx, rows)
+                save_oof(frame, name, oof, ctx, folds)
             except Exception as exc:
                 print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
@@ -385,9 +450,10 @@ def run(args):
                 model_label=name,
             )
             append_result(rows, name, "Prototype Feature Dimensionality", y,
-                          oof, ft, it, fm)
-            pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
-            save_oof(frame, name, oof)
+                          oof, ft, it, fm, ctx=ctx,
+                          feature_set="all" if tier is None else f"top{tier}", n_features=tier)
+            write_comparisons(ctx, rows)
+            save_oof(frame, name, oof, ctx, folds)
         except Exception as exc:
             print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
@@ -405,9 +471,10 @@ def run(args):
                             k=k, metric=metric, weighting=weighting, feature_weights=w,
                             random_state=random_state), top_k=None, missing_aware=True,
                         fold_preprocessors=prepared_base(None), model_label=name)
-                    append_result(rows, name, "k-NN Benchmark", y, oof, ft, it, fm)
-                    pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
-                    save_oof(frame, name, oof)
+                    append_result(rows, name, "k-NN Benchmark", y, oof, ft, it, fm, ctx=ctx,
+                                  feature_set="all")
+                    write_comparisons(ctx, rows)
+                    save_oof(frame, name, oof, ctx, folds)
                 except Exception as exc:
                     print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
@@ -424,9 +491,10 @@ def run(args):
             oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=None,
                                        missing_aware=True, fold_preprocessors=prepared_base(None),
                                        model_label=name)
-            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm)
-            pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
-            save_oof(frame, name, oof)
+            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm, ctx=ctx,
+                          feature_set="all")
+            write_comparisons(ctx, rows)
+            save_oof(frame, name, oof, ctx, folds)
             gc.collect()
         except Exception as exc:
             print(f"[WARN] {name}: {exc}", file=sys.stderr)
@@ -443,15 +511,17 @@ def run(args):
                 ex, ey, list(cv.split(ex, ey)), lambda w: lightgbm(random_state),
                 top_k=None, model_label=f"LightGBM {label}",
             )
-            append_result(rows, f"LightGBM {label}", "External Ablation", ey, oof, ft, it, fm)
-            pd.DataFrame(rows).to_csv("results/all_comparisons.csv", index=False)
-            save_oof(frame, f"LightGBM {label}", oof)
+            append_result(rows, f"LightGBM {label}", "External Ablation", ey, oof, ft, it, fm,
+                          ctx=ctx, feature_set="all", external_sources=",".join(sources),
+                          ablation_tag=f"external:{label}")
+            write_comparisons(ctx, rows)
+            save_oof(frame, f"LightGBM {label}", oof, ctx, folds)
         except Exception as exc:
             print(f"[WARN] External {label}: {exc}", file=sys.stderr)
         del ef, ex, ey; gc.collect()
 
     processed = frame.drop(columns=["TARGET"]).copy(); processed["TARGET"] = y
-    processed_dir = Path("data/processed"); processed_dir.mkdir(parents=True, exist_ok=True)
+    processed_dir = ctx.processed_dir()
     for c in processed.select_dtypes(include=[np.float64]).columns:
         processed[c] = processed[c].astype(np.float32)
     processed.to_csv(processed_dir / "home_credit_preprocessed_with_external.csv", index=False)
@@ -460,19 +530,20 @@ def run(args):
     except Exception as exc:
         print(f"[WARN] Parquet unavailable: {exc}", file=sys.stderr)
 
-    write_processed_readme(processed)
+    write_processed_readme(processed, processed_dir)
 
     pd.DataFrame([{"artifact":"preprocessed_dataset", "rows":len(processed),
                    "columns":processed.shape[1], "features":max(processed.shape[1] - 2, 0),
                    "raw_target_default_rate":float(y.mean())}]).to_json(
-        "results/run_summary.json", orient="records", indent=2
+        ctx.path("run_summary.json"), orient="records", indent=2
     )
+    ctx.publish("run_summary.json")
     print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
     from .predict_kaggle import run as predict_kaggle
 
     predict_kaggle(
         sample_frac=args.sample_frac, config_path=args.config,
-        smoke=args.smoke, train_frame=frame,
+        smoke=args.smoke, train_frame=frame, run_ctx=ctx,
     )
 
 

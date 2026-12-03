@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -15,6 +16,8 @@ def plot_calibration(result_dir: str | Path = "results"):
     figure_dir = result_dir / "figures"
     figure_dir.mkdir(parents=True, exist_ok=True)
     oof_dir = result_dir / "oof_predictions"
+    if not oof_dir.exists() and (result_dir / "oof").exists():
+        oof_dir = result_dir / "oof"  # run-dir layout
     if not oof_dir.exists():
         return
 
@@ -78,11 +81,16 @@ def plot_comparisons(result_dir: str | Path = "results"):
         plt.close(fig)
 
 
-def main():
-    plot_calibration()
-    plot_comparisons()
-    print("Saved figures to results/figures/")
+def main(result_dir: str | Path = "results"):
+    """Plot from ``result_dir`` (default results/ = the published official run; pass a run
+    dir such as results/smoke/<id> to plot a smoke run without touching results/figures)."""
+    plot_calibration(result_dir)
+    plot_comparisons(result_dir)
+    print(f"Saved figures to {Path(result_dir) / 'figures'}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--result-dir", default="results",
+                        help="results/ (official) or a run dir, e.g. results/smoke/<run_id>")
+    main(parser.parse_args().result_dir)

@@ -95,5 +95,13 @@ if __name__ == "__main__":
     parser.add_argument("--ablation", default="results/ablation_e0_e9.csv")
     parser.add_argument("--submission", default="results/submissions/sub_fl_medoid_hybrid_e9.csv")
     parser.add_argument("--output", default="results/architecture_upgrade_report.md")
+    parser.add_argument("--run-dir", default=None,
+                        help="Read ablation/submission from and write the report into this run "
+                             "dir (e.g. results/smoke/<run_id>) instead of the shared results/.")
     args = parser.parse_args()
+    if args.run_dir:
+        run_dir = Path(args.run_dir)
+        args.ablation = str(run_dir / "ablation_e0_e9.csv")
+        args.submission = str(run_dir / "submissions" / "sub_fl_medoid_hybrid_e9.csv")
+        args.output = str(run_dir / "architecture_upgrade_report.md")
     print(generate_report(args.ablation, args.submission, args.output))
