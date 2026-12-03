@@ -14,3 +14,8 @@ docs/course/
 *~
 catboost_info/
 .pytest_cache/
+# Rebuilt external data: raw downloads and processed tables stay local; mappings/metadata are tracked
+data/external/**/raw/
+data/external/**/processed/
+data/external/features/
+results/
