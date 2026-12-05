@@ -1,0 +1,168 @@
+% =============================================================================
+%  results.bib -- bibliography entries owned by Sections 5 and 6
+%  (sections/05_experimental_setting.tex, sections/06_results.tex)
+%  Style: biblatex-ieee (style=ieee, backend=biber). Keys are prefixed "res_".
+%
+%  NOTE FOR THE INTEGRATOR: several works below are also defined under other
+%  keys in frame.bib / intro.bib / methods.bib / conclusion.bib (Kaggle dataset
+%  and leaderboard, DeLong, Sun & Xu, LightGBM, World Bank / ILOSTAT / OECD,
+%  Vovk et al.). With different keys, biblatex prints each work twice. Before
+%  submission, keep one key per work and rename the \cite commands.
+%
+%  The five literature-baseline papers (P1--P5) are NOT defined here: the
+%  repository stores only author, venue and year for them, which is not
+%  enough for an IEEE entry. See the TODO in Section 5.
+% =============================================================================
+
+% Kaggle competition / dataset.
+% VERIFY the author list against the "Citation" box on the competition page:
+% docs/CLAUDE_CODE_FINAL_PLAN.md section 0 gives the first author as
+% "Ana Lina Morelia", while audit/01_audit_report.md R3.1-2 and frame.bib use
+% "Montoya". The Kaggle-suggested citation is, to our knowledge, Anna Montoya.
+@online{res_kaggle_hcdr,
+  author       = {Montoya, Anna and {inversion} and {KirillOdintsov} and Kotek, Martin},
+  title        = {Home Credit Default Risk},
+  organization = {Kaggle},
+  year         = {2018},
+  url          = {https://www.kaggle.com/competitions/home-credit-default-risk},
+}
+
+% Private leaderboard; top-10 values recorded in tables/kaggle_top10_private_lb.csv,
+% confirmed by the team on 2026-12-03 (hence the urldate).
+@online{res_kaggle_lb,
+  title        = {Home Credit Default Risk -- Private Leaderboard},
+  organization = {Kaggle},
+  year         = {2018},
+  url          = {https://www.kaggle.com/competitions/home-credit-default-risk/leaderboard},
+  urldate      = {2026-12-03},
+}
+
+% External sources. TODO (before submission): fill in the exact ILOSTAT and OECD
+% dataset/indicator codes, the year, and urldate (date the raw files in
+% data/external/ were downloaded) from the download records. The ILOSTAT title
+% below is generic: the repo only describes data/external/ilostat_occupational_wages.csv
+% as "ILOSTAT avg hourly earnings by occupation skill level" (results/external_validity.csv).
+@online{res_worldbank_cpi,
+  author       = {{World Bank}},
+  title        = {Inflation, Consumer Prices (Annual \%) [{FP.CPI.TOTL.ZG}]},
+  organization = {World Development Indicators},
+  url          = {https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG},
+}
+
+@online{res_ilostat,
+  author       = {{International Labour Organization}},
+  title        = {{ILOSTAT} Database: Average Hourly Earnings of Employees by Occupation Skill Level},
+  note         = {Exact indicator code to be confirmed},
+  organization = {ILOSTAT},
+  url          = {https://ilostat.ilo.org/data/},
+}
+
+@online{res_oecd_wages,
+  author       = {{OECD}},
+  title        = {Average Annual Wages},
+  organization = {OECD Data Explorer},
+  url          = {https://data-explorer.oecd.org/},
+}
+
+% Evaluation and models
+@article{res_delong1988,
+  author  = {DeLong, Elizabeth R. and DeLong, David M. and Clarke-Pearson, Daniel L.},
+  title   = {Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach},
+  journal = {Biometrics},
+  volume  = {44},
+  number  = {3},
+  pages   = {837--845},
+  year    = {1988},
+  doi     = {10.2307/2531595},
+}
+
+@article{res_sun2014fastdelong,
+  author  = {Sun, Xu and Xu, Weichao},
+  title   = {Fast Implementation of {DeLong}'s Algorithm for Comparing the Areas Under Correlated Receiver Operating Characteristic Curves},
+  journal = {IEEE Signal Processing Letters},
+  volume  = {21},
+  number  = {11},
+  pages   = {1389--1393},
+  year    = {2014},
+  doi     = {10.1109/LSP.2014.2337313},
+}
+
+@inproceedings{res_ke2017lightgbm,
+  author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
+  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NeurIPS 2017)},
+  pages     = {3146--3154},
+  year      = {2017},
+}
+
+@book{res_vovk2005alrw,
+  author    = {Vovk, Vladimir and Gammerman, Alexander and Shafer, Glenn},
+  title     = {Algorithmic Learning in a Random World},
+  publisher = {Springer},
+  address   = {New York, NY, USA},
+  year      = {2005},
+  doi       = {10.1007/b106715},
+}
+
+% Class-geometry diagnostic (Section 6.6). Defined for use if the geometry
+% subsection cites its methods; not all are cited in the current draft.
+@inproceedings{res_liu2008iforest,
+  author    = {Liu, Fei Tony and Ting, Kai Ming and Zhou, Zhi-Hua},
+  title     = {Isolation Forest},
+  booktitle = {Proc. 8th IEEE Int. Conf. Data Mining (ICDM)},
+  pages     = {413--422},
+  year      = {2008},
+  doi       = {10.1109/ICDM.2008.17},
+}
+
+@inproceedings{res_breunig2000lof,
+  author    = {Breunig, Markus M. and Kriegel, Hans-Peter and Ng, Raymond T. and Sander, J{\"o}rg},
+  title     = {{LOF}: Identifying Density-Based Local Outliers},
+  booktitle = {Proc. 2000 ACM SIGMOD Int. Conf. Management of Data},
+  pages     = {93--104},
+  year      = {2000},
+  doi       = {10.1145/342009.335388},
+}
+
+@article{res_vandermaaten2008tsne,
+  author  = {van der Maaten, Laurens and Hinton, Geoffrey},
+  title   = {Visualizing Data using t-{SNE}},
+  journal = {Journal of Machine Learning Research},
+  volume  = {9},
+  pages   = {2579--2605},
+  year    = {2008},
+}
+
+@inproceedings{res_campello2013hdbscan,
+  author    = {Campello, Ricardo J. G. B. and Moulavi, Davoud and Sander, J{\"o}rg},
+  title     = {Density-Based Clustering Based on Hierarchical Density Estimates},
+  booktitle = {Advances in Knowledge Discovery and Data Mining (PAKDD 2013)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {7819},
+  pages     = {160--172},
+  publisher = {Springer},
+  year      = {2013},
+  doi       = {10.1007/978-3-642-37456-2_14},
+}
+
+@article{res_fisher1936lda,
+  author  = {Fisher, Ronald A.},
+  title   = {The Use of Multiple Measurements in Taxonomic Problems},
+  journal = {Annals of Eugenics},
+  volume  = {7},
+  number  = {2},
+  pages   = {179--188},
+  year    = {1936},
+  doi     = {10.1111/j.1469-1809.1936.tb02137.x},
+}
+
+@article{res_ledoit2004shrinkage,
+  author  = {Ledoit, Olivier and Wolf, Michael},
+  title   = {A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices},
+  journal = {Journal of Multivariate Analysis},
+  volume  = {88},
+  number  = {2},
+  pages   = {365--411},
+  year    = {2004},
+  doi     = {10.1016/S0047-259X(03)00096-4},
+}

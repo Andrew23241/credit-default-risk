@@ -1,0 +1,626 @@
+% =============================================================================
+% Section 4 -- 方法設計 Proposed Methods
+% Rules: every number is copied from a repository file and carries a "% SRC:" comment
+% on the same line. Post-fix full-data results do not exist yet -> \resultpending.
+% Status tags reflect the code on branch final-upgrade as of 2026-12-05.
+% =============================================================================
+\section{方法設計 Proposed Methods}
+\label{sec:methods}
+
+This section describes the pipeline as it is implemented in \texttt{src/}, in the order
+Data Understanding $\rightarrow$ Data Preparation (including external data) $\rightarrow$
+Data Modeling. Each component carries a status tag: \implemented{} (the code exists on
+branch \texttt{final-upgrade}), \evaluated{} (the code has also produced a result we can
+report), or \planned{} (designed, not yet in code). Every module is mapped to the three
+challenges introduced in \cref{sec:intro}:
+C1, severe class imbalance;
+C2, multi-table relational and temporal complexity;
+C3, structural missingness, mixed feature scales and the need for interpretable
+underwriting decisions (\cref{tab:methods-challenge-map}).
+
+% -----------------------------------------------------------------------------
+\subsection{Data Understanding}
+\label{sec:methods-understanding}
+
+\paragraph{Target and imbalance (C1).}
+\texttt{application\_train} has 307,511 applicants with a default rate of 0.0807, % SRC: reports/external_data_audit.md: §1.2 header line
+i.e.\ about 91.9\,\% non-defaulters against 8.1\,\% defaulters; % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §0 Task type
+\texttt{application\_test} has 48,744 unlabelled applicants. % SRC: reports/external_data_audit.md: §1.2 header line
+With a positive rate this low, accuracy is uninformative, a nearest-neighbour vote is dominated
+by non-defaulters, and any prototype budget allocated in proportion to class size
+under-represents defaulters. Balanced prototype budgets (\cref{sec:methods-prototypes}) and
+imbalance-aware metrics (\cref{sec:problem}) follow from this.
+
+\paragraph{Structural missingness (C3).}
+Missingness in Home Credit is informative rather than random. Three examples from the audit:
+\begin{itemize}[nosep]
+  \item \texttt{OCCUPATION\_TYPE} is missing for 31.35\,\% of training rows, % SRC: reports/external_data_audit.md: §1.2 OCCUPATION_TYPE "Missing: train 31.35%"
+        and 55,357 of the 96,391 missing rows are pensioners; % SRC: reports/external_data_audit.md: §1.4 Occupation bullet
+        the missing group defaults at 0.0651, below the base rate. % SRC: reports/external_data_audit.md: §1.4 Occupation bullet
+  \item \texttt{DAYS\_EMPLOYED} carries the sentinel value 365243 in 55,374 rows, % SRC: reports/external_data_audit.md: §1.2 "DAYS_EMPLOYED == 365243 sentinel: 55374 rows"
+        which the loader converts into a flag \texttt{is\_unemployed\_pensioner} and a missing value. % SRC: src/data_loader.py: load_application (lines 373-375)
+  \item \texttt{EXT\_SOURCE\_1} is missing for 56.4\,\% of training rows but 42.1\,\% of test rows. % SRC: audit/01_audit_report.md: §1 headline 6
+\end{itemize}
+Zero- or median-filling such columns and then measuring Euclidean distances treats
+``not reported'' as a real value. This motivates the missing-aware distances of
+\cref{sec:methods-distances}.
+
+\paragraph{Train/test shift.}
+The contract mix differs between the splits: Cash/Revolving loans are 90.48/9.52\,\% in train % SRC: audit/01_audit_report.md: §1 headline 6
+and 99.10/0.90\,\% in test; % SRC: audit/01_audit_report.md: §1 headline 6
+the largest numeric shift is in credit-to-income (two-sample KS 0.131). % SRC: audit/01_audit_report.md: §1 headline 6
+Shift-aware validation is part of the approved upgrade list (U2) and is \planned{}.
+
+\paragraph{Class geometry (diagnostic).}
+Before designing prototype modules we checked whether defaulters form compact regions in
+feature space at all. The diagnostic in \cref{fig:methods-geometry-pca-lda,fig:methods-geometry-knn}
+was run on a 20\,\% stratified sample, outer fold 1, using the 40 highest-weighted features % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.sample_frac, args.fold, args.top_k
+(49,152 training and 12,350 validation rows). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: data,n_train / data,n_valid
+These are diagnostic numbers, not reportable model results.
+\begin{itemize}[nosep]
+  \item The classes overlap heavily but are linearly ordered: an LDA (Fisher) axis reaches
+        validation AUROC 0.752 with a Fisher ratio of only 0.438. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,auroc_valid / B_lda,fisher_ratio_valid
+  \item Defaulters look anomalous relative to non-defaulters: an IsolationForest fitted on
+        $y=0$ rows scores validation AUROC 0.616, and its top decile has a default rate of % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_isolation_forest
+        0.154 against a base rate of 0.0814. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,default_rate_top_decile_isolation_forest (note)
+  \item Defaulters cluster only weakly: the share of defaulters among the 15 nearest training % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.knn
+        rows is 0.141 around defaulters and 0.067 around non-defaulters (lift 1.75), % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn rows
+        and the mutual 10-NN graph of training defaulters has 51.8 connected components per % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,defaulters_components_per_1000
+        1,000 nodes, against 58.5 for equal-size random non-defaulter samples. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,null_nondefaulters_components_per_1000_mean
+\end{itemize}
+The design consequence is that default risk is better described by \emph{distance from the
+normal (non-default) manifold} and by \emph{local default density} than by a few pure
+defaulter clusters. This is why the methods below combine class-conditional prototypes with
+a one-class normal-manifold score (\cref{sec:methods-dual}) and why the geometry add-ons
+G1--G3 (\cref{sec:methods-ablation}) test LDA and IsolationForest scores directly.
+
+\begin{figure}[htbp]
+  \centering
+  % results/ is gitignored: upload the PNG to this path on Overleaf, otherwise a placeholder is shown.
+  \IfFileExists{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_pca_lda.png}{%
+    \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_pca_lda.png}}{%
+    \resultpending{Figure fig\_geometry\_pca\_lda.png from the class-geometry diagnostic run (results/smoke/20261205T003541Z\_class\_geometry/); file not found at compile time.}}
+  \caption{Class geometry diagnostic (20\,\% sample, fold 1, 40 features; diagnostic only). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json
+  Left: first two principal components of validation rows. Middle: validation AUROC of a
+  logistic regression on the leading $m$ principal components, against an LDA on all
+  features (dashed). Right: validation rows projected on the LDA (Fisher) axis.}
+  \label{fig:methods-geometry-pca-lda}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \IfFileExists{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}{%
+    \includegraphics[width=0.9\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}}{%
+    \resultpending{Figure fig\_geometry\_knn\_components.png from the class-geometry diagnostic run (results/smoke/20261205T003541Z\_class\_geometry/); file not found at compile time.}}
+  \caption{Neighbourhood structure (same diagnostic run). Left: share of defaulters among the
+  15 nearest training rows, for validation defaulters and non-defaulters. Right: connected % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.knn
+  components of the mutual 10-NN graph of training defaulters against random non-defaulter % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph note "mutual 10-NN graph"
+  samples of equal size (null).}
+  \label{fig:methods-geometry-knn}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Data Preparation}
+\label{sec:methods-preparation}
+
+\subsubsection{Relational aggregation with temporal windows (C2)}
+\label{sec:methods-relational}
+Status: \implemented{}.
+\texttt{src/data\_loader.py} reduces the six child tables to one row per applicant
+(\texttt{SK\_ID\_CURR}) and left-joins them onto the application table. Besides lifetime
+aggregates, every child table except \texttt{bureau\_balance} gets recency slices defined only by the relative \texttt{DAYS\_*}
+and \texttt{MONTHS\_BALANCE} offsets, so no calendar date is ever constructed:
+\begin{itemize}[nosep]
+  \item \textbf{Bureau:} active debt ratio in the last 6 and 12 months versus the older % SRC: src/data_loader.py: _aggregate_bureau (lines 131-144)
+        history, and their difference as a trend feature.
+  \item \textbf{Previous applications:} means over the last 1, 3 and 5 applications, % SRC: src/data_loader.py: _aggregate_previous (line 188)
+        refusal and approval rates, and 60/90/180/365-day windows on \texttt{DAYS\_DECISION}. % SRC: src/data_loader.py: _aggregate_previous (line 207)
+  \item \textbf{Installments:} days past due and before due, under-payment amount and ratio,
+        and payment ratio over 60/90/180/365/1000-day windows and over the last 2, 3 and 5 % SRC: src/data_loader.py: _aggregate_installments (lines 245, 255)
+        instalments, plus an exponentially time-weighted payment ratio with a one-year decay. % SRC: src/data_loader.py: _aggregate_installments (line 229)
+  \item \textbf{POS-cash and credit-card balances:} 6/12-month and historical window means % SRC: src/data_loader.py: _windowed_means (lines 71-75)
+        and day-equivalent 60/90/180/365 windows. % SRC: src/data_loader.py: _aggregate_pos_cash (line 287), _aggregate_credit_card (line 323)
+\end{itemize}
+On the application table the loader adds affordability ratios (annuity/income,
+credit/income, credit/annuity), the down-payment gap, EXT\_SOURCE summaries and pairwise
+products, missingness indicators for selected sparse columns, and implicit interest-rate
+bounds. For a term of $n$ months the latter is
+\begin{equation}
+  r_n = \left(\frac{n \cdot \mathrm{AMT\_ANNUITY}}{\mathrm{AMT\_CREDIT}}\right)^{12/n} - 1,
+  \qquad n \in \{6, 12, \dots, 60\}, % SRC: src/data_loader.py: lines 515-528
+  \label{eq:methods-implicit-rate}
+\end{equation}
+together with its minimum and maximum over $n$. It is a descriptive proxy, not a contractual
+APR.
+
+\subsubsection{Fixed outer folds}
+\label{sec:methods-folds}
+Status: \implemented{}.
+All experiments share one outer split,
+\texttt{StratifiedKFold(n\_splits=5, shuffle=True, random\_state=42)} on the full training % SRC: src/folds.py: N_SPLITS, RANDOM_STATE
+table, stored once as \texttt{data/processed/folds.csv} (\texttt{SK\_ID\_CURR}, fold) with a
+SHA-256 checksum. Sampled runs map their rows onto the same assignment by joining on
+\texttt{SK\_ID\_CURR}, so a 5\,\% or 20\,\% pilot always uses a subset of the official folds.
+Every fitted step below is fitted on the outer-training rows of a fold only; validation and
+test rows are only transformed.
+
+\subsubsection{Fold-local categorical and target-derived features (C1, C3)}
+\label{sec:methods-encoder}
+Status: \implemented{}.
+\texttt{FoldCategoricalEncoder} (\texttt{src/preprocessing.py}) builds three groups of
+supervised features. All three use \emph{inner} out-of-fold (OOF) fitting on the outer-training
+rows, so no training row receives a feature computed from its own label.
+\begin{enumerate}[nosep]
+  \item \textbf{Smoothed target encoding} \cite{meth-miccibarreca2001}. For a category $v$
+        with $n_v$ rows and $s_v$ defaults,
+        \begin{equation}
+          \mathrm{TE}(v) = \frac{s_v + \alpha\,\bar{p}}{n_v + \alpha}, \qquad \alpha = 20, % SRC: src/preprocessing.py: FoldCategoricalEncoder.__init__ smoothing=20.0
+          \label{eq:methods-te}
+        \end{equation}
+        where $\bar{p}$ is the prior default rate. Training rows get the value from an inner
+        5-fold OOF map; validation and test rows use the map fitted on all outer-training % SRC: src/preprocessing.py: FoldCategoricalEncoder.__init__ n_splits=5
+        rows. Cohort group means and differences are built with the same inner OOF split; frequency
+        encodings are label-free and are fitted on all outer-training rows.
+  \item \textbf{\texttt{neighbors\_target\_mean\_500}}: the default rate among the 500 nearest % SRC: src/preprocessing.py: FoldAdvancedFeatureEngineer neighbor_count=500
+        outer-training applicants in the space of \texttt{EXT\_SOURCE\_1--3} and the credit/annuity
+        ratio. Training rows query an index built on the other two thirds of the outer-training % SRC: src/preprocessing.py: FoldAdvancedFeatureEngineer(n_splits=3) in fit_transform (line 348)
+        rows (inner 3-fold OOF), so a row is never its own neighbour; validation and test rows % SRC: src/preprocessing.py: FoldAdvancedFeatureEngineer(n_splits=3)
+        query an index of all outer-training rows.
+  \item \textbf{OOF EXT\_SOURCE regressors}: for each of \texttt{EXT\_SOURCE\_1--3} a small
+        LightGBM regressor \cite{meth-ke2017lightgbm} predicts the score from the other
+        numeric features. The output is an imputed value (observed value if present, else
+        prediction) and a residual (observed minus predicted, missing if unobserved). Training
+        rows again use inner OOF predictions. The regression target is a bureau score, not
+        \texttt{TARGET}.
+\end{enumerate}
+The Phase~1 leakage audit found no target leakage in this path
+(\texttt{audit/01\_audit\_report.md}, rows P0-03-6, -8 and -9).
+
+\subsubsection{Leak-free scaling and feature weighting (C3)}
+\label{sec:methods-scaling}
+Status: \implemented{}.
+\texttt{LeakFreePreprocessor} applies, per outer fold:
+\begin{enumerate}[nosep]
+  \item \textbf{Winsorisation} at the 1st and 99th percentiles of the outer-training rows. % SRC: config.yaml: preprocessing.winsor_limits
+  \item \textbf{Observed-value robust scaling} (\texttt{ObservedRobustScaler}). Centre and
+        scale are computed on observed (non-missing) values only:
+        \begin{equation}
+          z_{ij} = \operatorname{clip}\!\left(\frac{x_{ij} - \operatorname{med}_j}{s_j},\, -10,\, 10\right), % SRC: src/preprocessing.py: LeakFreePreprocessor scaled_clip=10.0
+          \quad
+          s_j =
+          \begin{cases}
+            \mathrm{IQR}_j & \text{if } \mathrm{IQR}_j > 10^{-12},\\ % SRC: src/preprocessing.py: ObservedRobustScaler.fit
+            \sigma_j       & \text{else if } \sigma_j > 10^{-12},\\ % SRC: src/preprocessing.py: ObservedRobustScaler.fit
+            1              & \text{otherwise},
+          \end{cases}
+          \label{eq:methods-scaling}
+        \end{equation}
+        where $\operatorname{med}_j$, $\mathrm{IQR}_j$ and $\sigma_j$ are the median,
+        inter-quartile range and standard deviation of the observed values of feature $j$.
+        Missing entries are set to $0$ (the median) \emph{after} scaling, and a binary mask
+        $m_{ij}=\mathbf{1}[x_{ij}\text{ observed}]$ is returned alongside. The three raw
+        \texttt{EXT\_SOURCE\_k} scores keep their native $[0,1]$ scale. The reason for this
+        design is the failure analysed in \cref{sec:methods-lessons}.
+  \item \textbf{Importance weights.} On outer-training rows we compute the mutual information
+        of each feature with \texttt{TARGET} \cite{meth-kraskov2004} (on at most 50,000 rows) % SRC: src/preprocessing.py: LeakFreePreprocessor.fit (mi_indices cap)
+        and the gain importance of a 40-tree class-balanced LightGBM ranker. Both are normalised % SRC: src/preprocessing.py: LeakFreePreprocessor.fit (n_estimators=40)
+        to mean 1 and averaged, $u_j = \tfrac12\widetilde{\mathrm{MI}}_j + \tfrac12\widetilde{\mathrm{gain}}_j$.
+        The distance weights are
+        \begin{equation}
+          w_j = \min\!\left(\frac{u_j}{\bar{u}},\, w_{\max}\right)\ \text{(renormalised to mean 1, iterated)},
+          \qquad w_{\max} = 5. % SRC: src/preprocessing.py: LeakFreePreprocessor weight_cap=5.0, _normalise_weights
+          \label{eq:methods-weights}
+        \end{equation}
+        Tree models are (near-)invariant to these monotone per-feature maps; the weights matter
+        for the distance-based modules below.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsubsection{External data integration}
+\label{sec:methods-external}
+
+External data is a course requirement, and it is also the part of the pipeline where our
+first implementation failed. We report the legacy integration as a documented negative result
+and describe the rebuilt integration separately.
+
+\paragraph{Legacy integration: a negative result.} Status: \evaluated{}.
+The original \texttt{src/external\_data.py} merged three sources:
+World Bank CPI inflation \cite{meth-worldbank-cpi} (A),
+ILOSTAT hourly earnings by occupation \cite{meth-ilostat-earnings} (B) and
+OECD average annual wages \cite{meth-oecd-avwage} (C).
+Home Credit has no country field and no calendar date, only relative \texttt{DAYS\_*}
+offsets, so sources A and C had no join key and were collapsed to scalars broadcast to every
+row. Source B was joined through three regex skill buckets on \texttt{OCCUPATION\_TYPE}.
+The Phase~1 validity audit (\cref{tab:methods-legacy-external}) found:
+\begin{itemize}[nosep]
+  \item 4 of the 10 external columns are row-constant (one unique value, AUROC 0.500): % SRC: results/external_validity.csv: flag=CONSTANT rows (ext_cpi_mean, ext_cpi_volatility, ext_macro_stress_index, ext_oecd_annual_wage_benchmark)
+        the pooled CPI mean is 4.744 while its standard deviation is 12.400, because the % SRC: results/external_validity.csv: ext_cpi_mean.mean, ext_cpi_volatility.mean
+        pool mixes all countries and aggregates over 2010--2018. % SRC: results/external_validity.csv: ext_cpi_mean.time_alignment
+  \item The two ILOSTAT columns take 3 values and are a deterministic function of % SRC: results/external_validity.csv: ext_occ_wage_index.n_unique
+        \texttt{OCCUPATION\_TYPE}; they score AUROC$_{\max}$ 0.519 against 0.575 for the % SRC: results/external_validity.csv: ext_occ_wage_index.auroc_max, base_auroc_max
+        OOF-encoded occupation itself, and the wage medians pool 10 countries in 9 currencies. % SRC: audit/external_data_validity.md: §3 row B
+  \item \texttt{net\_disposable\_income\_after\_col} is a monotone transform of % SRC: results/external_validity.csv: net_disposable_income_after_col.flag
+        $\mathrm{AMT\_INCOME\_TOTAL}-\mathrm{AMT\_ANNUITY}$ (Spearman 1.000). % SRC: results/external_validity.csv: net_disposable_income_after_col.spearman_with_base
+  \item A collateral bug: the legacy merge zero-filled every column whose name begins with
+        \texttt{ext\_}, which also hit 11 \emph{internal} \texttt{ext\_source\_*} features, % SRC: audit/external_data_validity.md: §4.1
+        up to 197,769 rows per column, in every configuration including ``internal only''. % SRC: results/external_validity.csv: ext_source_1_3_product.zero_filled_rows
+        This was fixed in commit \texttt{b9f1e10} \implemented{}.
+\end{itemize}
+In the pre-audit LightGBM external ablation the four full-data configurations differed by at % SRC: audit/external_data_validity.md: §6 (pre-audit OOF files)
+most 0.0004 AUROC, which the audit attributes to random column subsampling rather than to the % SRC: audit/external_data_validity.md: §6
+external data (pre-audit numbers, quoted only to document the failure). The constant columns
+are currently still present in the feature matrices of all stages (tree models cannot split on
+them, so they are inert); removing them from the default feature set is \planned{}. The legacy
+features are evaluated in the controlled external ablation, whose post-fix result is
+\resultpending{Internal only vs.\ +A/+B/+C/+All AUROC with DeLong $p$-values on the fixed folds; produced by the external-ablation run R3 approved at Checkpoint~C.}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Legacy external features (full data, Phase~1 validity audit). AUROC$_{\max}=\max(\mathrm{AUROC},1-\mathrm{AUROC})$; $\Delta$ is against the internal feature each column is derived from.}
+  \label{tab:methods-legacy-external}
+  \small
+  \begin{tabular}{@{}llrlrr@{}}
+    \toprule
+    Feature & Src & Unique & Flag & AUROC$_{\max}$ & $\Delta$ vs.\ base \\
+    \midrule
+    \texttt{ext\_cpi\_mean}                       & A & 1      & constant              & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_cpi_mean
+    \texttt{ext\_cpi\_volatility}                 & A & 1      & constant              & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_cpi_volatility
+    \texttt{ext\_macro\_stress\_index}            & A & 1      & constant              & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_macro_stress_index
+    \texttt{ext\_occ\_wage\_index}                & B & 3      & fn.\ of occupation    & 0.519 & $-0.056$ \\ % SRC: results/external_validity.csv: ext_occ_wage_index
+    \texttt{ext\_occ\_wage\_volatility}           & B & 3      & fn.\ of occupation    & 0.519 & $-0.056$ \\ % SRC: results/external_validity.csv: ext_occ_wage_volatility
+    \texttt{applicant\_income\_to\_ext\_occ\_ratio} & B & 3,406 & income rescaled       & 0.518 & $-0.001$ \\ % SRC: results/external_validity.csv: applicant_income_to_ext_occ_ratio
+    \texttt{ext\_oecd\_annual\_wage\_benchmark}   & C & 1      & constant              & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_oecd_annual_wage_benchmark
+    \texttt{net\_disposable\_income\_after\_col}  & C & 59,861 & monotone transform    & 0.520 & $0.000$ \\ % SRC: results/external_validity.csv: net_disposable_income_after_col
+    \texttt{ext\_source\_mean\_x\_occ\_wage\_ratio} & B$\times$int. & 305,187 & -- & 0.598 & $-0.046$ \\ % SRC: results/external_validity.csv: ext_source_mean_x_occ_wage_ratio
+    \texttt{annuity\_to\_net\_disposable\_income} & C$\times$int. & 122,141 & -- & 0.515 & $-0.004$ \\ % SRC: results/external_validity.csv: annuity_to_net_disposable_income
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Rebuilt integration.}
+The rebuild (\texttt{reports/external\_data\_audit.md}) starts from what Home Credit can
+actually be joined on. Its key constraints are:
+\begin{itemize}[nosep]
+  \item \textbf{No calendar dates.} All \texttt{DAYS\_*} columns are offsets before an unknown
+        application date. We do \emph{not} derive calendar dates from them, so no per-applicant
+        time join to macro series is valid.
+  \item \textbf{No geographic key.} \texttt{REGION\_POPULATION\_RELATIVE} has 81 anonymised % SRC: reports/external_data_audit.md: §1.2 REGION_POPULATION_RELATIVE
+        values without country or region codes, and \texttt{REGION\_RATING\_CLIENT} is an
+        internal 3-level rating. Neither may be used as a fabricated region key. % SRC: reports/external_data_audit.md: §1.2 REGION_RATING_CLIENT
+  \item \textbf{Occupation is the only genuine categorical key}: 18 categories plus missing, % SRC: reports/external_data_audit.md: §1.2 OCCUPATION_TYPE
+        so any occupation-joined feature has at most 19 distinct values and can add % SRC: reports/external_data_audit.md: §1.4 Occupation bullet
+        information only in combination with row-level income.
+\end{itemize}
+The rebuilt sources and their status are:
+\begin{itemize}[nosep]
+  \item \textbf{Occupation wage benchmarks (genuine join).} A reviewable, weighted mapping of
+        each Home Credit occupation to ISCO-08 sub-major groups \cite{meth-ilo2012isco08} and
+        to U.S.\ SOC codes, with a confidence level and rationale per row, exists as draft
+        mapping tables \implemented{}. Czech wages by ISCO-08 occupation from ILOSTAT and
+        U.S.\ BLS OEWS wages \cite{meth-bls-oews} (as a single-currency cross-check) will be
+        joined through it, with missing occupation split into ``pensioner / not in the labour
+        force'' and ``not reported''. The candidate feature is an income-plausibility ratio
+        $\mathrm{AMT\_INCOME\_TOTAL}/\text{benchmark wage}$. Download, feature build and
+        validation are \planned{}.
+  \item \textbf{OECD regional indicators (proxy/scenario only).} Because no region key exists,
+        any regional feature will be labelled as a proxy or scenario variable and kept apart
+        from genuine joins \planned{}.
+  \item \textbf{Czech macro series, 2014--2018 (scenario only).} CPI and household lending % SRC: reports/external_data_audit.md: §1.4 Time bullet
+        rate series were downloaded as monthly series from FRED \cite{meth-fred}, the ECB MIR
+        statistics \cite{meth-ecb-mir} and the Czech Statistical Office \cite{meth-czso-cpi},
+        and as annual series from the World Bank, by \texttt{scripts/external/macro\_sources.py} % SRC: data/external/macro_cze/raw/ (fred_*, ecb_MIR_*, czso_010022_*, worldbank_CZE_*)
+        into \texttt{data/external/macro\_cze/raw/} \implemented{}; the provenance manifest
+        the script is designed to write is not yet on disk \planned{}. They will be used only as clearly labelled stress-scenario overlays
+        on predicted PD, not as per-applicant features \planned{}.
+\end{itemize}
+\resultpending{Validity table (coverage, unique values, MI, AUROC, $\Delta$ vs.\ internal base) for the rebuilt occupation-benchmark features, and the legacy-vs-rebuilt external ablation; produced by the Track~A validation step and the external-ablation run.}
+
+% -----------------------------------------------------------------------------
+\subsection{Data Modeling}
+\label{sec:methods-modeling}
+
+\subsubsection{Missing-aware distances (C3)}
+\label{sec:methods-distances}
+Status: \implemented{}.
+Let $x, c \in \mathbb{R}^p$ be a scaled applicant and a prototype with observation masks
+$m_x, m_c \in \{0,1\}^p$ and feature weights $w$ from \cref{eq:methods-weights}. The
+\emph{overlap-$L_2$} distance used by the prototype classifiers compares only jointly observed
+coordinates:
+\begin{equation}
+  d_{\mathrm{ov}}(x,c) = \sqrt{\frac{\sum_{j=1}^{p} w_j\, m_{x,j}\, m_{c,j}\,(x_j - c_j)^2}
+                                {\max\!\left(1,\ \sum_{j=1}^{p} m_{x,j}\, m_{c,j}\right)}}.
+  \label{eq:methods-overlap-l2}
+\end{equation}
+Overlap-$L_1$ and overlap-cosine variants are also implemented. For the facility-location
+model we use a Gower-style \cite{meth-gower1971} weighted overlap distance with a missingness
+penalty (\texttt{src/distances.py}):
+\begin{equation}
+  d_{\mathrm{G}}(x,c) =
+  \frac{\sum_j w_j\, o_j\, \delta_j(x,c)}{\sum_j w_j\, o_j}
+  + \gamma\,(1-\rho)
+  + \gamma\,\frac{\max(\rho_{\min}-\rho,\,0)}{\rho_{\min}},
+  \qquad
+  \rho = \frac{1}{p}\sum_j o_j,
+  \label{eq:methods-gower}
+\end{equation}
+where $o_j = m_{x,j}m_{c,j}$, $\delta_j = \min(|x_j-c_j|/R_j,\,1)$ for numeric features with
+training range $R_j$ and $\delta_j=\mathbf{1}[x_j\neq c_j]$ for nominal ones. The defaults
+are $\gamma = 1$ and $\rho_{\min} = 0.1$. % SRC: config.yaml: prototype.gamma, prototype.facility_location.min_overlap_ratio
+Thin-file applicants therefore are not pulled towards prototypes by imputed values, and a
+pair that shares few observed coordinates is explicitly penalised. Neither distance is
+guaranteed to satisfy the triangle inequality under missingness; the metric-axiom audit is a
+P2 item \planned{}.
+
+\subsubsection{Balanced class-conditional prototypes (C1, C3)}
+\label{sec:methods-prototypes}
+Status: \implemented{}.
+\texttt{BalancedPrototypeClassifier} allocates the \emph{same} budget $K$ of prototypes to
+each class, so the 8.1\,\% minority is represented by as many centres as the majority. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §0 Task type
+Centres are fitted per class by $k$-means and refined to coordinate-wise medians over observed
+values ($k$-medians), $k$-medoids or an EM update; each centre keeps an observation mask and a
+per-feature variance. For an applicant with distances $d_k = d_{\mathrm{ov}}(x,c_k)$ to
+prototypes $k=1,\dots,2K$ with labels $y_k$, the default support is computed with a
+log-sum-exp shift $\ell^{*}=\max_k \ell_k$:
+\begin{equation}
+  s(x) = \frac{\sum_{k:\,y_k=1} \exp(\ell_k - \ell^{*})}{\sum_{k} \exp(\ell_k - \ell^{*})},
+  \qquad \ell_k = -\gamma\, d_k^2 .
+  \label{eq:methods-lse}
+\end{equation}
+The shift leaves $s(x)$ unchanged mathematically but prevents every similarity from
+underflowing to zero, which is exactly what happened before the fix
+(\cref{sec:methods-lessons}). A logistic calibrator maps $s(x)$ to $P(\text{default})$. The
+calibrator is fitted on \emph{cross-fitted} scores: an inner 3-fold split of the % SRC: src/prototype_model.py: BalancedPrototypeClassifier calibration_cv=3
+outer-training rows refits the prototype stage on two parts and scores the third
+\cite{meth-chernozhukov2018}. This replaces the earlier in-sample calibrator (audit row
+P0-03-18); the change is committed (commit \texttt{2ec38a0}) but not yet run on full data
+\implemented{}.
+
+For interpretability (C3) each prototype is a location in the scaled feature space with an
+observation mask. \texttt{explain\_instance} returns the two nearest prototypes and the
+features that contribute most to the distance, restricted to jointly observed coordinates.
+
+\subsubsection{Adaptive FL-Median facility-location medoids (C1, C3)}
+\label{sec:methods-flmedian}
+Status: \implemented{}.
+A fixed $K$ is arbitrary, and centroids are not real borrowers. FL-Median instead selects, per
+class $y\in\{0,1\}$, a set $C_y$ of \emph{actual training applicants} as medoids by solving the
+uncapacitated facility-location problem \cite{meth-cornuejols1977,meth-kaufman1990}
+\begin{equation}
+  \min_{C_y \subseteq X_{\mathrm{cand},y}}\
+  \sum_{i:\,y_i=y} w_i \min_{c\in C_y} d(x_i,c) \;+\; \lambda_y\,|C_y|,
+  \qquad w_i = \frac{1}{n_y},
+  \label{eq:methods-flmedian}
+\end{equation}
+where $d$ is \cref{eq:methods-gower}, $n_y$ is the class size and $\lambda_y$ is a per-class
+opening cost. The class-normalised weights $w_i=1/n_y$ make the objective scale-free across
+the two classes (C1): the number of defaulter medoids is driven by the geometry of defaulters,
+not by their count. The full solver, \texttt{FacilityLocationMedoidClassifier}, solves
+\cref{eq:methods-flmedian} by greedy opening followed by swap refinement:
+\begin{enumerate}[nosep]
+  \item Draw a candidate pool $X_{\mathrm{cand},y}$ from class $y$ (default 128 candidates). % SRC: config.yaml: prototype.facility_location.max_candidates
+  \item Open the candidate with the lowest weighted assignment cost.
+  \item Repeatedly open the candidate with the largest saving
+        $g(c)=\sum_i w_i \max(\delta_i - d(x_i,c), 0)$, where $\delta_i$ is the current
+        nearest-medoid distance, while $g(c) > \lambda_y$.
+  \item Run up to two passes of one-for-one swaps that lower the objective. % SRC: src/prototype_model.py: FacilityLocationMedoidClassifier._fit_prototype_stage (range(2))
+\end{enumerate}
+The model logs the number of selected medoids, opening and assignment costs, mean
+within-cluster distance and cluster sizes per class. Its geometry features (nearest and mean
+top-3 distance per class, class dispersion, the normalised margin % SRC: src/prototype_model.py: FacilityLocationMedoidClassifier.transform_geometry_features (min(3, ...))
+$(d_1^{\min}-d_0^{\min})/(d_1^{\min}+d_0^{\min})$, and the distance to the nearest
+non-default medoid as an abnormality score) feed a cross-fitted logistic calibrator. Because
+every medoid is a real applicant, it can be shown as a borrower profile.
+This full solver is not yet wired into the ablation runner (using it for E5 is \planned{}).
+The E5 stage instead uses the lighter greedy solver \texttt{FLMedianKMedoids}
+(\texttt{src/prototype\_model.py}): it uses the squared overlap-$L_2$ distance
+(\cref{eq:methods-overlap-l2}) instead of $d_{\mathrm{G}}$, opens a random first medoid from a
+candidate pool of $\max(256, 20\,M)$ rows, where $M$ is the medoid cap, and performs no swap % SRC: src/prototype_model.py: FLMedianKMedoids.fit (candidate_limit)
+refinement. The ablation sets $M=12$ medoids, a fixed opening cost $\lambda=0.30$ and class % SRC: config.yaml: ablation.fl_max_medoids
+weights $1/n_y$. Choosing $\lambda_y$ by inner-fold validation is also \planned{}. % SRC: config.yaml: ablation.fl_lambda
+\resultpending{Number of selected medoids per class and fold (\texttt{FLMedianKMedoids} solver), and representative medoid profiles; produced by the E5 stage of the full ablation run (R4).}
+
+\subsubsection{Dual-manifold prototype classifier (C1, C3)}
+\label{sec:methods-dual}
+Status: \implemented{}.
+The class-geometry diagnostic suggests that defaulters are better described as departures
+from the non-default population than as compact clusters. \texttt{DualManifoldPrototypeClassifier}
+therefore combines two views:
+\begin{itemize}[nosep]
+  \item \textbf{Manifold A, balanced class centres:} the support $s(x)$ of
+        \cref{eq:methods-lse} from $K$ $k$-medians centres per class.
+  \item \textbf{Manifold B, one-class normal manifold:} $K$ centres fitted on non-defaulters
+        only. Each centre $c_k$ has a radius $r_k$, the 90th percentile of its members' % SRC: src/prototype_model.py: _fit_prototype_stage (np.percentile(member_distances, 90))
+        distances, and the abnormality score is the mean of the $m=5$ smallest standardised % SRC: src/prototype_model.py: DualManifoldPrototypeClassifier.fit (top_m=5)
+        distances $d(x,c_k)/r_k$.
+\end{itemize}
+The two calibrated scores are combined by a stacker trained on inner 3-fold OOF scores, and % SRC: src/prototype_model.py: DualManifoldPrototypeClassifier.fit (n_splits = min(3, ...))
+at prediction time the fold models' stacked outputs are averaged, so fit-time and
+predict-time score distributions match.
+
+\subsubsection{Hybrid prototype--GBDT model with a cross-fitted calibrated stacker (C1, C2, C3)}
+\label{sec:methods-hybrid}
+Status: \implemented{}.
+\texttt{HybridPrototypeGBDTClassifier} (\texttt{src/traditional\_models.py}) uses the
+prototype geometry as meta-features next to strong tree models
+\cite{meth-ke2017lightgbm,meth-chen2016xgboost,meth-prokhorenkova2018catboost}:
+\begin{enumerate}[nosep]
+  \item Split the outer-training rows into inner stratified folds (default 2). % SRC: src/traditional_models.py: HybridPrototypeGBDTClassifier n_splits=2
+  \item In each inner fold, fit the dual-manifold model on the inner-training part, and fit
+        LightGBM, XGBoost and CatBoost on a \emph{prototype-stratified subset}: all defaulters
+        plus 50\,\% of non-defaulters, chosen cluster by cluster so that every region of the % SRC: src/traditional_models.py: prototype_stratified_subset(retain=0.5)
+        non-default population is kept (C1, a structured alternative to random undersampling).
+  \item Score the held-out part to obtain OOF meta-features $z$: dual-manifold probabilities,
+        prototype distances and geometry features, and the three GBDT probabilities.
+  \item Fit the stacker on $z$ after dropping constant columns.
+\end{enumerate}
+The stacker is \texttt{make\_calibrated\_stacker} (\texttt{src/prototype\_model.py}):
+\begin{equation}
+  \hat{p}(x) = \frac{1}{3}\sum_{b=1}^{3} \mathrm{Iso}_b\!\left( % SRC: src/prototype_model.py: make_calibrated_stacker
+     \operatorname{logit}^{-1}\!\left(\beta_b^{\top}\,\frac{z - \mu_b}{s_b} + \beta_{b,0}\right)\right), % SRC: src/prototype_model.py: make_calibrated_stacker (cv=StratifiedKFold(n_splits=3))
+  \label{eq:methods-stacker}
+\end{equation}
+i.e.\ a scikit-learn \cite{meth-pedregosa2011sklearn} \texttt{CalibratedClassifierCV} with
+isotonic calibration \cite{meth-zadrozny2002} over three stratified splits. In each split a
+\texttt{StandardScaler} (mean $\mu_b$, standard deviation $s_b$) and a class-balanced logistic
+regression $(\beta_b,\beta_{b,0})$ are fitted on two thirds of the meta-feature rows, and the
+isotonic map $\mathrm{Iso}_b$ on the remaining third. (In the implementation the isotonic map
+acts on the logistic decision score rather than on its sigmoid; because isotonic regression is
+invariant to monotone transforms of its input, the output is the same.) Standardisation is the direct fix for the
+degenerate stacker of \cref{sec:methods-lessons}, and fitting the stacker only on OOF
+meta-features is standard stacked generalisation \cite{meth-wolpert1992}.
+At prediction time the inner-fold base models are applied, their stacked outputs averaged,
+and the same transform path is used for validation and Kaggle test rows. A parity test for
+this path (\texttt{tests/test\_inference\_parity.py}, commit \texttt{478757c}) asserts exact
+agreement (to $10^{-6}$) between inference-path and training-loop validation AUROC for % SRC: tests/test_inference_parity.py: test_inference_auroc_matches_training_loop
+LightGBM, and agreement at the noise level (absolute score tolerance $10^{-4}$) for the % SRC: tests/test_inference_parity.py: assert_allclose(..., atol=1e-4)
+non-bit-deterministic dual-manifold prototype route \implemented{}; it has not yet been run on
+full data.
+
+\subsubsection{Ablation ladder E0--E9 and geometry add-ons G1--G3}
+\label{sec:methods-ablation}
+Status: \implemented{}.
+\texttt{src/ablation\_experiments.py} isolates each module on the fixed folds
+(\cref{tab:methods-ablation}). All stages use internal plus legacy external sources and the
+same LightGBM settings. Every derived block that is supervised or memorises training rows
+(prototype distances, IsolationForest and LDA scores) is \emph{cross-fitted}: outer-training
+rows receive the block from generators fitted on the other parts of an inner 3-fold split, % SRC: config.yaml: ablation.n_inner
+while validation and test rows use one generator fitted on all outer-training rows. The E9
+stacker is cross-fitted on the outer folds: for fold $f$ it is fitted only on the E8 OOF
+predictions of the other folds. This replaces the in-sample E9 stacker flagged in the audit
+(row P0-03-14). Each stage is compared with its predecessor by $\Delta$AUROC and a DeLong
+test on OOF predictions. The rewritten runner is committed (commit \texttt{23ab5e2}) but
+has not been run on full data.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ablation stages (cumulative ladder E0--E9 and class-geometry add-ons G1--G3, compared with E3).}
+  \label{tab:methods-ablation}
+  \small
+  \begin{tabular}{@{}lp{0.52\linewidth}ll@{}}
+    \toprule
+    Stage & Adds & Challenge & Compared with \\
+    \midrule
+    E0 & Application + external columns, LightGBM with native NaN handling & -- & -- \\
+    E1 & + relational aggregates (non-temporal) and implicit-interest features & C2 & E0 \\
+    E2 & + temporal windows & C2 & E1 \\
+    E3 & + mixed preprocessing (\cref{sec:methods-scaling}) and missingness indicators & C3 & E2 \\
+    E4 & + fixed-$K$ balanced $k$-medians prototype summaries & C1, C3 & E3 \\
+    E5 & + adaptive FL-Median per-class medoid summaries & C1, C3 & E4 \\
+    E6 & + hierarchical (class-agnostic) FL-Median levels with smoothed medoid default rates & C3 & E5 \\
+    E7 & + one-class normal-manifold score (IsolationForest on $y=0$) \cite{meth-liu2008iforest} & C1 & E6 \\
+    E8 & same features, LightGBM + XGBoost + CatBoost mean & C1 & E7 \\
+    E9 & + cross-fitted calibrated L2 stacker of the three E8 models & C1 & E8 \\
+    \midrule
+    G1 & E3 + shrinkage-LDA decision score \cite{meth-ledoit2004} & C1 & E3 \\
+    G2 & E3 + IsolationForest-on-$y=0$ anomaly score & C1 & E3 \\
+    G3 & E3 + both scores & C1 & E3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The G stages test the diagnostic finding directly. G1 adds the decision score of an LDA with
+Ledoit--Wolf shrinkage (\texttt{solver="lsqr"}, \texttt{shrinkage="auto"}), which keeps the
+collinear implicit-interest columns from dominating the axis. G2 adds $-\mathrm{score}(x)$ of
+an IsolationForest with 100 trees fitted on at most 30,000 non-defaulters of the training % SRC: config.yaml: ablation.iforest_estimators, ablation.iforest_max_fit_rows
+part. Planned but not yet in the runner: the matched-$K$ variant of E4 (fixed $K$ equal to the
+number of medoids FL-Median selects, so that ``adaptive beats fixed'' is not just ``more
+prototypes beat fewer''), leave-one-out ablations from the full model, and behavioural
+prototypes in E6 \planned{}.
+\resultpending{AUROC, PR-AUC, Brier, KS (mean $\pm$ SD over 5 folds) and $\Delta$AUROC with DeLong $p$ for E0--E9 and G1--G3; produced by the full ablation run R4 after approval at Checkpoint~C.}
+
+% -----------------------------------------------------------------------------
+\subsection{Lessons from the Audit: Why the First Prototype Models Collapsed}
+\label{sec:methods-lessons}
+
+Our first Kaggle late submissions of the prototype models scored far below the LightGBM
+baseline: 0.55194 private for the dual-manifold model and 0.50912 for the hybrid, against % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §1.2 Known Bug P0-01 (pre-audit Kaggle scores)
+0.76712 for LightGBM (pre-audit pipeline). % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §1.2 Known Bug P0-01
+The Phase~0 audit ruled out both suspected causes, a train/test inference mismatch and CV
+inflation from leakage: the models were equally weak inside cross-validation. The root
+cause was a chain inside preprocessing. All numbers in the following list were measured with
+the pre-fix code (diagnostic, 5\,\% sample, outer fold 1) and are not reportable results:
+\begin{enumerate}[nosep]
+  \item \texttt{RobustScaler} was fitted \emph{after} median imputation. In sparse windowed
+        features the imputed median fills most of the column, so the IQR was 0, scikit-learn % SRC: audit/00_repo_map.md: §1 item 2
+        set the scale to 1, and raw currency amounts passed through unscaled. For example, % SRC: audit/00_repo_map.md: §1 item 2
+        \texttt{previous\_credit\_90d\_mean} had $p_{99}|x| = 9.9\times10^{5}$, % SRC: audit/00_repo_map.md: §1 item 2
+        and 58 of 696 features had $p_{99}|x| > 10$. % SRC: audit/00_repo_map.md: §1 item 2
+  \item Unnormalised importance weights reached 78, so a few unscaled columns dominated % SRC: audit/00_repo_map.md: §1 item 2
+        every distance (median about 370, maximum $6.7\times10^{4}$). % SRC: audit/00_repo_map.md: §1 item 2
+  \item The RBF similarities $\exp(-\gamma d^2)$ underflowed to exactly 0, so the support % SRC: audit/00_repo_map.md: §1 item 2
+        score of most rows was undefined or constant (\cref{tab:methods-p001}).
+  \item The dual-manifold stacker therefore learned coefficients $[0,0]$ and returned a % SRC: audit/00_repo_map.md: §1 item 2
+        single value (AUROC 0.500); the hybrid's unstandardised logistic stacker, which % SRC: audit/00_repo_map.md: §4(c) Downstream effects
+        received distance meta-features with standard deviation $2.5\times10^{3}$--$1.7\times10^{4}$ % SRC: audit/00_repo_map.md: §1 item 2
+        next to GBDT probabilities, shrank every coefficient to about 0 (raw AUROC 0.569). % SRC: audit/00_repo_map.md: §4(c) Downstream effects
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{P0-01 diagnosis before the fix (diagnostic, 5\,\% sample, outer fold 1, pre-fix code; not reportable results).}
+  \label{tab:methods-p001}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Probe & $K=3$ & $K=10$ & $K=30$ \\ % SRC: audit/00_repo_map.md: §4(c) table header
+    \midrule
+    Distance median / max                 & 388 / $6.7\times10^{4}$ & 359 / $6.7\times10^{4}$ & 370 / $6.8\times10^{4}$ \\ % SRC: audit/00_repo_map.md: §4(c) table row 1
+    Share of RBF similarities $=0$        & 0.744 & 0.775 & 0.801 \\ % SRC: audit/00_repo_map.md: §4(c) table row 2
+    Rows with all similarities $=0$       & 0.715 & 0.579 & 0.503 \\ % SRC: audit/00_repo_map.md: §4(c) table row 3
+    Balanced prototype AUROC              & 0.527 & 0.491 & 0.495 \\ % SRC: audit/00_repo_map.md: §4(c) table row 4
+    Oracle class-margin AUROC             & 0.563 & 0.534 & 0.567 \\ % SRC: audit/00_repo_map.md: §4(c) table row 5
+    One-class outlier AUROC               & 0.524 & 0.530 & 0.537 \\ % SRC: audit/00_repo_map.md: §4(c) table row 6
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The fixes are the components already described: observed-value scaling with a zero-IQR
+fallback and clipping (\cref{eq:methods-scaling}, commit \texttt{c6c1e98}), mean-1 capped
+weights (\cref{eq:methods-weights}), the log-sum-exp support (\cref{eq:methods-lse}) and the
+standardised, cross-fitted, isotonic-calibrated stacker (\cref{eq:methods-stacker}, commit
+\texttt{2c04cfd}) \implemented{}. The general lesson is that a scaler fitted after
+imputation can silently turn sparse columns into unscaled ones. Tree models do not notice,
+because they are invariant to monotone per-feature maps, but every distance-based model
+downstream fails.
+\resultpending{The same probes after the fix (distance range, share of zero similarities, prototype / dual / hybrid AUROC on the same 5\,\% fold), from a re-run of scripts/diagnose\_prototypes.py on the fixed code; and the post-fix full-data CV and Kaggle scores of the dual and hybrid models from runs R2 and R6.}
+
+% -----------------------------------------------------------------------------
+\subsection{Module-to-Challenge Map}
+\label{sec:methods-map}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Methods modules, the challenge each addresses, and their status on 2026-12-05.}
+  \label{tab:methods-challenge-map}
+  \small
+  \begin{tabular}{@{}p{0.40\linewidth}p{0.12\linewidth}p{0.38\linewidth}@{}}
+    \toprule
+    Module (file) & Challenge & Status \\
+    \midrule
+    Relational aggregation with temporal windows (\texttt{data\_loader.py}) & C2 & \implemented{} \\
+    Implicit interest-rate bounds, affordability ratios (\texttt{data\_loader.py}) & C2, C3 & \implemented{} \\
+    Fixed outer folds (\texttt{folds.py}, \texttt{folds.csv}) & all & \implemented{} \\
+    Inner-OOF target / frequency encoding (\texttt{FoldCategoricalEncoder}) & C1, C3 & \implemented{} \\
+    \texttt{neighbors\_target\_mean\_500}, inner OOF & C1 & \implemented{} \\
+    OOF EXT\_SOURCE regressors (imputed value + residual) & C3 & \implemented{} \\
+    Winsorisation, observed-value robust scaling, capped weights (\texttt{LeakFreePreprocessor}) & C3 & \implemented{} \\
+    Legacy external sources A/B/C & -- & \evaluated{} (negative result) \\
+    Zero-fill fix for internal \texttt{ext\_source\_*} columns & C3 & \implemented{} \\
+    Occupation--ISCO-08/SOC mapping tables & C3 & \implemented{} (draft) \\
+    ILOSTAT CZE / BLS OEWS occupation benchmarks & C3 & \planned{} \\
+    Czech macro 2014--2018 downloads / stress scenarios & -- & \implemented{} / \planned{} \\ % SRC: reports/external_data_audit.md: §1.4 Time bullet
+    OECD regional proxy / scenario features & -- & \planned{} \\
+    Missing-aware overlap and Gower-style distances (\texttt{distances.py}) & C3 & \implemented{} \\
+    Balanced class-conditional prototypes, log-sum-exp support & C1, C3 & \implemented{} \\
+    Cross-fitted prototype calibrators & C1 & \implemented{} (commit \texttt{2ec38a0}) \\
+    Adaptive FL-Median medoids & C1, C3 & \implemented{} (E5 uses greedy \texttt{FLMedianKMedoids}); full Gower/swap solver in E5 and $\lambda_y$ by inner fold \planned{} \\
+    Dual-manifold prototype classifier & C1, C3 & \implemented{} \\
+    Hybrid prototype--GBDT with calibrated stacker & C1, C2, C3 & \implemented{} \\
+    Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \implemented{} (commit \texttt{23ab5e2}) \\
+    Matched-$K$ E4, leave-one-out ablations, behavioural prototypes & C1, C2 & \planned{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+No module is tagged \evaluated{} for predictive performance yet, because all post-fix
+full-data runs await approval at Checkpoint~C.
+\resultpending{Update the status column to Evaluated for each module once its full-data run (R1--R6) has finished and been logged to results/results\_master.csv.}

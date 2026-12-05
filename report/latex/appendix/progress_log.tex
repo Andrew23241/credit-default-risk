@@ -1,0 +1,154 @@
+% =============================================================================
+%  Appendix -- Development and Audit Log
+%  Sources: git log --format='%h %ad %s' --date=short (branch final-upgrade),
+%           git show --stat <hash> (commit bodies), audit/STATUS.md,
+%           audit/00_repo_map.md, audit/01_audit_report.md,
+%           audit/external_data_validity.md, reports/external_data_audit.md.
+%  Commit hashes are copied from git log; work not yet committed is marked
+%  "uncommitted" and has no hash. Do not invent hashes.
+%  main.tex prints this heading as "Appendix A  Development and Audit Log".
+% =============================================================================
+
+\section{Development and Audit Log}
+\label{sec:app-progress-log}
+
+This appendix is a dated record of how the final pipeline was audited and repaired.
+It is built from the git history of the branch \texttt{final-upgrade} (\texttt{git log --format='\%h \%ad \%s' --date=short}), the commit messages, the running checklist \texttt{audit/STATUS.md}, and the audit documents in \texttt{audit/}.
+Commits follow the label convention \texttt{fix(<audit ID>)}, \texttt{feat(<audit ID>)}, \texttt{docs}, \texttt{chore}; unlabelled commits are shown as ``(none)''.
+Every hash in \cref{tab:app-commit-log} is copied from \texttt{git log}; work that is not yet committed is marked ``uncommitted''.
+\todo{regenerate this appendix from \texttt{git log} at report freeze (12/22) and add the commits after the upload tag \texttt{final-presentation-v1}}
+
+% -----------------------------------------------------------------------------
+\subsection{Timeline}
+\label{sec:app-progress-timeline}
+
+\paragraph{2026-12-01 to 2026-12-02: pre-audit development.}
+The original pipeline was built in eight commits (\texttt{3f0e71b} to \texttt{eac11bb}): relational feature aggregation, the external merge, traditional models, the prototype models, the literature baselines and the Kaggle inference script. % SRC: git log --format="%h %ad %s" --date=short (commits dated 2026-12-01 and 2026-12-02)
+All results produced by this code are pre-audit and are not reported as results.
+
+\paragraph{2026-12-03: Phase 0, reconnaissance (read-only).}
+The branch \texttt{final-upgrade} was created from \texttt{main} at \texttt{eac11bb}, with the uncommitted working-tree changes carried over. % SRC: audit/00_repo_map.md: header ("created from main @ eac11bb")
+We mapped the repository, traced the pipeline end to end and timed a sampled smoke run in an isolated sandbox copy; the full 5\% smoke run took 2,191\,s. % SRC: audit/00_repo_map.md: section 6 table, Total row
+Findings (\texttt{audit/00\_repo\_map.md}):
+\begin{itemize}
+  \item the Kaggle collapse of the prototype models was diagnosed as a scaling defect visible inside CV, not an inference mismatch or leakage (P0-01);
+  \item a smoke run before the audit had overwritten the full-data outputs and the uploaded submission files (data-loss incident);
+  \item nothing under \texttt{results/} could be marked verified.
+\end{itemize}
+\textbf{Checkpoint A} was presented with the pipeline diagram and the root-cause diagnosis.
+It left two questions open: whether to commit the existing uncommitted work as a baseline snapshot, and whether to back up the current \texttt{results/} before Phase 2. % SRC: audit/01_audit_report.md: section 4 item 4 "The two Checkpoint A questions"
+Both were answered at Checkpoint B (see below).
+
+\paragraph{2026-12-03: Phase 1, audit.}
+Five independent auditors checked every course requirement, and an adversarial verifier re-checked each row. % SRC: audit/01_audit_report.md: "Method" line
+The audit has 110 rows: 20 passed, 40 partial, 49 failed and 1 not applicable; 39 were rated P0, 61 P1 and 10 P2. % SRC: audit/01_audit_report.md: "Tally" line
+It produced the P0-03 leakage table (no target leakage in the main CV path; defects only in second-level models), the P0-02 external-data validity audit (\texttt{results/external\_validity.csv}, \texttt{audit/external\_data\_validity.md}) and a P0/P1 work list with runtime estimates.
+\textbf{Checkpoint B} decisions on the questions in \texttt{audit/01\_audit\_report.md}, section 4. The questions are in that file; the decisions on the first three items are recorded from the team's Checkpoint B approval and are not yet in a repo file.
+\begin{itemize}
+  \item \textbf{External data: option (c), with option (a) as fallback.} Report the legacy external merge as an honest negative result, and rebuild a finer-grained external pipeline with before-versus-after ablations. If the rebuild is not ready in time, fall back to (a), the negative result alone. Calendar dates must not be derived from \texttt{DAYS\_*}; macroeconomic and regional data enter only as labelled scenario or proxy features. The first step of the rebuild, a read-only data audit, is in \texttt{reports/external\_data\_audit.md}.
+  \item \textbf{P0 items 0--8 approved}: code changes with 5\% checks only, no full-data runs. % SRC: audit/01_audit_report.md: section 4 item 2 (question only; decision not yet in a repo file)
+  \item \textbf{Kaggle benchmark}: the top-10 private leaderboard values were confirmed by the team on 2026-12-03. % SRC: tables/kaggle_top10_private_lb.csv: field source
+  \item \textbf{Checkpoint A questions}: the existing working tree was committed as a baseline snapshot (\texttt{7647001}), and the pre-fix \texttt{results/} directory was backed up to \texttt{results\_backup\_pre\_p0/} (git-ignored) for before-versus-after comparison. % SRC: git show 7647001 (commit message); audit/01_audit_report.md: section 3 item 0 ("Back up the current results/ first")
+\end{itemize}
+\todo{\texttt{audit/STATUS.md} still lists Checkpoint B as ``awaiting approval''; record the decisions there so that this appendix has a file source}
+
+\paragraph{2026-12-03 to 2026-12-05: Phase 2, fixes (in progress).}
+P0 infrastructure came first (run isolation, fixed folds, metrics), then the P0-01 and P0-02-F fixes, then cross-fitting of the second-level models.
+On 2026-12-05 the cross-fitted ablation runner (E0--E9 and geometry stages G0--G3; uncommitted, not yet run), the rewritten Kaggle inference path with submission validation and a parity test, and the cross-fitted prototype calibrators were \implemented{} but not yet reviewed or committed. They are covered by the new tests \texttt{tests/test\_ablation\_crossfit.py}, \texttt{tests/test\_inference\_parity.py} and \texttt{tests/test\_calibrator\_crossfit.py}.
+The Kaggle tables \texttt{tables/kaggle\_submissions.csv} and \texttt{tables/kaggle\_top10\_private\_lb.csv} were built by \texttt{scripts/build\_kaggle\_tables.py} (uncommitted).
+
+\paragraph{2026-12-05: Checkpoint C additions approved.}
+The team approved additional items for the Checkpoint C run list (\cref{tab:app-checkpoint-c}). % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"
+Each is piloted on a 20\% sample, single fold, under 30 minutes, before any full-data run. % SRC: audit/STATUS.md: same section, first line
+At the time of writing all of them are \planned{}, except the geometry ablation stages G1--G3, which are \implemented{} (uncommitted, not yet run).
+
+\paragraph{Next.}
+Review and commit the Phase 2 work, run the 5\% end-to-end check, the shuffled-label sanity check and the leakage tests, then run the 20\% pilots and present the run list with CPU estimates at Checkpoint C.
+The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: section 0.1 Freeze Schedule, row "12/8 23:59"
+
+% -----------------------------------------------------------------------------
+\subsection{Commit Log}
+\label{sec:app-commit-log}
+
+{\small
+\begin{xltabular}{\linewidth}{@{}>{\ttfamily}l l >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
+  \caption{Commit log of the project repository, oldest first. Hashes and dates are copied from \texttt{git log --format='\%h \%ad \%s' --date=short}; ``what changed'' summarises the commit message and \texttt{git show --stat}.}
+  \label{tab:app-commit-log}\\
+  \toprule
+  \normalfont Commit & Date & Label & What changed & Audit ID \\
+  \midrule
+  \endfirsthead
+  \caption[]{Commit log (continued).}\\
+  \toprule
+  \normalfont Commit & Date & Label & What changed & Audit ID \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{5}{@{}l}{\textit{Pre-audit development}}\\
+  3f0e71b & 2026-12-01 & (none) & Initial commit & -- \\
+  801aea0 & 2026-12-01 & (none) & ``initialize'' & -- \\
+  824a64c & 2026-12-01 & (none) & ``initial \_2'' & -- \\
+  9328509 & 2026-12-01 & (none) & ``audit'' & -- \\
+  93b1b68 & 2026-12-01 & (none) & Pipeline, models and architecture diagrams updated & -- \\
+  7114aee & 2026-12-01 & (none) & ``update'' & -- \\
+  d017ae0 & 2026-12-02 & (none) & ``pipeline\_v1'': traditional model settings & -- \\
+  eac11bb & 2026-12-02 & (none) & ``pipeline\_init'': loader, EDA, preprocessing, prototype model, Kaggle inference, paper baselines; branch point of \texttt{final-upgrade} & -- \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{Phase 0 and Phase 1 (2026-12-03)}}\\
+  7647001 & 2026-12-03 & chore & Snapshot of the pre-fix working tree as the baseline for Phase 2 (incl.\ ablation, distances, relational clustering, primal--dual modules, tests, plan); \texttt{.gitignore} for results backups, course PDFs and zips & Checkpoint A \\
+  6e4dcef & 2026-12-03 & docs(audit) & Phase 0 repo map, Phase 1 audit report, external-data validity audit script and report, \texttt{STATUS.md} & P0-01, P0-02, P0-03 \\
+  d2310a4 & 2026-12-03 & chore & Ignore rebuilt external raw/processed data & -- \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{Phase 2 (2026-12-03 to 2026-12-05)}}\\
+  438a860 & 2026-12-03 & feat(P0-04) & Run-isolated outputs, \texttt{results\_master.csv} logging, environment provenance; smoke runs write only under \texttt{results/smoke/}; \texttt{psutil} added & K1, K6, R3.2-9, R3.6-6, R3.5-4, R2-2 \\
+  9ea4277 & 2026-12-03 & (none) & \texttt{src/folds.py} (persisted \texttt{folds.csv} + SHA-256); metrics: exact KS, inner-OOF threshold, threshold metrics, DeLong test; tests; external rebuild scripts and occupation mappings; \texttt{reports/external\_data\_audit.md} & R3.2-1, R3.2-2, R3.6-7, R3.2-7 \\
+  058a546 & 2026-12-05 & feat(P0-06) & \texttt{evaluate()} reports F1 / Sensitivity / Specificity / Precision at a threshold chosen on an inner 20\% holdout of the outer-training fold; Gini and threshold metrics aggregated & R3.2-8, R2-8 \\ % SRC: git show 058a546 (commit message)
+  b9f1e10 & 2026-12-05 & fix(P0-02) & Zero-fill restricted to merge-created columns; NaN kept in 11 internal \texttt{ext\_source\_*} columns; regression test & P0-02-F \\ % SRC: git show b9f1e10 (commit message)
+  c6c1e98 & 2026-12-05 & fix(P0-01) & Observed-value robust scaling with zero-IQR fallback and clipping; importance weights normalised and capped; prototype diagnostic script & P0-01, A8, K9 \\
+  2c04cfd & 2026-12-05 & fix(P0-01) & Log-sum-exp stabilised prototype similarities; standardised, isotonic-calibrated stacker in Dual-Manifold and Hybrid models & P0-01, A4, A5 \\
+  203e2b1 & 2026-12-05 & feat(analysis) & Fold-local class-geometry diagnostics (PCA, LDA, t-SNE, outlier scores, $k$NN, connected components) in an isolated run directory & -- \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{Phase 2, in progress (uncommitted at the time of writing)}}\\
+  \normalfont uncommitted & -- & -- & Cross-fitted ablation runner (E0--E9, G0--G3) & P0-03-14, P0-03-15 \\
+  \normalfont uncommitted & -- & -- & Kaggle inference: per-fold pipeline, cross-fitted stacker, submission validation, parity test & P0-03-16, R3.2-5, A10 \\
+  \normalfont uncommitted & -- & -- & Cross-fitted prototype calibrators and OC-SVM boundary & P0-03-13, P0-03-18 \\
+  \normalfont uncommitted & -- & -- & \texttt{scripts/build\_kaggle\_tables.py}: Kaggle submission and top-10 tables & R3.5-3 \\
+\end{xltabular}
+}
+\todo{replace the ``uncommitted'' rows with hashes and dates after the Phase 2 review; check the audit IDs of the uncommitted rows against the final commit messages}
+
+% -----------------------------------------------------------------------------
+\subsection{Checkpoint C Additions (Approved 2026-12-05)}
+\label{sec:app-checkpoint-c}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Items added to the Checkpoint C run list on 2026-12-05. Every item is piloted on a 20\% sample, single fold, before any full-data run. Status at the time of writing: all Planned except G1--G3, whose code is implemented but uncommitted and not yet run.}  % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"
+  \label{tab:app-checkpoint-c}
+  \small
+  \begin{tabular}{@{}l p{0.70\linewidth} l@{}}
+    \toprule
+    ID & Item & Status \\
+    \midrule
+    U1 & Tuned LightGBM with early stopping on an inner holdout (never the outer validation fold) & \planned{} \\
+    U2 & Train/test shift: label-free adversarial-validation importance weights and/or a Cash-loan-only CV report & \planned{} \\
+    U3 & Multi-scale OOF $k$NN target-mean features and a building-information missing-count feature & \planned{} \\
+    F1 & Same-borrower check by identity match (no calendar-date derivation); CV with group-aware folds vs.\ \texttt{folds.csv}, which stays the official split & \planned{} \\
+    F2 & Bureau-score dependence: retrain without \texttt{EXT\_SOURCE\_1--3}; AUROC overall and for thin-file applicants & \planned{} \\
+    F3 & Conformal reject option on OOF predictions & \planned{} \\
+    F4 & Interpretability cost: WoE scorecard LR and monotone-constrained LightGBM vs.\ unconstrained LightGBM on the same folds & \planned{} \\
+    \midrule
+    S1 & Reject inference from refused previous applications, with an effect-on-CV ablation & \planned{} \\
+    S2 & Table-level leave-one-out and grouped permutation importance & \planned{} \\
+    S3 & Cross-fitted label propagation on the $k$NN graph as a GBDT feature & \planned{} \\
+    S4 & Explainable boosting machine in the F4 interpretability ladder & \planned{} \\
+    S5 & Collinearity cleanup with an AUROC-unchanged check & \planned{} \\
+    \midrule
+    G1--G3 & Ablation stages: cross-fitted shrinkage-LDA score, IsolationForest-on-$y{=}0$ score, and both & \implemented{} (uncommitted, not yet run) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The stretch tier S1--S5 runs only after U1--U3 and F1--F4.
+None of these items has a result yet: \resultpending{measured gains and CPU times from the 20\% single-fold pilots of U1--U3 and F1--F4, then the approved full-data runs, logged in \texttt{results/results\_master.csv}}.

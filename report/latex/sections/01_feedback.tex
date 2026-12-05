@@ -1,0 +1,135 @@
+% =============================================================================
+%  Section 1 -- 講評回覆與修正說明 (Response to Feedback and Summary of Revisions)
+%  Official format: must come BEFORE the Introduction; covers everything after
+%  the Final Presentation (upload 2026/12/12, on-site Q&A 2026/12/15).
+%  Sources: report/FEEDBACK_LOG.md (1.1), git commits after tag
+%  final-presentation-v1 (1.2) -- plan section 3.7.
+%  Number rule: every number carries "% SRC: <path>" on the same line.
+% =============================================================================
+\section{講評回覆與修正說明 (Response to Feedback and Summary of Revisions)}
+\label{sec:feedback}
+
+This section answers, item by item, the questions and comments raised by the instructor, the teaching assistants and fellow students after the Final Presentation, and lists every addition and revision made to the project since that presentation. Each change is also carried out in the corresponding chapter of this report; the last column of each table points to it.
+
+% ---------------------------------------------------------------------------
+\subsection{講評意見與問題回覆 (Response to Feedback and Questions)}
+\label{sec:feedback-qa}
+
+\todo{Fill this table after the on-site Q\&A on 2026/12/15 from \texttt{report/FEEDBACK\_LOG.md} (plan \S3.7). Log every comment verbatim on the same day. One row per comment; the source is \emph{Instructor}, \emph{TA} or \emph{Student}. The response must state the concrete fix and its result, never just ``revised'' / ``已修正'' / ``已補充''. For a suggestion that was not adopted or is only partly resolved, give the reason, the current limitation and a possible future direction. The location column must give a section, figure or table reference (\texttt{\textbackslash cref\{...\}}), and page numbers if useful.} % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §0 On-site Q&A (2026/12/15)
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.6cm}
+                                >{\raggedright\arraybackslash}p{1.4cm}
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}p{1.9cm}@{}}
+\caption{Response to feedback from the Final Presentation Q\&A.}
+\label{tab:feedback-response}\\
+\toprule
+\textbf{ID} & \textbf{Source} & \textbf{Original comment (verbatim)} & \textbf{Response} & \textbf{Concrete change} & \textbf{Report location} \\
+\midrule
+\endfirsthead
+\caption[]{Response to feedback from the Final Presentation Q\&A (continued).}\\
+\toprule
+\textbf{ID} & \textbf{Source} & \textbf{Original comment (verbatim)} & \textbf{Response} & \textbf{Concrete change} & \textbf{Report location} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\textit{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Q1 & \todo{Instructor / TA / Student} & \todo{comment, verbatim} & \todo{answer} & \todo{what was changed (code, experiment, text) and its result} & \todo{\texttt{\textbackslash cref}} \\
+Q2 & \todo{source} & \todo{comment, verbatim} & \todo{answer} & \todo{change and result} & \todo{location} \\
+Q3 & \todo{source} & \todo{comment, verbatim} & \todo{answer; if not adopted: reason, limitation, future direction} & \todo{change, or ``not adopted''} & \todo{location} \\
+\end{xltabular}
+}
+
+% ---------------------------------------------------------------------------
+\subsection{新增與修正內容說明 (Summary of Additions and Revisions)}
+\label{sec:revisions}
+
+\todo{Complete this table from \texttt{git log final-presentation-v1..HEAD} once the upload commit has been tagged \texttt{final-presentation-v1} (plan \S3.7). The table must cover every important addition or revision (problem definition, data processing, method design, experimental setting, results, insights), including self-initiated ones. Each row gives the reason, the difference before vs.\ after, the resulting impact \emph{with numbers}, and the report location.}
+
+\todo{The rows below are pre-seeded from the self-audit (\texttt{audit/01\_audit\_report.md}) and are marked \emph{pre-emptive}. Their commits were made before the presentation tag existed. After tagging, keep a row here only if the change took effect after the upload, or if the presentation still showed the pre-change numbers. Otherwise move the description to \cref{sec:feedback-qa} or to the method and results chapters.}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}p{1.9cm}@{}}
+\caption{Additions and revisions since the Final Presentation. ``Pre-emptive'' marks items found by our own audit rather than raised in the Q\&A.}
+\label{tab:revisions}\\
+\toprule
+\textbf{Item} & \textbf{Reason} & \textbf{Before vs.\ after} & \textbf{Impact} & \textbf{Report location} \\
+\midrule
+\endfirsthead
+\caption[]{Additions and revisions since the Final Presentation (continued).}\\
+\toprule
+\textbf{Item} & \textbf{Reason} & \textbf{Before vs.\ after} & \textbf{Impact} & \textbf{Report location} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+% --- R1 ---------------------------------------------------------------------
+R1 Robust scaling fix (P0-01), \emph{pre-emptive} \implemented{} (commit \texttt{c6c1e98})
+& The pre-audit Kaggle late submission of the Dual-Manifold prototype collapsed to private LB AUROC 0.55194, % SRC: tables/kaggle_submissions.csv: private_lb, row "Dual-Manifold prototype", stage pre-audit
+  and the pre-audit ``calibrated hybrid ensemble'' submission (a rank/Ridge blend built on the Hybrid prototype-GBDT model, not the plain Hybrid model) scored 0.50912; % SRC: tables/kaggle_submissions.csv: private_lb + notes, row "Hybrid prototype-GBDT", stage pre-audit (uploaded file sub_calibrated_hybrid_ensemble.csv)
+  the pre-audit LightGBM baseline scored 0.76712 (pre-audit numbers, superseded). % SRC: tables/kaggle_submissions.csv: private_lb, row LightGBM, stage pre-audit
+  The audit traced the prototype collapse to a model defect (this row), not to target leakage or an inference mismatch. The blend weight of the hybrid-ensemble submission was additionally chosen on test-prediction statistics (audit P0-03-16, R3.2-5; see R6), so that score reflects both defects.
+& \textbf{Before:} \texttt{RobustScaler} was fitted after median imputation, so sparse columns had a zero IQR and raw monetary values reached the prototype distances unscaled (audit \S1, finding 1).
+  \textbf{After:} \texttt{ObservedRobustScaler} computes median and IQR on observed values only, falls back to the observed standard deviation when the IQR is zero, and clips scaled values before imputing the centre (\texttt{src/preprocessing.py}).
+& \resultpending{Post-fix 5-fold CV AUROC of the Dual-Manifold and Hybrid models and their post-fix Kaggle public/private LB; produced by the approved full-data runs (Checkpoint C) and \texttt{src/predict\_kaggle.py}.}
+& \todo{\cref{sec:methods} Data Preparation; \cref{sec:results} Kaggle results} \\
+% --- R2 ---------------------------------------------------------------------
+R2 Stable prototype similarities and scaled stackers (P0-01), \emph{pre-emptive} \implemented{} (commit \texttt{2c04cfd})
+& With unscaled distances the RBF prototype similarity overflowed and the Dual-Manifold model output a constant; the Hybrid's logistic-regression stacker received unscaled meta-features and ended with coefficients near zero (audit \S1, finding 1).
+& \textbf{Before:} raw RBF similarity ratio; the stacker was fitted on all rows, while its isotonic calibration was fitted on \texttt{cross\_val\_predict} outputs.
+  \textbf{After:} log-sum-exp stabilised similarity; stacker = \texttt{StandardScaler} + class-balanced logistic regression inside an isotonic \texttt{CalibratedClassifierCV} (\texttt{src/prototype\_model.py}).
+& \resultpending{Post-fix 5-fold CV AUROC, PR-AUC and Brier score of the Dual-Manifold and Hybrid models; produced by the approved full-data runs (Checkpoint C).}
+& \todo{\cref{sec:methods} Data Modeling} \\
+% --- R3 ---------------------------------------------------------------------
+R3 Zero-fill bug in the external merge (P0-02-F), \emph{pre-emptive} \implemented{} (commit \texttt{b9f1e10})
+& The external-data merge filled NaN with 0 in every column whose name starts with \texttt{ext\_}. This also hit 11 \emph{internal} \texttt{ext\_source\_*} summary features (up to 197,769 missing rows each), % SRC: audit/01_audit_report.md: section 1, finding 2 (Side bug P0-02-F)
+  in every configuration including Internal Only.
+& \textbf{Before:} structural missingness of internal bureau-score summaries was overwritten by a fake value 0.
+  \textbf{After:} only columns created by the merge are checked; NaN is preserved for fold-local imputation and missingness masks (\texttt{src/external\_data.py}). A regression test fails on the old code and passes on the new.
+& The features of every model change, so all pre-fix numbers are superseded. \resultpending{Post-fix 5-fold CV metrics of all models (main comparison table); produced by the approved full-data runs (Checkpoint C).}
+& \todo{\cref{sec:methods} Data Preparation (external data)} \\
+% --- R4 ---------------------------------------------------------------------
+R4 Fixed outer CV split \texttt{folds.csv}, \emph{pre-emptive} \implemented{} (commit \texttt{9ea4277}, \texttt{src/folds.py})
+& The audit found no persisted fold assignment, so different scripts could not be guaranteed to compare models on identical folds (audit \S1, finding 5).
+& \textbf{Before:} each module created its own split.
+  \textbf{After:} one stratified 5-fold split with shuffle and seed 42 on the full \texttt{application\_train}, % SRC: src/folds.py: N_SPLITS, RANDOM_STATE
+  stored as \texttt{data/processed/folds.csv} with a SHA-256 check and reused by every experiment and sample run.
+& Enables paired comparisons of models on the same out-of-fold rows (e.g.\ DeLong tests). \resultpending{Paired $\Delta$AUROC with 95\% CI and DeLong $p$-values; produced by the significance step of the full-data runs.}
+& \todo{\cref{sec:experimental-setting} Evaluation Strategy} \\
+% --- R5 ---------------------------------------------------------------------
+R5 Threshold-dependent metrics from an inner holdout, \emph{pre-emptive} \implemented{} (commit \texttt{058a546})
+& The metrics module lacked F1, sensitivity and specificity at a threshold chosen without the validation fold (audit \S1, finding 5).
+& \textbf{Before:} no threshold-dependent metrics with a leakage-free threshold.
+  \textbf{After:} the decision threshold is chosen on an inner stratified 20\% holdout of the outer-training fold; % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2)
+  the outer validation fold is never used for the choice. Gini is reported alongside AUROC, PR-AUC, Brier score, KS and ECE.
+& \resultpending{F1 / sensitivity / specificity at the inner-holdout threshold for every model; produced by the full-data runs (Checkpoint C).}
+& \todo{\cref{sec:problem} Evaluation Metrics; \cref{sec:results}} \\
+% --- R6 ---------------------------------------------------------------------
+R6 Cross-fitted stackers and calibrators (P0-03), \emph{pre-emptive} \planned{} % NOTE: cross-fitting code exists uncommitted in the working tree (Phase 2); switch to \implemented{} with commit hashes once committed
+& The audit found no target leakage in the main CV path, but found in-sample scoring in the stacking and reporting code: the ablation E9 stacker, the Kaggle ridge out-of-fold step with a blend weight chosen from test-prediction statistics, in-sample calibrators inside the prototype models, and the OC-SVM boundary model (audit \S1, finding 3).
+& \todo{Describe before vs.\ after from the Phase 2 fix commits (ablation rewrite, \texttt{predict\_kaggle.py} parity, calibrator cross-fitting) once they are committed.}
+& \resultpending{CV metrics of the cross-fitted E9 stacker and Hybrid model, and the inference-parity test result (validation AUROC through the inference path equals the training-loop AUROC); produced by the Phase 2 tests and the full-data runs.}
+& \todo{\cref{sec:methods}; \cref{sec:results} ablations} \\
+% --- template row -----------------------------------------------------------
+R7 \todo{item} & \todo{reason} & \todo{before vs.\ after} & \todo{impact with numbers + \% SRC} & \todo{location} \\
+\end{xltabular}
+}
+
+% Cross-file section labels verified 2026-12-05: sec:problem, sec:methods, sec:experimental-setting, sec:results.

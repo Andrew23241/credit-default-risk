@@ -1,0 +1,179 @@
+% =============================================================================
+%  Section 7 -- 總結與限制 Conclusion and Limitation
+%  Number rule: every numeric claim is followed on the same line by
+%  "% SRC: <relative path from repo root>[: row/field]".
+%  Status at drafting time (2026-12-05): Phase 2 fixes in progress; the
+%  post-fix full-data runs await approval at Checkpoint C. All final results
+%  are \resultpending. Numbers quoted below are either (i) pre-audit numbers
+%  used only to describe what was wrong, or (ii) diagnostic numbers from
+%  sampled runs, labelled as such in the text.
+% =============================================================================
+
+\section{總結與限制 Conclusion and Limitation}
+\label{sec:conclusion}
+
+This section first records the engineering and methodological difficulties we met and how each was resolved (\cref{sec:conclusion-difficulties}).
+It then summarises what is verified at the time of writing (\cref{sec:conclusion-summary}), states the mathematical, data and computational limits of the approach (\cref{sec:conclusion-limitations}), and lists future work (\cref{sec:conclusion-future}).
+The full development and audit history, with commit hashes, is in \cref{sec:app-progress-log}.
+
+% -----------------------------------------------------------------------------
+\subsection{Difficulties and How They Were Solved}
+\label{sec:conclusion-difficulties}
+
+Before the final experiments we ran a code audit of the whole pipeline against the course requirements.
+It checked 110 requirement rows: 20 passed, 40 were partial, 49 failed and 1 was not applicable. % SRC: audit/01_audit_report.md: "Tally" line (110 rows; 20 / 40 / 49 / 1 N/A)
+\Cref{tab:conclusion-difficulties} lists the five problems that most affected the validity of our numbers, and each is described below.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Main difficulties found by the audit, their root causes and the fixes applied. ``Pre-audit'' numbers were produced by the defective pipeline and are quoted only to describe the defect; they are not results.}
+  \label{tab:conclusion-difficulties}
+  \small
+  \begin{tabular}{@{}p{0.17\linewidth}p{0.30\linewidth}p{0.30\linewidth}p{0.15\linewidth}@{}}
+    \toprule
+    Difficulty (audit ID) & Root cause & Fix & Commit / status \\
+    \midrule
+    Prototype model collapse (P0-01) & \texttt{RobustScaler} fitted after median imputation; zero-IQR columns kept raw currency scale, and the large distances made the RBF similarities underflow to zero & Observed-value robust scaling with zero-IQR fallback and clipping; log-sum-exp similarities; standardised, calibrated stackers & \texttt{c6c1e98}, \texttt{2c04cfd} \\
+    Zero-fill of internal features (P0-02-F) & External merge filled NaN with 0 in every \texttt{ext\_*} column, including 11 internal \texttt{ext\_source\_*} columns & Only columns created by the merge are checked; NaN kept for fold-local imputation and missing masks & \texttt{b9f1e10} \\ % SRC: git show b9f1e10 (commit message: "11 internal ext_source_* summaries")
+    In-sample stackers and calibrators (P0-03-13/14/16/18) & Second-level models fitted and scored on the same rows; Kaggle blend weight chosen from test-prediction statistics & Cross-fitting of stackers, calibrators and the OC-SVM boundary; blend weight on nested OOF only & In progress (uncommitted) \\
+    Fold drift (R3.2-1/2) & Six modules rebuilt \texttt{StratifiedKFold} independently; OOF files of different lengths were mixed & One persisted split \texttt{data/processed/folds.csv} with a SHA-256 hash, read by every module & \texttt{9ea4277} \\
+    No run isolation (K1, R3.2-9) & A sampled smoke run overwrote full-data outputs and the uploaded submission files & Run-isolated output directories, append-only \texttt{results\_master.csv}, environment provenance & \texttt{438a860} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{D1: collapse of the prototype models (P0-01).}
+Our pre-audit Kaggle late submissions showed the LightGBM baseline at 0.76712 private AUROC, while the Dual-Manifold prototype and the Hybrid prototype--GBDT ensemble scored 0.55194 and 0.50912 (pre-audit, user-reported scores). % SRC: tables/kaggle_submissions.csv: rows submission_stage=pre-audit, field private_lb
+We first tested two hypotheses: a train/test inference mismatch and CV inflation through leakage.
+Both were rejected. The collapse was already visible inside cross-validation, and the pre-audit LightGBM out-of-fold AUROC (0.772715) was close to its Kaggle private score. % SRC: tables/kaggle_submissions.csv: row LightGBM pre-audit, field cv_auroc_oof
+The actual cause was a model defect: the robust scaler was fitted after median imputation, so sparse columns had an inter-quartile range of zero and were passed through on their raw currency scale.
+On a diagnostic run (5\% sample, outer fold 1, $K=3$) the prototype distances had a median of 388 and a maximum of $6.7\times10^{4}$, and the Dual-Manifold output was a single constant value (AUROC 0.500). % SRC: audit/00_repo_map.md: section 4(c) table, column K=3; downstream-effects list
+After the scaling fix (observed-value scaling, zero-IQR fallback, clipping, normalised and capped feature weights; commit \texttt{c6c1e98}), the same diagnostic fold gave a distance median/maximum of 1.15/2.53 and a Dual-Manifold AUROC of 0.668 (diagnostic, 5\% sample, outer fold 1; not a reportable result). % SRC: git show c6c1e98 (commit message, "5% sample, outer fold 1" block)
+Adding log-sum-exp similarities and standardised, calibrated stackers (commit \texttt{2c04cfd}) left the Dual-Manifold AUROC at 0.667 on that fold (same diagnostic setting). % SRC: git show 2c04cfd (commit message: "Dual 0.668 -> 0.667 AUROC")
+The full-data effect of the fix is \resultpending{post-fix 5-fold OOF AUROC of the Dual-Manifold and Hybrid models; runs R2 and R6 of the Checkpoint C run list, logged in \texttt{results/results\_master.csv}}.
+
+\paragraph{D2: zero-fill of internal features (P0-02-F).}
+The external-data merge filled missing values with 0 in every column whose name starts with \texttt{ext\_}.
+This rule also hit 11 internal \texttt{EXT\_SOURCE}-derived columns, between 172 and 197,769 rows per column, in every configuration including ``Internal Only''. % SRC: reports/external_data_audit.md: section 1.4, "Legacy features" list
+For \texttt{ext\_source\_1\_3\_product} it lowered the best univariate AUROC from 0.7230 to 0.5444. % SRC: results/external_validity.csv: row ext_source_1_3_product, fields base_auroc_max / auroc_max
+The fix restricts the check to columns created by the merge and keeps NaN for fold-local imputation; a regression test fails on the old code and passes on the new one (commit \texttt{b9f1e10}).
+Because this changes the features of every model, all pre-fix numbers are superseded.
+
+\paragraph{D3: in-sample stackers and calibrators (P0-03).}
+The leakage audit found no target leakage in the main CV path, including the self-excluding inner-OOF \texttt{neighbors\_target\_mean\_500} feature.
+The confirmed defects were all in second-level models: the ablation E9 stacker was fitted and scored on the same out-of-fold rows; the Kaggle ridge stack was in-sample and its blend weight was chosen from test-prediction statistics; and the prototype calibrators and the OC-SVM boundary were fitted on in-sample scores.
+The fix is cross-fitting throughout, with an inference-parity test that requires the Kaggle inference path to reproduce the training-loop validation AUROC.
+At the time of writing this work is \implemented{} but not yet reviewed or committed. \todo{add commit hashes for the cross-fitting, \texttt{predict\_kaggle} parity and calibrator fixes once committed}
+
+\paragraph{D4: fold drift (R3.2-1/2).}
+The split was always \texttt{StratifiedKFold(n\_splits=5, shuffle=True, random\_state=42)}, but six modules rebuilt it independently. % SRC: src/folds.py: N_SPLITS / RANDOM_STATE; audit/01_audit_report.md: row R3.2-1
+Folds therefore matched only by determinism, and a sampled re-run silently produced out-of-fold files on a different row set (307,511 versus 15,375 rows in the same directory). % SRC: audit/01_audit_report.md: row R3.2-2, Evidence
+We now write the assignment once to \texttt{data/processed/folds.csv} (keyed by \texttt{SK\_ID\_CURR}, with a SHA-256 hash), and every module joins on it.
+The split itself is unchanged, so earlier and later fold indices coincide.
+
+\paragraph{D5: run isolation (P0-04).}
+Before the audit, a 5\% smoke run overwrote the full-data comparison tables, the out-of-fold files, \texttt{data/processed/} and all submission files, including the files that had been uploaded to Kaggle. % SRC: audit/00_repo_map.md: section 1 TL;DR item 3
+Every writer now goes through a run-specific directory (\texttt{results/runs/<run\_id>/} or, for sampled runs, \texttt{results/smoke/}), and each official full-data run appends one row per fold to \texttt{results/results\_master.csv} (sampled runs to \texttt{results/smoke/results\_master\_smoke.csv}) with the git commit, seed, sample fraction, folds hash and environment (commit \texttt{438a860}).
+The pre-audit \texttt{results/} directory was backed up before Phase 2 for before-versus-after comparison.
+
+\paragraph{Lesson.}
+None of these defects was found by looking at a headline score.
+They were found by consistency checks: CV versus leaderboard, the scale of the intermediate distances, row counts across files, and whether a model's score could be reproduced from a logged run.
+
+% -----------------------------------------------------------------------------
+\subsection{Summary}
+\label{sec:conclusion-summary}
+
+We separate what is verified from what is still expected.
+Every method is tagged \implemented{}, \evaluated{} or \planned{}, as in \cref{sec:methods}.
+
+\paragraph{Verified at the time of writing.}
+\begin{itemize}
+  \item \textbf{Root cause of the Kaggle collapse.} The collapse was a scaling defect inside the prototype models, not leakage and not an inference mismatch (\cref{sec:conclusion-difficulties}, D1). \evaluated{}
+  \item \textbf{External data, legacy version: an honest negative result.}
+        None of the 10 legacy external features adds univariate signal beyond the internal feature it is built from. % SRC: audit/external_data_validity.md: section 1 "Bottom line"
+        Four are row-constant with AUROC 0.500, two take only 3 values that are fully determined by \texttt{OCCUPATION\_TYPE}, and the cost-of-living feature is a monotone transform of income minus annuity (Spearman 1.000). % SRC: reports/external_data_audit.md: section 1.4 "Legacy features"; results/external_validity.csv: field flag
+        The rebuilt, finer-grained external pipeline is \planned{}; its effect is \resultpending{external-data ablation Internal Only vs.\ +Macro / +Occupation / +Cost-of-Living / +All 3, before and after the rebuild; run R3 of the Checkpoint C list}.
+  \item \textbf{Class geometry (diagnostic, 20\% sample, fold 1).} % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.sample_frac / args.fold
+        On the top 40 features, a single unregularised LDA axis reaches a validation AUROC of 0.752. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,auroc_valid (0.7519)
+        Defaulters are locally enriched: among the 15 nearest training rows of a validation defaulter, the default share is on average 1.75 times the base rate. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,lift_defaulter_neighbourhood (1.7472)
+        However, they do not form dense clusters: HDBSCAN finds 0 clusters among defaulters (noise share 1.0). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_hdbscan,defaulters_n_clusters / defaulters_noise_share
+        Also, 22.9\% of validation defaulters have no defaulter among their 15 nearest training rows. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,share_defaulters_with_no_default_neighbour (0.2289)
+        Taken together, this suggests that prototype geometry is better used as a feature for a discriminative model than as a stand-alone classifier. This is consistent with the design of the Hybrid model, but it is not yet confirmed on full data. \evaluated{} (diagnostic only)
+  \item \textbf{Reproducibility infrastructure.} A fixed split, run-isolated outputs, append-only result logging, Gini, exact KS, DeLong tests, and threshold metrics at a threshold chosen on an inner holdout of the outer-training fold are in place (\cref{sec:app-progress-log}). \implemented{}
+\end{itemize}
+
+\paragraph{Pending.}
+\resultpending{Main 5-fold comparison (AUROC, Gini, PR-AUC, Brier, KS, F1/Sensitivity/Specificity, mean $\pm$ SD) of LR, LightGBM, XGBoost, CatBoost and the prototype family after the fixes; runs R1--R2 of the Checkpoint C list.}
+\resultpending{Cumulative ablation E0--E9, matched-$K$ E4, leave-one-out ablations and geometry stages G1--G3 with $\Delta$AUROC, 95\% CI and DeLong $p$-values; run R4.}
+\resultpending{Literature baselines P1--P5 with Reproduced / Re-implemented labels; run R5.}
+\resultpending{Post-fix Kaggle late-submission scores for at most three finalists, against the top-10 private leaderboard range; run R6, logged in \texttt{tables/kaggle\_submissions.csv}.}
+For reference, the Kaggle top-10 private leaderboard spans 0.80354 to 0.80570. % SRC: tables/kaggle_top10_private_lb.csv: rank 10 / rank 1
+\todo{rewrite the contribution list (verified vs.\ expected) once the pending results exist, and link each contribution to the figure or table that supports it}
+
+% -----------------------------------------------------------------------------
+\subsection{Limitations}
+\label{sec:conclusion-limitations}
+
+\paragraph{L1: non-metric distances under missingness.}
+Our missing-aware distances compare two borrowers only on the coordinates observed in both, $I(x,c)=m_x\odot m_c$, and normalise by the size of that overlap, optionally adding a missingness penalty.
+This is in the spirit of Gower's coefficient for mixed data~\cite{gower1971general}, but the metric axioms are not guaranteed once the overlap set changes from pair to pair.
+For example, if $x$ and $z$ share no observed coordinate but each overlaps with $y$ on a different coordinate, then $d(x,y)$ and $d(y,z)$ can be small while $d(x,z)$ is undefined or set by the penalty alone, so the triangle inequality can fail.
+Approximation guarantees for facility location and $k$-median, such as the primal--dual bounds of Jain and Vazirani~\cite{jain2001approximation}, assume a metric.
+Our FL-Median prototype selection therefore carries no theoretical approximation guarantee, and we report only empirical objective values.
+How often the axioms are violated on our data is \resultpending{symmetry and triangle-inequality violation rates under the missingness masks; metric-axiom auditor in \texttt{src/experimental\_primal\_dual.py}, P2 item, after 12/12}.
+
+\paragraph{L2: external data cannot be aligned to applicants.}
+Home Credit gives no country code, no geographic region code and no calendar date.
+\texttt{REGION\_POPULATION\_RELATIVE} behaves like an anonymised region identifier with 81 distinct values in train, but it has no NUTS or OECD TL code. % SRC: reports/external_data_audit.md: section 1.4 "Region (no geographic key)"
+All time columns are relative day counts ($\texttt{DAYS\_*}\le 0$) before an unknown application date.
+We decided not to derive calendar dates from \texttt{DAYS\_*}, so macroeconomic and regional series can enter only as clearly labelled scenario or proxy features, never as per-applicant joins.
+The only genuine join key is \texttt{OCCUPATION\_TYPE}, with at most 19 distinct values (18 categories plus missing). % SRC: reports/external_data_audit.md: section 1.4 "Occupation" list
+An occupation-level wage benchmark therefore cannot add cardinality beyond the occupation itself unless it is combined with row-level income.
+This bounds what any external source can contribute, and the course requirement for external data has to be read in that light.
+
+\paragraph{L3: the Kaggle test set is shifted towards Cash loans.}
+Cash/Revolving loans make up 90.48\%/9.52\% of the training set but 99.10\%/0.90\% of the Kaggle test set. % SRC: audit/01_audit_report.md: section 1 item 6; row R3.3-6
+The training default rate is 8.35\% for Cash loans and 5.48\% for Revolving loans. % SRC: audit/01_audit_report.md: row R3.3-6, Evidence
+\texttt{EXT\_SOURCE\_1} is missing for 56.4\% of training rows but 42.1\% of test rows, and credit-to-income shows the largest numeric shift (KS 0.131). % SRC: audit/01_audit_report.md: row R3.3-6, Evidence
+Because our distances depend on the missingness masks, a change in the mask distribution changes the prototype geometry between validation and test.
+Leaderboard scores are therefore an external sanity check under covariate shift, not an unbiased estimate of CV performance, and we never use them for model selection.
+The effect is \resultpending{Cash-loan-only CV report and/or adversarial-validation importance weights; Checkpoint C item U2, 20\% pilot first}.
+
+\paragraph{L4: possible repeat applicants across folds.}
+Applicants are identified only by \texttt{SK\_ID\_CURR}, so the same person could appear under several identifiers and fall into different folds.
+Whether this inflates CV is \resultpending{count of cross-fold identity-match groups and CV with group-aware folds vs.\ \texttt{folds.csv}; Checkpoint C item F1}.
+
+\paragraph{L5: CPU budget.}
+All experiments run on one local CPU machine (Intel Core i7-12700, 20 logical CPUs, 39.6\,GB RAM). % SRC: audit/00_repo_map.md: section 6 "Environment"
+A single sampled smoke run on 5\% of the data took 2,191\,s. % SRC: audit/00_repo_map.md: section 6 table, row "Total run_experiments --sample-frac 0.05 --smoke"
+The full-data run list was estimated at about 15--30 CPU-hours before the experiment freeze. % SRC: audit/01_audit_report.md: section 3 "Proposed full-data run list", Total
+This forced several compromises: FL-Median medoids are chosen from a class-stratified random candidate pool (at most 128 candidates per class), not from all rows, and a separate fitting subsample is \planned{}; most comparisons use a single seed; and repeated $3\times5$ CV may move after the presentation. % SRC: src/prototype_model.py:542,614 (max_candidates=128, per-class candidate pool); audit/01_audit_report.md: section 3 (candidate pool + fitting subsample, unchecked P1); docs/CLAUDE_CODE_FINAL_PLAN.md: Phase 2 step 6 "Significance" (repeated stratified CV 3x5)
+Sampled runs also use fewer prototypes and trees, so their numbers are diagnostic and are never compared with full-data numbers.
+\todo{state the final pool and subsample sizes and the measured full-data runtimes once the Checkpoint C runs finish}
+
+% -----------------------------------------------------------------------------
+\subsection{Future Work}
+\label{sec:conclusion-future}
+
+\begin{itemize}
+  \item \textbf{Joint discriminative prototype optimisation.} \planned{}
+        Our prototypes are selected by an unsupervised, class-conditional facility-location objective, and a separate stacker then learns how to use their distances.
+        A natural next step is to learn the prototypes, the feature weights and the decision rule together against a classification loss, as in generalised learning vector quantisation~\cite{sato1996glvq}.
+        This must be adapted to missing-aware distances and to the 8.1\% minority class. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: section 0 "Task type" (91.9% vs 8.1%)
+  \item \textbf{Primal--dual audit of FL-Median.} \planned{}
+        We plan to compute a greedy / Jain--Vazirani dual lower bound and the empirical optimality gap of our solver~\cite{jain2001approximation}, alongside the metric-axiom auditor of L1.
+        Where violations occur we will report the empirical gap only and make no theoretical claim.
+  \item \textbf{Decision support under uncertainty.} \planned{}
+        A conformal reject option~\cite{res_vovk2005alrw} on out-of-fold predictions would report what share of applicants can be decided automatically at a fixed error level, with the rest sent to manual review (Checkpoint C item F3).
+  \item \textbf{Approved stretch items.} \planned{}
+        Reject inference from refused previous applications (S1), table-level leave-one-out (S2), label propagation on the cross-fitted $k$NN graph (S3), an explainable boosting machine in the interpretability ladder (S4), and a collinearity cleanup with an AUROC-unchanged check (S5). % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"
+  \item \textbf{Exploratory, after the presentation (12/12).} \planned{}
+        Hierarchical prototypes and domain validation are listed as low-priority items for after 12/12, outside the approved stretch tier. % SRC: audit/STATUS.md: section "P2 (after 12/12)"
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Final Thoughts (Optional)}
+\label{sec:conclusion-final-thoughts}
+
+\todo{Bonus item: 1--2 concrete lessons grounded in verified results, written after the full runs. Candidates: (i) the prototype collapse was visible in CV all along, and only cross-checking CV against the leaderboard and the scale of intermediate quantities exposed it; (ii) the external-data result: why a join key matters more than the number of external sources; (iii) adaptive FL-Median vs.\ fixed $K$ at matched prototype counts, if the matched-$K$ ablation supports a claim.}

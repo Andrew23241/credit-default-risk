@@ -1,0 +1,248 @@
+% !TEX program = xelatex
+% !BIB program = biber
+% =============================================================================
+%  NYCU Data Science Practice (DSP) 2026 Fall -- Term Project Final Report
+%  group_B_part_2_team_19 -- Home Credit Default Risk
+%  Compile: XeLaTeX -> Biber -> XeLaTeX -> XeLaTeX  (latexmk -xelatex main.tex)
+%  Format source: docs/course/2026Fall-DSP-Term-Project-Report-Format.pdf
+%    - body 12 pt; Chinese 標楷體, English/digits Times New Roman
+%    - first line of every paragraph indented by 2 characters
+%    - tables and figures captioned and centred; table caption ABOVE,
+%      figure caption BELOW; no page limit
+%    - Section 1 (feedback response) comes BEFORE the Introduction
+%  Number rule: every numeric claim is followed on the same line by
+%    "% SRC: <relative path>[: row/field]"   (see README.md)
+% =============================================================================
+
+% ---------------------------------------------------------------------------
+%  Font configuration (edit here only)
+% ---------------------------------------------------------------------------
+%  Preferred fonts per the official format. The first installed font in each
+%  chain is used, so the same file compiles on Windows, macOS and Overleaf.
+\newcommand{\ReportCJKFont}{DFKai-SB}            % 標楷體 (Windows)
+\newcommand{\ReportCJKFontAlt}{BiauKai}          % 標楷體 (macOS)
+\newcommand{\ReportCJKFontFallback}{AR PL UKai TW}         % Kai style, TeX Live / Overleaf
+\newcommand{\ReportCJKFontLast}{Noto Serif CJK TC}         % last resort (Overleaf has it)
+\newcommand{\ReportLatinFont}{Times New Roman}   % Windows / macOS
+\newcommand{\ReportLatinFontFallback}{TeX Gyre Termes}     % Times clone in TeX Live / Overleaf
+%  To use an uploaded font file instead (e.g. Overleaf + kaiu.ttf in fonts/):
+%  \setCJKmainfont[Path=fonts/, AutoFakeBold=2.5, AutoFakeSlant=0.2]{kaiu.ttf}
+
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+%  Page layout
+% ---------------------------------------------------------------------------
+%  The official format does not state margins; 2.54 cm (Word default, as in
+%  the template PDF) is assumed.
+\usepackage[a4paper,margin=2.54cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.5}                 % template PDF uses roughly 1.5 line spacing
+\usepackage{indentfirst}         % indent the first paragraph after headings too
+\setlength{\parindent}{2em}      % 2-character first-line indent
+\setlength{\parskip}{0pt}
+
+% ---------------------------------------------------------------------------
+%  Fonts: fontspec + xeCJK
+% ---------------------------------------------------------------------------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{\ReportLatinFont}
+  {\setmainfont{\ReportLatinFont}}
+  {\setmainfont{\ReportLatinFontFallback}}
+\IfFontExistsTF{\ReportCJKFont}
+  {\setCJKmainfont[AutoFakeBold=2.5,AutoFakeSlant=0.2]{\ReportCJKFont}}
+  {\IfFontExistsTF{\ReportCJKFontAlt}
+    {\setCJKmainfont[AutoFakeBold=2.5,AutoFakeSlant=0.2]{\ReportCJKFontAlt}}
+    {\IfFontExistsTF{\ReportCJKFontFallback}
+      {\setCJKmainfont[AutoFakeBold=2.5,AutoFakeSlant=0.2]{\ReportCJKFontFallback}}
+      {\setCJKmainfont[AutoFakeSlant=0.2]{\ReportCJKFontLast}}}}
+\xeCJKsetup{CJKecglue={\hskip 0.15em plus 0.05em minus 0.05em}}
+
+% ---------------------------------------------------------------------------
+%  Mathematics, tables, figures, units
+% ---------------------------------------------------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../../figures/}{../../results/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xltabular}           % breakable tables with X columns (Section 1)
+\usepackage{float}
+\usepackage[group-separator={,},group-minimum-digits=4]{siunitx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{itemsep=0.2em,topsep=0.3em}
+
+% Captions: centred; table caption above, figure caption below (official format)
+\usepackage{caption}
+\captionsetup{justification=centering,singlelinecheck=false,font=normalsize,labelfont=bf}
+\captionsetup[table]{position=above,skip=6pt}
+\captionsetup[figure]{position=below,skip=6pt}
+
+% ---------------------------------------------------------------------------
+%  Section headings: "1、講評回覆與修正說明 (…)" as in the template
+% ---------------------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection、}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection\quad}{0pt}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection\quad}{0pt}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
+
+% ---------------------------------------------------------------------------
+%  Page numbers: centred in the footer (template PDF); cover has none
+% ---------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------------------
+%  Bibliography: IEEE style via biblatex-ieee + biber
+%  Every contributor keeps an own .bib file; all are loaded (missing files are
+%  skipped with a warning so a partial checkout still compiles).
+% ---------------------------------------------------------------------------
+\usepackage[style=ieee,backend=biber,sorting=none,urldate=iso]{biblatex}
+\newcommand{\addbibifexists}[1]{%
+  \IfFileExists{#1}{\addbibresource{#1}}{\PackageWarning{main}{Bibliography file #1 not found; skipped}}}
+\addbibifexists{bib/frame.bib}
+\addbibifexists{bib/intro.bib}
+\addbibifexists{bib/methods.bib}
+\addbibifexists{bib/results.bib}
+\addbibifexists{bib/conclusion.bib}
+
+% ---------------------------------------------------------------------------
+%  Hyperlinks and cross references (hyperref before cleveref)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+\crefname{figure}{Fig.}{Figs.}
+\crefname{appendix}{Appendix}{Appendices}
+
+% ---------------------------------------------------------------------------
+%  Project macros (conventions: see README.md)
+% ---------------------------------------------------------------------------
+\definecolor{todored}{RGB}{200,0,0}
+\definecolor{pendingorange}{RGB}{230,120,0}
+\definecolor{tagimpl}{RGB}{0,110,180}
+\definecolor{tageval}{RGB}{0,130,60}
+\definecolor{tagplan}{RGB}{120,120,120}
+
+% \todo{...}: writing gap, red bracketed text. Must be gone before submission.
+\newcommand{\todo}[1]{{\color{todored}\textbf{[TODO:} #1\textbf{]}}}
+
+% \resultpending{...}: a number/figure/table that does not exist yet.
+% State WHAT goes here and WHICH run produces it.
+% In vertical mode (own paragraph, start of a p/X table cell) it is a full-width
+% orange box; inline it is orange bracketed text so it can break across lines.
+\newcommand{\resultpending}[1]{%
+  \ifvmode
+    \par\noindent\fcolorbox{pendingorange}{pendingorange!8}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\raggedright\small
+        \textcolor{pendingorange}{\textbf{Result pending:}} #1}}\par
+  \else
+    {\color{pendingorange}\textbf{[Result pending:} #1\textbf{]}}%
+  \fi}
+
+% Method status tags (small coloured labels)
+\newcommand{\statustag}[2]{\mbox{\fcolorbox{#1}{#1!10}{\scriptsize\textsf{\textbf{\textcolor{#1}{#2}}}}}}
+\newcommand{\implemented}{\statustag{tagimpl}{Implemented}}
+\newcommand{\evaluated}{\statustag{tageval}{Evaluated}}
+\newcommand{\planned}{\statustag{tagplan}{Planned}}
+
+% \src{...}: inline source note; prints nothing (the % SRC comment is the rule,
+% \src is available where a comment cannot be used, e.g. inside a macro argument).
+\newcommand{\src}[1]{}
+
+% \inputsection{file}: \input if the file exists, otherwise a visible TODO.
+\newcommand{\inputsection}[1]{%
+  \IfFileExists{#1.tex}{\input{#1}}{\par\todo{missing file \texttt{\detokenize{#1}.tex}}\par}}
+
+% Frequently used names
+\newcommand{\teamid}{group\_B\_part\_2\_team\_19}
+\newcommand{\projecttitle}{Missing-Aware Adaptive Facility-Location Prototype \& Hybrid GBDT Modeling for Imbalanced Credit Default Risk}
+
+% PDF metadata
+\hypersetup{
+  pdftitle={DSP 2026 Fall Term Project Final Report -- group\_B\_part\_2\_team\_19},
+  pdfauthor={李嘉盛, 黃昱博, 簡駿騏},
+  pdfsubject={Home Credit Default Risk},
+}
+
+% =============================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------------
+%  Cover page (layout follows page 1 of the official format PDF)
+% ---------------------------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{2.5cm}
+  {\LARGE 115 學年度\quad 第一學期\par}
+  \vspace{1.5cm}
+  {\Huge 數據科學專題\par}
+  \vspace{1.0cm}
+  {\LARGE Term Project Final Report\par}
+  \vspace{1.0cm}
+  {\Large Home Credit Default Risk\par}
+  \vspace{0.3cm}
+  {\large \projecttitle\par}
+  \vspace{1.5cm}
+  {\LARGE 第 19 組\par}
+  \vspace{0.3cm}
+  {\large \texttt{\teamid}\par}
+  \vfill
+  {\large
+  \begin{tabular}{c@{\qquad}c}
+    \todo{學號} & 李嘉盛 \\[0.4em]
+    \todo{學號} & 黃昱博 \\[0.4em]
+    \todo{學號} & 簡駿騏 \\
+  \end{tabular}\par}
+  \vspace{1.2cm}
+  {\large \today\par}
+  \vspace*{1cm}
+\end{titlepage}
+% The cover counts as page 1 (template: first numbered page is 2).
+\setcounter{page}{2}
+
+% ---------------------------------------------------------------------------
+%  Table of contents
+% ---------------------------------------------------------------------------
+\begin{singlespace}
+\tableofcontents
+\end{singlespace}
+\clearpage
+
+% ---------------------------------------------------------------------------
+%  Body: official section order (Section 1 must precede the Introduction)
+% ---------------------------------------------------------------------------
+\inputsection{sections/01_feedback}            % 1 講評回覆與修正說明
+\inputsection{sections/02_introduction}        % 2 簡介 Introduction
+\inputsection{sections/03_problem_setting}     % 3 問題設定 Problem Setting
+\inputsection{sections/04_methods}             % 4 方法設計 Proposed Methods
+\inputsection{sections/05_experimental_setting}% 5 實驗設定 Experimental Setting
+\inputsection{sections/06_results}             % 6 實驗結果 Experimental Results
+\inputsection{sections/07_conclusion}          % 7 總結與限制 Conclusion and Limitation
+
+% 8 參考文獻 References -- numbered section produced by biblatex
+\defbibheading{numberedrefs}[\refname]{\section{#1}\label{sec:references}}
+\printbibliography[heading=numberedrefs,title={參考文獻 References}]
+
+\inputsection{sections/09_work_distribution}   % 9 組員分工 Work Distribution Chart
+
+% ---------------------------------------------------------------------------
+%  Appendix
+% ---------------------------------------------------------------------------
+\appendix
+\titleformat{\section}{\Large\bfseries}{Appendix \thesection\quad}{0pt}{}
+\inputsection{appendix/progress_log}
+
+\end{document}

@@ -1,0 +1,34 @@
+% =============================================================================
+%  frame.bib -- bibliography entries owned by the report frame
+%  (main.tex, sections/01_feedback.tex, sections/09_work_distribution.tex)
+%  Style: biblatex-ieee (style=ieee, backend=biber). Keys are prefixed "kaggle_".
+% =============================================================================
+
+% Kaggle competition / dataset.
+% VERIFY before submission: copy the author list from the "Citation" box on the
+% competition's Overview page. Kaggle's suggested citation is, to our knowledge,
+% "Anna Montoya, inversion, KirillOdintsov, and Martin Kotek. Home Credit Default
+% Risk. Kaggle, 2018." docs/CLAUDE_CODE_FINAL_PLAN.md section 0 lists the first author as
+% "Ana Lina Morelia"; the two sources disagree, so check against the Kaggle page.
+@online{kaggle_hcdr_dataset,
+  author       = {Montoya, Anna and {inversion} and {KirillOdintsov} and Kotek, Martin},
+  title        = {Home Credit Default Risk},
+  organization = {Kaggle},
+  year         = {2018},
+  url          = {https://www.kaggle.com/competitions/home-credit-default-risk},
+  % urldate omitted on purpose: add urldate = {YYYY-MM-DD} with the date someone
+  % actually opens the Kaggle page to check the Citation box (VERIFY item above).
+  % SRC (7-table list): docs/CLAUDE_CODE_FINAL_PLAN.md: §0 Main dataset + source/citation
+  note        = {Competition dataset: 7 relational tables (application, bureau, bureau\_balance, previous\_application, POS\_CASH\_balance, credit\_card\_balance, installments\_payments)},
+}
+
+% Final (private) leaderboard of the completed competition. The top-10 private
+% scores used in the report are in tables/kaggle_top10_private_lb.csv
+% (values confirmed by the team on 2026-12-03, hence the urldate).
+@online{kaggle_hcdr_leaderboard,
+  title        = {Home Credit Default Risk -- Private Leaderboard},
+  organization = {Kaggle},
+  year         = {2018},
+  url          = {https://www.kaggle.com/competitions/home-credit-default-risk/leaderboard},
+  urldate      = {2026-12-03},
+}

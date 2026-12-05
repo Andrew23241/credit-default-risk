@@ -1,0 +1,365 @@
+% =====================================================================
+% Section 6 -- 實驗結果 Experimental Results
+% Number rule: every number is copied from a repository file and carries a
+% trailing "% SRC: <path>[: field]" comment on the same line.
+% Status of this draft (2026-12-05): no post-fix full-data result exists yet
+% (full runs await approval at Checkpoint C). Everything in results/ (top
+% level) is PRE-AUDIT output and is cited only as such.
+% =====================================================================
+\section{實驗結果 Experimental Results}
+\label{sec:results}
+\providecommand{\pendcell}{\textit{pending}}
+
+\noindent\textbf{Status of this section.}
+Phase~1 of the project audit showed that the pre-audit pipeline had three defects that invalidate its reported numbers: a scaling collapse in the prototype models (P0-01), stackers scored in-sample (P0-03), and a zero-fill bug on internal \texttt{ext\_source\_*} columns (P0-02-F).
+All results produced before the audit are therefore treated as \emph{pre-audit} and are quoted only where we explain what went wrong.
+The post-fix full-data runs are scheduled after Checkpoint~C; every place they will fill is marked as pending.
+Two analyses already have valid evidence: the external-data validity audit (full data, Section~\ref{sec:res-external}) and the class-geometry diagnostic (20\,\% sample, fold~1, Section~\ref{sec:res-geometry}). % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
+
+% ---------------------------------------------------------------------
+\subsection{Main comparison}
+\label{sec:res-main}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Main comparison on the five fixed folds (OOF, fold mean $\pm$ SD). $\Delta$ and $p$ are DeLong tests against LightGBM on the same rows.}
+  \label{tab:res-main}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    Model & AUROC & Gini & PR-AUC & Brier & KS & $\Delta$AUROC ($p$) \\
+    \midrule
+    \multicolumn{7}{p{0.9\linewidth}}{\resultpending{LR, LightGBM, XGBoost, CatBoost, $k$-NN, Dual-Manifold, Hybrid prototype-GBDT, FL-Median hybrid, stacked L2: \texttt{results/results\_master.csv} from the approved full run (Checkpoint C)}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\resultpending{Threshold metrics (F1 / sensitivity / specificity at the inner-holdout threshold) for the same models, and a short discussion of which model is selected by CV.}
+
+% ---------------------------------------------------------------------
+\subsection{Ablation study}
+\label{sec:res-ablation}
+
+The ablation runner (\texttt{src/ablation\_experiments.py}) is \implemented{} and is being corrected in Phase~2 (cross-fitted prototype features and a cross-fitted E9 stacker).
+Table~\ref{tab:res-ablation} fixes the stages that will be reported.
+Every stage uses internal + external sources A, B, C on the fixed folds; each $\Delta$ is against the stage named in the last column.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cumulative ablation ladder E0--E9 and class-geometry add-ons G1--G3 (OOF AUROC, PR-AUC, Brier; DeLong against the reference stage).}
+  \label{tab:res-ablation}
+  \small
+  \begin{tabular}{lp{0.42\linewidth}cccl}
+    \toprule
+    Stage & Added component & AUROC & PR-AUC & $\Delta$AUROC ($p$) & vs.\ \\
+    \midrule
+    E0 & Application + external features, LightGBM & \pendcell{} & \pendcell{} & -- & -- \\
+    E1 & + Relational aggregates (6 tables) & \pendcell{} & \pendcell{} & \pendcell{} & E0 \\
+    E2 & + Temporal windows & \pendcell{} & \pendcell{} & \pendcell{} & E1 \\
+    E3 & + Mixed preprocessing (+ missing indicators) & \pendcell{} & \pendcell{} & \pendcell{} & E2 \\
+    E4 & + Fixed-$K$ prototypes & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
+    E5 & + Adaptive FL-Median & \pendcell{} & \pendcell{} & \pendcell{} & E4 \\
+    E6 & + Hierarchical FL-Median & \pendcell{} & \pendcell{} & \pendcell{} & E5 \\
+    E7 & + One-class normal manifold (IsolationForest on $y=0$) & \pendcell{} & \pendcell{} & \pendcell{} & E6 \\
+    E8 & + Hybrid GBDT (LightGBM + XGBoost + CatBoost) & \pendcell{} & \pendcell{} & \pendcell{} & E7 \\
+    E9 & + L2 stacking (cross-fitted) & \pendcell{} & \pendcell{} & \pendcell{} & E8 \\
+    \midrule
+    G1 & E3 + shrinkage-LDA score & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
+    G2 & E3 + IsolationForest($y=0$) score & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
+    G3 & E3 + LDA + IsolationForest & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\resultpending{All cells of Table~\ref{tab:res-ablation}: \texttt{ablation\_e0\_e9.csv} from the approved full ablation run (Checkpoint C).}
+G1--G3 are motivated by the class-geometry diagnostic (Section~\ref{sec:res-geometry}): LDA and IsolationForest-on-non-defaulters were the two global views with the most separation.
+
+\paragraph{Fair fixed-$K$ vs.\ adaptive comparison.}
+\resultpending{E4 re-run with $K$ equal to the number of medoids FL-Median selects per class and fold (matched-$K$), so that ``adaptive beats fixed'' is not ``more prototypes beat fewer''.}
+
+\paragraph{Leave-one-out from the full model.}
+\planned{} Five runs remove one block from the full model: Full $-$ External, Full $-$ Temporal, Full $-$ Prototype features, Full $-$ One-class manifold, Full $-$ Stacking.
+\resultpending{Leave-one-out table with $\Delta$AUROC, 95\,\% CI and DeLong $p$; not yet implemented in the runner (audit row R3.4-5).}
+
+% ---------------------------------------------------------------------
+\subsection{External data: validity analysis and ablation}
+\label{sec:res-external}
+
+\paragraph{Validity audit (full data, \evaluated{}).}
+Before measuring whether the external sources improve a model, we tested whether they can carry any information at all.
+The audit (\texttt{scripts/audit\_external\_validity.py}) recomputes the 10 external-derived features on all 307{,}511 training rows and, for each, measures distinct values, mutual information with \texttt{TARGET}, univariate AUROC, and its dependence on the internal feature it is built from. % SRC: results/external_validity_env.json: n_rows; results/external_validity.csv: 10 rows with source_group A/B/C/B x internal/C x internal
+Table~\ref{tab:res-ext-validity} summarises the result.
+
+\begin{table}[htbp]
+  \centering
+  \caption{External-feature validity on the full training set (307{,}511 rows). $\mathrm{AUROC}_{\max}=\max(\mathrm{AUC},1-\mathrm{AUC})$; ``base'' is the internal feature the external one is derived from. MI on a 100{,}000-row stratified subsample.} % SRC: results/external_validity_env.json: n_rows (307511), mi_method (100,000-row stratified subsample)
+  \label{tab:res-ext-validity}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llrlcc}
+    \toprule
+    Feature & Src & Distinct & Flag & $\mathrm{AUROC}_{\max}$ & Base $\mathrm{AUROC}_{\max}$ \\
+    \midrule
+    \texttt{ext\_cpi\_mean} & A & 1 & constant & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_cpi_mean (n_unique, flag, auroc_max)
+    \texttt{ext\_cpi\_volatility} & A & 1 & constant & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_cpi_volatility
+    \texttt{ext\_macro\_stress\_index} & A & 1 & constant & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_macro_stress_index
+    \texttt{ext\_occ\_wage\_index} & B & 3 & function of \texttt{OCCUPATION\_TYPE} & 0.519 & 0.575 \\ % SRC: results/external_validity.csv: ext_occ_wage_index (auroc_max 0.519038, base_auroc_max 0.574678)
+    \texttt{ext\_occ\_wage\_volatility} & B & 3 & function of \texttt{OCCUPATION\_TYPE} & 0.519 & 0.575 \\ % SRC: results/external_validity.csv: ext_occ_wage_volatility
+    \texttt{applicant\_income\_to\_ext\_occ\_ratio} & B & 3{,}406 & income $\times$ 1 of 3 constants & 0.518 & 0.519 \\ % SRC: results/external_validity.csv: applicant_income_to_ext_occ_ratio (n_unique, auroc_max 0.517808, base_auroc_max 0.519139)
+    \texttt{ext\_oecd\_annual\_wage\_benchmark} & C & 1 & constant & 0.500 & -- \\ % SRC: results/external_validity.csv: ext_oecd_annual_wage_benchmark
+    \texttt{net\_disposable\_income\_after\_col} & C & 59{,}861 & monotone in income $-$ annuity & 0.520 & 0.520 \\ % SRC: results/external_validity.csv: net_disposable_income_after_col (n_unique, spearman_with_base 1.000, auroc_max 0.519988)
+    \texttt{ext\_source\_mean\_x\_occ\_wage\_ratio} & B$\times$int. & 305{,}187 & no gain over base & 0.598 & 0.644 \\ % SRC: results/external_validity.csv: ext_source_mean_x_occ_wage_ratio (auroc_max 0.598006, base_auroc_max 0.644175)
+    \texttt{annuity\_to\_net\_disposable\_income} & C$\times$int. & 122{,}141 & no gain over base & 0.515 & 0.519 \\ % SRC: results/external_validity.csv: annuity_to_net_disposable_income (auroc_max 0.515078, base_auroc_max 0.519431)
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The findings are:
+\begin{itemize}
+  \item \textbf{A (World Bank CPI) and the OECD benchmark (C) are constants.} Each has a single value broadcast to every row (CPI mean 4.7444, CPI volatility 12.4005, stress index 17.1449, OECD wage benchmark 55{,}834.83), hence mutual information 0 and AUROC 0.500. % SRC: results/external_validity_env.json: scalar_values; results/external_validity.csv: mi_target, auroc_raw
+  Without a country key or an application date, there is nothing to align them to, so pooling over countries and years reduces each source to one number.
+  \item \textbf{B (ILOSTAT) is a lossy relabelling of \texttt{OCCUPATION\_TYPE}.} The two wage columns take three values, one per regex skill bucket, and score below the occupation field itself (AUROC$_{\max}$ 0.519 vs.\ 0.575). % SRC: results/external_validity.csv: ext_occ_wage_index (auroc_max, base_auroc_max, n_unique)
+  Default risk is not monotone in the wage index: the medium bucket defaults at 10.31\,\%, the low bucket at 8.22\,\% and the high bucket at 6.12\,\%. % SRC: results/external_validity_env.json: occ_bucket_values.*.default_rate
+  The low bucket also absorbs the 31.3\,\% of applicants with missing occupation, whose default rate (6.51\,\%) is below average. % SRC: results/external_validity_env.json: occupation_missing_share, occupation_missing_default_rate
+  \item \textbf{The ``cost-of-living'' feature is internal in substance.} \texttt{net\_disposable\_income\_after\_col} has Spearman $\rho=1.000$ with \texttt{AMT\_INCOME\_TOTAL} $-$ \texttt{AMT\_ANNUITY}: it is that difference shifted by the constant above. % SRC: results/external_validity.csv: net_disposable_income_after_col,spearman_with_base (0.9999999999999999)
+  It is negative for 7.6\,\% of rows, which makes the derived annuity ratio unstable. % SRC: results/external_validity_env.json: net_disposable_negative_share (0.0762)
+  \item \textbf{The interaction features add nothing over their internal base} (AUROC$_{\max}$ 0.598 vs.\ 0.644, and 0.515 vs.\ 0.519; Table~\ref{tab:res-ext-validity}). % SRC: results/external_validity.csv: delta_auroc_max_vs_base (-0.04617, -0.004353)
+\end{itemize}
+
+\paragraph{Side effect found by the audit: zero-filled internal columns.}
+The pre-audit external merge filled NaN with 0 in \emph{every} column whose name starts with \texttt{ext\_}, which also hit 11 internal \texttt{EXT\_SOURCE}-derived columns in every configuration, including ``Internal Only''. % SRC: results/external_validity.csv: 11 rows with source_group=collateral; audit/external_data_validity.md §4.1
+For example, \texttt{ext\_source\_1\_3\_product} had 197{,}769 missing values turned into 0, i.e.\ into the worst possible score. % SRC: results/external_validity.csv: ext_source_1_3_product,zero_filled_rows
+Its AUROC$_{\max}$ is 0.544 on all rows after the fill and 0.723 on the non-missing rows. % SRC: results/external_validity.csv: ext_source_1_3_product (auroc_max 0.544406, base_auroc_max 0.722982)
+The two figures cover different populations, so they indicate distortion rather than a measured loss.
+The fill is now restricted to the columns the external module creates (commit \texttt{b9f1e10}).
+
+\paragraph{Pre-audit external ablation (not a result).}
+The pre-audit LightGBM runs with different external sources differed by at most 0.0004 AUROC, but the configuration that adds only the three constant columns also changed per-row predictions; the spread came from random column subsampling (\texttt{colsample\_bytree}) changing with the column count, not from the external data, and the full-data ``Internal Only'' reference had been overwritten. % SRC: audit/external_data_validity.md §6 (0.77265--0.77301 span 0.0004, pre-audit)
+These numbers are therefore not reported as an ablation.
+
+\paragraph{Rebuilt external ablation.}
+\resultpending{Internal Only vs.\ +A (Macro) vs.\ +B (Occupation) vs.\ +C (Cost-of-living) vs.\ +All~3 on the E9 configuration, same folds and hyperparameters, $\geq 3$ seeds or \texttt{colsample\_bytree}$=1.0$, DeLong $\Delta$AUROC with 95\,\% CI; produced by the external-ablation run approved at Checkpoint C. Expected: null result for A and C.}
+\resultpending{Validity table for the rebuilt occupation-benchmark features (Section~\ref{sec:methods-external}) in the format of Table~\ref{tab:res-ext-validity}, and legacy vs.\ rebuilt external ablation; produced by the Track~A validation step (\texttt{reports/external\_data\_audit.md}).}
+\todo{Table~\ref{tab:res-ext-validity} repeats Table~\ref{tab:methods-legacy-external} in Section 4; keep the full table in one place and reference it from the other.}
+
+% ---------------------------------------------------------------------
+\subsection{Literature baselines on Home Credit}
+\label{sec:res-lit}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Literature baselines re-implemented on Home Credit (same five folds and preprocessing as our models; OOF fold mean $\pm$ SD). Labels as in Table~\ref{tab:lit-baselines}.}
+  \label{tab:res-lit}
+  \small
+  \begin{tabular}{llccccl}
+    \toprule
+    Paper & Method & AUROC & PR-AUC & Brier & KS & Label \\
+    \midrule
+    \multicolumn{7}{p{0.9\linewidth}}{\resultpending{9 configurations of \texttt{src/reproduce\_papers.py} (P1--P5), with and without external data, from the approved post-fix full run}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\todo{After the run: discuss calibration of undersampling methods (Brier) and the weak one-class / $k$-NN baselines, using post-fix numbers only.}
+
+% ---------------------------------------------------------------------
+\subsection{Kaggle late submissions}
+\label{sec:res-kaggle}
+
+\paragraph{Pre-audit uploads.}
+Before the audit, three models were submitted as Kaggle late submissions (Table~\ref{tab:res-kaggle}).
+LightGBM scored close to its own OOF AUROC, while the two prototype-based models were near random.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Kaggle late submissions (AUROC). Pre-audit scores are user-reported; the exact uploaded files were not retained.}
+  \label{tab:res-kaggle}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llccc}
+    \toprule
+    Model & Stage & CV OOF AUROC & Public LB & Private LB \\
+    \midrule
+    LightGBM & pre-audit & 0.7727 & 0.76905 & 0.76712 \\ % SRC: tables/kaggle_submissions.csv: LightGBM,pre-audit (cv_auroc_oof 0.772715, public_lb, private_lb)
+    Dual-Manifold prototype & pre-audit & n/a & 0.55559 & 0.55194 \\ % SRC: tables/kaggle_submissions.csv: Dual-Manifold prototype,pre-audit
+    Hybrid (calibrated rank/Ridge ensemble blend)$^{a}$ & pre-audit & n/a & 0.51700 & 0.50912 \\ % SRC: tables/kaggle_submissions.csv: Hybrid prototype-GBDT,pre-audit (notes: uploaded file sub_calibrated_hybrid_ensemble.csv)
+    \midrule
+    LightGBM & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
+    Dual-Manifold prototype & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
+    Hybrid prototype-GBDT & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
+    Stacked L2 (logit OOF, cross-fitted) & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
+    \midrule
+    Kaggle top-10 range (Table~\ref{tab:kaggle-top10}) & -- & -- & -- & 0.80354--0.80570 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 10, rank 1
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{2pt}
+  \parbox{\linewidth}{\footnotesize $^{a}$Uploaded file \texttt{sub\_calibrated\_hybrid\_ensemble.csv}: by inference from the pre-audit code (not confirmed by the submitter), the rank/Ridge ``calibrated hybrid ensemble'' blend built on the Hybrid prototype-GBDT, with the blend weight chosen on test-prediction statistics (audit R3.2-5); it is not the plain Hybrid model.} % SRC: tables/kaggle_submissions.csv: Hybrid prototype-GBDT,pre-audit, notes
+\end{table}
+
+\paragraph{Diagnosis of the collapse (P0-01).}
+The collapse was not a train/test inference mismatch and not leakage: the two prototype models were already near random \emph{inside} cross-validation, so their leaderboard scores were consistent with their own validation scores (the uploaded Hybrid file was a blend built on the Hybrid; see the note to Table~\ref{tab:res-kaggle}).
+On a diagnostic 5\,\% sample, the 5-fold validation AUROC was 0.504 for Dual-Manifold and 0.562 for the Hybrid, against 0.747 for LightGBM (diagnostic, 5\,\% sample, pre-fix code). % SRC: audit/00_repo_map.md §6 (sandbox validation AUROC from predict_kaggle, 5%)
+The root cause was the preprocessing order.
+\texttt{RobustScaler} was fitted \emph{after} median imputation, so in sparse windowed aggregates the imputed median filled most of the column, the inter-quartile range was 0, and raw currency values passed through unscaled.
+On one diagnostic fold (5\,\% sample) 58 of 696 features had a 99th percentile of $|x|$ above 10, prototype distances had a median of about 370 and a maximum of $6.7\times10^{4}$, and 74--80\,\% of the RBF similarities $\exp(-\gamma D^2)$ underflowed to exactly 0. % SRC: audit/00_repo_map.md §1 item 2 and §4(c) table (diagnostic, 5% sample, fold 1)
+The Dual-Manifold stacker then learned coefficients $[0,0]$ and produced a constant output, and the Hybrid's logistic stacker, fed with unscaled distance meta-features, shrank every coefficient to about 0. % SRC: audit/00_repo_map.md §1 item 2
+The fix (commits \texttt{c6c1e98} and \texttt{2c04cfd}) scales on observed values with a fallback when the IQR is 0, computes similarities with a numerically stable log-sum-exp, and standardises the stacker inputs and calibrates the stackers with an internal 3-fold \texttt{CalibratedClassifierCV}; full cross-fitting of the stackers is part of the Phase~2 work still in progress.
+
+\resultpending{Post-fix CV AUROC and one post-fix late submission per finalist model (rows above), from \texttt{src/predict\_kaggle.py} after the approved full run; plus the inference-parity check (validation fold scored through the inference path equals the training-loop AUROC to $10^{-6}$).}
+
+% ---------------------------------------------------------------------
+\subsection{Class geometry: are defaulters outliers, clusters or neither?}
+\label{sec:res-geometry}
+
+The prototype methods assume that defaulters occupy recognisable regions of feature space.
+We tested this assumption directly (\texttt{scripts/class\_geometry.py}) with six complementary views: PCA, Fisher LDA~\cite{res_fisher1936lda} (shrinkage covariance~\cite{res_ledoit2004shrinkage} for the Mahalanobis score), t-SNE~\cite{res_vandermaaten2008tsne} for visual inspection only, outlier detectors fitted on non-defaulters only (IsolationForest~\cite{res_liu2008iforest}, LOF~\cite{res_breunig2000lof}, Mahalanobis distance), $k$-NN neighbourhood purity, and connected components of a mutual $k$-NN graph together with HDBSCAN~\cite{res_campello2013hdbscan}.
+\textbf{All numbers in this subsection are diagnostic: 20\,\% stratified sample, outer fold~1 of \texttt{folds.csv}, top-40 features.} % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
+Every transform and model was fitted on the outer-training rows of that fold (49{,}152 rows, default rate 0.0806) AUROC-type scores (PCA, LDA, outlier detectors, $k$-NN purity) were measured on its validation rows (12{,}350 rows), while the graph and HDBSCAN statistics (views~F) were computed on the training rows of the fold. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: data (n_train, n_valid, default_rate_train)
+The feature space is the fold's leak-free preprocessor (observed-value robust scaling, top-40 features by mutual information and LightGBM gain) followed by a train-fitted standardisation. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.top_k = 40
+Table~\ref{tab:res-geometry} collects the results and Figures~\ref{fig:geom-pca-lda}--\ref{fig:geom-knn} show them.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Class-geometry diagnostics (diagnostic: 20\,\% sample, fold~1, 40 features; AUROC on validation rows). Base default rate of the validation rows 0.0814.} % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier note (base 0.0814)
+  \label{tab:res-geometry}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llr}
+    \toprule
+    View & Measure & Value \\
+    \midrule
+    A. PCA & cumulative explained variance, PC1 / PC2 / PC10 & 0.253 / 0.406 / 0.757 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: A_pca,cum_explained_var_1/2/10
+     & AUROC of single PC, PC1 / PC2 & 0.561 / 0.721 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: A_pca,auroc_max_PC1, auroc_max_PC2
+     & LR AUROC on first 2 / 10 / 40 PCs & 0.726 / 0.745 / 0.755 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: A_pca,lr_auroc_first_2/10/40_PCs
+    B. LDA & AUROC & 0.752 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,auroc_valid
+     & Fisher ratio $(\mu_1-\mu_0)^2/(\sigma_0^2+\sigma_1^2)$ & 0.438 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,fisher_ratio_valid
+     & defaulters below the non-default median & 0.155 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,overlap_share_defaulters_below_median0
+    D. Outlier (fit on $y=0$) & AUROC, IsolationForest / Mahalanobis / LOF & 0.616 / 0.610 / 0.555 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_isolation_forest / auroc_mahalanobis / auroc_lof
+     & default rate in top anomaly decile, IF / Mahalanobis / LOF & 0.154 / 0.157 / 0.111 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,default_rate_top_decile_* (base 0.0814)
+    E. $k$-NN ($k=15$) & AUROC & 0.682 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,knn15_auroc
+     & defaulter share around defaulters / non-defaulters & 0.141 / 0.067 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,mean_default_share_around_defaulters / _nondefaulters
+     & lift of defaulter neighbourhoods (1 = none) & 1.75 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,lift_defaulter_neighbourhood (1.747)
+     & defaulters with no defaulting neighbour & 0.229 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,share_defaulters_with_no_default_neighbour
+    F. Mutual 10-NN graph & components per 1{,}000 nodes, defaulters / null & 51.8 / 58.5 (sd 1.55) \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,defaulters_components_per_1000; null_nondefaulters_components_per_1000_mean (sd 1.5452)
+     & largest-component share, defaulters / null & 0.937 / 0.933 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,defaulters_largest_share; null_nondefaulters_largest_share_mean
+     & singleton share, defaulters / null & 0.043 / 0.051 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,defaulters_singleton_share; null_nondefaulters_singleton_share_mean
+    F. 10-NN graph (all training rows) & P(neighbour default $\mid$ node default), random mixing 0.0806 & 0.143 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,edge_share_default_to_default
+    F. HDBSCAN & clusters / noise share among defaulters & 0 / 1.000 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_hdbscan,defaulters_n_clusters, defaulters_noise_share
+     & clusters / noise share in non-default sample & 2 / 0.988 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_hdbscan,nondefault_sample_n_clusters, nondefault_sample_noise_share
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_pca_lda.png}
+  \caption{PCA and LDA views of the validation rows (diagnostic: 20\,\% sample, fold~1). Left to right: PCA scatter, LR AUROC as a function of the number of leading PCs, and the one-dimensional LDA projection by class.} % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
+  \label{fig:geom-pca-lda}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_tsne_outlier.png}
+  \caption{Left: t-SNE of validation rows (3{,}000 non-defaulters, up to 1{,}000 defaulters, as in the figure legend; for visual inspection only, t-SNE distances are not interpretable). Right: density of validation defaulters over the anomaly-score percentile of three detectors fitted on non-defaulters only; a flat line at 1 would mean no effect (diagnostic: 20\,\% sample, fold~1).} % SRC: legend of results/smoke/20261205T003541Z_class_geometry/fig_geometry_tsne_outlier.png
+  \label{fig:geom-tsne}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}
+  \caption{Left: share of defaulters among the 15 nearest training rows of each validation row, by class. Right: connected-component statistics of the mutual 10-NN graph on training defaulters versus five equal-size random samples of non-defaulters (diagnostic: 20\,\% sample, fold~1).} % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.knn=15; class_geometry_summary.csv: F_graph notes (mutual 10-NN, 5 random subsamples)
+  \label{fig:geom-knn}
+\end{figure}
+
+\paragraph{Reading.}
+The views agree on one picture.
+Defaulters are \emph{shifted}, not \emph{separated}: a single linear direction carries most of the linearly available signal (LDA AUROC 0.752; logistic regression on all 40 PCs reaches 0.755, on 2 PCs already 0.726), but the class overlap along it is large (Fisher ratio 0.438). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,auroc_valid; A_pca,lr_auroc_first_40_PCs, lr_auroc_first_2_PCs; B_lda,fisher_ratio_valid
+Defaulters are mildly atypical with respect to the non-default population (IsolationForest AUROC 0.616), and the top anomaly decile has a default rate of 0.154 against a base rate of 0.0814, but most defaulters lie inside the normal population. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_isolation_forest, default_rate_top_decile_isolation_forest (note: base 0.0814)
+Locally there is real but weak homophily: defaulters have 1.75 times the base share of defaulting neighbours, yet 22.9\,\% of them have none among their 15 nearest neighbours. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,lift_defaulter_neighbourhood, share_defaulters_with_no_default_neighbour
+They do not form separate islands: their mutual-kNN graph has \emph{fewer} components per 1{,}000 nodes than a random non-default sample of the same size (51.8 vs.\ 58.5) and an almost identical largest component, and HDBSCAN finds no defaulter cluster at all (all points are noise). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,defaulters_components_per_1000, null_nondefaulters_components_per_1000_mean; F_hdbscan,defaulters_n_clusters
+The LDA direction is dominated by large coefficients of opposite sign on correlated implicit-interest-rate features (\texttt{implicit\_interest\_rate\_18m} $-5.808$, \texttt{implicit\_interest\_rate\_30m} $+4.058$), a sign of collinearity rather than of an interpretable rule. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: B_lda,top_coefficients
+\todo{Confirm the PCA panel description in the caption of Fig.~\ref{fig:geom-pca-lda} against the image (panel layout read from scripts/class\_geometry.py).}
+
+% ---------------------------------------------------------------------
+\subsection{Calibration, confusion matrix, class-wise, error and subgroup analysis}
+\label{sec:res-diagnostics}
+
+\resultpending{Reliability curve and ECE of the selected model (and of the prototype models after the cross-fitted calibrators of Phase 2), from the post-fix OOF predictions.}
+
+\resultpending{Pooled confusion matrix at the per-fold inner-holdout thresholds (summed TP/FP/TN/FN), with class-wise precision, recall and F1 for default and non-default.}
+
+\resultpending{Error cases: representative false positives and false negatives with their nearest medoids and top SHAP contributions.}
+
+\resultpending{Subgroup analysis by \texttt{CODE\_GENDER}, age band, contract type (Cash vs.\ Revolving) and thin-file status ($\geq 2$ \texttt{EXT\_SOURCE} missing): AUROC, default rate and approval rate per group. The pre-audit \texttt{subgroup\_fairness\_audit.csv} is superseded and not used.}
+
+% ---------------------------------------------------------------------
+\subsection{Representative borrower medoids}
+\label{sec:res-medoids}
+
+\resultpending{FL-Median medoids per class (number selected per fold, opening and assignment cost, cluster sizes) and a table of 4--6 real-borrower medoid profiles with their cluster default rates, from the post-fix E5/E6 runs.}
+
+% ---------------------------------------------------------------------
+\subsection{Additional analyses approved for the Checkpoint C run list}
+\label{sec:res-extra}
+
+The following analyses were approved on 2026-12-05. % SRC: audit/STATUS.md "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"
+Each is first piloted on a 20\,\% sample, single fold, before any full-data run. All are \planned{}. % SRC: audit/STATUS.md: "Each is piloted on a 20% sample, single fold (under 30 min)"
+
+\paragraph{U1 Tuned LightGBM.}
+Lower learning rate with early stopping on an inner holdout (never the outer validation fold), stronger column subsampling, fewer leaves, larger minimum leaf size and L2 regularisation.
+\resultpending{AUROC gain over the default LightGBM on the same folds, DeLong $p$.}
+
+\paragraph{U2 Train/test shift.}
+The Kaggle test set differs from the training set: the Cash/Revolving split is 90.48\,\%/9.52\,\% in train but 99.10\,\%/0.90\,\% in test, and Cash loans default more often in train (8.35\,\% vs.\ 5.48\,\% for Revolving). % SRC: audit/01_audit_report.md R3.3-6
+\texttt{EXT\_SOURCE\_1} is missing for 56.4\,\% of training rows but 42.1\,\% of test rows, and the largest numeric shift is credit-to-income (KS 0.131). % SRC: audit/01_audit_report.md R3.3-6
+Design: label-free adversarial-validation importance weights and/or a Cash-loan-only CV report.
+\resultpending{Adversarial-validation AUROC, CV AUROC on Cash loans only, and the effect of importance weighting.}
+
+\paragraph{U3 Neighbourhood and missing-count features.}
+Multi-scale OOF $k$-NN target-mean features and a building-information missing-count feature, motivated by the local homophily in Section~\ref{sec:res-geometry}.
+\resultpending{Ablation $\Delta$AUROC over the U1 model.}
+
+\paragraph{F1 Same-borrower check.}
+Match applicants on equal \texttt{DAYS\_BIRTH}, \texttt{DAYS\_ID\_PUBLISH}, \texttt{DAYS\_REGISTRATION} and \texttt{CODE\_GENDER} (identity match only), count duplicate groups split across folds, and compare CV with group-aware folds against \texttt{folds.csv}, which remains the official split.
+\resultpending{Number of cross-fold groups and the CV difference.}
+
+\paragraph{F2 Dependence on bureau scores.}
+Retrain without \texttt{EXT\_SOURCE\_1}--\texttt{3} and report AUROC overall and for thin-file applicants.
+\resultpending{AUROC with and without EXT\_SOURCE, overall and thin-file.}
+
+\paragraph{F3 Conformal reject option.}
+Split-conformal prediction~\cite{res_vovk2005alrw} on OOF predictions: share of applicants decided automatically at a fixed error level, the rest routed to manual review.
+\resultpending{Automatic-decision share vs.\ target error level.}
+
+\paragraph{F4 Cost of interpretability.}
+WoE scorecard logistic regression and monotone-constrained LightGBM against unconstrained LightGBM on the same folds.
+\resultpending{AUROC ladder and $\Delta$ to unconstrained LightGBM.}
+
+\paragraph{Stretch tier (S1--S5).}
+S1 reject inference with refused previous applications; S2 table-level leave-one-out and grouped permutation importance; S3 label propagation on the $k$-NN graph as a cross-fitted GBDT feature; S4 Explainable Boosting Machine in the F4 ladder; S5 collinearity clean-up (e.g.\ the implicit-interest pair seen in the LDA coefficients) with an AUROC-unchanged check.
+\resultpending{Run only if U1--U3 and F1--F4 finish within the approved budget.}
+
+% ---------------------------------------------------------------------
+\subsection{Insights}
+\label{sec:res-insights}
+
+Each insight is tied to the table or figure that supports it. Insights that depend on pending runs are marked as such.
+
+\begin{enumerate}
+  \item \textbf{The external sources, as available, cannot add signal.} Without a country key or an application date, source A and the OECD benchmark of source C collapse to constants, the other source-C features are internal income/annuity quantities in disguise, and source B becomes a three-level relabelling of \texttt{OCCUPATION\_TYPE} that ranks worse than the original field (Table~\ref{tab:res-ext-validity}). For this dataset, external macro data can serve at most as a scenario overlay on predicted PD, not as a model feature.
+  \item \textbf{Defaulters are a shifted, overlapping population, not a separate cluster.} One linear direction gives most of the linearly available AUROC, yet the Fisher ratio is small; HDBSCAN finds no defaulter cluster, and the defaulters' kNN graph is as connected as a random non-default sample (Table~\ref{tab:res-geometry}, Figs.~\ref{fig:geom-pca-lda}--\ref{fig:geom-knn}; diagnostic, 20\,\% sample, fold~1). Class-conditional prototypes should therefore be expected to work as features for a discriminative model rather than as a stand-alone classifier. % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
+  \item \textbf{``Default looks unusual'' is only weakly true.} Detectors fitted on non-defaulters alone reach AUROC 0.555--0.616, and the IsolationForest top decile has a default rate of 0.154 against a base rate of 0.0814 (Table~\ref{tab:res-geometry}). This suggests that the one-class score (E7, G2) will add at most a modest signal as a feature; \resultpending{marginal contribution of E7/G2, measured by the ablation ladder (Table~\ref{tab:res-ablation}) after the approved full run}. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_lof (0.5545), auroc_isolation_forest (0.6161); default_rate_top_decile_isolation_forest 0.154 vs base 0.0814
+  \item \textbf{A near-random model in CV will be near random on the leaderboard.} The pre-audit prototype submissions failed because of a numerical defect visible in CV, not because of a train/test mismatch (Section~\ref{sec:res-kaggle}). Leaderboard collapse should first be checked against the model's own OOF score.
+  \item \resultpending{Insight on module contributions (ablation ladder, Table~\ref{tab:res-ablation}).}
+  \item \resultpending{Insight on fixed-$K$ vs.\ adaptive FL-Median at matched $K$.}
+  \item \resultpending{Insight on train/test shift and dependence on EXT\_SOURCE (U2, F2).}
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Domain Expert Validation (Optional, Bonus)}
+\label{sec:res-domain}
+
+\planned{} Structured check of representative borrower medoids, feature importance and risk rules against credit-underwriting criteria and literature (affordability: annuity-to-income and residual income; credit history: bureau delinquency and days past due; stability: employment length and the \texttt{DAYS\_EMPLOYED} sentinel).
+\resultpending{Validation table: rule or medoid $|$ underwriting criterion $|$ supporting reference $|$ agrees / disagrees $|$ comment; reviewer and date.}
+\todo{Decide whether an external reviewer (e.g.\ a credit-risk practitioner) is available; otherwise frame as literature-based validation.}

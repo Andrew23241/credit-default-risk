@@ -1,0 +1,163 @@
+% Bibliography for Section 2 (Introduction) and Section 3 (Problem Setting).
+% Style: biblatex-ieee (biber). Keys may also appear in other .bib files of
+% the report; if so, keep the entries identical (biber skips duplicates).
+
+% ---------------------------------------------------------------------
+% Entries shared with other .bib files of the report. They carry the same key
+% and the same fields as the source file below. When several .bib files are
+% loaded, biber keeps the first definition and warns about the duplicate key;
+% the reference list still prints each work once. Keep them identical if edited.
+%   kaggle_hcdr_dataset, kaggle_hcdr_leaderboard  <- bib/frame.bib
+%   meth-worldbank-cpi, meth-ilostat-earnings, meth-oecd-avwage,
+%   meth-ke2017lightgbm                           <- bib/methods.bib
+%   gower1971general  defined only here; cited by bib/conclusion.bib's section
+%                     (bib/methods.bib has the same paper as meth-gower1971)
+% Kaggle author list: frame.bib notes that the plan (§0) writes the first
+% author as "Ana Lina Morelia"; the audit and Kaggle's citation use Montoya.
+% ---------------------------------------------------------------------
+@online{kaggle_hcdr_dataset,
+  author       = {Montoya, Anna and {inversion} and {KirillOdintsov} and Kotek, Martin},
+  title        = {Home Credit Default Risk},
+  organization = {Kaggle},
+  year         = {2018},
+  url          = {https://www.kaggle.com/competitions/home-credit-default-risk},
+  % urldate omitted on purpose, as in bib/frame.bib: add it only with the date
+  % someone actually opens the Kaggle page to check the Citation box.
+  note         = {Competition dataset: 7 relational tables (application, bureau, bureau\_balance, previous\_application, POS\_CASH\_balance, credit\_card\_balance, installments\_payments)},
+}
+
+@online{kaggle_hcdr_leaderboard,
+  title        = {Home Credit Default Risk -- Private Leaderboard},
+  organization = {Kaggle},
+  year         = {2018},
+  url          = {https://www.kaggle.com/competitions/home-credit-default-risk/leaderboard},
+  urldate      = {2026-12-03},
+}
+
+@online{meth-worldbank-cpi,
+  author       = {{World Bank}},
+  title        = {Inflation, Consumer Prices (Annual \%) [{FP.CPI.TOTL.ZG}]},
+  organization = {World Development Indicators},
+  url          = {https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG},
+  urldate      = {2026-12-01}
+}
+
+@online{meth-ilostat-earnings,
+  author       = {{International Labour Organization}},
+  title        = {{ILOSTAT}: Average Hourly Earnings of Employees by Sex and Occupation},
+  organization = {ILOSTAT database},
+  url          = {https://ilostat.ilo.org/data/},
+  urldate      = {2026-12-01}
+}
+
+@online{meth-oecd-avwage,
+  author       = {{OECD}},
+  title        = {Average Annual Wages [{OECD.ELS.SAE:DSD\_EARNINGS@AV\_AN\_WAGE}]},
+  organization = {OECD Data Explorer},
+  url          = {https://data-explorer.oecd.org/},
+  urldate      = {2026-12-01}
+}
+
+@inproceedings{meth-ke2017lightgbm,
+  author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
+  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  pages     = {3146--3154},
+  year      = {2017}
+}
+
+% ---------------------------------------------------------------------
+% Credit scoring and imbalanced learning
+% ---------------------------------------------------------------------
+@article{hand1997credit,
+  author  = {Hand, David J. and Henley, William E.},
+  title   = {Statistical Classification Methods in Consumer Credit Scoring: A Review},
+  journal = {Journal of the Royal Statistical Society: Series A (Statistics in Society)},
+  volume  = {160},
+  number  = {3},
+  pages   = {523--541},
+  year    = {1997},
+  doi     = {10.1111/j.1467-985X.1997.00078.x},
+}
+
+@article{lessmann2015benchmarking,
+  author  = {Lessmann, Stefan and Baesens, Bart and Seow, Hsin-Vonn and Thomas, Lyn C.},
+  title   = {Benchmarking State-of-the-Art Classification Algorithms for Credit Scoring: An Update of Research},
+  journal = {European Journal of Operational Research},
+  volume  = {247},
+  number  = {1},
+  pages   = {124--136},
+  year    = {2015},
+  doi     = {10.1016/j.ejor.2015.05.030},
+}
+
+@article{he2009learning,
+  author  = {He, Haibo and Garcia, Edwardo A.},
+  title   = {Learning from Imbalanced Data},
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  volume  = {21},
+  number  = {9},
+  pages   = {1263--1284},
+  year    = {2009},
+  doi     = {10.1109/TKDE.2008.239},
+}
+
+
+@article{gower1971general,
+  author  = {Gower, John C.},
+  title   = {A General Coefficient of Similarity and Some of Its Properties},
+  journal = {Biometrics},
+  volume  = {27},
+  number  = {4},
+  pages   = {857--871},
+  year    = {1971},
+  doi     = {10.2307/2528823},
+}
+
+% ---------------------------------------------------------------------
+% Evaluation metrics and significance testing
+% ---------------------------------------------------------------------
+@article{saito2015precision,
+  author  = {Saito, Takaya and Rehmsmeier, Marc},
+  title   = {The Precision-Recall Plot Is More Informative than the {ROC} Plot When Evaluating Binary Classifiers on Imbalanced Datasets},
+  journal = {PLoS ONE},
+  volume  = {10},
+  number  = {3},
+  pages   = {e0118432},
+  year    = {2015},
+  doi     = {10.1371/journal.pone.0118432},
+}
+
+@article{brier1950verification,
+  author  = {Brier, Glenn W.},
+  title   = {Verification of Forecasts Expressed in Terms of Probability},
+  journal = {Monthly Weather Review},
+  volume  = {78},
+  number  = {1},
+  pages   = {1--3},
+  year    = {1950},
+  doi     = {10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2},
+}
+
+@article{delong1988comparing,
+  author  = {DeLong, Elizabeth R. and DeLong, David M. and Clarke-Pearson, Daniel L.},
+  title   = {Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach},
+  journal = {Biometrics},
+  volume  = {44},
+  number  = {3},
+  pages   = {837--845},
+  year    = {1988},
+  doi     = {10.2307/2531595},
+}
+
+@article{sun2014fast,
+  author  = {Sun, Xu and Xu, Weichao},
+  title   = {Fast Implementation of {DeLong}'s Algorithm for Comparing the Areas Under Correlated Receiver Operating Characteristic Curves},
+  journal = {IEEE Signal Processing Letters},
+  volume  = {21},
+  number  = {11},
+  pages   = {1389--1393},
+  year    = {2014},
+  doi     = {10.1109/LSP.2014.2337313},
+}

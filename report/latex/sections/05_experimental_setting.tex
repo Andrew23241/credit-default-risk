@@ -1,0 +1,203 @@
+% =====================================================================
+% Section 5 -- 實驗設定 Experimental Setting
+% Number rule: every number is copied from a repository file and carries a
+% trailing "% SRC: <path>[: field]" comment on the same line.
+% Status of this draft (2026-12-05): Phase 2 fixes in progress; no post-fix
+% full-data run exists yet (awaiting Checkpoint C).
+% =====================================================================
+\section{實驗設定 Experimental Setting}
+\label{sec:exp-setting}
+\label{sec:experimental-setting}% alias used by Section 1 (see README.md)
+
+This section fixes everything that every experiment in Section~\ref{sec:results} shares: the data (Section~\ref{sec:exp-data}), the baselines and external benchmarks (Sections~\ref{sec:exp-lit} and~\ref{sec:exp-kaggle}), the evaluation protocol (Section~\ref{sec:exp-protocol}) and the computing environment (Section~\ref{sec:exp-env}).
+
+% ---------------------------------------------------------------------
+\subsection{Datasets}
+\label{sec:exp-data}
+
+\paragraph{Main dataset.}
+We use the Home Credit Default Risk dataset~\cite{res_kaggle_hcdr}, released for a completed 2018 Kaggle competition with a final private leaderboard~\cite{res_kaggle_lb}.
+It consists of seven relational tables (Table~\ref{tab:datasets}).
+The labelled table \texttt{application\_train} has one row per loan application and a binary \texttt{TARGET} (1 = payment difficulties).
+Its default rate is 0.0807, i.e.\ a 91.9\,\% / 8.1\,\% class split (challenge C1). % SRC: results/eda/eda_summary_stats.csv: application_train,target_default_rate (0.08072881945686496); 91.9/8.1 from docs/CLAUDE_CODE_FINAL_PLAN.md §0
+The six auxiliary tables describe each applicant's credit-bureau history, previous Home Credit applications and monthly repayment behaviour; they are joined on \texttt{SK\_ID\_CURR} (and \texttt{SK\_ID\_BUREAU} / \texttt{SK\_ID\_PREV}) and aggregated to one row per applicant (challenge C2).
+The unlabelled \texttt{application\_test} table is used only to produce Kaggle late submissions; it is never used for tuning, feature selection or threshold choice.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The seven Home Credit tables. Row counts of the auxiliary tables are from the full-data EDA run; train/test shapes are from the project plan and were re-checked in the audit.}
+  \label{tab:datasets}
+  \small
+  \begin{tabular}{llr}
+    \toprule
+    Table & Grain & Rows \\
+    \midrule
+    \texttt{application\_train} & one loan application (labelled) & 307{,}511 \\ % SRC: results/eda/eda_summary_stats.csv: application_train,rows; shape 307,511 x 122 in docs/CLAUDE_CODE_FINAL_PLAN.md §0
+    \texttt{application\_test} & one loan application (unlabelled, Kaggle) & 48{,}744 \\ % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md §0 (48,744 x 121); audit/01_audit_report.md R3.1-2
+    \texttt{bureau} & one external credit (credit bureau) & 1{,}716{,}428 \\ % SRC: results/eda/eda_summary_stats.csv: bureau,rows
+    \texttt{bureau\_balance} & one month of one bureau credit & 27{,}299{,}925 \\ % SRC: results/eda/eda_summary_stats.csv: bureau_balance,rows
+    \texttt{previous\_application} & one previous Home Credit application & 1{,}670{,}214 \\ % SRC: results/eda/eda_summary_stats.csv: previous_application,rows
+    \texttt{POS\_CASH\_balance} & one month of a POS / cash loan & 10{,}001{,}358 \\ % SRC: results/eda/eda_summary_stats.csv: POS_CASH_balance,rows
+    \texttt{installments\_payments} & one instalment payment & 13{,}605{,}401 \\ % SRC: results/eda/eda_summary_stats.csv: installments_payments,rows
+    \texttt{credit\_card\_balance} & one month of a credit card & 3{,}840{,}312 \\ % SRC: results/eda/eda_summary_stats.csv: credit_card_balance,rows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{External datasets.}
+The course requires external data. The legacy pipeline integrates three public sources (join logic in Section~\ref{sec:methods-external}):
+\begin{enumerate}
+  \item[A.] World Bank World Development Indicators, inflation, consumer prices (annual \%), indicator \texttt{FP.CPI.TOTL.ZG}~\cite{res_worldbank_cpi};
+  \item[B.] ILOSTAT average hourly earnings by occupation~\cite{res_ilostat};
+  \item[C.] OECD average annual wages~\cite{res_oecd_wages}.
+\end{enumerate}
+Home Credit contains no country field and no calendar date (only relative \texttt{DAYS\_*} offsets), so sources A and C cannot be aligned to individual applications, and source B can only be joined through \texttt{OCCUPATION\_TYPE}.
+Section~\ref{sec:res-external} reports the resulting validity audit; we state the limitation here so that the external-data results are read with it in mind.
+A rebuilt integration (occupation wage benchmarks joined through an ISCO-08 mapping, and macro series used only as stress-scenario overlays) is in progress (\texttt{reports/external\_data\_audit.md}; Section~\ref{sec:methods-external}); its sources and validity are \planned{} for this section once the Track~A validation step has run.
+\todo{Add access dates of the three legacy raw external files (data/external/) once confirmed; add urldate to bib entries. List the rebuilt sources here after Track A validation.}
+
+\paragraph{Dataset checklist.}
+Table~\ref{tab:dataset-checklist} checks the main dataset against the course requirements.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Dataset checklist (course requirements for the term-project dataset).}
+  \label{tab:dataset-checklist}
+  \small
+  \begin{tabular}{p{0.28\linewidth}p{0.62\linewidth}}
+    \toprule
+    Requirement & Home Credit Default Risk \\
+    \midrule
+    Real data & Yes: real consumer-loan applications released by Home Credit~\cite{res_kaggle_hcdr}. \\
+    Public & Yes: Kaggle competition data, downloadable after accepting the competition rules. \\
+    $\geq$ 5{,}000 rows after preprocessing & Yes: 307{,}511 labelled applications are kept (no row is dropped). \\ % SRC: results/eda/eda_summary_stats.csv: application_train,rows; audit/01_audit_report.md R3.1-2
+    Interpretable features & Yes: named domain fields (income, credit amount, annuity, employment length, bureau and repayment aggregates); no PCA-only or anonymised feature block. \\
+    Source / citation & Kaggle, Home Credit Default Risk (2018)~\cite{res_kaggle_hcdr}; completed competition with a final private leaderboard~\cite{res_kaggle_lb}. \\
+    Licence & \todo{Copy the exact licence / data-use terms from the Kaggle competition ``Rules'' page; the plan (§3) does not state a licence.} \\
+    External data & Three public sources (A--C above), with a separate validity audit (Section~\ref{sec:res-external}). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Baselines}
+\label{sec:exp-baselines}
+
+\paragraph{Traditional baselines.}
+All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression (Top-20/40/80 feature tiers), LightGBM~\cite{res_ke2017lightgbm}, XGBoost and CatBoost (all features and Top-$K$ tiers), and missing-aware $k$-NN.
+Post-fix results for these models are \resultpending{5-fold OOF metrics of LR / LightGBM / XGBoost / CatBoost / $k$-NN from the approved full run of \texttt{src/run\_experiments.py} (Checkpoint C), logged to \texttt{results/results\_master.csv}}.
+
+\paragraph{Literature baselines.}
+\label{sec:exp-lit}
+We re-implement five published credit-scoring methods (\texttt{src/reproduce\_papers.py}, 9 model configurations), % SRC: src/reproduce_papers.py: evaluate_methods methods list (9 entries)
+each run on Home Credit with the same folds, features and fold-local preprocessing as our own models.
+Following the course rule, a paper is called \emph{Reproduced} only if it evaluated on Home Credit with a comparable protocol and our number is close to its reported number; otherwise it is a \emph{Re-implemented baseline}.
+The audit found no evidence for any of the five that the first condition holds, and the repository README already describes them as ``method-level approximations on Home Credit, not claims of reproducing each paper's original data or full experimental protocol'' (audit row R3.5-2).
+All five are therefore labelled \emph{Re-implemented} until the original papers' datasets and protocols are checked (Table~\ref{tab:lit-baselines}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Literature baselines. ``Original metric'' is the number reported in each paper on its own data; it is not comparable with our Home Credit numbers unless the label is \emph{Reproduced}. Our Home Credit results are in Table~\ref{tab:res-lit}.}
+  \label{tab:lit-baselines}
+  \small
+  \begin{tabular}{p{0.15\linewidth}p{0.30\linewidth}p{0.15\linewidth}p{0.15\linewidth}p{0.13\linewidth}}
+    \toprule
+    Paper & Method as re-implemented & Original data / protocol & Original metric & Label \\
+    \midrule
+    P1 Song et al.\ (\emph{Inf.\ Sci.}, 2023)\todo{full IEEE reference} & One-Class SVM on $y=0$ training rows + train-only logistic boundary adjustment & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\
+    P2 Weng et al.\ (\emph{Res.\ Int.\ Bus.\ Financ.}, 2025)\todo{full IEEE reference} & RU-BMA-LGB: 3-seed random-undersampling LightGBM ensemble weighted by inner-validation Brier loss & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\ % SRC: src/reproduce_papers.py: model seeds (seed, seed+17, seed+37)
+    P3 Monje et al.\ (\emph{Comput.\ Econ.}, 2026)\todo{full IEEE reference} & XGBoost + fold-local SMOTE; distance-weighted $k$-NN ($k=51$) & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\ % SRC: src/reproduce_papers.py: KNeighborsClassifier(n_neighbors=51, weights="distance")
+    P4 Zhang et al.\ (\emph{Systems}, 2025)\todo{full IEEE reference} & Class-weighted LightGBM; SMOTE + gradient boosting & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\
+    P5 Kang et al.\ (\emph{JIWE}, 2025)\todo{full IEEE reference} & SMOTE + random forest / decision tree / XGBoost & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\todo{Create bib entries for P1--P5 once titles, volumes, pages and DOIs are copied from the PDFs; the repository currently stores only author, venue and year (src/reproduce\_papers.py, docs/CLAUDE\_CODE\_FINAL\_PLAN.md §1.1).}
+
+% ---------------------------------------------------------------------
+\subsection{Kaggle leaderboard benchmark}
+\label{sec:exp-kaggle}
+
+The competition's private leaderboard~\cite{res_kaggle_lb} gives an external reference for how far a tuned, multi-month community effort can push AUROC on the hidden test split.
+Table~\ref{tab:kaggle-top10} lists the top-10 private scores.
+They come from large ensembles with extensive feature engineering, so they mark an upper reference, not a like-for-like baseline: our model selection uses 5-fold CV only, and leaderboard scores are never used for tuning.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Kaggle Home Credit Default Risk private leaderboard, top 10 (AUROC). Values confirmed by the team on 2026-12-03.}
+  \label{tab:kaggle-top10}
+  \small
+  \begin{tabular}{cc}
+    \toprule
+    Rank & Private LB AUROC \\
+    \midrule
+    1 & 0.80570 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 1
+    2 & 0.80561 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 2
+    3 & 0.80511 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 3
+    4 & 0.80474 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 4
+    5 & 0.80449 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 5
+    6 & 0.80419 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 6
+    7 & 0.80396 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 7
+    8 & 0.80376 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 8
+    9 & 0.80374 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 9
+    10 & 0.80354 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 10
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Evaluation protocol}
+\label{sec:exp-protocol}
+
+\paragraph{Outer split.}
+All experiments share one outer split: \texttt{StratifiedKFold(n\_splits=5, shuffle=True, random\_state=42)} applied once to the full \texttt{application\_train} in loader order.
+The fold assignment is saved as \texttt{data/processed/folds.csv} (\texttt{SK\_ID\_CURR}, fold 1--5) with a SHA-256 checksum, and every module (main benchmark, ablation, literature baselines, Kaggle inference, diagnostics) loads it through \texttt{src/folds.py} instead of re-creating the split.
+Creation asserts that each fold's default rate is within 0.002 of the overall rate. % SRC: src/folds.py: POSITIVE_RATE_TOLERANCE = 0.002
+Sampled runs (e.g.\ a 20\,\% sample) join on \texttt{SK\_ID\_CURR} and therefore inherit the same fold of every retained applicant. % SRC: src/folds.py docstring (get_folds joins on SK_ID_CURR)
+
+\paragraph{Leakage control.}
+Every fitted step (categorical target/frequency encoding, the neighbour-target feature \texttt{neighbors\_target\_mean\_500}, winsorisation, imputation, scaling, feature weighting, resampling, prototypes, stackers and calibrators) is fitted on the outer-training rows only; derived features for training rows are cross-fitted on inner folds so that no row sees its own label.
+The Phase 1 leakage audit found no target leakage in the main CV path; the in-sample stacking and calibration defects it found are being fixed in Phase 2 (Section~\ref{sec:res-kaggle}).\todo{cross-reference the leakage table in Section 4 or an appendix}
+
+\paragraph{Metrics.}
+Because the positive class is rare (C1), we report threshold-free ranking and probability metrics on the out-of-fold (OOF) predictions: AUROC (primary), Gini $= 2\,\mathrm{AUROC}-1$, PR-AUC, Brier score, and the exact Kolmogorov--Smirnov statistic (maximum of $|\mathrm{TPR}-\mathrm{FPR}|$ over all distinct thresholds), as fold mean $\pm$ SD.
+F1, sensitivity and specificity need a decision threshold. For each outer fold the threshold is chosen on an \emph{inner 20\,\% stratified holdout} of the outer-training rows (a clone of the model is fitted on the other 80\,\% and the F1-maximising threshold on the holdout is kept), then applied unchanged to the outer validation fold. % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2, rule="f1")
+The outer validation rows are never used to pick a threshold.
+
+\paragraph{Significance.}
+Paired model comparisons use the DeLong test~\cite{res_delong1988} on the pooled OOF predictions of the same rows, in the fast midrank formulation of Sun and Xu~\cite{res_sun2014fastdelong} (\texttt{src/metrics.py:delong\_test}); we report $\Delta$AUROC with its 95\,\% confidence interval and two-sided $p$-value. % SRC: src/metrics.py: delong_test(alpha=0.05)
+\resultpending{Repeated stratified CV ($3\times5$) for the top-3 models, if the run budget approved at Checkpoint C allows it.}
+
+\paragraph{Kaggle late submissions.}
+At most one late submission per finalist model is made, after model selection by CV; public and private scores are logged in \texttt{tables/kaggle\_submissions.csv} and are not used for any decision.
+
+% ---------------------------------------------------------------------
+\subsection{Computing environment}
+\label{sec:exp-env}
+
+All logged runs so far used a single local workstation; seeds are fixed to 42 and every run writes its environment and git commit to a \texttt{run\_meta.json} file.
+Table~\ref{tab:env} lists the environment recorded by the most recent logged run.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Computing environment (as logged by the run \texttt{20261205T003541Z\_class\_geometry}).}
+  \label{tab:env}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Item & Value \\
+    \midrule
+    CPU & Intel Core i7-12700 (12th Gen), 12 physical / 20 logical cores \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.cpu_model, n_cores_physical, n_cores_logical
+    RAM & 39.65 GB \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.ram_total_gb
+    OS & Windows 11 (10.0.26300) \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.platform
+    Python & 3.14.0 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.python
+    NumPy / pandas / SciPy & 2.5.5 / 2.3.3 / 1.18.1 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.packages
+    scikit-learn & 1.9.1 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.packages.scikit-learn
+    LightGBM / XGBoost / CatBoost & 4.7.0 / 3.4.1 / 1.2.10 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: env.packages
+    Random seed & 42 \\ % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: seed
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\todo{Replace with the environment block of the final full-data runs if it differs; add wall-clock time per experiment from results/results\_master.csv after Checkpoint C.}

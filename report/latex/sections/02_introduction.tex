@@ -1,0 +1,275 @@
+% =====================================================================
+% Section 2 -- 簡介 Introduction
+% Draft generated 2026-12-05 on branch final-upgrade (Phase 2 in progress).
+% Number rule: every number is followed by "% SRC: <file>[: field]".
+% Full-data post-fix results do not exist yet; they appear as \resultpending.
+% Bibliography keys: bib/intro.bib
+% =====================================================================
+\section{簡介 Introduction}
+\label{sec:intro}
+
+% ---------------------------------------------------------------------
+\subsection{Background}
+\label{sec:intro-background}
+
+Consumer lenders decide, at application time, whether a borrower is likely to
+repay. Statistical credit scoring has supported this decision for decades,
+first with scorecards and logistic regression and more recently with ensembles
+of decision trees~\cite{hand1997credit,lessmann2015benchmarking}. The decision is
+hardest for applicants with little or no credit history (``thin-file''
+borrowers), because the features a scorecard relies on are exactly the ones
+that are missing for them.
+
+We study this problem on the Home Credit Default Risk data~\cite{kaggle_hcdr_dataset},
+a completed Kaggle competition from a consumer-finance provider that lends to
+populations with limited credit histories. The labelled application table has
+307{,}511 applicants, % SRC: results/eda/eda_summary_stats.csv: application_train,rows
+of whom 8.07\% defaulted (\texttt{TARGET}$=1$). % SRC: results/eda/eda_summary_stats.csv: application_train,target_default_rate (0.08072881945686496)
+Each applicant is linked by \texttt{SK\_ID\_CURR} to six relational tables
+of past credit-bureau records, previous Home Credit applications, and monthly
+balance and instalment histories, the largest of which holds
+27{,}299{,}925 rows (\texttt{bureau\_balance}). % SRC: results/eda/eda_summary_stats.csv: bureau_balance,rows
+The competition's unlabelled test file contains 48{,}744 applicants % SRC: reports/external_data_audit.md: §1.2 "application_test: 48744 rows"
+and is scored on a public and a private leaderboard~\cite{kaggle_hcdr_leaderboard}.
+Section~\ref{sec:problem} defines the task formally.
+
+% ---------------------------------------------------------------------
+\subsection{Motivation}
+\label{sec:intro-motivation}
+
+Three observations motivate this project.
+
+\paragraph{Accuracy alone is not enough for underwriting.}
+A gradient-boosted decision tree (GBDT) such as LightGBM~\cite{meth-ke2017lightgbm}
+is a strong default for tabular credit data, but its decision rules are hard
+to explain to a loan officer or a rejected applicant. We therefore investigate
+whether \emph{prototype} representations---distances from an applicant to a
+small set of real, representative borrowers (medoids) of each class---can add
+an interpretable view without giving up ranking quality.
+
+\paragraph{Our earlier prototype models had failed, and the reason had to be found.}
+Before this final phase, our pre-audit Kaggle late submissions (produced by the
+pipeline \emph{before} the audit described in Section~\ref{sec:intro-contrib})
+showed a LightGBM baseline at 0.76712 private-leaderboard AUROC, % SRC: tables/kaggle_submissions.csv: LightGBM,pre-audit,private_lb
+while the dual-manifold prototype model scored 0.55194 % SRC: tables/kaggle_submissions.csv: Dual-Manifold prototype,pre-audit,private_lb
+and the hybrid prototype--GBDT stack scored 0.50912. % SRC: tables/kaggle_submissions.csv: Hybrid prototype-GBDT,pre-audit,private_lb
+These pre-audit numbers are not our results; they are the symptom that triggered
+the code audit. The audit traced the collapse to a scaling defect inside the
+prototype models, not to a train/test inference mismatch or to target leakage
+(Section~\ref{sec:intro-contrib}, item~V1).
+
+\paragraph{External data must earn its place.}
+The course requires external data. Our first integration of three public
+sources---World Bank consumer-price inflation~\cite{meth-worldbank-cpi},
+ILOSTAT occupational earnings~\cite{meth-ilostat-earnings}, and OECD average annual
+wages~\cite{meth-oecd-avwage}---was audited feature by feature. All three World Bank
+features are constant across applicants (univariate AUROC 0.500), % SRC: results/external_validity.csv: ext_cpi_mean / ext_cpi_volatility / ext_macro_stress_index, flag=CONSTANT, auroc_max=0.5
+and the ILOSTAT wage index scores below the occupation field it is derived from
+(AUROC 0.519 vs.\ 0.575). % SRC: audit/external_data_validity.md: §4 table, ext_occ_wage_index auroc_max vs base AUROC max
+We report this as a negative finding and rebuild the external pipeline at a
+finer granularity (Section~\ref{sec:methods}).
+
+% ---------------------------------------------------------------------
+\subsection{Project Aims}
+\label{sec:intro-aims}
+
+The project has four aims. Each is tied to the challenges in
+Section~\ref{sec:intro-challenges} and to the experiment that tests it.
+
+\begin{enumerate}[label=\textbf{A\arabic*}, leftmargin=*]
+  \item \textbf{Leak-free, imbalance-aware evaluation (C1).} Compare every model
+        on one fixed stratified 5-fold split with metrics suited to an 8.07\% % SRC: results/eda/eda_summary_stats.csv: application_train,target_default_rate
+        positive rate, and with decision thresholds chosen only on training-fold
+        data (Section~\ref{sec:problem-metrics}).
+  \item \textbf{Relational and temporal feature construction (C2).} Aggregate
+        the six relational tables into applicant-level lifetime and
+        recency-window features, fitted fold-locally where targets are involved.
+  \item \textbf{Missing-aware, interpretable prototypes (C3).} Represent each
+        applicant by distances, computed over jointly observed features only, to
+        class-specific medoids selected by adaptive facility location
+        (FL-Median), and feed these geometry features to a GBDT.
+  \item \textbf{Honest external-data assessment (C2, C3).} Measure whether
+        external economic data adds signal, with a validity audit and a
+        controlled before/after ablation.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Challenges}
+\label{sec:intro-challenges}
+
+\paragraph{C1: Severe class imbalance.}
+Only 8.07\% of applicants default (91.93\% / 8.07\%; % SRC: audit/01_audit_report.md: row R3.3-1 (91.93% / 8.07%)
+24{,}825 defaulters among 307{,}511 applicants). % SRC: audit/01_audit_report.md: row R3.2-1 ("307,511 rows, 24,825 positive")
+Accuracy is then uninformative (predicting ``no default'' for everyone is
+91.93\% accurate), % SRC: audit/01_audit_report.md: row R3.3-1
+and the precision--recall view is more informative than the ROC view
+alone~\cite{saito2015precision,he2009learning}. Minority structure is also weak
+in feature space: in a class-geometry diagnostic (diagnostic, 20\% sample, % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.sample_frac=0.2
+fold~1, 40 selected features), the share of defaulters among the 15 nearest % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.fold=1, args.top_k=40, args.knn=15
+training rows of a validation defaulter averaged 0.141, % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,mean_default_share_around_defaulters (0.14076)
+against a training base rate of 0.081, % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: data,default_rate_train (0.08057)
+and a density-based clustering (HDBSCAN) found no cluster among defaulters
+(noise share 1.0), % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_hdbscan,defaulters_n_clusters=0, defaulters_noise_share=1.0
+but an equal-size non-default sample was also almost entirely noise (noise share 0.988). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_hdbscan,nondefault_sample_noise_share (0.98763)
+Defaulters are therefore locally enriched, while neither class forms dense
+clusters in this feature space
+(Fig.~\ref{fig:intro-geometry}); a prototype model must allocate its budget per
+class rather than let the majority class absorb it.
+
+\paragraph{C2: Multi-table relational and temporal complexity.}
+The application row is only the entry point. Credit history lives in six
+one-to-many tables with between 1{,}670{,}214 rows (\texttt{previous\_application}) % SRC: results/eda/eda_summary_stats.csv: previous_application,rows
+and 27{,}299{,}925 rows (\texttt{bureau\_balance}), % SRC: results/eda/eda_summary_stats.csv: bureau_balance,rows
+recorded on a relative day scale (\texttt{DAYS\_*}) without calendar dates.
+Useful signal is in trajectories (recent versus lifetime behaviour), and every
+aggregate must be computable at application time. The train and test files
+also differ in loan mix: cash loans are 90.48\% of training applications % SRC: audit/01_audit_report.md: §1 item 6 (Cash/Revolving 90.48/9.52 train)
+but 99.10\% of test applications, % SRC: audit/01_audit_report.md: §1 item 6 (99.10/0.90 test)
+which affects revolving-credit features in particular.
+
+\paragraph{C3: Structural missingness, mixed scales and interpretability.}
+Missingness is informative rather than random. \texttt{EXT\_SOURCE\_1}, one of
+three external bureau scores, is missing for 56.4\% of training applicants, % SRC: audit/01_audit_report.md: row R3.3-6 (EXT_SOURCE_1 missing 56.4% train)
+12.0\% have at least two of the three scores missing, % SRC: audit/01_audit_report.md: row R3.3-6 (thin-file 12.0% train)
+and \texttt{OCCUPATION\_TYPE} is missing for 31.35\%. % SRC: reports/external_data_audit.md: §1.2 OCCUPATION_TYPE "Missing: train 31.35%"
+Housing-information fields are missing more often for defaulters than for
+non-defaulters (e.g.\ \texttt{EMERGENCYSTATE\_MODE}: 54.4\% vs.\ 46.8\%; % SRC: results/eda/eda_missingness_gaps.csv: EMERGENCYSTATE_MODE,missing_y1=0.5437,missing_y0=0.4679 (EDA output from before the audit; raw-data statistic)
+EDA output computed before the audit on raw data). Features mix currency
+amounts, day counts, normalised scores, flags and categories. Zero-imputation
+followed by Euclidean distance treats ``unknown'' as ``average'' and lets
+unscaled currency columns dominate---exactly the failure found in our
+pre-audit prototype models. Distances must therefore be computed over jointly
+observed features with scale-aware normalisation, in the spirit of Gower's
+coefficient~\cite{gower1971general}, and the resulting model must remain
+explainable to an underwriter.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}
+  \caption{Class-geometry diagnostic (diagnostic, 20\% stratified sample, fold~1, % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.sample_frac=0.2, args.fold=1
+    40 selected features, $k=15$). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.top_k=40, args.knn=15
+    Left: share of defaulters among the 15 nearest training rows, by true class
+    of the validation row. Right: connected-component statistics of the mutual
+    10-NN graph on training defaulters versus equal-size random non-default % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph note ("mutual 10-NN graph on 3960 train defaulters")
+    samples (null). Defaulters are locally enriched and only marginally more
+    connected than random non-defaulters: 51.8 components per 1{,}000 nodes % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,defaulters_components_per_1000 (51.768)
+    versus a null mean of 58.5 (sd 1.5); % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_graph,null_nondefaulters_components_per_1000_mean (58.485, sd 1.5452)
+    neither class forms dense HDBSCAN clusters.}
+  \label{fig:intro-geometry}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Challenges, the modules that address them, and the experiments that test them.}
+  \label{tab:intro-challenge-map}
+  \small
+  \begin{tabular}{@{}p{0.17\linewidth}p{0.42\linewidth}p{0.33\linewidth}@{}}
+    \toprule
+    Challenge & Module (status) & Tested by \\
+    \midrule
+    C1 Imbalance
+      & Class-balanced FL-Median weights $w_i=1/n_y$, separate opening costs
+        $\lambda_0,\lambda_1$ (\implemented{}); imbalance-aware metrics and
+        inner-holdout threshold (\implemented{}); literature baselines with
+        SMOTE / undersampling / class weights (\implemented{})
+      & Main comparison, literature table (Section~\ref{sec:results}) \\
+    C2 Relational \& temporal
+      & Six-table lifetime and recency-window aggregates (\implemented{});
+        relational behavioural clustering (\planned{}); train/test shift
+        handling (\planned{})
+      & Ablation stages E1, E2, E6 (\resultpending{E1/E2/E6 rows of the cumulative ablation, run after Checkpoint~C}) \\
+    C3 Missingness, scales, interpretability
+      & Observed-value robust scaling with zero-IQR fallback (\implemented{});
+        missing-aware mixed distances (\implemented{}); FL-Median medoids and
+        geometry meta-features (\implemented{}); medoid profiles and SHAP (\planned{})
+      & Ablation stages E3--E5, matched-$K$ comparison, interpretability analysis \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:intro-challenge-map} maps each challenge to its modules;
+Section~\ref{sec:methods} describes them in detail.
+\todo{Re-check the status tags in Table~\ref{tab:intro-challenge-map} against audit/STATUS.md once Phase~2 finishes; promote to \textbackslash evaluated only for modules with full-data 5-fold results.}
+
+% ---------------------------------------------------------------------
+\subsection{Contributions}
+\label{sec:intro-contrib}
+
+We separate contributions that are already supported by evidence in the
+repository from those that depend on full-data runs not yet executed (they
+await approval at Checkpoint~C of the project plan). Nothing in the second
+list is claimed as a result.
+
+\paragraph{Verified contributions.}
+\begin{enumerate}[label=\textbf{V\arabic*}, leftmargin=*]
+  \item \textbf{Root-cause diagnosis of the prototype collapse.} On one 5\% % SRC: audit/00_repo_map.md: §1 TL;DR item 2 ("measured on one 5 % fold")
+        fold, the robust scaler fitted after median imputation left sparse
+        columns with zero inter-quartile range unscaled; 58 of 696 features % SRC: audit/00_repo_map.md: §1 TL;DR item 2 ("58 of 696 features have p99 |x| > 10")
+        had a 99th-percentile magnitude above 10, and in the balanced
+        prototype submodel 74--80\% of RBF similarities underflowed to exactly % SRC: audit/00_repo_map.md: §1 TL;DR item 2 ("74–80 % of similarities are exactly 0")
+        zero, so the Dual-Manifold stacker produced a constant score. The
+        prototype models were already near random inside cross-validation,
+        so their pre-audit Kaggle scores matched their own validation, ruling
+        out a train/test inference mismatch.
+        Fixes are committed (observed-value robust scaling; numerically stable
+        similarities and standardised stackers). \implemented{}
+        Evidence: \texttt{audit/00\_repo\_map.md}; post-fix scores:
+        \resultpending{5-fold OOF AUROC of the fixed Dual-Manifold and Hybrid models vs.\ LightGBM, from the approved full-data run (results\_master.csv)}.
+  \item \textbf{External-data validity audit (negative finding).} None of the
+        10 legacy external features adds univariate signal beyond its internal % SRC: audit/external_data_validity.md: §1 "None of the 10 external-derived features"
+        base: World Bank and OECD benchmarks are single broadcast scalars, and
+        the OECD-adjusted disposable income is an exact monotone transform of
+        income minus annuity (Spearman 1.000). % SRC: results/external_validity.csv: net_disposable_income_after_col,spearman_with_base (0.9999999999999999)
+        The audit also exposed a zero-fill bug that overwrote up to 197{,}769 % SRC: results/external_validity.csv: ext_source_1_3_product,flag NAN_FILLED_WITH_0(197769)
+        missing values in internal \texttt{EXT\_SOURCE}-derived columns, now
+        fixed. \evaluated{} Evidence: \texttt{results/external\_validity.csv},
+        Section~\ref{sec:results}.
+  \item \textbf{Leakage audit of every fold-fitted step.} Target encoding,
+        imputation, scaling, prototype statistics and neighbour target means
+        are fitted on outer-training rows only (the 500-neighbour target mean % SRC: audit/01_audit_report.md: §2 row P0-03-8 (neighbors_target_mean_500, inner 3-fold OOF, row excluded)
+        uses inner out-of-fold estimates that exclude the row itself). The
+        confirmed in-sample defects were confined to stacking, blending,
+        calibration, ablation prototype-feature code and the OC-SVM
+        adaptive-boundary calibrator of a literature baseline (P0-03-13); cross-fitting these
+        steps is part of the ongoing Phase~2 fixes. \implemented{} (audit)
+        Evidence:
+        \texttt{audit/01\_audit\_report.md} (P0-03 table), leakage tests:
+        \resultpending{pass/fail of the leakage and shuffled-label sanity tests in the 5\% end-to-end check}.
+  \item \textbf{A reproducible, imbalance-aware evaluation protocol.} One saved
+        split (\texttt{data/processed/folds.csv}) reused by every module; Gini,
+        exact KS, and F1 / sensitivity / specificity at a threshold chosen on an
+        inner holdout of the training fold. \implemented{}
+        (Section~\ref{sec:problem-metrics}).
+\end{enumerate}
+
+\paragraph{Expected contributions (pending results).}
+\begin{enumerate}[label=\textbf{E\arabic*}, leftmargin=*]
+  \item \textbf{Prototype geometry as a complement to GBDT (C1, C3).}
+        Whether FL-Median geometry features improve a tuned LightGBM.
+        \resultpending{$\Delta$AUROC with 95\% CI and DeLong $p$ for E5/E8/E9 vs.\ E2, cumulative ablation on full data}
+        (Section~\ref{sec:res-ablation}).
+  \item \textbf{Adaptive vs.\ fixed prototype count (C3).} Whether FL-Median
+        beats fixed-$K$ medoids when $K$ is matched to the number FL-Median
+        selects. \resultpending{E4 (original $K$), E4b (matched $K$) and E5 rows of the ablation table}
+        (Section~\ref{sec:res-ablation}).
+  \item \textbf{Relational and temporal features (C2).}
+        \resultpending{E0$\rightarrow$E1$\rightarrow$E2 ablation and table-level leave-one-out (S2), full data}
+        (Section~\ref{sec:res-ablation}).
+  \item \textbf{Rebuilt external data (C2, C3).} Whether fine-grained external
+        sources add signal where the legacy merge did not.
+        \resultpending{Internal-only vs.\ +each source vs.\ +all, legacy vs.\ rebuilt, on the E9 configuration}
+        (Section~\ref{sec:res-external}).
+  \item \textbf{Benchmarking.} Five literature baselines re-implemented under % SRC: src/reproduce_papers.py: module docstring ("five papers")
+        the same folds (Section~\ref{sec:exp-setting}) and a post-fix Kaggle
+        late submission placed against the private-leaderboard top~10
+        (0.80354--0.80570). % SRC: tables/kaggle_top10_private_lb.csv: rank 10 and rank 1, private_lb_auc
+        \resultpending{literature table (tables/literature\_baselines.csv) and post-fix Public/Private LB (tables/kaggle\_submissions.csv, post-fix rows)}
+  \item \textbf{Reliability and interpretability analyses.} Dependence on
+        \texttt{EXT\_SOURCE} for thin-file applicants (F2), a conformal reject
+        option (F3), the accuracy cost of interpretable models (F4), and
+        real-borrower medoid profiles. \planned{}
+        \resultpending{F2--F4 pilot (20\% sample, single fold) and approved full runs}
+        (Section~\ref{sec:res-extra}).
+\end{enumerate}
+
+\todo{After the full runs, move each E-item that is supported by results\_master.csv into the verified list, and rewrite any E-item that shows no gain as an honest negative finding.}

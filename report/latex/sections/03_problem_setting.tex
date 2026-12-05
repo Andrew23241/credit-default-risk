@@ -1,0 +1,283 @@
+% =====================================================================
+% Section 3 -- 問題設定 Problem Setting
+% Draft generated 2026-12-05 on branch final-upgrade (Phase 2 in progress).
+% Number rule: every number is followed by "% SRC: <file>[: field]".
+% Requires (load in main.tex): tikz with libraries arrows.meta, positioning,
+% fit, shapes; amsmath, amssymb, booktabs, graphicx.
+% Bibliography keys: bib/intro.bib
+% =====================================================================
+\section{問題設定 Problem Setting}
+\label{sec:problem}
+
+% ---------------------------------------------------------------------
+\subsection{Input--Process--Output Overview}
+\label{sec:problem-ipo}
+
+Fig.~\ref{fig:ipo} summarises the system as an input--process--output (IPO)
+diagram. It shows the pipeline as it is implemented on branch
+\texttt{final-upgrade}; components that are planned but not yet wired in are
+drawn with dashed borders.
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      node distance=3mm and 9mm,
+      ipobox/.style={draw, rounded corners=2pt, align=left, inner sep=3pt,
+                  text width=#1, fill=white},
+      ipobox/.default=4.2cm,
+      ipoplanned/.style={dashed},
+      ipogrp/.style={draw, rounded corners=4pt, inner sep=5pt},
+      ipohead/.style={font=\small\bfseries, anchor=south},
+      ipoflow/.style={-{Stealth[length=2.2mm]}, thick},
+    ]
+    % ---------------- Input ----------------
+    \node[ipobox] (app) {\textbf{Application table} (\texttt{SK\_ID\_CURR})\\
+        \texttt{application\_train} (labelled)\\
+        \texttt{application\_test} (unlabelled, Kaggle)};
+    \node[ipobox, below=of app] (rel) {\textbf{Six relational tables}\\
+        \texttt{bureau}, \texttt{bureau\_balance},\\
+        \texttt{previous\_application},\\
+        \texttt{POS\_CASH\_balance},\\
+        \texttt{installments\_payments},\\
+        \texttt{credit\_card\_balance}};
+    \node[ipobox, below=of rel] (extl) {\textbf{External sources (legacy)}\\
+        World Bank CPI, ILOSTAT earnings,\\ OECD average wages};
+    \node[ipobox, ipoplanned, below=of extl] (extr) {\textbf{External sources (rebuilt)}\\
+        finer-grained occupation, wage\\ and macro sources};
+    \node[ipogrp, fit=(app)(rel)(extl)(extr)] (gin) {};
+    \node[ipohead] at (gin.north) {Input};
+
+    % ---------------- Process ----------------
+    \node[ipobox=4.8cm, right=of app] (fold) {\textbf{Fixed split}\\
+        stratified 5-fold \texttt{folds.csv};\\ % SRC: config.yaml: n_splits (5)
+        every step below is fitted per training fold};
+    \node[ipobox=4.8cm, below=of fold] (prep) {\textbf{Fold-local preprocessing}\\
+        relational / recency aggregates;\\
+        OOF target \& frequency encoding;\\
+        winsorising, observed-value robust\\ scaling, missingness masks};
+    \node[ipobox=2.1cm, minimum height=2.5cm, below=of prep.south west, anchor=north west] (gbdt)
+        {\textbf{GBDT}\\ LightGBM,\\ XGBoost,\\ CatBoost};
+    \node[ipobox=2.1cm, minimum height=2.5cm, below=of prep.south east, anchor=north east] (proto)
+        {\textbf{Prototypes}\\ missing-aware\\ distances,\\ FL-Median\\ medoids};
+    % Dashed until the Phase 2 cross-fit stacker changes are committed and
+    % tested (audit/STATUS.md: P0-03 fixes "E9 stacker, Kaggle ridge/blend").
+    \node[ipobox=4.8cm, ipoplanned, below=of gbdt.south west, anchor=north west] (stack)
+        {\textbf{Hybrid / stacking}\\ geometry meta-features + GBDT;\\
+        cross-fitted L2 stacker (Phase~2, in progress)};
+    \node[ipogrp, fit=(fold)(prep)(gbdt)(proto)(stack)] (gproc) {};
+    \node[ipohead] at (gproc.north) {Process};
+
+    % ---------------- Output ----------------
+    \node[ipobox=4.0cm, right=of fold] (prob) {\textbf{Default probability}\\
+        $\hat p(\mathbf{x}) \approx P(y=1\mid\mathbf{x})$};
+    \node[ipobox=4.0cm, below=of prob] (dec) {\textbf{Decision}\\
+        flag if $\hat p(\mathbf{x}) \ge t^\ast$, with $t^\ast$\\
+        chosen on an inner holdout\\ of the training fold};
+    \node[ipobox=4.0cm, ipoplanned, below=of dec] (expl) {\textbf{Explanation}\\
+        nearest real-borrower medoids,\\ feature attributions};
+    \node[ipobox=4.0cm, below=of expl] (eval) {\textbf{Evaluation}\\
+        AUROC, Gini, PR-AUC, Brier, KS,\\ F1 / Sens.\ / Spec.};
+    \node[ipogrp, fit=(prob)(dec)(expl)(eval)] (gout) {};
+    \node[ipohead] at (gout.north) {Output};
+
+    % ---------------- Flows ----------------
+    \draw[ipoflow] (gin.east |- fold) -- (fold.west);
+    \draw[ipoflow] (gin.east |- prep) -- (prep.west);
+    \draw[ipoflow] (fold) -- (prep);
+    \draw[ipoflow] (prep.south -| gbdt) -- (gbdt);
+    \draw[ipoflow] (prep.south -| proto) -- (proto);
+    \draw[ipoflow] (gbdt.south) -- (gbdt.south |- stack.north);
+    \draw[ipoflow] (proto.south) -- (proto.south |- stack.north);
+    \draw[ipoflow] (gproc.east |- prob) -- (prob.west);
+    \draw[ipoflow] (prob) -- (dec);
+    \draw[ipoflow] (gproc.east |- expl) -- (expl.west);
+    \draw[ipoflow] (gproc.east |- eval) -- (eval.west);
+  \end{tikzpicture}}
+  \caption{Input--process--output (IPO) view of the pipeline. Every fitted step
+    in the Process block (encoders, scalers, prototypes, stackers, thresholds)
+    is fitted on the outer-training fold only. Dashed boxes (rebuilt external
+    sources, medoid explanations) are planned or not yet evaluated.}
+  \label{fig:ipo}
+\end{figure*}
+
+\todo{At the experiment freeze, redraw the dashed boxes (rebuilt external sources, medoid explanations) as solid only if audit/STATUS.md marks them implemented and evaluated.}
+
+% ---------------------------------------------------------------------
+\subsection{Problem Statement}
+\label{sec:problem-statement}
+
+\begin{quote}
+\emph{Given only the information available about a Home Credit applicant at
+application time---the application form, the applicant's relational credit
+history, and external economic context---estimate the probability that the
+applicant will have payment difficulties on the new loan, rank applicants by
+this risk despite a default rate of 8.07\%, % SRC: results/eda/eda_summary_stats.csv: application_train,target_default_rate (0.08072881945686496)
+and support each decision with representative real borrowers.}
+\end{quote}
+
+% ---------------------------------------------------------------------
+\subsection{Data}
+\label{sec:problem-data}
+
+The data are the seven tables of the Home Credit Default Risk
+competition~\cite{kaggle_hcdr_dataset} (Table~\ref{tab:problem-tables}). The
+application table is split by the organisers into a labelled training file and
+an unlabelled test file scored on the Kaggle leaderboard~\cite{kaggle_hcdr_leaderboard}.
+The label \texttt{TARGET} is $1$ for a client with payment difficulties on the
+loan and $0$ otherwise~\cite{kaggle_hcdr_dataset}. All time information is given as
+day offsets relative to the application (\texttt{DAYS\_*}); there are no
+calendar dates and no country field. External sources are joined without a
+calendar-date alignment; Section~\ref{sec:methods} documents the join keys and
+their limitations.
+
+\begin{table}[t]
+  \centering
+  \caption{Home Credit tables used as input. Row counts are for the raw files.}
+  \label{tab:problem-tables}
+  \small
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Table & Grain (join key to the applicant) & Rows \\
+    \midrule
+    \texttt{application\_train} & one row per applicant (\texttt{SK\_ID\_CURR}) & 307{,}511 \\ % SRC: results/eda/eda_summary_stats.csv: application_train,rows
+    \texttt{application\_test}  & one row per applicant (\texttt{SK\_ID\_CURR}) & 48{,}744 \\ % SRC: reports/external_data_audit.md: §1.2 "application_test: 48744 rows"
+    \texttt{bureau} & one row per external bureau credit (\texttt{SK\_ID\_CURR}) & 1{,}716{,}428 \\ % SRC: results/eda/eda_summary_stats.csv: bureau,rows
+    \texttt{bureau\_balance} & monthly status of a bureau credit (via \texttt{SK\_ID\_BUREAU}) & 27{,}299{,}925 \\ % SRC: results/eda/eda_summary_stats.csv: bureau_balance,rows
+    \texttt{previous\_application} & one row per earlier Home Credit application (\texttt{SK\_ID\_CURR}) & 1{,}670{,}214 \\ % SRC: results/eda/eda_summary_stats.csv: previous_application,rows
+    \texttt{POS\_CASH\_balance} & monthly snapshot of a previous POS/cash loan & 10{,}001{,}358 \\ % SRC: results/eda/eda_summary_stats.csv: POS_CASH_balance,rows
+    \texttt{installments\_payments} & one row per instalment payment & 13{,}605{,}401 \\ % SRC: results/eda/eda_summary_stats.csv: installments_payments,rows
+    \texttt{credit\_card\_balance} & monthly snapshot of a previous credit card & 3{,}840{,}312 \\ % SRC: results/eda/eda_summary_stats.csv: credit_card_balance,rows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In the training file, 24{,}825 of 307{,}511 applicants are defaults % SRC: audit/01_audit_report.md: row R3.2-1 ("307,511 rows, 24,825 positive (8.073%)")
+(91.93\% non-default vs.\ 8.07\% default). % SRC: audit/01_audit_report.md: row R3.3-1 (91.93% / 8.07%)
+The training application file has 122 columns and the test file 121 (no % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §0 table, "Main dataset" row
+\texttt{TARGET}).
+
+% ---------------------------------------------------------------------
+\subsection{Formal Objective}
+\label{sec:problem-objective}
+
+Let $\mathcal{D}=\{(\mathbf{x}_i,y_i)\}_{i=1}^{n}$ be the labelled applicants,
+with $y_i\in\{0,1\}$ the \texttt{TARGET} label and $n=307{,}511$. % SRC: results/eda/eda_summary_stats.csv: application_train,rows
+Each feature vector concatenates three blocks,
+\begin{equation}
+  \mathbf{x}_i \;=\; \bigl[\,\mathbf{a}_i,\; \phi\bigl(\mathcal{R}_i\bigr),\; \mathbf{e}_i\,\bigr],
+  \label{eq:feature-vector}
+\end{equation}
+where $\mathbf{a}_i$ holds the application-form fields, $\mathcal{R}_i$ is the
+set of relational records linked to applicant $i$ through \texttt{SK\_ID\_CURR}
+(directly or through \texttt{SK\_ID\_BUREAU} / \texttt{SK\_ID\_PREV}),
+$\phi$ is a fixed aggregation map (counts, means, extremes, ratios, and
+recency-window and last-$k$ statistics, with windows defined on the relative
+\texttt{DAYS\_*} / \texttt{MONTHS\_BALANCE} offsets),
+and $\mathbf{e}_i$ holds external features. Components of $\mathbf{x}_i$ may be
+missing; we write $\mathbf{m}_i\in\{0,1\}^d$ for the observation mask.
+
+The goal is to learn a scoring function $\hat p:\mathcal{X}\to[0,1]$ that
+estimates the conditional default probability
+\begin{equation}
+  \eta(\mathbf{x}) \;=\; P\bigl(Y=1 \mid \mathbf{X}=\mathbf{x}\bigr).
+  \label{eq:pd}
+\end{equation}
+Probabilistic models (GBDTs, logistic stackers and calibrators) are trained by
+minimising a (possibly class-weighted) empirical log-loss on training-fold rows,
+\begin{equation}
+  \min_{\hat p}\; -\frac{1}{|\mathcal{T}|}\sum_{i\in\mathcal{T}} \omega_{y_i}
+  \Bigl[\,y_i\log \hat p(\mathbf{x}_i) + (1-y_i)\log\bigl(1-\hat p(\mathbf{x}_i)\bigr)\Bigr],
+  \label{eq:objective}
+\end{equation}
+where $\mathcal{T}$ is the outer-training fold and $\omega_y$ are optional class
+weights ($\omega_0=\omega_1=1$ unless a method states otherwise). Other compared
+models use their own criteria (e.g.\ the facility-location cost of FL-Median
+medoid selection, impurity-based splits in tree literature baselines). The primary
+selection criterion is ranking quality on held-out rows (AUROC,
+Section~\ref{sec:problem-metrics}); probability quality is measured separately
+by the Brier score.
+
+A binary decision is obtained by thresholding,
+\begin{equation}
+  \delta(\mathbf{x}) \;=\; \mathbf{1}\bigl[\hat p(\mathbf{x}) \ge t^\ast\bigr],
+  \qquad
+  t^\ast \;=\; \arg\max_{t}\; \mathrm{F1}\bigl(t;\, \mathcal{H}\bigr),
+  \label{eq:decision}
+\end{equation}
+where $\mathcal{H}$ is an inner holdout of the outer-training fold (next
+subsection). In the post-fix protocol, the Kaggle test applicants are never
+used to fit, select or threshold any model (the pre-audit hybrid blend violated
+this by choosing its weight from test-prediction statistics; audit item P0-03-16).
+
+% ---------------------------------------------------------------------
+\subsection{Evaluation Metrics}
+\label{sec:problem-metrics}
+
+Because only 8.07\% of applicants default, % SRC: results/eda/eda_summary_stats.csv: application_train,target_default_rate
+accuracy is not reported. We use threshold-free ranking and calibration
+metrics plus threshold metrics at a training-fold threshold
+(Table~\ref{tab:problem-metrics}); all are computed by
+\texttt{src/metrics.py}. Let $s_i=\hat p(\mathbf{x}_i)$, let $P$ and $N$ be the
+numbers of defaulters and non-defaulters, and let $\mathrm{TPR}(t)$ and
+$\mathrm{FPR}(t)$ be the true- and false-positive rates when $s_i\ge t$ is
+predicted as default.
+
+\begin{table}[t]
+  \centering
+  \caption{Evaluation metrics (implementation: \texttt{src/metrics.py}).}
+  \label{tab:problem-metrics}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{0.17\linewidth}p{0.47\linewidth}p{0.29\linewidth}@{}}
+    \toprule
+    Metric & Definition & Role \\
+    \midrule
+    AUROC & $P\bigl(s_{+}>s_{-}\bigr)+\tfrac12 P\bigl(s_{+}=s_{-}\bigr)$ for a random defaulter/non-defaulter pair
+          & primary ranking metric; insensitive to base rate \\
+    Gini & $2\,\mathrm{AUROC}-1$ & credit-scoring convention \\
+    PR-AUC & average precision $\sum_k (R_k-R_{k-1})\,P_k$ over score thresholds
+           & minority-class focus; no-skill level equals the default rate~\cite{saito2015precision} \\
+    Brier & $\frac1n\sum_i (s_i-y_i)^2$~\cite{brier1950verification} & probability accuracy (calibration and sharpness) \\
+    KS & $\max_t \lvert \mathrm{TPR}(t)-\mathrm{FPR}(t)\rvert$ over every distinct score (exact)
+       & maximum class separation \\
+    F1 & $2\,TP/(2\,TP+FP+FN)$ at $t^\ast$ & balance of precision and recall \\
+    Sensitivity & $TP/(TP+FN)$ at $t^\ast$ & share of defaulters caught \\
+    Specificity & $TN/(TN+FP)$ at $t^\ast$ & share of good borrowers approved \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Threshold protocol.}
+Within each outer fold, the decision threshold $t^\ast$ is chosen without
+touching the outer validation rows. A clone of the model is fitted on a
+stratified 80\% of the outer-training rows and scored on the remaining 20\% % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2) and evaluate(threshold_holdout=0.2)
+inner holdout $\mathcal{H}$; $t^\ast$ maximises F1 on $\mathcal{H}$
+(Eq.~\eqref{eq:decision}; a Youden-index rule, $\max_t \mathrm{TPR}-\mathrm{FPR}$,
+is available as an alternative). The model fitted on the full outer-training
+fold is then evaluated on the outer validation fold at $t^\ast$.
+
+\paragraph{Aggregation.}
+For each model we report the mean and standard deviation of every metric over
+the 5 outer folds, % SRC: config.yaml: n_splits (5)
+and pooled out-of-fold (OOF) ranking metrics over all 307{,}511 rows. % SRC: results/eda/eda_summary_stats.csv: application_train,rows
+Because each fold uses its own threshold, pooled F1, sensitivity and
+specificity are computed from confusion counts summed over folds rather than
+at a single threshold. A legacy KS on a fixed 101-point threshold grid and the % SRC: src/metrics.py: ks_statistic (np.linspace(0, 1, 101))
+expected calibration error (10 equal-width bins) are logged as % SRC: src/metrics.py: expected_calibration_error(n_bins=10)
+supplementary columns only.
+
+\paragraph{Significance.}
+Differences in AUROC between two models are tested on the same OOF predictions
+with the paired DeLong test~\cite{delong1988comparing}, using the fast
+midrank algorithm of Sun and Xu~\cite{sun2014fast}; we report $\Delta$AUROC,
+its 95\% confidence interval and the two-sided $p$-value. % SRC: src/metrics.py: delong_test(alpha=0.05)
+\resultpending{DeLong $\Delta$AUROC, 95\% CI and $p$ for the key comparisons (E-ladder, external ablation), computed on the full-data OOF predictions after Checkpoint~C}
+
+\paragraph{External benchmark.}
+As an external sanity check only, finalist models are submitted once each to
+the Kaggle late-submission system; the private-leaderboard AUROC of the top~10
+teams ranges from 0.80354 to 0.80570. % SRC: tables/kaggle_top10_private_lb.csv: rank 10 (0.80354) and rank 1 (0.80570)
+Leaderboard scores are never used for model selection, feature selection or
+threshold choice.
