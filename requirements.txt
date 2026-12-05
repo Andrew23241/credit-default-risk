@@ -1,17 +1,22 @@
-numpy>=2.0,<3
-pandas>=2.2,<3
-scikit-learn>=1.5,<2
-imbalanced-learn>=0.13,<1
-lightgbm>=4.5,<5
-xgboost>=2.1,<4
-catboost>=1.2,<2
-shap>=0.46,<1
-matplotlib>=3.9,<4
-seaborn>=0.13,<1
-streamlit>=1.40,<2
-tqdm>=4.66,<5
-joblib>=1.4,<2
-psutil>=5.9,<8
-pyyaml>=6.0,<7
-pyarrow>=17,<24
-nbformat>=5.10,<6
+# Pinned from the project venv (.venv, Python 3.14.0, Windows 11) with `python -m pip freeze`
+# on 2026-12-05. Only packages imported by src/, scripts/, tests/ and app/ are listed
+# (plus pyarrow, the pandas parquet engine used by run_experiments). Transitive
+# dependencies are resolved by pip. Previously listed but not imported: shap, nbformat.
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1
+scikit-learn==1.9.1
+imbalanced-learn==0.14.2
+lightgbm==4.7.0
+xgboost==3.4.1
+catboost==1.2.10
+matplotlib==3.11.2
+seaborn==0.13.2
+streamlit==1.67.0
+tqdm==4.70.1
+joblib==1.6.0
+psutil==7.2.2
+PyYAML==6.0.4
+pyarrow==23.0.1
+requests==2.34.2
+pytest==9.2.0
