@@ -42,3 +42,15 @@ Totals: about 17–35 h sequential, or about 8–14 h wall-clock with 3 jobs in 
 - Add Cash/Revolving subgroup AUROC to the reports.
 
 **Final Kaggle submission:** chosen by full OOF AUROC only, named here before any upload, and uploaded only with the user's OK.
+
+## Decision (2026-12-05)
+
+- **Approved** by the user on 2026-12-05, with up to 3 full-data jobs running in parallel.
+- **R5 dropped** (user, 2026-12-05): the teammate's Stage 1–4 run already covers the literature-inspired imbalance methods (`tables/teammate_stage1_4/`, see `SOURCE.md`). The report uses those results; we do not rerun them.
+- Pilot outcomes stand as in §1: U1, F2, F3, F4 promoted; U2 weighting and U3 deprioritised (reported as "tried, deprioritised"); F1 done as a finding; shuffled-label sanity check passed.
+- Dev work before launch done: U1 in run_experiments and Cash/Revolving subgroup AUROC (1199641); F2/F4 5-fold full-data runner (5a803fd).
+- **R4 done** (official, full data): `results/runs/20261205T065127Z_ablation_e0_e9/`.
+  - Wall-clock: `run_meta.json` `created_utc` 2026-12-05T06:51:27Z (14:51:27 local) to output files written 18:49:33 local (file mtimes of `ablation_e0_e9.csv` / `ablation_timings.json`) = **3 h 58 min** (14,285 s).
+  - Cross-check from `ablation_timings.json`: `load_seconds` 423 s + sum of the five `fold_seconds` 13,824 s = 14,247 s (3.96 h). Fold 1 took 6,175 s; folds 2–5 took 1,596–2,224 s each.
+  - Estimate was 3.5–8 h, so the actual time is at the low end of the range. Peak process memory (`process_peak_mb`) was 13,321 MB, inside the 10–16 GB per-job assumption.
+- Run order now: R6, R3, R1 running in parallel → then F2 + F4 → R2 → F3 (post-hoc on full OOF).

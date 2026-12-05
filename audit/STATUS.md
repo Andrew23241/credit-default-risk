@@ -1,11 +1,11 @@
 # STATUS — running checklist
 
-Last update: 2026-12-05 · Branch `final-upgrade` · Schedule: ahead of plan (Phase 0 and Phase 1 both done on 12/3)
+Last update: 2026-12-05 (Checkpoint C approved; R4 done; R6/R3/R1 running) · Branch `final-upgrade` · Schedule: ahead of plan (Phase 0 and Phase 1 both done on 12/3)
 
 ## Phases
 - [x] Phase 0: Reconnaissance → [00_repo_map.md](00_repo_map.md) (Checkpoint A presented)
 - [x] Phase 1: Audit → [01_audit_report.md](01_audit_report.md), [external_data_validity.md](external_data_validity.md) (Checkpoint B presented, **awaiting approval**)
-- [ ] Phase 2: Fixes and upgrades (P0 code done 2026-12-05; pilots running; Checkpoint C next)
+- [ ] Phase 2: Fixes and upgrades (P0 code done 2026-12-05; pilots done; Checkpoint C **approved by the user 2026-12-05** → [checkpoint_c.md](checkpoint_c.md); full-data runs in progress, see below)
 - [ ] Phase 3: Slide blueprint and Q&A prep
 - [ ] Phase 4: Report framework
 - [ ] Phase 5: Packaging
@@ -25,26 +25,37 @@ Last update: 2026-12-05 · Branch `final-upgrade` · Schedule: ahead of plan (Ph
 - [x] Ablation runner unblocked (23ab5e2); 5% smoke all 14 stages OK in 944 s
 
 ## P1
-- [ ] distances.py wired in · [ ] unified FL-Median · [ ] behavioural clustering · [ ] E0–E9 + matched-K + LOO + external ablation
-- [ ] class-wise/calibration/error/subgroup/SHAP · [ ] literature table · [ ] Kaggle top-10 + kaggle_submissions.csv
-- [ ] EDA shift/external additions · [ ] run_experiment.py + configs · [ ] make_figures.py · [ ] dataset zip · [ ] README + pinned requirements
+- [ ] distances.py wired in · [ ] unified FL-Median · [ ] behavioural clustering · [x] E0–E9 + G1–G3 full-data ablation (R4) · [ ] matched-K + LOO + external ablation
+- [ ] class-wise/calibration/error/subgroup/SHAP · [x] literature table (teammate Stage 1–4 results, `tables/teammate_stage1_4/`; our R5 dropped) · [ ] Kaggle top-10 + kaggle_submissions.csv
+- [ ] EDA shift/external additions · [ ] run_experiment.py + configs · [ ] make_figures.py (started: `scripts/make_report_figures.py`, CSV-only report figures) · [ ] dataset zip · [ ] README + pinned requirements
 
 ## Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)
-Each is piloted on a 20% sample, single fold (under 30 min) before any full-data run.
-- [ ] U1 Tuned LightGBM: lr≈0.02, inner-holdout early stopping (never the outer validation fold), colsample≈0.3, num_leaves≈32, min_child_samples≈70, L2
-- [ ] U2 Train/test shift: adversarial-validation importance weights (label-free) and/or Cash-loan-only CV report
-- [ ] U3 Multi-scale OOF kNN target-mean features + building-info missing-count feature
-- [ ] F1 Same-borrower check: match applicants on equal DAYS_BIRTH / DAYS_ID_PUBLISH / DAYS_REGISTRATION / CODE_GENDER (identity match only, no calendar-date derivation); count cross-fold duplicate groups; compare CV with group-aware folds vs folds.csv (folds.csv stays the official split)
-- [ ] F2 Bureau-score dependence: retrain without EXT_SOURCE_1–3; report AUROC overall and for thin-file applicants (≥2 EXT_SOURCE missing)
-- [ ] F3 Conformal reject option on OOF predictions: share of applicants decided automatically at a fixed error level; remainder goes to manual review
-- [ ] F4 Interpretability cost: WoE scorecard LR and monotone-constrained LightGBM vs unconstrained LightGBM on the same folds
+Each is piloted on a 20% sample, single fold (under 30 min) before any full-data run. Pilots done; numbers (pilot, 20% sample, fold 1) are in [checkpoint_c.md](checkpoint_c.md) §1. Methods that did not help in the pilot are reported as "tried, deprioritised", not silently dropped.
+- [x] U1 Tuned LightGBM: lr≈0.02, inner-holdout early stopping (never the outer validation fold), colsample≈0.3, num_leaves≈32, min_child_samples≈70, L2 — pilot positive → **promoted**, runs in full inside R1
+- [x] U2 Train/test shift: adversarial-validation importance weights (label-free) and/or Cash-loan-only CV report — weighting hurt in the pilot → **deprioritised**; keep the free Cash/Revolving subgroup AUROC and the coverage finding
+- [x] U3 Multi-scale OOF kNN target-mean features + building-info missing-count feature — no gain in the pilot → **deprioritised** (negative result)
+- [x] F1 Same-borrower check: match applicants on equal DAYS_BIRTH / DAYS_ID_PUBLISH / DAYS_REGISTRATION / CODE_GENDER (identity match only, no calendar-date derivation); count cross-fold duplicate groups; compare CV with group-aware folds vs folds.csv (folds.csv stays the official split) — **done** on full train (finding; no rerun)
+- [x] F2 Bureau-score dependence: retrain without EXT_SOURCE_1–3; report AUROC overall and for thin-file applicants (≥2 EXT_SOURCE missing) — pilot done → **promoted** to full 5-fold run (queued)
+- [x] F3 Conformal reject option on OOF predictions: share of applicants decided automatically at a fixed error level; remainder goes to manual review — pilot done → **promoted**, post-hoc on full OOF (queued after R1/R6)
+- [x] F4 Interpretability cost: WoE scorecard LR and monotone-constrained LightGBM vs unconstrained LightGBM on the same folds — pilot done → **promoted** to full 5-fold run (queued)
+- [x] Sanity: shuffled labels through the real pipeline (5%, 5 folds, 3 seeds) — **pass** (no full run)
+
+## Checkpoint C and full-data runs
+- [x] Checkpoint C approved by the user on 2026-12-05, with up to 3 full-data jobs in parallel ([checkpoint_c.md](checkpoint_c.md), "Decision" section)
+- [x] R5 (our literature baselines P1–P5) **dropped** by the user on 2026-12-05: the teammate's Stage 1–4 run covers the literature-inspired imbalance methods; the report uses `tables/teammate_stage1_4/`
+- [x] Dev work before launch: U1 config in run_experiments (1199641), F2/F4 5-fold full-data runner (5a803fd), Cash/Revolving subgroup AUROC (1199641)
+- [x] R4 ablation E0–E9 + G0–G3 — **done**: `results/runs/20261205T065127Z_ablation_e0_e9/` (figure `report/latex/figures/fig_ablation_full.png`)
+- [ ] R6 predict_kaggle — running
+- [ ] R3 external comparison (internal / legacy / rebuilt / rebuilt-without-scenario) — running
+- [ ] R1 baselines + U1 tuned LightGBM — running
+- [ ] Queue after these: F2 + F4 full runs → R2 prototype family → F3 conformal on full OOF
 - Stretch tier (after U1–U3 and F1–F4; approved 2026-12-05):
   - [ ] S1 Reject inference using refused applications in previous_application (risk-weighted pseudo-outcomes), with an effect-on-CV ablation
   - [ ] S2 Table-level leave-one-out (bureau / previous / installments / POS / card) and grouped permutation importance
   - [ ] S3 Label propagation on the kNN graph (personalized PageRank), cross-fitted, as a GBDT feature
   - [ ] S4 Explainable Boosting Machine (`interpret`) in the F4 interpretability ladder
   - [ ] S5 Collinearity cleanup (AVG/MODE/MEDI triplets, implicit_interest pair) with an AUROC-unchanged check
-- [ ] G1–G3 ablation stages: cross-fitted shrinkage-LDA score / IsolationForest-on-y=0 score / both (in progress, workflow wf_4b76b027-bd3)
+- [x] G1–G3 ablation stages: cross-fitted shrinkage-LDA score / IsolationForest-on-y=0 score / both (implemented; full-data results in R4)
 
 ## P2 (after 12/12)
 - [ ] primal-dual / metric-axiom audit · [ ] hierarchical prototypes · [ ] domain validation · [ ] demo app on saved pipeline

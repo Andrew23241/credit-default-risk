@@ -2,9 +2,11 @@
 % Section 6 -- 實驗結果 Experimental Results
 % Number rule: every number is copied from a repository file and carries a
 % trailing "% SRC: <path>[: field]" comment on the same line.
-% Status of this draft (2026-12-05): no post-fix full-data result exists yet
-% (full runs await approval at Checkpoint C). Everything in results/ (top
-% level) is PRE-AUDIT output and is cited only as such.
+% Status of this draft (2026-12-05): Checkpoint C approved; the official
+% full-data ablation R4 (results/runs/20261205T065127Z_ablation_e0_e9/) is in;
+% R6, R3, R1 running; then F2/F4, R2, F3. R5 dropped (team member's Stage 1-4
+% suite used instead). Everything in results/ (top level) is PRE-AUDIT output
+% and is cited only as such.
 % =====================================================================
 \section{實驗結果 Experimental Results}
 \label{sec:results}
@@ -13,8 +15,8 @@
 \noindent\textbf{Status of this section.}
 Phase~1 of the project audit showed that the pre-audit pipeline had three defects that invalidate its reported numbers: a scaling collapse in the prototype models (P0-01), stackers scored in-sample (P0-03), and a zero-fill bug on internal \texttt{ext\_source\_*} columns (P0-02-F).
 All results produced before the audit are therefore treated as \emph{pre-audit} and are quoted only where we explain what went wrong.
-The post-fix full-data runs are scheduled after Checkpoint~C; every place they will fill is marked as pending.
-Two analyses already have valid evidence: the external-data validity audit (full data, Section~\ref{sec:res-external}) and the class-geometry diagnostic (20\,\% sample, fold~1, Section~\ref{sec:res-geometry}). % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
+The post-fix full-data runs were approved at Checkpoint~C. The official full-data ablation (run R4, Section~\ref{sec:res-ablation}) is complete; the other runs are in progress, and every place they will fill is marked as pending.
+Further valid evidence comes from the external-data validity audit (full data, Section~\ref{sec:res-external}), the class-geometry diagnostic (20\,\% sample, fold~1, Section~\ref{sec:res-geometry}) and a team member's Stage~1--4 imbalance-method suite (Section~\ref{sec:res-lit}). % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
 Pilot studies on 5\,\% and 20\,\% samples, which decided which methods were promoted to full-data runs and which were deprioritised, are reported with their pilot numbers in Section~\ref{sec:res-pilots}.
 
 % ---------------------------------------------------------------------
@@ -41,42 +43,62 @@ Pilot studies on 5\,\% and 20\,\% samples, which decided which methods were prom
 \subsection{Ablation study}
 \label{sec:res-ablation}
 
-The ablation runner (\texttt{src/ablation\_experiments.py}) is \implemented{} and is being corrected in Phase~2 (cross-fitted prototype features and a cross-fitted E9 stacker).
-Table~\ref{tab:res-ablation} fixes the stages that will be reported.
-Every stage uses internal + external sources A, B, C on the fixed folds; each $\Delta$ is against the stage named in the last column.
+\textbf{All numbers in this subsection are official full-data numbers} (run R4, \texttt{results/runs/20261205T065127Z\_ablation\_e0\_e9/}): all 307{,}511 training rows, the five fixed folds of \texttt{folds.csv}, seed 42. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: sample_frac 1.0, official true, args.max_folds 5, seed 42; ablation_timings.json: n_train_rows
+Every model stage uses the 300-tree LightGBM baseline configuration of the ablation runner (\texttt{src/ablation\_experiments.py}); E8 uses the same tree count for LightGBM, XGBoost and CatBoost. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300
+The tuned LightGBM (U1) is \emph{not} part of this ladder; it is evaluated in run R1 (\resultpending{R1: tuned LightGBM vs.\ default LightGBM, five folds}).
+AUROC and PR-AUC are computed on the pooled out-of-fold predictions; $\Delta$AUROC, its 95\,\% CI and $p$ come from a paired DeLong test on the same 307{,}511 rows against the stage in the ``vs.'' column (the previous E stage; E3 for G1--G3). % SRC: src/ablation_experiments.py: _summary_row (calculate_metrics on pooled OOF), delong_test against PREVIOUS stage map
+G1--G3 add single scores motivated by the class-geometry diagnostic (Section~\ref{sec:res-geometry}), where LDA and IsolationForest on non-defaulters were the two global views with the most separation.
+The fold SD of AUROC lies between 0.0036 and 0.0045 for all stages. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: AUROC_fold_std (min E1 0.003585, max E0 0.004485)
+Feature counts and fit times are means over the five folds; the fit time excludes feature construction.
+The five folds took 13{,}824\,s in total (single workstation, Table~\ref{tab:env}). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_timings.json: sum of folds[*].fold_seconds (6175.3 + 1920.0 + 2224.0 + 1596.1 + 1909.0 = 13824.4)
 
 \begin{table}[htbp]
   \centering
-  \caption{Cumulative ablation ladder E0--E9 and class-geometry add-ons G1--G3 (OOF AUROC, PR-AUC, Brier; DeLong against the reference stage).}
+  \caption{Cumulative ablation ladder E0--E9 and class-geometry add-ons G1--G3 (official full data, 307{,}511 rows, five fixed folds, 300-tree LightGBM configuration). AUROC and PR-AUC on pooled OOF predictions; $\Delta$AUROC with paired DeLong 95\,\% CI and $p$ against the stage in the ``vs.'' column. Features and fit seconds are per-fold means.} % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: sample_frac 1.0, args.max_folds 5, args.settings.n_estimators 300; ablation_timings.json: n_train_rows
   \label{tab:res-ablation}
-  \small
-  \begin{tabular}{lp{0.42\linewidth}cccl}
+  \footnotesize
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}l p{0.30\linewidth} cc r c c l r@{}}
     \toprule
-    Stage & Added component & AUROC & PR-AUC & $\Delta$AUROC ($p$) & vs.\ \\
+    Stage & Added component & AUROC & PR-AUC & Features & $\Delta$AUROC [95\,\% CI] & $p$ & vs. & Fit (s) \\
     \midrule
-    E0 & Application + external features, LightGBM & \pendcell{} & \pendcell{} & -- & -- \\
-    E1 & + Relational aggregates (6 tables) & \pendcell{} & \pendcell{} & \pendcell{} & E0 \\
-    E2 & + Temporal windows & \pendcell{} & \pendcell{} & \pendcell{} & E1 \\
-    E3 & + Mixed preprocessing (+ missing indicators) & \pendcell{} & \pendcell{} & \pendcell{} & E2 \\
-    E4 & + Fixed-$K$ prototypes & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
-    E5 & + Adaptive FL-Median & \pendcell{} & \pendcell{} & \pendcell{} & E4 \\
-    E6 & + Hierarchical FL-Median & \pendcell{} & \pendcell{} & \pendcell{} & E5 \\
-    E7 & + One-class normal manifold (IsolationForest on $y=0$) & \pendcell{} & \pendcell{} & \pendcell{} & E6 \\
-    E8 & + Hybrid GBDT (LightGBM + XGBoost + CatBoost) & \pendcell{} & \pendcell{} & \pendcell{} & E7 \\
-    E9 & + L2 stacking (cross-fitted) & \pendcell{} & \pendcell{} & \pendcell{} & E8 \\
+    E0 & Application + external features, LightGBM & 0.7678 & 0.2527 & 338 & -- & -- & -- & 30.5 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E0 (AUROC 0.767768, PR-AUC 0.252675, n_features 338, fit_seconds 30.52)
+    E1 & + Relational aggregates (6 tables) & 0.7837 & 0.2752 & 518 & $+0.0160$ $[0.0146, 0.0173]$ & $<10^{-100}$ & E0 & 40.7 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 (AUROC 0.783722, PR-AUC 0.275206, n_features 518, delta 0.015954, ci 0.014640..0.017268, delong_p 3.49e-125, fit 40.75)
+    E2 & + Temporal windows & 0.7849 & 0.2760 & 696 & $+0.0012$ $[0.0005, 0.0018]$ & $0.0003$ & E1 & 87.2 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E2 (AUROC 0.784873, PR-AUC 0.275968, n_features 696, delta 0.001151, ci 0.000529..0.001772, delong_p 0.000283, fit 87.19)
+    E3 & + Mixed preprocessing (+ missing indicators) & 0.7845 & 0.2738 & 974.4 & $-0.0004$ $[-0.0010, 0.0002]$ & 0.25 & E2 & 81.0 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E3 (AUROC 0.784514, PR-AUC 0.273770, n_features 974.4, delta -0.000358, ci -0.000965..0.000248, delong_p 0.2468, fit 80.98)
+    E4 & + Fixed-$K$ prototypes & 0.7843 & 0.2740 & 986.4 & $-0.0002$ $[-0.0008, 0.0004]$ & 0.53 & E3 & 78.9 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 (AUROC 0.784324, PR-AUC 0.274038, n_features 986.4, delta -0.000190, ci -0.000781..0.000400, delong_p 0.5270, fit 78.88)
+    E5 & + Adaptive FL-Median & 0.7843 & 0.2736 & 998.4 & $-0.00004$ $[-0.0005, 0.0005]$ & 0.89 & E4 & 83.2 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 (AUROC 0.784288, PR-AUC 0.273556, n_features 998.4, delta -0.0000358, ci -0.000548..0.000476, delong_p 0.8910, fit 83.24)
+    E6 & + Hierarchical FL-Median & 0.7841 & 0.2736 & 1{,}004.4 & $-0.0002$ $[-0.0007, 0.0003]$ & 0.39 & E5 & 66.6 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E6 (AUROC 0.784061, PR-AUC 0.273633, n_features 1004.4, delta -0.000227, ci -0.000746..0.000292, delong_p 0.3916, fit 66.57)
+    E7 & + One-class normal manifold (IsolationForest on $y=0$) & 0.7839 & 0.2734 & 1{,}005.4 & $-0.0001$ $[-0.0006, 0.0004]$ & 0.66 & E6 & 76.8 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E7 (AUROC 0.783943, PR-AUC 0.273421, n_features 1005.4, delta -0.000118, ci -0.000636..0.000400, delong_p 0.6551, fit 76.83)
+    E8 & + Hybrid GBDT (LightGBM + XGBoost + CatBoost) & 0.7850 & 0.2772 & 1{,}005.4 & $+0.0011$ $[0.0008, 0.0013]$ & $<10^{-17}$ & E7 & 295.6 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E8 (AUROC 0.784999, PR-AUC 0.277177, n_features 1005.4, delta 0.001056, ci 0.000818..0.001295, delong_p 3.70e-18, fit 295.59)
+    E9 & + L2 stacking (cross-fitted; 3 inputs) & 0.7851 & 0.2754 & 3 & $+0.0001$ $[-0.0001, 0.0004]$ & 0.27 & E8 & 0.4 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 (AUROC 0.785148, PR-AUC 0.275450, n_features 3, delta 0.000149, ci -0.000115..0.000413, delong_p 0.2690, fit 0.42)
     \midrule
-    G1 & E3 + shrinkage-LDA score & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
-    G2 & E3 + IsolationForest($y=0$) score & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
-    G3 & E3 + LDA + IsolationForest & \pendcell{} & \pendcell{} & \pendcell{} & E3 \\
+    G1 & E3 + shrinkage-LDA score & 0.7852 & 0.2742 & 975.4 & $+0.0007$ $[-0.0001, 0.0016]$ & 0.092 & E3 & 67.7 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 (AUROC 0.785246, PR-AUC 0.274245, n_features 975.4, delta 0.000732, ci -0.000118..0.001582, delong_p 0.0915, fit 67.72)
+    G2 & E3 + IsolationForest($y=0$) score & 0.7841 & 0.2736 & 975.4 & $-0.0004$ $[-0.0009, 0.0001]$ & 0.15 & E3 & 70.8 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G2 (AUROC 0.784145, PR-AUC 0.273632, n_features 975.4, delta -0.000369, ci -0.000876..0.000138, delong_p 0.1540, fit 70.83)
+    G3 & E3 + LDA + IsolationForest & 0.7848 & 0.2730 & 976.4 & $+0.0002$ $[-0.0006, 0.0011]$ & 0.57 & E3 & 47.0 \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G3 (AUROC 0.784759, PR-AUC 0.272993, n_features 976.4, delta 0.000244, ci -0.000601..0.001089, delong_p 0.5709, fit 47.00)
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
-\resultpending{All cells of Table~\ref{tab:res-ablation}: \texttt{ablation\_e0\_e9.csv} from the approved full ablation run (Checkpoint C).}
-G1--G3 are motivated by the class-geometry diagnostic (Section~\ref{sec:res-geometry}): LDA and IsolationForest-on-non-defaulters were the two global views with the most separation.
+\paragraph{Reading.}
+The relational tables carry by far the largest gain: adding the six-table aggregates (E1) raises AUROC from 0.7678 to 0.7837 ($+0.0160$, CI $[0.0146, 0.0173]$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E0 AUROC 0.767768, E1 AUROC 0.783722, delta_AUROC 0.015954, ci 0.014640..0.017268
+Two further steps give small but statistically significant gains: the temporal windows (E2, $+0.0012$, $p=0.0003$) and the three-model GBDT average (E8, $+0.0011$, $p<10^{-17}$); PR-AUC moves in the same direction (0.2752 to 0.2760, and 0.2734 to 0.2772). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E2 delta_AUROC 0.001151, delong_p 0.000283; E8 delta_AUROC 0.001056, delong_p 3.70e-18; PR-AUC E1 0.275206, E2 0.275968, E7 0.273421, E8 0.277177
+Everything between them is not significant at full scale: mixed preprocessing with missing indicators (E3), the three prototype blocks (E4--E6) and the one-class score (E7) each change AUROC by less than 0.0004 with $p\geq 0.24$, and together they move AUROC from 0.7849 (E2) to 0.7839 (E7). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E3..E7 delta_AUROC (-0.000358, -0.000190, -0.0000358, -0.000227, -0.000118), delong_p (0.2468, 0.5270, 0.8910, 0.3916, 0.6551); AUROC E2 0.784873, E7 0.783943
+The cross-fitted stacker (E9) adds nothing measurable over the plain average ($+0.0001$, $p=0.27$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, delong_p 0.2690
+None of the geometry add-ons is significant against E3 either (G1 $p=0.092$, G2 $p=0.15$, G3 $p=0.57$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delong_p 0.0915, G2 delong_p 0.1540, G3 delong_p 0.5709
+In short, once relational and temporal features are present, the prototype, one-class and LDA summaries add no measurable ranking signal to a 300-tree LightGBM at full scale. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300
+Whether the small E8 gain depends on the prototype features is not tested by this ladder, because E8 is fitted on the E7 feature matrix; the leave-one-out runs below would answer it.
+
+\paragraph{Pilots must be confirmed at full scale: G1 as an example.}
+On the 5\,\% smoke run (five folds, 24 trees) the LDA score looked like a clear win over E3 ($+0.0080$, $p=0.019$). % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.008033, delong_p 0.0189; run_meta.json: sample_frac 0.05, settings.n_estimators 24
+On a 20\,\% sample with 300 trees (fold~1) the gain shrank to $+0.0027$ ($p=0.40$), and on full data it is $+0.0007$ with a CI that includes zero ($p=0.092$). % SRC: results/smoke/20261205T055615Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.002722, delong_p 0.4008; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.000732, ci -0.000118..0.001582, delong_p 0.0915
+A linear score helps a small, under-trained GBDT that cannot yet approximate that direction itself; with more rows and trees the GBDT recovers it, and the gain disappears.
+This is why we treat pilot gains as reasons to run a method on full data, not as results (Section~\ref{sec:res-pilots}).
 
 \paragraph{Fair fixed-$K$ vs.\ adaptive comparison.}
-\resultpending{E4 re-run with $K$ equal to the number of medoids FL-Median selects per class and fold (matched-$K$), so that ``adaptive beats fixed'' is not ``more prototypes beat fewer''.}
+In R4, fixed-$K$ uses 12 medoids per class, and FL-Median selects on average 13.8 (non-default) and 14.0 (default) per fold, so the two are close in prototype count. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0 12.0, n_prototypes_c1 12.0; E5 n_prototypes_c0 13.8, n_prototypes_c1 14.0
+Adaptive FL-Median does not improve on fixed $K$ ($-0.00004$, $p=0.89$), and neither improves on E3 (Table~\ref{tab:res-ablation}). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 delta_AUROC -0.0000358, delong_p 0.8910
+\resultpending{E4 re-run with $K$ exactly matched to the FL-Median count per class and fold (matched-$K$); not in the R4 run list.}
 
 \paragraph{Leave-one-out from the full model.}
 \planned{} Five runs remove one block from the full model: Full $-$ External, Full $-$ Temporal, Full $-$ Prototype features, Full $-$ One-class manifold, Full $-$ Stacking.
@@ -144,24 +166,90 @@ These numbers are therefore not reported as an ablation.
 \todo{Table~\ref{tab:res-ext-validity} repeats Table~\ref{tab:methods-legacy-external} in Section 4; keep the full table in one place and reference it from the other.}
 
 % ---------------------------------------------------------------------
-\subsection{Literature baselines on Home Credit}
+\subsection{Literature-inspired imbalance baselines on Home Credit (team member's Stage 1--4 suite)}
 \label{sec:res-lit}
+
+Our own literature run (R5, \texttt{src/reproduce\_papers.py}) was dropped on 2026-12-05 because a team member\todo{name, for the work-distribution section} had already run a broader suite of literature-inspired imbalance methods on Home Credit. % SRC: tables/teammate_stage1_4/SOURCE.md (received 2026-12-05); user decision in session, 2026-12-05 (R5 dropped)
+This subsection reports that suite as received (\texttt{tables/teammate\_stage1\_4/summary\_key\_columns.csv}, transcribed from the team member's \texttt{all\_experiment\_summary.csv}, values rounded to six decimals). % SRC: tables/teammate_stage1_4/SOURCE.md: first paragraph
+It is the team member's experiment, run with their own feature engineering and code; we did not re-run it.
+All rows are five-fold results: OOF AUROC is the pooled out-of-fold AUROC, the SD is over folds, and AP is the fold-mean average precision. % SRC: tables/teammate_stage1_4/SOURCE.md: "All rows are 5-fold means. oof_roc_auc is the pooled out-of-fold AUROC."
+Stage~1 fits five baseline classifiers; Stage~2 applies class weights, random under- and oversampling (RUS / ROS at 1:1), an average of five undersampled models (multi-RUS), SMOTENC and a BIC-inspired model averaging over undersampled models (BMA-RUS) to LightGBM and XGBoost; Stage~3 tests feature selection, RUS ratios and application-only vs.\ multi-table features; Stage~4 combines gain-based feature selection with the Stage~2 methods; LightGBM:XGBoost averages use predeclared weights (0.25 / 0.50 / 0.75), not weights optimised on OOF. % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes, Stage 1-4
+Table~\ref{tab:res-lit} shows the most informative rows; the full 47-row table is in the repository. % SRC: tables/teammate_stage1_4/summary_key_columns.csv: 47 data rows
 
 \begin{table}[htbp]
   \centering
-  \caption{Literature baselines re-implemented on Home Credit (same five folds and preprocessing as our models; OOF fold mean $\pm$ SD). Labels as in Table~\ref{tab:lit-baselines}.}
+  \caption{Team member's Stage 1--4 suite on Home Credit (five folds; selected rows). OOF AUROC pooled; SD over folds; AP = fold-mean average precision; features = mean number of model features per fold. Not paired with our runs: fold identity with \texttt{folds.csv} is not yet confirmed. Threshold metrics at 0.5 are omitted (see text).} % SRC: tables/teammate_stage1_4/SOURCE.md: "All rows are 5-fold means"; "Columns not transcribed" (0.5 threshold)
   \label{tab:res-lit}
-  \small
-  \begin{tabular}{llccccl}
+  \footnotesize
+  \begin{tabular}{@{}l l c c c r@{}}
     \toprule
-    Paper & Method & AUROC & PR-AUC & Brier & KS & Label \\
+    Stage & Model and method & OOF AUROC & SD & AP & Features \\
     \midrule
-    \multicolumn{7}{p{0.9\linewidth}}{\resultpending{9 configurations of \texttt{src/reproduce\_papers.py} (P1--P5), with and without external data, from the approved post-fix full run}} \\
+    1 & Logistic regression$^{a}$ & 0.7503 & 0.0060 & 0.2275 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 1 (oof_roc_auc 0.750342, roc_auc_fold_std 0.005977, average_precision_fold_mean 0.227532, n_model_features_mean 1941.0)
+    1 & Decision tree$^{a}$ & 0.7046 & 0.0037 & 0.1792 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 2 (oof_roc_auc 0.704574, roc_auc_fold_std 0.003680, average_precision_fold_mean 0.179229, n_model_features_mean 1941.0)
+    1 & Random forest$^{a}$ & 0.7395 & 0.0036 & 0.2138 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 3 (oof_roc_auc 0.739513, roc_auc_fold_std 0.003598, average_precision_fold_mean 0.213840, n_model_features_mean 1941.0)
+    1 & LightGBM & 0.7897 & 0.0051 & 0.2833 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 (oof_roc_auc 0.789722, roc_auc_fold_std 0.005098, average_precision_fold_mean 0.283335, n_model_features_mean 1941.0)
+    1 & XGBoost & 0.7879 & 0.0048 & 0.2828 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 5 (oof_roc_auc 0.787924, roc_auc_fold_std 0.004796, average_precision_fold_mean 0.282752, n_model_features_mean 1941.0)
+    \midrule
+    2 & LightGBM, class weights & 0.7890 & 0.0048 & 0.2846 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 8 (oof_roc_auc 0.788959, roc_auc_fold_std 0.004833, average_precision_fold_mean 0.284638, n_model_features_mean 1941.0)
+    2 & LightGBM, RUS 1:1 & 0.7856 & 0.0050 & 0.2742 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 9 (oof_roc_auc 0.785648, roc_auc_fold_std 0.005037, average_precision_fold_mean 0.274222, n_model_features_mean 1941.0)
+    2 & LightGBM, ROS 1:1 & 0.7887 & 0.0047 & 0.2841 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 10 (oof_roc_auc 0.788741, roc_auc_fold_std 0.004704, average_precision_fold_mean 0.284063, n_model_features_mean 1941.0)
+    2 & LightGBM, multi-RUS (5 models) & 0.7909 & 0.0049 & 0.2858 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 11 (oof_roc_auc 0.790935, roc_auc_fold_std 0.004894, average_precision_fold_mean 0.285799, n_model_features_mean 1941.0)
+    2 & LightGBM, SMOTENC$^{b}$ & 0.7614 & 0.0046 & 0.2372 & 1{,}952.6 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 12 (oof_roc_auc 0.761430, roc_auc_fold_std 0.004588, average_precision_fold_mean 0.237179, n_model_features_mean 1952.6)
+    2 & LightGBM, BMA-RUS$^{c}$ & 0.7853 & 0.0055 & 0.2739 & 194 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 13 (oof_roc_auc 0.785259, roc_auc_fold_std 0.005469, average_precision_fold_mean 0.273905, n_model_features_mean 194.0)
+    2 & XGBoost, class weights & 0.7870 & 0.0046 & 0.2813 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 14 (oof_roc_auc 0.786998, roc_auc_fold_std 0.004635, average_precision_fold_mean 0.281286, n_model_features_mean 1941.0)
+    2 & XGBoost, RUS 1:1 & 0.7847 & 0.0052 & 0.2740 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 15 (oof_roc_auc 0.784669, roc_auc_fold_std 0.005219, average_precision_fold_mean 0.273993, n_model_features_mean 1941.0)
+    2 & XGBoost, ROS 1:1 & 0.7863 & 0.0043 & 0.2804 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 16 (oof_roc_auc 0.786326, roc_auc_fold_std 0.004328, average_precision_fold_mean 0.280352, n_model_features_mean 1941.0)
+    2 & XGBoost, multi-RUS (5 models) & 0.7882 & 0.0053 & 0.2822 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 17 (oof_roc_auc 0.788159, roc_auc_fold_std 0.005256, average_precision_fold_mean 0.282205, n_model_features_mean 1941.0)
+    2 & XGBoost, SMOTENC$^{b}$ & 0.7542 & 0.0041 & 0.2295 & 1{,}952.6 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 18 (oof_roc_auc 0.754241, roc_auc_fold_std 0.004133, average_precision_fold_mean 0.229514, n_model_features_mean 1952.6)
+    2 & XGBoost, BMA-RUS$^{c}$ & 0.7841 & 0.0051 & 0.2741 & 186.4 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 19 (oof_roc_auc 0.784109, roc_auc_fold_std 0.005109, average_precision_fold_mean 0.274062, n_model_features_mean 186.4)
+    \midrule
+    3 & LightGBM, gain $>0$ selection & 0.7893 & 0.0049 & 0.2840 & 742 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 20 (oof_roc_auc 0.789320, roc_auc_fold_std 0.004940, average_precision_fold_mean 0.283961, n_model_features_mean 742.0)
+    3 & LightGBM, $|r|>0.98$ correlation filter & 0.7883 & 0.0052 & 0.2830 & 1{,}433.2 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 21 (oof_roc_auc 0.788331, roc_auc_fold_std 0.005169, average_precision_fold_mean 0.282982, n_model_features_mean 1433.2)
+    3 & XGBoost, gain $>0$ selection & 0.7881 & 0.0051 & 0.2831 & 730.4 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 22 (oof_roc_auc 0.788127, roc_auc_fold_std 0.005085, average_precision_fold_mean 0.283051, n_model_features_mean 730.4)
+    3 & LightGBM, RUS 0.25 & 0.7892 & 0.0049 & 0.2825 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 24 (oof_roc_auc 0.789195, roc_auc_fold_std 0.004870, average_precision_fold_mean 0.282500, n_model_features_mean 1941.0)
+    3 & LightGBM, RUS 0.50 & 0.7884 & 0.0057 & 0.2813 & 1{,}941 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 25 (oof_roc_auc 0.788409, roc_auc_fold_std 0.005729, average_precision_fold_mean 0.281280, n_model_features_mean 1941.0)
+    3 & LightGBM, application table only & 0.7602 & 0.0045 & 0.2451 & 260.8 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 6 (oof_roc_auc 0.760210, roc_auc_fold_std 0.004531, average_precision_fold_mean 0.245111, n_model_features_mean 260.8)
+    3 & XGBoost, application table only & 0.7598 & 0.0049 & 0.2449 & 260.8 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 7 (oof_roc_auc 0.759820, roc_auc_fold_std 0.004887, average_precision_fold_mean 0.244858, n_model_features_mean 260.8)
+    \midrule
+    4 & LightGBM, class weights + gain $>0$ & 0.7892 & 0.0050 & 0.2836 & 742 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 33 (oof_roc_auc 0.789166, roc_auc_fold_std 0.005028, average_precision_fold_mean 0.283620, n_model_features_mean 742.0)
+    4 & LightGBM, multi-RUS + gain $>0$ & 0.7911 & 0.0049 & 0.2853 & 742 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 35 (oof_roc_auc 0.791072, roc_auc_fold_std 0.004876, average_precision_fold_mean 0.285305, n_model_features_mean 742.0)
+    4 & XGBoost, class weights + gain $>0$ & 0.7867 & 0.0048 & 0.2800 & 730.4 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 37 (oof_roc_auc 0.786665, roc_auc_fold_std 0.004815, average_precision_fold_mean 0.279953, n_model_features_mean 730.4)
+    4 & XGBoost, multi-RUS + gain $>0$ & 0.7882 & 0.0050 & 0.2814 & 730.4 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 39 (oof_roc_auc 0.788209, roc_auc_fold_std 0.004968, average_precision_fold_mean 0.281387, n_model_features_mean 730.4)
+    \midrule
+    Ens. & 50:50 LightGBM + XGBoost (baselines) & 0.7903 & 0.0049 & 0.2858 & -- \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 28 (oof_roc_auc 0.790291, roc_auc_fold_std 0.004887, average_precision_fold_mean 0.285821)
+    Ens. & 75:25 LightGBM + XGBoost (baselines) & 0.7904 & 0.0050 & 0.2852 & -- \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 47 (oof_roc_auc 0.790372, roc_auc_fold_std 0.004978, average_precision_fold_mean 0.285186)
+    Ens. & 50:50 LightGBM + XGBoost (multi-RUS) & 0.7902 & 0.0051 & 0.2853 & -- \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 29 (oof_roc_auc 0.790195, roc_auc_fold_std 0.005078, average_precision_fold_mean 0.285320)
+    Ens. & 50:50 LightGBM + XGBoost (multi-RUS + gain $>0$) & 0.7903 & 0.0049 & 0.2847 & -- \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 42 (oof_roc_auc 0.790297, roc_auc_fold_std 0.004925, average_precision_fold_mean 0.284713)
     \bottomrule
   \end{tabular}
+
+  \vspace{2pt}
+  \parbox{\linewidth}{\footnotesize $^{a}$Trained on at most 60{,}000 (LR) or 100{,}000 (DT, RF) rows per fold. $^{b}$SMOTENC with a stratified 40{,}000-row training subset per fold. $^{c}$BIC-inspired pseudo-model-averaging adaptation, not an exact reproduction of Weng et al.} % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes (row caps 60,000 / 100,000 / 100,000; smotenc 40,000-row subset; bma_rus adaptation)
 \end{table}
 
-\todo{After the run: discuss calibration of undersampling methods (Brier) and the weak one-class / $k$-NN baselines, using post-fix numbers only.}
+\paragraph{Disclosed caveats.}
+The team member's notes state the following, and every comparison with these rows must carry them. % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes, Literature alignment
+\begin{itemize}
+  \item LR, DT and RF were trained on at most 60{,}000 / 100{,}000 / 100{,}000 rows per fold for resource reasons; LightGBM and XGBoost used the full outer-training fold. The Stage~1 gap between the linear/tree baselines and the GBDTs is therefore partly a sample-size effect. % SRC: tables/teammate_stage1_4/SOURCE.md: Stage 1 row caps
+  \item SMOTENC was run on a stratified 40{,}000-row subset of each outer-training fold, an engineering cap that is not in the papers; its low scores (0.7614 LightGBM, 0.7542 XGBoost) are confounded with this cap. % SRC: tables/teammate_stage1_4/SOURCE.md: smotenc; summary_key_columns.csv: rows 12, 18 (oof_roc_auc 0.761430, 0.754241)
+  \item BMA-RUS is a BIC-inspired adaptation, not an exact reproduction of Weng et al.; multi-RUS is a plain average of five undersampled models, not Bayesian model averaging; SMOTENC is an adaptation of the SMOTE used by Monje et al. % SRC: tables/teammate_stage1_4/SOURCE.md: Stage 2 notes, Literature alignment
+  \item Not implemented: ADASYN, Borderline-SMOTE, SMOTE-ENN and SMOTE-Tomek (Weng et al.), and Song et al.'s OC-SVM + NSGA-II ensemble. % SRC: tables/teammate_stage1_4/SOURCE.md: Literature alignment
+  \item Precision, sensitivity, specificity, F1, MCC and balanced accuracy were reported at the default 0.5 threshold, which is not meaningful at an 8\,\% default rate, and are excluded here; the team member's nested-threshold results are not yet transcribed. % SRC: tables/teammate_stage1_4/SOURCE.md: "Columns not transcribed"
+\end{itemize}
+
+\paragraph{What the suite shows.}
+Among the GBDT rows, the imbalance treatments change OOF AUROC very little: the best single model (LightGBM, multi-RUS + gain $>0$, 0.7911) is 0.0014 above the plain LightGBM (0.7897), and the 50:50 LightGBM + XGBoost average reaches 0.7903. % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 35 oof_roc_auc 0.791072, row 4 oof_roc_auc 0.789722, row 28 oof_roc_auc 0.790291
+Undersampling to 1:1 and BMA-RUS lower LightGBM AUROC by about 0.004--0.005 (0.7856 and 0.7853 against 0.7897), and a milder ratio (RUS 0.25, 0.7892) loses less. % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 9 (0.785648), row 13 (0.785259), row 4 (0.789722), row 24 (0.789195)
+Gain-based selection keeps about 742 of 1{,}941 features for LightGBM at almost the same AUROC (0.7893). % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 20 (n_model_features_mean 742.0, oof_roc_auc 0.789320), row 4 (n_model_features_mean 1941.0)
+The multi-table features matter much more than any imbalance method: application-only LightGBM scores 0.7602 against 0.7897 with all tables, consistent in direction with our E0$\rightarrow$E1 step (Table~\ref{tab:res-ablation}). % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 6 (0.760210), row 4 (0.789722)
+The differences among the top rows (at most 0.0014 between the best row and the plain LightGBM) are smaller than the fold SD of each row (about 0.005), so they need paired tests on shared folds before any method can be called better. % SRC: tables/teammate_stage1_4/summary_key_columns.csv: rows 4, 11, 28, 35 (oof_roc_auc 0.789722..0.791072; roc_auc_fold_std 0.005098, 0.004894, 0.004887, 0.004876)
+The team member's table gives fold SDs but no paired test.
+
+\paragraph{Observation, not a conclusion: a stronger feature set.}
+The team member's plain LightGBM, built on 1{,}801 raw engineered features (1{,}941 model features), reaches OOF AUROC 0.7897, above our own pipeline's best ablation stages (E2 0.7849, E8 0.7850, E9 0.7851; Table~\ref{tab:res-ablation}). % SRC: tables/teammate_stage1_4/SOURCE.md: open questions (1,801 raw features); summary_key_columns.csv: row 4 (n_model_features_mean 1941.0, oof_roc_auc 0.789722); results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E2 AUROC 0.784873, E8 0.784999, E9 0.785148
+We do not draw a conclusion from this yet, for three reasons: (i) it is not confirmed that the folds equal \texttt{data/processed/folds.csv}, so no paired test between the team member's runs and ours is possible; (ii) it is not confirmed that the feature engineering is fold-safe, in particular that target encodings are fitted inside each fold; (iii) the models differ in configuration (our ablation uses a 300-tree baseline LightGBM). % SRC: tables/teammate_stage1_4/SOURCE.md: Open questions for the teammate; results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300
+\todo{Once the team member confirms fold identity and fold-safe encodings and shares OOF predictions (SK\_ID\_CURR, fold, oof), add DeLong tests between the team member's LightGBM and our E2/E8/U1, and among his top methods.}
 
 % ---------------------------------------------------------------------
 \subsection{Kaggle late submissions}
@@ -334,9 +422,9 @@ These numbers are single-fold or sampled, hence noisy; for promoted methods they
     F4a & Monotone-constrained LightGBM (22 constrained features) & 20\,\%~f1 & $-0.0012$ $[-0.0059, 0.0035]$, $p=0.62$ & Promoted (5 folds) \\ % SRC: results/smoke/20261205T055536Z_pilot_f4_interpretability_cost/summary.json: metrics[monotone_lgbm] (delta -0.001202, ci -0.005945..0.003541, p 0.619); len(monotone_constraints_applied)=22
     F4b & WoE scorecard LR, 30 variables, OOF WoE & 20\,\%~f1 & $-0.0115$ $[-0.0200, -0.0031]$, $p=0.007$ & Promoted (5 folds) \\ % SRC: results/smoke/20261205T055536Z_pilot_f4_interpretability_cost/summary.json: metrics[woe_oof] (delta -0.011537, ci -0.019951..-0.003122, p 0.0072)
     Sanity & Shuffled labels through the real pipeline (3 permutation seeds) & 5\,\% smoke & pooled AUROC 0.485 / 0.496 / 0.519, mean 0.500 (true labels 0.733) & Passed; no full run \\ % SRC: results/smoke/20261205T055503Z_pilot_sanity_shuffled_labels/summary.json: runs.perm42/43/44.pooled.auc (0.48506, 0.49645, 0.51873); perm_pooled_auc_mean 0.50008; runs.true_labels.pooled.auc 0.73277
-    G1 & E3 + shrinkage-LDA score (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0080$ $[0.0013, 0.0147]$, $p=0.019$ & Promoted (R4) \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.008033, ci 0.001325..0.014742, delong_p 0.0189
-    G2 & E3 + IsolationForest($y{=}0$) score (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0011$ $[-0.0031, 0.0053]$, $p=0.62$ & Promoted (R4) \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G2 delta_AUROC 0.001076, ci -0.003133..0.005286, delong_p 0.616
-    G3 & E3 + both scores (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0085$ $[0.0019, 0.0152]$, $p=0.012$ & Promoted (R4) \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G3 delta_AUROC 0.008545, ci 0.001875..0.015215, delong_p 0.0120
+    G1 & E3 + shrinkage-LDA score (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0080$ $[0.0013, 0.0147]$, $p=0.019$ & Promoted (R4); not significant on full data \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.008033, ci 0.001325..0.014742, delong_p 0.0189
+    G2 & E3 + IsolationForest($y{=}0$) score (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0011$ $[-0.0031, 0.0053]$, $p=0.62$ & Promoted (R4); not significant on full data \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G2 delta_AUROC 0.001076, ci -0.003133..0.005286, delong_p 0.616
+    G3 & E3 + both scores (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0085$ $[0.0019, 0.0152]$, $p=0.012$ & Promoted (R4); not significant on full data \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G3 delta_AUROC 0.008545, ci 0.001875..0.015215, delong_p 0.0120
     Ext & Rebuilt external features vs.\ internal only & 20\,\%, 5 folds (61,502 rows) & $-0.0001$ $[-0.0023, 0.0021]$, $p=0.94$ & Promoted (R3; expected null) \\ % SRC: results/smoke/20261205T063145Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I (delta -0.0000781, ci -0.002286..0.002130, p 0.945); n_rows_evaluated 61502
     \bottomrule
   \end{tabular}
@@ -399,8 +487,8 @@ The highest value has an unadjusted $p=0.03$, which is not significant after a B
 
 \paragraph{G1--G3 class-geometry stages (promoted into R4).}
 On the 5\,\% smoke run (all 5 folds, 24 trees) the LDA score (G1) and LDA plus IsolationForest (G3) improve on E3, while the IsolationForest score alone (G2) does not (Table~\ref{tab:res-pilots}). % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/run_meta.json: sample_frac 0.05, args.max_folds 5, settings.n_estimators 24
-A later 20\,\% fold-1 run with 300 trees shows a smaller, non-significant gain for G1 ($+0.0027$, $p=0.40$) and none for G2 ($+0.0007$, $p=0.77$), so we expect the full-data effect to be small. % SRC: results/smoke/20261205T055615Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.002722, delong_p 0.4008; G2 delta_AUROC 0.000712, delong_p 0.7719; run_meta.json: sample_frac 0.2, max_folds 1, n_estimators 300
-\resultpending{G1--G3 on full data in the ablation run R4 (Table~\ref{tab:res-ablation}).}
+A later 20\,\% fold-1 run with 300 trees shows a smaller, non-significant gain for G1 ($+0.0027$, $p=0.40$) and none for G2 ($+0.0007$, $p=0.77$), so we expected the full-data effect to be small. % SRC: results/smoke/20261205T055615Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.002722, delong_p 0.4008; G2 delta_AUROC 0.000712, delong_p 0.7719; run_meta.json: sample_frac 0.2, max_folds 1, n_estimators 300
+On full data (R4) none of the three is significant against E3: G1 $+0.0007$ ($p=0.092$), G2 $-0.0004$ ($p=0.15$), G3 $+0.0002$ ($p=0.57$) (Table~\ref{tab:res-ablation}); G1--G3 are therefore reported as tried and not adopted. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.000732 p 0.0915; G2 delta -0.000369 p 0.1540; G3 delta 0.000244 p 0.5709
 
 \paragraph{External data: legacy vs.\ rebuilt (promoted as R3).}
 On the 20\,\% sample with all five folds (61,502 rows), neither the rebuilt nor the legacy external features change AUROC measurably against internal-only features: rebuilt $-0.0001$ ($p=0.94$), rebuilt without the regional scenario feature $+0.0016$ ($p=0.15$), legacy $+0.0006$ ($p=0.58$). % SRC: results/smoke/20261205T063145Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I (delta -0.0000781, p 0.945), pairs.Ro-I (delta 0.001585, p 0.155), pairs.L-I (delta 0.000638, p 0.576); n_rows_evaluated 61502
@@ -419,10 +507,11 @@ Each insight is tied to the table or figure that supports it. Insights that depe
 \begin{enumerate}
   \item \textbf{The external sources, as available, cannot add signal.} Without a country key or an application date, source A and the OECD benchmark of source C collapse to constants, the other source-C features are internal income/annuity quantities in disguise, and source B becomes a three-level relabelling of \texttt{OCCUPATION\_TYPE} that ranks worse than the original field (Table~\ref{tab:res-ext-validity}). For this dataset, external macro data can serve at most as a scenario overlay on predicted PD, not as a model feature.
   \item \textbf{Defaulters are a shifted, overlapping population, not a separate cluster.} One linear direction gives most of the linearly available AUROC, yet the Fisher ratio is small; HDBSCAN finds no defaulter cluster, and the defaulters' kNN graph is as connected as a random non-default sample (Table~\ref{tab:res-geometry}, Figs.~\ref{fig:geom-pca-lda}--\ref{fig:geom-knn}; diagnostic, 20\,\% sample, fold~1). Class-conditional prototypes should therefore be expected to work as features for a discriminative model rather than as a stand-alone classifier. % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
-  \item \textbf{``Default looks unusual'' is only weakly true.} Detectors fitted on non-defaulters alone reach AUROC 0.555--0.616, and the IsolationForest top decile has a default rate of 0.154 against a base rate of 0.0814 (Table~\ref{tab:res-geometry}). This suggests that the one-class score (E7, G2) will add at most a modest signal as a feature; \resultpending{marginal contribution of E7/G2, measured by the ablation ladder (Table~\ref{tab:res-ablation}) after the approved full run}. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_lof (0.5545), auroc_isolation_forest (0.6161); default_rate_top_decile_isolation_forest 0.154 vs base 0.0814
+  \item \textbf{``Default looks unusual'' is only weakly true.} Detectors fitted on non-defaulters alone reach AUROC 0.555--0.616, and the IsolationForest top decile has a default rate of 0.154 against a base rate of 0.0814 (Table~\ref{tab:res-geometry}). On full data the one-class score adds nothing measurable to the GBDT as a feature: E7 $-0.0001$ ($p=0.66$), G2 $-0.0004$ ($p=0.15$) (Table~\ref{tab:res-ablation}). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_lof (0.5545), auroc_isolation_forest (0.6161); default_rate_top_decile_isolation_forest 0.154 vs base 0.0814; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E7 delta_AUROC -0.000118 delong_p 0.6551, G2 delta_AUROC -0.000369 delong_p 0.1540
   \item \textbf{A near-random model in CV will be near random on the leaderboard.} The pre-audit prototype submissions failed because of a numerical defect visible in CV, not because of a train/test mismatch (Section~\ref{sec:res-kaggle}). Leaderboard collapse should first be checked against the model's own OOF score.
-  \item \resultpending{Insight on module contributions (ablation ladder, Table~\ref{tab:res-ablation}).}
-  \item \resultpending{Insight on fixed-$K$ vs.\ adaptive FL-Median at matched $K$.}
+  \item \textbf{The signal is in the relational data; prototype features do not add to a GBDT at full scale.} In the full-data ablation the six-table aggregates add $+0.0160$ AUROC, the temporal windows $+0.0012$ and the three-GBDT average $+0.0011$ (all significant), while the prototype, one-class and geometry blocks (E4--E7, G1--G3) are not significant (Table~\ref{tab:res-ablation}). The team member's application-only vs.\ multi-table comparison points the same way (Table~\ref{tab:res-lit}). This qualifies insight~2: prototypes may still serve as an interpretable view, but they do not improve the ranking of a GBDT that already has relational features. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 delta 0.015954, E2 delta 0.001151, E8 delta 0.001056; E4..E7, G1..G3 delong_p >= 0.0915; tables/teammate_stage1_4/summary_key_columns.csv: rows 4, 6
+  \item \textbf{Adaptive vs.\ fixed prototype count makes no difference here.} With similar prototype counts (12 vs.\ 13.8--14.0 per class), adaptive FL-Median and fixed-$K$ medoids give the same AUROC within 0.0001 ($p=0.89$), and neither adds to E3; an exactly matched-$K$ run is still pending. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0 13.8, n_prototypes_c1 14.0; E5 delta_AUROC -0.0000358, delong_p 0.8910
+  \item \textbf{Small-sample gains can vanish at full scale.} The LDA score (G1) went from $+0.0080$ ($p=0.019$; 5\,\% smoke, 24 trees) to $+0.0007$ ($p=0.092$; full data, 300 trees), so pilot gains are treated only as reasons to run a method on full data (Section~\ref{sec:res-ablation}). % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.008033 p 0.0189; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.000732 p 0.0915
   \item \textbf{Correcting the train/test shift by reweighting hurts; the model leans on the bureau scores.} In the pilots, adversarial importance weighting lowered AUROC by 0.024, and removing the EXT\_SOURCE-derived columns cost 0.029 (Section~\ref{sec:res-pilots}; pilot numbers, 20\,\% sample, fold~1). % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: weighted_vs_baseline_all_valid.delta -0.02443; results/smoke/20261205T055018Z_pilot_f2_ext_source_dependence/summary.json: delong_overall.delta 0.02882
   \resultpending{Confirm the EXT\_SOURCE dependence on full data (F2) and report Cash / Revolving AUROC.}
 \end{enumerate}

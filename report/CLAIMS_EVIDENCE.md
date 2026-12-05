@@ -26,7 +26,7 @@ Pre-audit and diagnostic numbers are verified as values. They may only appear wi
 | C1-12 | 01_feedback.tex:125-128 | R6 is tagged `\planned{}` and says "cross-fitting code exists uncommitted" | Committed: 2ec38a0, 478757c, 23ab5e2. Change the tag to `\implemented{}` and fill before/after from those commit messages. |
 | C3-08 | 03_problem_setting.tex:64-68 | IPO stacker box "Phase 2, in progress" (dashed) | Code committed (478757c, 23ab5e2) but not evaluated. Relabel the box "implemented, not yet evaluated". |
 | C5-14 | 05_experimental_setting.tex:161 | "in-sample stacking and calibration defects … are being fixed in Phase 2" | Fixes committed (2ec38a0, 478757c, 23ab5e2). |
-| C6-02 | 06_results.tex:43 | "ablation runner … is being corrected in Phase 2" | Committed in 23ab5e2. Only a 5% smoke run exists (`results/smoke/20261205T010136Z_ablation_e0_e9/`). |
+| C6-02 | 06_results.tex:43 | "ablation runner … is being corrected in Phase 2" | **Resolved 2026-12-05:** the sentence was removed and the subsection now reports the official full-data run R4 (`results/runs/20261205T065127Z_ablation_e0_e9/`). See CR-01…CR-07. |
 | C6-30 | 06_results.tex:207 | "full cross-fitting of the stackers is part of the Phase 2 work still in progress" | Committed in 478757c / 23ab5e2. |
 | C7-04 | 07_conclusion.tex:38, 66 | Table row "In progress (uncommitted)"; D3 "not yet reviewed or committed" | Committed in 2ec38a0, 478757c, 23ab5e2. Add the hashes. |
 | C7-05 | 07_conclusion.tex:57 | "11 internal … columns, between 172 and 197,769 rows per column" | `results/external_validity.csv`: `ext_source_nan_count` has `zero_filled_rows = 0` (flag OK). The rule touched 11 columns by name, but only 10 had NaN values replaced, 172–197,769 rows each. The cited `reports/external_data_audit.md` §1.4 line 250 has the same inaccuracy. |
@@ -329,10 +329,55 @@ All numbers below are **pilot** numbers (20% stratified sample, outer fold 1, 12
 
 ---
 
+## Additions 2026-12-05 (2) — official full-data ablation R4 and the team member's Stage 1–4 suite
+
+**R4 rows** are official full-data numbers: 307,511 rows, the five fixed folds, seed 42, 300-tree LightGBM baseline configuration. Source: `results/runs/20261205T065127Z_ablation_e0_e9/` (`run_meta.json`: `sample_frac 1.0`, `official true`, `max_folds 5`, `settings.n_estimators 300`; `git_dirty true` at commit 34714d3).
+- AUROC and PR-AUC are pooled OOF (`src/ablation_experiments.py:_summary_row`).
+- Δ, CI and p come from a paired DeLong test against the previous stage, or against E3 for the G stages.
+- `fit_seconds` and `n_features` are per-fold means.
+
+**TM rows** are the team member's results, transcribed in `tables/teammate_stage1_4/summary_key_columns.csv` with caveats in `SOURCE.md`. We did not rerun them.
+- Fold identity with `folds.csv` and fold-safety of the 1,801-feature engineering are **unconfirmed**.
+- No paired tests exist between those rows and ours.
+- They must always appear with this caveat.
+
+Our literature run R5 was dropped by the user on 2026-12-05. The decision was made in session and is not yet recorded in `audit/STATUS.md`.
+
+Every value below was re-read from the cited file on 2026-12-05.
+
+| ID | Location | Claim | Cited source | Checked against | Verified | Note |
+|---|---|---|---|---|---|---|
+| CR-01 | 06:46-53 | R4 setting: 307,511 rows, 5 folds, seed 42, 300 trees (also XGB/Cat in E8); AUROC pooled OOF; fold SD 0.0036–0.0045; 13,824 s total fold time | run_meta.json; ablation_timings.json (`n_train_rows`, sum of `folds[*].fold_seconds` = 13,824.4); ablation_e0_e9.csv `AUROC_fold_std` (min E1 0.003585, max E0 0.004485) | same; `src/ablation_experiments.py:_base_models` (n_estimators / iterations = settings value) | Y | full data |
+| CR-02 | 06:65-78 (`tab:res-ablation`) | All 13 rows: AUROC, PR-AUC, features, Δ [CI], p, vs., fit s | ablation_e0_e9.csv per stage (see per-row SRC) | same file, `.json` twin | Y | Rounding: 4 dp for AUROC/PR-AUC/Δ, `<10^{-100}` for E1 (3.49e-125), `<10^{-17}` for E8 (3.70e-18), E5 Δ shown as −0.00004 (−3.58e-5) |
+| CR-03 | 06:84-89; 07:104-107; 02:181, 186, 245-262 | Relational tables are the largest gain (+0.0160 [0.0146, 0.0173]); temporal +0.0012 (p=0.0003) and E8 +0.0011 (p<1e-17) significant; E3–E7 each \|Δ\|<0.0004, p≥0.24; E2 0.7849 → E7 0.7839; E9 +0.0001 p=0.27; G1–G3 n.s. (p ≥ 0.092) | ablation_e0_e9.csv | same | Y | "less than 0.0004": max \|Δ\| among E3–E7 is E3 0.000358; smallest p among E3–E7 is E3 0.2468. Intro V6 says p≥0.39 for E4–E7 (min E6 0.3916), which is correct |
+| CR-04 | 06:91-96; 06:491; 06:514; 07:108 | G1: +0.0080 (p=0.019, 5% smoke, 24 trees) → +0.0027 (p=0.40, 20% fold 1, 300 trees) → +0.0007 [−0.0001, 0.0016] (p=0.092, full data) | `results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv`; `results/smoke/20261205T055615Z_ablation_e0_e9/ablation_e0_e9.csv`; R4 csv | same; run_meta of both smoke dirs | Y | Mixes pilot and full-data numbers on purpose, as an example; each number is labelled with its setting |
+| CR-05 | 06:99-101; 06:513; 02:258-259 | E4 fixed K = 12 per class; E5 FL-Median 13.8 / 14.0 per class (fold mean); E5 vs E4 −0.00004, p=0.89 | R4 csv `n_prototypes_c0/c1`, E5 `delta_AUROC`, `delong_p` | same | Y | Counts are close but not exactly matched; the matched-K run remains `\resultpending` |
+| CR-06 | 06:89 (interpretation) | "Once relational and temporal features are present, prototype / one-class / LDA summaries add no measurable ranking signal to a 300-tree LightGBM at full scale" | CR-03 | — | Y (interpretation of CR-03) | Scoped to the 300-tree baseline. Untested with the tuned U1 (02 E1 item pending) |
+| CR-07 | 06:510 (Insight 3) | One-class score adds nothing on full data: E7 −0.0001 (p=0.66), G2 −0.0004 (p=0.15) | R4 csv | same | Y | Replaces the earlier `\resultpending` |
+| CR-08 | 05:91-92 | Ablation uses 300-tree baseline LightGBM; U1 tuned (lr 0.02, AUC early stopping, refit) evaluated in R1 | R4 run_meta; U1 pilot summary.json params | same | Y | R1 result pending |
+| CR-09 | 06:172-177; 05:96-101 | R5 dropped 2026-12-05; team member's suite design (Stages 1–4; methods; predeclared weights 0.25/0.50/0.75; RUS 0.25/0.50/1.00); row caps 60k/100k/100k; SMOTENC 40k subset; BMA-RUS adaptation; not-implemented methods; 47 rows | `tables/teammate_stage1_4/SOURCE.md`; summary_key_columns.csv (47 data rows) | same | Y\* | Secondary source: the team member's readme as summarised in SOURCE.md. R5 drop: user decision in session |
+| CR-10 | 06:188-223 (`tab:res-lit`) | 32 selected rows: OOF AUROC, fold SD, AP (fold mean), mean model features | summary_key_columns.csv rows 1-5, 8-22, 24-25, 6-7, 33, 35, 37, 39, 28, 47, 29, 42 (row number in each SRC) | same; values generated from the CSV by script, rounded to 4 dp | Y\* | Transcribed by us from the team member's table (SOURCE.md). Omitted: rows 23, 26, 27, 30-32, 34, 36, 38, 40, 41, 43-46. Row 46 duplicates row 28 |
+| CR-11 | 06:242-246; 02:279-281; 07:110 | Best TM row 0.7911 (LGBM multi-RUS + gain>0) is 0.0014 above plain LGBM 0.7897; 50:50 ensemble 0.7903; RUS 1:1 0.7856 and BMA-RUS 0.7853 (≈0.004–0.005 below); RUS 0.25 0.7892; gain>0 keeps 742 of 1,941 features at 0.7893; application-only 0.7602; fold SD ≈ 0.005 | summary_key_columns.csv rows 4, 6, 9, 13, 20, 24, 28, 35 | same | Y\* | "No method shown better" is a statement about missing paired tests, not a claim of equality |
+| CR-12 | 06:250-251 | TM LightGBM (1,801 raw / 1,941 model features) 0.7897 > our E2 0.7849 / E8 0.7850 / E9 0.7851 | SOURCE.md (1,801); TM row 4; R4 csv | same | Y\* | **Observation only.** Folds, fold-safety and configuration differ or are unconfirmed. Do not turn this into a conclusion before the team member's answers and the OOF files arrive |
+| CR-13 | 06:13-18 status; 06/05/07/02 header comments | R4 complete; R6/R3/R1 running; R5 dropped | run dir exists with `official true`; task context | — | Y\* | Update again when R6/R3/R1 finish |
+| CR-14 | 02:174-176 (`tab:intro-challenge-map`, C1) | Literature-inspired SMOTENC / undersampling / class weights tagged `\evaluated{}` (team member's suite) | SOURCE.md | — | Y\* | Evaluated by the team member, not by our code |
+
+**Resolved by this update:**
+- **C6-02:** the "ablation runner … being corrected in Phase 2" sentence was removed, and the subsection now reports R4.
+- **C2-36:** the intro "Five literature baselines re-implemented" item was rewritten as the team member's suite, and `src/reproduce_papers.py` is now described only in 05 as code whose run was dropped.
+- **C2-37:** the top-10 range is unchanged.
+
+**Open:**
+- Fold identity and fold-safety: ask the team member, then run paired DeLong tests on the shared OOF files.
+- Fill the team member's name in `09_work_distribution.tex`. The `\todo{name}` is placed in 05 and 06.
+
+---
+
 ## Counts
 
 About 150 claim rows were checked, counting grouped table cells as one row each.
-- **N-stale:** 9 (C1-12, C2-34, C3-08, C5-14, C6-02, C6-30, C7-04, CA-03 partly, CA-05).
+- **N-stale:** 8 (C1-12, C2-34, C3-08, C5-14, C6-30, C7-04, CA-03 partly, CA-05). C6-02 was resolved on 2026-12-05 by the R4 update.
+- **Additions (2):** 14 rows CR-01…CR-14 (R4 full-data ablation and the team member's suite). All are Y or Y\*. CR-12 is an observation only.
 - **N-wrong:** 2 (C7-05 count/range, C7-06 causal wording).
 - **N-unchecked:** 3 (C4-15, C4-16, C4-35).
 - **Remaining:** Y or Y\*.

@@ -2,8 +2,8 @@
 % Section 5 -- 實驗設定 Experimental Setting
 % Number rule: every number is copied from a repository file and carries a
 % trailing "% SRC: <path>[: field]" comment on the same line.
-% Status of this draft (2026-12-05): Phase 2 fixes in progress; no post-fix
-% full-data run exists yet (awaiting Checkpoint C).
+% Status of this draft (2026-12-05): Checkpoint C approved; full-data ablation
+% R4 done; R6/R3/R1 running; R5 dropped (team member's Stage 1-4 suite used).
 % =====================================================================
 \section{實驗設定 Experimental Setting}
 \label{sec:exp-setting}
@@ -87,17 +87,25 @@ Table~\ref{tab:dataset-checklist} checks the main dataset against the course req
 All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression (Top-20/40/80 feature tiers), LightGBM~\cite{res_ke2017lightgbm}, XGBoost and CatBoost (all features and Top-$K$ tiers), and missing-aware $k$-NN.
 Post-fix results for these models are \resultpending{5-fold OOF metrics of LR / LightGBM / XGBoost / CatBoost / $k$-NN from the approved full run of \texttt{src/run\_experiments.py} (Checkpoint C), logged to \texttt{results/results\_master.csv}}.
 
-\paragraph{Literature baselines.}
+\paragraph{Ablation baseline.}
+The ablation ladder (Section~\ref{sec:res-ablation}) uses one fixed LightGBM configuration with 300 trees for every model stage (E8 also uses 300 trees for XGBoost and CatBoost); it is a baseline configuration, not a tuned one. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300; src/ablation_experiments.py: _base_models
+The tuned LightGBM (U1: learning rate 0.02, early stopping on AUROC on an inner holdout, refit) is evaluated separately in run R1. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: variants.*.params learning_rate 0.02
+
+\paragraph{Literature-inspired imbalance baselines.}
 \label{sec:exp-lit}
-We re-implement five published credit-scoring methods (\texttt{src/reproduce\_papers.py}, 9 model configurations), % SRC: src/reproduce_papers.py: evaluate_methods methods list (9 entries)
-each run on Home Credit with the same folds, features and fold-local preprocessing as our own models.
+The literature baselines in Section~\ref{sec:res-lit} come from a team member's Stage~1--4 suite\todo{name, for the work-distribution section}, run on Home Credit with five folds and the team member's own feature engineering (1{,}801 raw features). % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes; Open questions (1,801 raw features)
+Stage~1 fits logistic regression, a decision tree, a random forest, LightGBM and XGBoost; Stage~2 applies literature-inspired imbalance methods to LightGBM and XGBoost (class weights, random under- and oversampling at 1:1, an average of five undersampled models, SMOTENC on a stratified 40{,}000-row subset per fold, and a BIC-inspired model averaging over undersampled models adapted from Weng et al.); Stage~3 tests gain-based and correlation-based feature selection, undersampling ratios 0.25 / 0.50 / 1.00 and application-only vs.\ multi-table features; Stage~4 combines gain-based selection with the Stage~2 methods, plus LightGBM:XGBoost averages with predeclared weights 0.25 / 0.50 / 0.75. % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes, Stage 1-4
+LR, DT and RF were capped at 60{,}000 / 100{,}000 / 100{,}000 training rows per fold. % SRC: tables/teammate_stage1_4/SOURCE.md: Stage 1
+It has not yet been confirmed that its folds equal \texttt{data/processed/folds.csv}, so its results are reported side by side with ours but are not paired-tested against them.
+Our own re-implementation of the five papers (\texttt{src/reproduce\_papers.py}, 9 model configurations) is in the repository, but its full run (R5) was dropped on 2026-12-05 because the team member's suite covers these methods. % SRC: src/reproduce_papers.py: evaluate_methods methods list (9 entries); user decision in session 2026-12-05 (R5 dropped)
+The team member's suite adapts P2 (BMA-RUS) and P3 (SMOTENC in place of SMOTE) and covers the class-weighted LightGBM of P4; it does not implement ADASYN, Borderline-SMOTE, SMOTE-ENN, SMOTE-Tomek or the OC-SVM + NSGA-II ensemble of P1. % SRC: tables/teammate_stage1_4/SOURCE.md: Literature alignment
 Following the course rule, a paper is called \emph{Reproduced} only if it evaluated on Home Credit with a comparable protocol and our number is close to its reported number; otherwise it is a \emph{Re-implemented baseline}.
 The audit found no evidence for any of the five that the first condition holds, and the repository README already describes them as ``method-level approximations on Home Credit, not claims of reproducing each paper's original data or full experimental protocol'' (audit row R3.5-2).
 All five are therefore labelled \emph{Re-implemented} until the original papers' datasets and protocols are checked (Table~\ref{tab:lit-baselines}).
 
 \begin{table}[htbp]
   \centering
-  \caption{Literature baselines. ``Original metric'' is the number reported in each paper on its own data; it is not comparable with our Home Credit numbers unless the label is \emph{Reproduced}. Our Home Credit results are in Table~\ref{tab:res-lit}.}
+  \caption{Literature baselines. ``Original metric'' is the number reported in each paper on its own data; it is not comparable with our Home Credit numbers unless the label is \emph{Reproduced}. ``Method as re-implemented'' describes our code in \texttt{src/reproduce\_papers.py}, whose full run (R5) was dropped; the Home Credit results of the team member's literature-inspired suite are in Table~\ref{tab:res-lit}.}
   \label{tab:lit-baselines}
   \small
   \begin{tabular}{p{0.15\linewidth}p{0.30\linewidth}p{0.15\linewidth}p{0.15\linewidth}p{0.13\linewidth}}

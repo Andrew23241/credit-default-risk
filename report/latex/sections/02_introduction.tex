@@ -2,7 +2,8 @@
 % Section 2 -- 簡介 Introduction
 % Draft generated 2026-12-05 on branch final-upgrade (Phase 2 in progress).
 % Number rule: every number is followed by "% SRC: <file>[: field]".
-% Full-data post-fix results do not exist yet; they appear as \resultpending.
+% Full-data post-fix results: only the ablation R4 exists (V5, V6); the rest
+% appear as \resultpending. R5 replaced by the team member's Stage 1-4 suite.
 % Bibliography keys: bib/intro.bib
 % =====================================================================
 \section{簡介 Introduction}
@@ -170,19 +171,19 @@ explainable to an underwriter.
     C1 Imbalance
       & Class-balanced FL-Median weights $w_i=1/n_y$, separate opening costs
         $\lambda_0,\lambda_1$ (\implemented{}); imbalance-aware metrics and
-        inner-holdout threshold (\implemented{}); literature baselines with
-        SMOTE / undersampling / class weights (\implemented{})
-      & Main comparison, literature table (Section~\ref{sec:results}) \\
+        inner-holdout threshold (\implemented{}); literature-inspired
+        SMOTENC / undersampling / class weights (\evaluated{}, team member's suite)
+      & Main comparison, literature table (Section~\ref{sec:res-lit}) \\
     C2 Relational \& temporal
       & Six-table lifetime and recency-window aggregates (\implemented{});
         relational behavioural clustering (\planned{}); train/test shift
         handling (\planned{})
-      & Ablation stages E1, E2, E6 (\resultpending{E1/E2/E6 rows of the cumulative ablation, run after Checkpoint~C}) \\
+      & Ablation stages E1, E2, E6 (full data: E1 $+0.0160$, E2 $+0.0012$ AUROC, both significant; E6 not significant; Table~\ref{tab:res-ablation}) \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 delta 0.015954 p 3.5e-125; E2 delta 0.001151 p 0.000283; E6 delta -0.000227 p 0.3916
     C3 Missingness, scales, interpretability
       & Observed-value robust scaling with zero-IQR fallback (\implemented{});
         missing-aware mixed distances (\implemented{}); FL-Median medoids and
         geometry meta-features (\implemented{}); medoid profiles and SHAP (\planned{})
-      & Ablation stages E3--E5, matched-$K$ comparison, interpretability analysis \\
+      & Ablation stages E3--E5 (full data: none significant; Table~\ref{tab:res-ablation}), matched-$K$ comparison, interpretability analysis \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: delong_p E3 0.2468, E4 0.5270, E5 0.8910
     \bottomrule
   \end{tabular}
 \end{table}
@@ -196,9 +197,10 @@ Section~\ref{sec:methods} describes them in detail.
 \label{sec:intro-contrib}
 
 We separate contributions that are already supported by evidence in the
-repository from those that depend on full-data runs not yet executed (they
-await approval at Checkpoint~C of the project plan). Nothing in the second
-list is claimed as a result.
+repository from those that depend on full-data runs still in progress
+(approved at Checkpoint~C of the project plan). Nothing in the second list is
+claimed as a result. Full-data numbers below come from the official ablation
+run R4 (307{,}511 rows, five fixed folds, 300-tree LightGBM configuration). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: sample_frac 1.0, official true, args.max_folds 5, args.settings.n_estimators 300
 
 \paragraph{Verified contributions.}
 \begin{enumerate}[label=\textbf{V\arabic*}, leftmargin=*]
@@ -240,30 +242,44 @@ list is claimed as a result.
         exact KS, and F1 / sensitivity / specificity at a threshold chosen on an
         inner holdout of the training fold. \implemented{}
         (Section~\ref{sec:problem-metrics}).
+  \item \textbf{Relational and temporal features carry the signal (C2).}
+        In the full-data cumulative ablation, the six-table aggregates raise
+        AUROC from 0.7678 to 0.7837 ($+0.0160$, 95\% CI $[0.0146, 0.0173]$), % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E0 AUROC 0.767768, E1 AUROC 0.783722, delta 0.015954, ci 0.014640..0.017268
+        the largest step of the ladder; temporal windows add a small but
+        significant $+0.0012$ ($p=0.0003$). \evaluated{} % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E2 delta_AUROC 0.001151, delong_p 0.000283
+        Table-level leave-one-out (S2) is still \planned{}
+        (Section~\ref{sec:res-ablation}).
+  \item \textbf{Prototype geometry does not add to a GBDT at full scale
+        (negative finding, C1, C3).} Fixed-$K$ prototypes, adaptive and
+        hierarchical FL-Median and the one-class score (E4--E7) each change
+        AUROC by less than 0.0004 with $p\geq 0.39$ when added to a 300-tree % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4..E7 delta_AUROC (-0.000190, -0.0000358, -0.000227, -0.000118), delong_p (0.5270, 0.8910, 0.3916, 0.6551)
+        LightGBM, and the LDA / IsolationForest geometry scores (G1--G3)
+        are not significant either ($p\geq 0.092$). Adaptive FL-Median does % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delong_p 0.0915, G2 0.1540, G3 0.5709
+        not beat fixed-$K$ at a similar prototype count (12 vs.\ 13.8--14.0 per % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0 13.8, n_prototypes_c1 14.0
+        class; $p=0.89$). The only significant gain after the temporal % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 delong_p 0.8910
+        stage comes from averaging LightGBM, XGBoost and CatBoost (E8, % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E8 delta_AUROC 0.001056, delong_p 3.70e-18
+        $+0.0011$); cross-fitted stacking adds nothing further ($p=0.27$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, delong_p 0.2690
+        \evaluated{} (Section~\ref{sec:res-ablation}).
 \end{enumerate}
 
 \paragraph{Expected contributions (pending results).}
 \begin{enumerate}[label=\textbf{E\arabic*}, leftmargin=*]
-  \item \textbf{Prototype geometry as a complement to GBDT (C1, C3).}
-        Whether FL-Median geometry features improve a tuned LightGBM.
-        \resultpending{$\Delta$AUROC with 95\% CI and DeLong $p$ for E5/E8/E9 vs.\ E2, cumulative ablation on full data}
-        (Section~\ref{sec:res-ablation}).
-  \item \textbf{Adaptive vs.\ fixed prototype count (C3).} Whether FL-Median
-        beats fixed-$K$ medoids when $K$ is matched to the number FL-Median
-        selects. \resultpending{E4 (original $K$), E4b (matched $K$) and E5 rows of the ablation table}
-        (Section~\ref{sec:res-ablation}).
-  \item \textbf{Relational and temporal features (C2).}
-        \resultpending{E0$\rightarrow$E1$\rightarrow$E2 ablation and table-level leave-one-out (S2), full data}
+  \item \textbf{Prototype features with a tuned GBDT and at exactly
+        matched $K$ (C1, C3).} The full-data ablation (V6) used a 300-tree
+        baseline LightGBM and similar, but not exactly matched, prototype
+        counts. Still open: \resultpending{prototype features on top of the tuned LightGBM (the tuned model U1 itself is evaluated in run R1) and an exactly matched-$K$ E4; neither is in the current run list}
         (Section~\ref{sec:res-ablation}).
   \item \textbf{Rebuilt external data (C2, C3).} Whether fine-grained external
         sources add signal where the legacy merge did not.
         \resultpending{Internal-only vs.\ +each source vs.\ +all, legacy vs.\ rebuilt, on the E9 configuration}
         (Section~\ref{sec:res-external}).
-  \item \textbf{Benchmarking.} Five literature baselines re-implemented under % SRC: src/reproduce_papers.py: module docstring ("five papers")
-        the same folds (Section~\ref{sec:exp-setting}) and a post-fix Kaggle
-        late submission placed against the private-leaderboard top~10
-        (0.80354--0.80570). % SRC: tables/kaggle_top10_private_lb.csv: rank 10 and rank 1, private_lb_auc
-        \resultpending{literature table (tables/literature\_baselines.csv) and post-fix Public/Private LB (tables/kaggle\_submissions.csv, post-fix rows)}
+  \item \textbf{Benchmarking.} A team member's suite of literature-inspired
+        imbalance methods on Home Credit (Section~\ref{sec:res-lit}) and a
+        post-fix Kaggle late submission placed against the private-leaderboard
+        top~10 (0.80354--0.80570). In that suite the imbalance treatments move % SRC: tables/kaggle_top10_private_lb.csv: rank 10 and rank 1, private_lb_auc
+        LightGBM OOF AUROC by at most 0.0014 above the plain model (0.7897), % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 oof_roc_auc 0.789722, row 35 oof_roc_auc 0.791072
+        less than the fold SD of about 0.005, so no method is shown to be % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 roc_auc_fold_std 0.005098, row 35 roc_auc_fold_std 0.004876
+        better yet. \resultpending{paired tests on shared folds (fold identity with folds.csv to be confirmed by the team member) and post-fix Public/Private LB (tables/kaggle\_submissions.csv, post-fix rows; run R6)}
   \item \textbf{Reliability and interpretability analyses.} Dependence on
         \texttt{EXT\_SOURCE} for thin-file applicants (F2), a conformal reject
         option (F3), the accuracy cost of interpretable models (F4), and

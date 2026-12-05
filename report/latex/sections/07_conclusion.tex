@@ -2,9 +2,9 @@
 %  Section 7 -- 總結與限制 Conclusion and Limitation
 %  Number rule: every numeric claim is followed on the same line by
 %  "% SRC: <relative path from repo root>[: row/field]".
-%  Status at drafting time (2026-12-05): Phase 2 fixes in progress; the
-%  post-fix full-data runs await approval at Checkpoint C. All final results
-%  are \resultpending. Numbers quoted below are either (i) pre-audit numbers
+%  Status (2026-12-05): Checkpoint C approved; the official full-data ablation
+%  R4 is in and reported as verified; other final results are
+%  \resultpending. Numbers quoted below are either (i) pre-audit numbers
 %  used only to describe what was wrong, or (ii) diagnostic numbers from
 %  sampled runs, labelled as such in the text.
 % =============================================================================
@@ -99,14 +99,23 @@ Every method is tagged \implemented{}, \evaluated{} or \planned{}, as in \cref{s
         Defaulters are locally enriched: among the 15 nearest training rows of a validation defaulter, the default share is on average 1.75 times the base rate. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,lift_defaulter_neighbourhood (1.7472)
         However, they do not form dense clusters: HDBSCAN finds 0 clusters among defaulters (noise share 1.0). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: F_hdbscan,defaulters_n_clusters / defaulters_noise_share
         Also, 22.9\% of validation defaulters have no defaulter among their 15 nearest training rows. % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: E_knn,share_defaulters_with_no_default_neighbour (0.2289)
-        Taken together, this suggests that prototype geometry is better used as a feature for a discriminative model than as a stand-alone classifier. This is consistent with the design of the Hybrid model, but it is not yet confirmed on full data. \evaluated{} (diagnostic only)
+        Taken together, this suggested that prototype geometry is better used as a feature for a discriminative model than as a stand-alone classifier. \evaluated{} (diagnostic only)
+        The full-data ablation below shows that, as features, the prototype and geometry summaries do not improve a GBDT either.
+  \item \textbf{Full-data ablation (official, 307{,}511 rows, five fixed folds, 300-tree LightGBM configuration; run R4).} % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: sample_frac 1.0, official true, args.max_folds 5, args.settings.n_estimators 300
+        The six relational tables give the largest gain, from AUROC 0.7678 to 0.7837 ($+0.0160$, 95\% CI $[0.0146, 0.0173]$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E0 AUROC 0.767768, E1 AUROC 0.783722, delta 0.015954, ci 0.014640..0.017268
+        Temporal windows ($+0.0012$, $p=0.0003$) and the LightGBM + XGBoost + CatBoost average ($+0.0011$, $p<10^{-17}$) add small but significant gains. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E2 delta 0.001151 p 0.000283; E8 delta 0.001056 p 3.70e-18
+        Missing indicators, fixed-$K$, adaptive and hierarchical prototypes and the one-class score (E3--E7) are each not significant ($p\geq 0.24$), and neither are the LDA and IsolationForest geometry scores (G1--G3, $p\geq 0.092$) or cross-fitted stacking (E9, $p=0.27$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: delong_p E3 0.2468, E4 0.5270, E5 0.8910, E6 0.3916, E7 0.6551, G1 0.0915, G2 0.1540, G3 0.5709, E9 0.2690
+        The LDA score is a cautionary case: $+0.0080$ ($p=0.019$) on a 5\% smoke run, $+0.0007$ ($p=0.092$) on full data. \evaluated{} (\cref{sec:res-ablation}) % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.008033 p 0.0189; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.000732 p 0.0915
+  \item \textbf{Literature-inspired imbalance methods (a team member's Stage 1--4 suite).} % SRC: tables/teammate_stage1_4/SOURCE.md
+        On the team member's features, imbalance treatments move LightGBM OOF AUROC by at most 0.0014 above the plain model (0.7897; best 0.7911, multi-RUS with gain-based selection), less than the fold SD of about 0.005; 1:1 undersampling and SMOTENC on a 40{,}000-row subset score lower. % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 (0.789722, sd 0.005098), row 35 (0.791072, sd 0.004876), row 9 (0.785648), row 12 (0.761430)
+        Fold identity with \texttt{folds.csv} and fold-safety of the encodings are not yet confirmed, so these numbers are not paired-tested against ours. \evaluated{} (\cref{sec:res-lit})
   \item \textbf{Reproducibility infrastructure.} A fixed split, run-isolated outputs, append-only result logging, Gini, exact KS, DeLong tests, and threshold metrics at a threshold chosen on an inner holdout of the outer-training fold are in place (\cref{sec:app-progress-log}). \implemented{}
 \end{itemize}
 
 \paragraph{Pending.}
 \resultpending{Main 5-fold comparison (AUROC, Gini, PR-AUC, Brier, KS, F1/Sensitivity/Specificity, mean $\pm$ SD) of LR, LightGBM, XGBoost, CatBoost and the prototype family after the fixes; runs R1--R2 of the Checkpoint C list.}
-\resultpending{Cumulative ablation E0--E9, matched-$K$ E4, leave-one-out ablations and geometry stages G1--G3 with $\Delta$AUROC, 95\% CI and DeLong $p$-values; run R4.}
-\resultpending{Literature baselines P1--P5 with Reproduced / Re-implemented labels; run R5.}
+\resultpending{Exactly matched-$K$ E4 and leave-one-out ablations (not in the run list); tuned LightGBM U1 vs.\ default (run R1).}
+\resultpending{Paired DeLong tests between the team member's suite and our runs, once fold identity is confirmed and OOF predictions are shared (our own literature run R5 was dropped).}
 \resultpending{Post-fix Kaggle late-submission scores for at most three finalists, against the top-10 private leaderboard range; run R6, logged in \texttt{tables/kaggle\_submissions.csv}.}
 For reference, the Kaggle top-10 private leaderboard spans 0.80354 to 0.80570. % SRC: tables/kaggle_top10_private_lb.csv: rank 10 / rank 1
 \todo{rewrite the contribution list (verified vs.\ expected) once the pending results exist, and link each contribution to the figure or table that supports it}
