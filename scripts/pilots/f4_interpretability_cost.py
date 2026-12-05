@@ -21,10 +21,22 @@ Variants
                  separates "fewer features" from "additive/binned form".
 
 Single-fold 20% numbers are noisy: this is a cost/benefit pilot, not a result.
+
+CLI (defaults reproduce the pilot exactly: --sample-frac 0.2 --folds 1 --n-jobs 4):
+  --sample-frac F  --folds K [K ...]  --n-jobs N  --smoke  --cache {auto,on,off}  --pooled
+With several folds (or --pooled) the pooled multi-fold mode of scripts/findings_full.py is
+used: per outer fold everything above (encoder, free/monotone LightGBM, top-30 selection,
+WoE bins and maps, logistic scorecards) is fitted on that fold's outer-train rows only; the
+MONOTONE sign list is the fixed pilot list. Validation predictions are pooled into
+oof/f4_oof.csv (SK_ID_CURR, fold, TARGET, one column per arm) and scored once: pooled OOF
+AUROC per arm with DeLong vs free_lgbm (headline scorecard: woe_oof), per-fold AUROC, and
+woe_oof vs lgbm_top30 (same 30 columns). Full data, all 5 folds:
+  python scripts/pilots/f4_interpretability_cost.py --sample-frac 1.0 --folds 1 2 3 4 5
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -38,7 +50,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.pilots.common import (SEED, baseline_lgbm, encoded_fold, load_sample,  # noqa: E402
+from scripts import findings_full as ff  # noqa: E402
+from scripts.pilots.common import (SEED, baseline_lgbm, load_sample,  # noqa: E402
                                    pilot_run_dir, write_summary)
 from src.metrics import calculate_metrics, delong_test  # noqa: E402
 from src.predict_kaggle import _features  # noqa: E402
@@ -51,6 +64,9 @@ MAX_BINS = 10
 LAPLACE = 0.5
 INNER_FOLDS = 5
 LR_C = 1.0
+POOLED_NAME = "findings_f4_interpretability_cost"
+ARMS = ["free_lgbm", "monotone_lgbm", "woe_insample", "woe_oof", "lgbm_top30"]
+HEADLINE_SCORECARD = "woe_oof"
 
 # Domain-logic monotone directions (+1: higher value -> higher predicted default risk).
 # Note the project's DAYS_* columns are NEGATIVE day counts (DAYS_BIRTH__years ranges -69..-21),
@@ -133,9 +149,9 @@ def information_value(bins, y, n_bins):
 
 # ----- helpers ----------------------------------------------------------------------------
 
-def fit_lgbm(Xtr, ytr, Xva, **overrides):
+def fit_lgbm(Xtr, ytr, Xva, n_jobs=N_JOBS, **overrides):
     start = time.perf_counter()
-    model = baseline_lgbm(n_jobs=N_JOBS, **overrides)
+    model = baseline_lgbm(n_jobs=n_jobs, **overrides)
     model.fit(Xtr, ytr)
     return model, model.predict_proba(Xva)[:, 1], time.perf_counter() - start
 
@@ -164,26 +180,12 @@ def raw_source(name, raw_X):
     return None
 
 
-def main():
-    t0 = time.perf_counter()
-    run_dir = pilot_run_dir("f4_interpretability_cost", sample_frac=SAMPLE_FRAC,
-                            args={"fold": FOLD, "n_jobs": N_JOBS, "top_k": TOP_K,
-                                  "max_bins": MAX_BINS, "laplace": LAPLACE,
-                                  "inner_folds": INNER_FOLDS, "lr_C": LR_C})
-    frame, y, splits = load_sample(SAMPLE_FRAC)
-    enc = encoded_fold(frame, y, splits, fold=FOLD, sample_frac=SAMPLE_FRAC)
-    tr_idx, va_idx = enc["train_idx"], enc["valid_idx"]
-    Xtr, Xva = enc["train"], enc["valid"]
-    ytr, yva = y[tr_idx], y[va_idx]
-    names = enc["names"]
-    raw_X = _features(frame)
-    raw_tr, raw_va = raw_X.iloc[tr_idx], raw_X.iloc[va_idx]
-    print(f"fold {FOLD}: train {Xtr.shape}, valid {Xva.shape}, pos rate train {ytr.mean():.4f}")
-
+def fit_fold(Xtr, ytr, Xva, names, raw_X, raw_tr, raw_va, n_jobs=N_JOBS):
+    """All F4 arms for one outer fold; every fit uses outer-train rows (Xtr, ytr) only."""
     preds, timings, n_features = {}, {}, {}
 
     # (3) free LightGBM
-    free, preds["free_lgbm"], timings["free_lgbm"] = fit_lgbm(Xtr, ytr, Xva)
+    free, preds["free_lgbm"], timings["free_lgbm"] = fit_lgbm(Xtr, ytr, Xva, n_jobs=n_jobs)
     n_features["free_lgbm"] = int(Xtr.shape[1])
     gain = free.booster_.feature_importance(importance_type="gain")
     n_used_free = int((gain > 0).sum())
@@ -198,7 +200,7 @@ def main():
                             "free_gain_rank": int((gain > gain[j]).sum()) + 1})
     missing_mono = sorted(set(MONOTONE) - {a["feature"] for a in applied})
     mono, preds["monotone_lgbm"], timings["monotone_lgbm"] = fit_lgbm(
-        Xtr, ytr, Xva, monotone_constraints=constraints)
+        Xtr, ytr, Xva, n_jobs=n_jobs, monotone_constraints=constraints)
     n_features["monotone_lgbm"] = int(Xtr.shape[1])
     mono_gain = mono.booster_.feature_importance(importance_type="gain")
 
@@ -251,8 +253,151 @@ def main():
     n_features["woe_insample"] = n_features["woe_oof"] = len(specs)
 
     # decomposition aid: LightGBM on the same top-30 encoded columns
-    _, preds["lgbm_top30"], timings["lgbm_top30"] = fit_lgbm(Xtr[:, top_cols], ytr, Xva[:, top_cols])
+    _, preds["lgbm_top30"], timings["lgbm_top30"] = fit_lgbm(Xtr[:, top_cols], ytr, Xva[:, top_cols], n_jobs=n_jobs)
     n_features["lgbm_top30"] = len(top_cols)
+    return {"preds": preds, "timings": timings, "n_features": n_features, "gain": gain,
+            "n_used_free": n_used_free, "applied": applied, "missing_mono": missing_mono,
+            "mono_gain": mono_gain, "top_cols": top_cols, "specs": specs, "n_bins": n_bins,
+            "Btr": Btr, "lr_in": lr_in, "lr_oof": lr_oof}
+
+
+def scorecard_rows(r, ytr):
+    """Per-variable scorecard table (IV on outer-train rows, LR coefficients)."""
+    rows = []
+    for k, s in enumerate(r["specs"]):
+        rows.append({"variable": s["encoded"], "binned_on": s["binned_on"],
+                     "n_bins": r["n_bins"][k],
+                     "free_gain_rank": r["top_cols"].index(s["column_index"]) + 1,
+                     "IV_outer_train": information_value(r["Btr"][:, k], ytr, r["n_bins"][k]),
+                     "lr_coef_insample": float(r["lr_in"].coef_[0, k]),
+                     "lr_coef_oof": float(r["lr_oof"].coef_[0, k])})
+    return rows
+
+
+# ----- pooled multi-fold mode (scripts/findings_full.py) ------------------------------------
+
+def fold_arms(enc, frame, y, raw_X, n_jobs=N_JOBS):
+    """All arms for one outer fold (fit on its outer-train rows), compact per-fold extras."""
+    tr_idx, va_idx = enc["train_idx"], enc["valid_idx"]
+    ytr = y[tr_idx]
+    r = fit_fold(enc["train"], ytr, enc["valid"], enc["names"], raw_X,
+                 raw_X.iloc[tr_idx], raw_X.iloc[va_idx], n_jobs=n_jobs)
+    gain, mono_gain = r["gain"], r["mono_gain"]
+    cols = [a["column_index"] for a in r["applied"]]
+    return {"preds": r["preds"], "timings": r["timings"], "n_features": r["n_features"],
+            "n_train": int(len(tr_idx)), "n_valid": int(len(va_idx)),
+            "n_used_free": r["n_used_free"], "applied": r["applied"],
+            "missing_mono": r["missing_mono"],
+            "mono_gain_share_free": float(gain[cols].sum() / gain.sum()) if cols else 0.0,
+            "mono_gain_share_mono": float(mono_gain[cols].sum() / mono_gain.sum()) if cols else 0.0,
+            "scorecard": scorecard_rows(r, ytr),
+            "woe_variables": [{k: v for k, v in sp.items() if k not in ("tr", "va")}
+                              for sp in r["specs"]]}
+
+
+def report(ctx, oof, fold_outputs, frame, y, args, timing):
+    run_dir = Path(ctx.run_dir)
+    oof_path = ff.save_oof(ctx, oof, "f4_oof")
+    yo = oof["TARGET"].to_numpy()
+    table = ff.arm_metrics_table(oof, ARMS, reference="free_lgbm")
+    nfeat = {a: [o["n_features"][a] for o in fold_outputs.values()] for a in ARMS}
+    table.insert(1, "n_features_by_fold", [nfeat[a] for a in table["arm"]])
+    table.insert(2, "headline", [a == HEADLINE_SCORECARD for a in table["arm"]])
+    table.to_csv(run_dir / "metrics.csv", index=False)
+    folds_tab = ff.per_fold_table(oof, ARMS)
+    folds_tab.to_csv(run_dir / "per_fold.csv", index=False)
+    # decomposition: same 30 columns, additive/binned form vs trees
+    d_same = delong_test(yo, oof[HEADLINE_SCORECARD].to_numpy(), oof["lgbm_top30"].to_numpy())
+    d_ins = delong_test(yo, oof["woe_insample"].to_numpy(), oof["woe_oof"].to_numpy())
+    sc = []
+    for f, o in fold_outputs.items():
+        sc += [{"fold": int(f), **row} for row in o["scorecard"]]
+    pd.DataFrame(sc).to_csv(run_dir / "woe_scorecard_variables_by_fold.csv", index=False)
+    mono = []
+    for f, o in fold_outputs.items():
+        mono += [{"fold": int(f), **row} for row in o["applied"]]
+    pd.DataFrame(mono).to_csv(run_dir / "monotone_constraints_by_fold.csv", index=False)
+    with pd.option_context("display.width", 250, "display.max_columns", 30):
+        print(table.drop(columns=["n_features_by_fold"]).to_string(index=False))
+        print(folds_tab.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    fit_s = {a: float(sum(o["timings"][a] for o in fold_outputs.values())) for a in ARMS}
+    first = next(iter(fold_outputs.values()))
+    ff.log_master(ctx, oof, ARMS, "f4",
+                  model_of={"free_lgbm": "lightgbm", "monotone_lgbm": "lightgbm_monotone",
+                            "woe_insample": "woe_logreg", "woe_oof": "woe_logreg",
+                            "lgbm_top30": "lightgbm"},
+                  n_features_of=first["n_features"], train_time_of=fit_s)
+    summary = {
+        "finding": "F4 cost of interpretability (pooled OOF over outer folds)",
+        "official": ctx.official, "sample_frac": args.sample_frac,
+        "folds": sorted(int(f) for f in fold_outputs), "seed": SEED,
+        "n_oof": int(len(oof)), "n_oof_pos": int(yo.sum()),
+        "headline_scorecard": HEADLINE_SCORECARD,
+        "metrics": table.to_dict(orient="records"),
+        "per_fold": folds_tab.to_dict(orient="records"),
+        "delong_woe_oof_vs_lgbm_top30": d_same,
+        "delong_woe_insample_vs_woe_oof": d_ins,
+        "monotone_list_fixed": MONOTONE,
+        "monotone_features_not_found_by_fold": {f: o["missing_mono"] for f, o in fold_outputs.items()},
+        "monotone_gain_share_by_fold": {f: {"free": o["mono_gain_share_free"],
+                                            "mono": o["mono_gain_share_mono"]}
+                                        for f, o in fold_outputs.items()},
+        "free_lgbm_n_features_with_positive_gain_by_fold": {f: o["n_used_free"]
+                                                            for f, o in fold_outputs.items()},
+        "woe_variables_by_fold": {f: o["woe_variables"] for f, o in fold_outputs.items()},
+        "params": {"top_k": TOP_K, "max_bins": MAX_BINS, "laplace": LAPLACE,
+                   "inner_folds": INNER_FOLDS, "lr_C": LR_C},
+        "fit_seconds": fit_s, "timing": timing, "oof_csv": str(oof_path),
+        "notes": [
+            "Pooled OOF predictions; each fold's models, top-30 list, bins and WoE maps fitted "
+            "on that fold's outer-train rows only. DeLong CIs ignore training variance.",
+            "Headline scorecard is woe_oof (inner 5-fold OOF WoE on outer-train rows).",
+            "free/monotone LightGBM use class_weight='balanced' (project config) so their Brier/"
+            "ECE are not comparable to the unweighted logistic scorecards; compare AUROC/PR-AUC.",
+            "Monotone signs are the fixed pilot list; none chosen by validation.",
+        ],
+    }
+    write_summary(run_dir, summary)
+    return summary
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="F4: cost of interpretability")
+    ff.add_common_args(parser, default_frac=SAMPLE_FRAC, default_folds=(FOLD,),
+                       default_n_jobs=N_JOBS)
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if ff.use_pooled_mode(args):
+        return ff.run_findings(["f4"], args)
+    return pilot(args.sample_frac, ff.normalise_folds(args.folds)[0], args.n_jobs, args.cache)
+
+
+# ----- single-fold pilot (default) ----------------------------------------------------------
+
+def pilot(sample_frac=SAMPLE_FRAC, fold=FOLD, n_jobs=N_JOBS, cache="auto"):
+    t0 = time.perf_counter()
+    run_dir = pilot_run_dir("f4_interpretability_cost", sample_frac=sample_frac,
+                            args={"fold": fold, "n_jobs": n_jobs, "top_k": TOP_K,
+                                  "max_bins": MAX_BINS, "laplace": LAPLACE,
+                                  "inner_folds": INNER_FOLDS, "lr_C": LR_C})
+    frame, y, splits = load_sample(sample_frac)
+    enc = ff.fold_matrices(frame, y, splits, fold, sample_frac, cache)
+    tr_idx, va_idx = enc["train_idx"], enc["valid_idx"]
+    Xtr, Xva = enc["train"], enc["valid"]
+    ytr, yva = y[tr_idx], y[va_idx]
+    names = enc["names"]
+    raw_X = _features(frame)
+    raw_tr, raw_va = raw_X.iloc[tr_idx], raw_X.iloc[va_idx]
+    print(f"fold {fold}: train {Xtr.shape}, valid {Xva.shape}, pos rate train {ytr.mean():.4f}")
+
+    r = fit_fold(Xtr, ytr, Xva, names, raw_X, raw_tr, raw_va, n_jobs=n_jobs)
+    preds, timings, n_features = r["preds"], r["timings"], r["n_features"]
+    gain, n_used_free, applied = r["gain"], r["n_used_free"], r["applied"]
+    missing_mono, mono_gain, top_cols = r["missing_mono"], r["mono_gain"], r["top_cols"]
+    specs, n_bins, Btr, lr_in, lr_oof = r["specs"], r["n_bins"], r["Btr"], r["lr_in"], r["lr_oof"]
 
     # ----- metrics ---------------------------------------------------------------------
     rows = []
@@ -267,13 +412,7 @@ def main():
     table.to_csv(Path(run_dir) / "metrics.csv", index=False)
     print(table.to_string(index=False))
 
-    scorecard = []
-    for k, s in enumerate(specs):
-        scorecard.append({"variable": s["encoded"], "binned_on": s["binned_on"],
-                          "n_bins": n_bins[k], "free_gain_rank": top_cols.index(s["column_index"]) + 1,
-                          "IV_outer_train": information_value(Btr[:, k], ytr, n_bins[k]),
-                          "lr_coef_insample": float(lr_in.coef_[0, k]),
-                          "lr_coef_oof": float(lr_oof.coef_[0, k])})
+    scorecard = scorecard_rows(r, ytr)
     pd.DataFrame(scorecard).to_csv(Path(run_dir) / "woe_scorecard_variables.csv", index=False)
     pd.DataFrame(applied).to_csv(Path(run_dir) / "monotone_constraints.csv", index=False)
     np.savez_compressed(Path(run_dir) / "valid_predictions.npz", y=yva,
@@ -281,7 +420,7 @@ def main():
 
     summary = {
         "pilot": "F4 cost of interpretability",
-        "protocol": f"sample_frac={SAMPLE_FRAC}, outer fold {FOLD} only, seed {SEED}, n_jobs={N_JOBS}",
+        "protocol": f"sample_frac={sample_frac}, outer fold {fold} only, seed {SEED}, n_jobs={n_jobs}",
         "n_train": int(len(tr_idx)), "n_valid": int(len(va_idx)),
         "n_valid_pos": int(yva.sum()),
         "metrics": rows,
@@ -295,7 +434,7 @@ def main():
         "woe_variables": [{k: v for k, v in s.items() if k not in ("tr", "va")} for s in specs],
         "woe_top_k_requested": TOP_K, "woe_n_variables_after_dedupe": len(specs),
         "notes": [
-            "Single-fold 20% sample: numbers are noisy; DeLong CIs are within-fold only and "
+            f"Single-fold {sample_frac:.0%} sample: numbers are noisy; DeLong CIs are within-fold only and "
             "ignore training variance.",
             "free/monotone LightGBM use class_weight='balanced' (project config) so their Brier/"
             "ECE are not comparable to the unweighted logistic scorecards; compare AUROC/PR-AUC.",
