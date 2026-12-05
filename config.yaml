@@ -52,11 +52,33 @@ external_personas:
     AMT_CREDIT: 300000
     AMT_ANNUITY: 18000
 ablation:
-  stages: [E0, E1, E2, E3, E4, E5, E6, E7, E8, E9]
+  # E0-E9 ladder (cumulative) + G0-G3 class-geometry add-ons (G0 = E3 reference row).
+  # All stages use internal + external sources A,B,C on the fixed folds (data/processed/folds.csv).
+  stages: [E0, E1, E2, E3, E4, E5, E6, E7, E8, E9, G0, G1, G2, G3]
   smoke_estimators: 24
   full_estimators: 300
-  hierarchy_lambdas: [0.08, 0.18, 0.30]
-  behavioral_lambda: 0.25
+  n_jobs: 4
+  n_inner: 3                     # inner StratifiedKFold for cross-fitted derived features
+  fixed_k: 12                    # E4 centres per class
+  smoke_fixed_k: 4
+  prototype_fit_rows: 20000      # E4 fit rows per class (cap)
+  smoke_prototype_fit_rows: 2000
+  fl_lambda: 0.30                # E5 per-class FL-Median opening cost (weights 1/n_y)
+  fl_max_medoids: 12
+  smoke_fl_max_medoids: 4
+  fl_fit_rows: 4000              # FL-Median fit rows per class (E5) / in total (E6)
+  smoke_fl_fit_rows: 800
+  hierarchy_lambdas: [0.08, 0.18, 0.30]   # E6 uses these minus fl_lambda
+  hier_max_medoids: 10
+  smoke_hier_max_medoids: 4
+  top_m: 5                       # nearest-prototype distances kept per class
+  rate_prior_strength: 20.0      # smoothing of E6 per-medoid default rates
+  iforest_estimators: 100        # E7 / G2 / G3 IsolationForest on y=0 rows
+  smoke_iforest_estimators: 30
+  iforest_max_fit_rows: 30000
+  smoke_iforest_max_fit_rows: 3000
+  stacker_max_iter: 1000         # E9 calibrated LR stacker
+  behavioral_lambda: 0.25        # reserved: behavioural prototypes are not wired into E6 yet
   behavioral_max_medoids: 20
 primal_dual:
   max_facilities: 30
