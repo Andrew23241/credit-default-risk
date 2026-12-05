@@ -16,7 +16,7 @@ from tqdm.auto import tqdm
 from .data_loader import load_application
 from .external_data import add_external_features
 from .folds import check_split_config, ensure_folds_sha256, get_folds
-from .metrics import calculate_metrics
+from .metrics import calculate_metrics, choose_threshold, threshold_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .results_log import RunContext, metrics_to_master, slugify
 from .prototype_model import BalancedPrototypeClassifier, DualManifoldPrototypeClassifier, MissingAwareKNNClassifier
@@ -48,7 +48,10 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
            "Inference_seconds_mean": float(infer_seconds.mean()),
            "Inference_seconds_std": float(infer_seconds.std(ddof=1) if len(infer_seconds) > 1 else 0)}
     overall = calculate_metrics(y, prob)
-    for metric in ("AUROC", "PR-AUC", "Brier", "KS", "ECE"):
+    for metric in ("AUROC", "Gini", "PR-AUC", "Brier", "KS", "ECE",
+                   "F1", "Sensitivity", "Specificity", "threshold"):
+        if not fold_metrics or metric not in fold_metrics[0]:
+            continue
         values = np.asarray([m[metric] for m in fold_metrics], dtype=np.float64)
         row[f"{metric}_mean"] = float(values.mean())
         row[f"{metric}_std"] = float(values.std(ddof=1) if len(values) > 1 else 0)
@@ -119,8 +122,27 @@ def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None,
     return preprocessors
 
 
+def _inner_threshold(factory, weights, Xt, y_train, rule="f1", holdout=0.2, seed=42):
+    """Choose a decision threshold using only the outer-training fold.
+
+    A clone of the model is fitted on a stratified (1 - holdout) share of the outer-train rows
+    and scored on the remaining inner holdout; the threshold maximising ``rule`` there is then
+    applied unchanged to the outer validation fold. The outer validation rows are never used.
+    """
+    from sklearn.model_selection import train_test_split
+
+    inner_fit, inner_hold = train_test_split(
+        np.arange(len(y_train)), test_size=holdout, stratify=y_train, random_state=seed,
+    )
+    clone = factory(weights)
+    clone.fit(Xt[inner_fit], y_train[inner_fit])
+    inner_prob = clone.predict_proba(Xt[inner_hold])[:, 1]
+    return choose_threshold(y_train[inner_hold], inner_prob, rule=rule)
+
+
 def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=False,
-             fold_preprocessors=None, model_label=None):
+             fold_preprocessors=None, model_label=None, threshold_rule="f1",
+             threshold_holdout=0.2):
     oof = np.zeros(len(y), dtype=np.float32)
     fold_metrics, fit_times, infer_times = [], [], []
     fold_progress = tqdm(
@@ -149,11 +171,18 @@ def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=F
         if missing_aware:
             Xt[train_mask == 0] = np.nan
             Xv[test_mask == 0] = np.nan
-        model = factory(preprocessor.weights_.astype(np.float32))
+        weights = preprocessor.weights_.astype(np.float32)
+        model = factory(weights)
         start = time.perf_counter(); model.fit(Xt, y[train]); fit_times.append(time.perf_counter() - start)
         start = time.perf_counter(); prob = model.predict_proba(Xv)[:, 1].astype(np.float32); infer_times.append(time.perf_counter() - start)
         oof[test] = prob
         fold_result = calculate_metrics(y[test], prob)
+        if threshold_rule:
+            threshold = _inner_threshold(factory, weights, Xt, y[train], rule=threshold_rule,
+                                         holdout=threshold_holdout)
+            fold_result.update(threshold_metrics(y[test], prob, threshold))
+            fold_result["threshold_rule"] = threshold_rule
+            fold_result["threshold_source"] = f"inner_holdout_{threshold_holdout:g}_of_outer_train"
         fold_metrics.append(fold_result)
         fold_progress.set_postfix(
             fold=fold_number, model=model_label or getattr(factory, "__name__", "model"),
