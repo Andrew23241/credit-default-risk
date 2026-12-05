@@ -528,6 +528,17 @@ prototypes beat fewer''), leave-one-out ablations from the full model, and behav
 prototypes in E6 \planned{}.
 \resultpending{AUROC, PR-AUC, Brier, KS (mean $\pm$ SD over 5 folds) and $\Delta$AUROC with DeLong $p$ for E0--E9 and G1--G3; produced by the full ablation run R4 after approval at Checkpoint~C.}
 
+\subsubsection{Pilot protocol}
+\label{sec:methods-pilot}
+Full-data runs are expensive (about 17--35 hours for the approved list, run one at a time), so we tested every candidate method small first. % SRC: audit/checkpoint_c.md section 2 "Totals"
+Pipeline-level checks (the shuffled-label check and the G1--G3 ablation stages, both with all five folds) and one run-time timing run (fold~1) were run on a 5\,\% smoke sample. % SRC: results/smoke/20261205T055503Z_pilot_sanity_shuffled_labels/summary.json: sample_frac 0.05; results/smoke/20261205T010136Z_ablation_e0_e9/run_meta.json: sample_frac 0.05, max_folds 5; results/smoke/20261205T061638Z_pilot_timing_proto_full_f5/run_meta.json: sample_frac 0.05; audit/checkpoint_c.md line 22 "extrapolated from 5%/20% timings"
+The method pilots (U1--U3, F2--F4) were run on a 20\,\% stratified sample, fixed outer fold~1 of \texttt{folds.csv} (12,350 validation rows), against the current LightGBM on the same rows with a paired DeLong test. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: rows.outer_valid 12350; run_meta.json sample_frac 0.2, args.fold 1 (same sample_frac 0.2 in run_meta.json of 054723Z_pilot_u2, 055823Z_pilot_u3, 055018Z_pilot_f2, 055333Z_pilot_f3, 055536Z_pilot_f4)
+F1 and the external-data comparison used all five folds of the 20\,\% sample instead. % SRC: results/smoke/20261205T054910Z_pilot_f1_same_borrower/run_meta.json: sample_frac 0.2; results/smoke/20261205T063145Z_external_legacy_vs_rebuilt/summary.json: folds [1..5], sample_frac 0.2
+Before a full-data job is launched, its runner is also checked with a 5\,\% smoke run. % SRC: results/smoke/20261205T065638Z_run_experiments_baselines, 20261205T070243Z_run_experiments_knn_external, 20261205T105203Z_findings_f2_ext_source_dependence, 20261205T105203Z_findings_f4_interpretability_cost: run_meta.json sample_frac 0.05, smoke true
+No choice used the outer validation rows or the Kaggle leaderboard; where a configuration had to be picked (U1), it was picked on an inner holdout of the outer-training rows. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: selection_note
+At Checkpoint~C (approved 2026-12-05) only the methods that helped, and the analyses the report needs, were promoted to full-data runs. % SRC: audit/checkpoint_c.md (proposal, section 2); user approval in session, 2026-12-05
+The others were deprioritised, but we report them with their pilot numbers as methods we tried (Section~\ref{sec:res-pilots}).
+
 % -----------------------------------------------------------------------------
 \subsection{Lessons from the Audit: Why the First Prototype Models Collapsed}
 \label{sec:methods-lessons}

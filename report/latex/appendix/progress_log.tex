@@ -52,18 +52,37 @@ It produced the P0-03 leakage table (no target leakage in the main CV path; defe
 \end{itemize}
 \todo{\texttt{audit/STATUS.md} still lists Checkpoint B as ``awaiting approval''; record the decisions there so that this appendix has a file source}
 
-\paragraph{2026-12-03 to 2026-12-05: Phase 2, fixes (in progress).}
+\paragraph{2026-12-03 to 2026-12-05: Phase 2, fixes.}
 P0 infrastructure came first (run isolation, fixed folds, metrics), then the P0-01 and P0-02-F fixes, then cross-fitting of the second-level models.
-On 2026-12-05 the cross-fitted ablation runner (E0--E9 and geometry stages G0--G3; uncommitted, not yet run), the rewritten Kaggle inference path with submission validation and a parity test, and the cross-fitted prototype calibrators were \implemented{} but not yet reviewed or committed. They are covered by the new tests \texttt{tests/test\_ablation\_crossfit.py}, \texttt{tests/test\_inference\_parity.py} and \texttt{tests/test\_calibrator\_crossfit.py}.
-The Kaggle tables \texttt{tables/kaggle\_submissions.csv} and \texttt{tables/kaggle\_top10\_private\_lb.csv} were built by \texttt{scripts/build\_kaggle\_tables.py} (uncommitted).
+On 2026-12-05 the cross-fitted prototype calibrators (\texttt{2ec38a0}), the rewritten Kaggle inference path with a cross-fitted stacker, submission validation and a parity test (\texttt{478757c}), and the cross-fitted ablation runner with the geometry stages G1--G3 (\texttt{23ab5e2}) were committed. % SRC: git log --format='%h %ad %s' --date=short
+They are covered by the tests \texttt{tests/test\_calibrator\_crossfit.py}, \texttt{tests/test\_inference\_parity.py} and \texttt{tests/test\_ablation\_crossfit.py}. % SRC: git show --stat 2ec38a0 478757c 23ab5e2
+The Kaggle tables \texttt{tables/kaggle\_submissions.csv} and \texttt{tables/kaggle\_top10\_private\_lb.csv} are built by \texttt{scripts/build\_kaggle\_tables.py} (\texttt{478757c}). % SRC: git show --stat 478757c
+The rebuilt external pipeline (\texttt{ext2\_} features) was committed in \texttt{945aee3}, and leakage tests and the train/test shift EDA in \texttt{369cc62}. % SRC: git log --format='%h %ad %s' --date=short
 
 \paragraph{2026-12-05: Checkpoint C additions approved.}
 The team approved additional items for the Checkpoint C run list (\cref{tab:app-checkpoint-c}). % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"
 Each is piloted on a 20\% sample, single fold, under 30 minutes, before any full-data run. % SRC: audit/STATUS.md: same section, first line
-At the time of writing all of them are \planned{}, except the geometry ablation stages G1--G3, which are \implemented{} (uncommitted, not yet run).
+The geometry ablation stages G1--G3 were committed with the ablation runner (\texttt{23ab5e2}).
+
+\paragraph{2026-12-05: pilots (5\% and 20\% samples).}
+Before spending full-data compute, every candidate method was tested small. % SRC: audit/checkpoint_c.md line 3 "Every gain below is a pilot number"
+Pipeline-level checks (the shuffled-label sanity check and G1--G3, both with all five folds) and one run-time timing run (fold~1) were run on a 5\% smoke sample. % SRC: results/smoke/20261205T055503Z_pilot_sanity_shuffled_labels/summary.json: sample_frac 0.05; results/smoke/20261205T010136Z_ablation_e0_e9/run_meta.json: sample_frac 0.05, max_folds 5; results/smoke/20261205T061638Z_pilot_timing_proto_full_f5/run_meta.json: sample_frac 0.05
+The method pilots (U1--U3, F2--F4) were run on a 20\% stratified sample on fixed outer fold~1 (12,350 validation rows) with a paired DeLong test against the current LightGBM; F1 and the external comparison used all five folds of the 20\% sample (pilot scripts in \texttt{68e61c6}). % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: rows.outer_valid 12350; run_meta.json sample_frac 0.2 for all *pilot_{u1,u2,u3,f1,f2,f3,f4}* dirs; git show --stat 68e61c6 (subject "20% sample, fold 1")
+The pilot results are in \cref{tab:res-pilots} (Section~\ref{sec:res-pilots}). In short: the tuned LightGBM (U1) helped; importance weighting for the train/test shift (U2) hurt; the $k$NN and missing-count features (U3) did not help; the same-borrower check (F1) changed CV by a non-significant amount; and the shuffled-label check passed.
+
+\paragraph{2026-12-05: Checkpoint C approved.}
+The Checkpoint C proposal (\texttt{audit/checkpoint\_c.md}, \texttt{34714d3}) was approved by the user on 2026-12-05, with three full-data jobs running in parallel. % SRC: audit/checkpoint_c.md (proposal); user approval in session, 2026-12-05
+Decisions:
+\begin{itemize}
+  \item \textbf{Promoted to full-data runs:} R6 Kaggle prediction pipeline (LightGBM, Dual-Manifold, Hybrid, cross-fitted stack; no upload without approval); R4 ablation E0--E9 plus G1--G3; R1 baselines plus the U1 tuned LightGBM; R3 external comparison (internal, legacy, rebuilt, rebuilt without the scenario feature); F2 no-EXT\_SOURCE and F4 monotone LightGBM and OOF-WoE scorecard on all five folds; R5 literature baselines; R2 standalone prototype family; F3 conformal reject option on the full OOF predictions. % SRC: audit/checkpoint_c.md section 2 table
+  \item \textbf{Tried and deprioritised (reported with pilot numbers, not run on full data):} U2 importance weighting, U3 $k$NN and missing-count features. % SRC: audit/checkpoint_c.md section 2, row "skip"
+  \item \textbf{Already answered, no full run:} F1 same-borrower rerun and the full-data shuffled-label check. % SRC: audit/checkpoint_c.md section 2, row "skip"
+  \item \textbf{Stretch tier S1--S5:} only if time remains after the runs above. % SRC: audit/checkpoint_c.md section 2, row "later"
+  \item \textbf{Final Kaggle submission:} chosen by full OOF AUROC only and uploaded only with the user's approval. % SRC: audit/checkpoint_c.md, last line
+\end{itemize}
 
 \paragraph{Next.}
-Review and commit the Phase 2 work, run the 5\% end-to-end check, the shuffled-label sanity check and the leakage tests, then run the 20\% pilots and present the run list with CPU estimates at Checkpoint C.
+Finish the code work needed before launch (the U1 configuration in the experiment runner, five-fold F2/F4, Cash/Revolving subgroup AUROC), check each job with a 5\% smoke run, then launch the full-data runs. % SRC: audit/checkpoint_c.md "Dev work before launch"
 The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: section 0.1 Freeze Schedule, row "12/8 23:59"
 
 % -----------------------------------------------------------------------------
@@ -109,14 +128,22 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
   2c04cfd & 2026-12-05 & fix(P0-01) & Log-sum-exp stabilised prototype similarities; standardised, isotonic-calibrated stacker in Dual-Manifold and Hybrid models & P0-01, A4, A5 \\
   203e2b1 & 2026-12-05 & feat(analysis) & Fold-local class-geometry diagnostics (PCA, LDA, t-SNE, outlier scores, $k$NN, connected components) in an isolated run directory & -- \\
   \midrule
-  \multicolumn{5}{@{}l}{\textit{Phase 2, in progress (uncommitted at the time of writing)}}\\
-  \normalfont uncommitted & -- & -- & Cross-fitted ablation runner (E0--E9, G0--G3) & P0-03-14, P0-03-15 \\
-  \normalfont uncommitted & -- & -- & Kaggle inference: per-fold pipeline, cross-fitted stacker, submission validation, parity test & P0-03-16, R3.2-5, A10 \\
-  \normalfont uncommitted & -- & -- & Cross-fitted prototype calibrators and OC-SVM boundary & P0-03-13, P0-03-18 \\
-  \normalfont uncommitted & -- & -- & \texttt{scripts/build\_kaggle\_tables.py}: Kaggle submission and top-10 tables & R3.5-3 \\
+  2ec38a0 & 2026-12-05 & fix(P0-03) & Prototype LR calibrators fitted on inner-OOF scores; OC-SVM boundary LR fitted on rows not used to fit the detector; tests & P0-03-13, P0-03-18 \\ % SRC: git show 2ec38a0 (commit message)
+  478757c & 2026-12-05 & fix(P0-01) & One \texttt{FoldPipeline} scores validation and test rows; cross-fitted logit stacker over per-model OOF; blend weight chosen on test predictions removed; parity tests; \texttt{scripts/build\_kaggle\_tables.py} and Kaggle tables & P0-03-16, R3.2-5, R3.5-3 \\ % SRC: git show 478757c (commit message, --stat)
+  23ab5e2 & 2026-12-05 & fix(P0-03) & E0--E9 ablation rebuilt with cross-fitted features and a cross-fitted E9 stacker; G1--G3 LDA / IsolationForest stages; tests & P0-03-14, P0-03-15 \\ % SRC: git show 23ab5e2 (commit message)
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{Phases 3--4, pilots and Checkpoint C (2026-12-05)}}\\
+  4ebe4e0 & 2026-12-05 & chore & \texttt{STATUS.md} P0 ticks; shared pilot protocol helper (20\% sample, fold 1, cached encoder) & -- \\
+  86358b0 & 2026-12-05 & docs(report) & XeLaTeX report draft (sections 1--9, progress-log appendix) with source-verified numbers & -- \\
+  9e3336b & 2026-12-05 & docs(report) & Geometry figures copied into \texttt{report/latex/figures} for Overleaf & -- \\
+  945aee3 & 2026-12-05 & feat(P0-02) & Rebuilt external data pipeline (ILOSTAT CZE, BLS OEWS 2023, OECD regional, CZ macro) as validated \texttt{ext2\_} features; download manifests; legacy-vs-rebuilt comparison script & P0-02 \\
+  857ead1 & 2026-12-05 & docs(phase3) & Slide blueprint, Q\&A preparation, changelog drafts & -- \\
+  096272a & 2026-12-05 & docs(phase4) & Report framework, feedback log, figures/tables registry, claims-evidence map & -- \\
+  369cc62 & 2026-12-05 & test, feat & Leakage tests; train/test shift EDA; pinned requirements; README update & -- \\
+  68e61c6 & 2026-12-05 & feat(pilots) & Checkpoint C pilots U1--U3, F1--F4, shuffled-label sanity check, full-run timing & -- \\
+  34714d3 & 2026-12-05 & docs & Checkpoint C proposal with pilot results and full-run estimates (\texttt{audit/checkpoint\_c.md}) & -- \\
 \end{xltabular}
 }
-\todo{replace the ``uncommitted'' rows with hashes and dates after the Phase 2 review; check the audit IDs of the uncommitted rows against the final commit messages}
 
 % -----------------------------------------------------------------------------
 \subsection{Checkpoint C Additions (Approved 2026-12-05)}
@@ -124,20 +151,20 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
 
 \begin{table}[htbp]
   \centering
-  \caption{Items added to the Checkpoint C run list on 2026-12-05. Every item is piloted on a 20\% sample, single fold, before any full-data run. Status at the time of writing: all Planned except G1--G3, whose code is implemented but uncommitted and not yet run.}  % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"
+  \caption{Items added to the Checkpoint C run list on 2026-12-05, with their status after the pilots and the Checkpoint C decision (pilot numbers in \cref{tab:res-pilots}).}  % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"; audit/checkpoint_c.md section 1
   \label{tab:app-checkpoint-c}
   \small
-  \begin{tabular}{@{}l p{0.70\linewidth} l@{}}
+  \begin{tabular}{@{}l p{0.62\linewidth} l@{}}
     \toprule
     ID & Item & Status \\
     \midrule
-    U1 & Tuned LightGBM with early stopping on an inner holdout (never the outer validation fold) & \planned{} \\
-    U2 & Train/test shift: label-free adversarial-validation importance weights and/or a Cash-loan-only CV report & \planned{} \\
-    U3 & Multi-scale OOF $k$NN target-mean features and a building-information missing-count feature & \planned{} \\
-    F1 & Same-borrower check by identity match (no calendar-date derivation); CV with group-aware folds vs.\ \texttt{folds.csv}, which stays the official split & \planned{} \\
-    F2 & Bureau-score dependence: retrain without \texttt{EXT\_SOURCE\_1--3}; AUROC overall and for thin-file applicants & \planned{} \\
-    F3 & Conformal reject option on OOF predictions & \planned{} \\
-    F4 & Interpretability cost: WoE scorecard LR and monotone-constrained LightGBM vs.\ unconstrained LightGBM on the same folds & \planned{} \\
+    U1 & Tuned LightGBM with early stopping on an inner holdout (never the outer validation fold) & piloted; promoted \\
+    U2 & Train/test shift: label-free adversarial-validation importance weights and/or a Cash-loan-only CV report & piloted; weighting deprioritised \\
+    U3 & Multi-scale OOF $k$NN target-mean features and a building-information missing-count feature & piloted; deprioritised \\
+    F1 & Same-borrower check by identity match (no calendar-date derivation); CV with group-aware folds vs.\ \texttt{folds.csv}, which stays the official split & \evaluated{} (no rerun) \\
+    F2 & Bureau-score dependence: retrain without \texttt{EXT\_SOURCE\_1--3}; AUROC overall and for thin-file applicants & piloted; promoted \\
+    F3 & Conformal reject option on OOF predictions & piloted; promoted \\
+    F4 & Interpretability cost: WoE scorecard LR and monotone-constrained LightGBM vs.\ unconstrained LightGBM on the same folds & piloted; promoted \\
     \midrule
     S1 & Reject inference from refused previous applications, with an effect-on-CV ablation & \planned{} \\
     S2 & Table-level leave-one-out and grouped permutation importance & \planned{} \\
@@ -145,10 +172,10 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
     S4 & Explainable boosting machine in the F4 interpretability ladder & \planned{} \\
     S5 & Collinearity cleanup with an AUROC-unchanged check & \planned{} \\
     \midrule
-    G1--G3 & Ablation stages: cross-fitted shrinkage-LDA score, IsolationForest-on-$y{=}0$ score, and both & \implemented{} (uncommitted, not yet run) \\
+    G1--G3 & Ablation stages: cross-fitted shrinkage-LDA score, IsolationForest-on-$y{=}0$ score, and both & \implemented{} (\texttt{23ab5e2}); 5\% smoke; promoted (R4) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-The stretch tier S1--S5 runs only after U1--U3 and F1--F4.
-None of these items has a result yet: \resultpending{measured gains and CPU times from the 20\% single-fold pilots of U1--U3 and F1--F4, then the approved full-data runs, logged in \texttt{results/results\_master.csv}}.
+The stretch tier S1--S5 runs only after the promoted full-data runs.
+The pilot results are in \cref{tab:res-pilots}; \resultpending{full-data results of the promoted items, logged in \texttt{results/results\_master.csv}}.

@@ -1,1 +1,2 @@
 figures/: copied from results/smoke/20261205T003541Z_class_geometry/ (scripts/class_geometry.py, 20% sample, fold 1, diagnostic).
+figures/fig_pilot_f3_conformal_vs_alpha.png: copied from results/smoke/20261205T055333Z_pilot_f3_conformal_reject/conformal_vs_alpha.png (scripts/pilots/f3_conformal_reject.py, 20% sample, fold 1, 20 cal/eval splits; pilot, noisy). Used in 06_results.tex fig:res-f3-conformal.
