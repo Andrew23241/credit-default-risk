@@ -16,6 +16,28 @@ from tqdm.auto import tqdm
 from .distances import weighted_overlap_distance
 
 
+def make_calibrated_stacker(max_iter=1000, random_state=42):
+    """Standardised logistic stacker with internally consistent isotonic calibration.
+
+    StandardScaler is fitted on the training meta-features only (inside each calibration
+    split). CalibratedClassifierCV(method="isotonic", cv=3) fits the stacker and its isotonic
+    map on disjoint parts of the training rows and averages the same fitted population at
+    predict time, so fit-time and predict-time score distributions match (audit A4/A5).
+    """
+    from sklearn.calibration import CalibratedClassifierCV
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    base = make_pipeline(
+        StandardScaler(),
+        LogisticRegression(class_weight="balanced", max_iter=max_iter),
+    )
+    return CalibratedClassifierCV(
+        base, method="isotonic",
+        cv=StratifiedKFold(n_splits=3, shuffle=True, random_state=random_state),
+    )
+
+
 class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
     """Class-balanced center or normal-manifold prototype classifier."""
 
@@ -251,7 +273,10 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         if self.prob_method == "inverse_dist_vote":
             nearest = np.argsort(D, axis=1)[:, :self.top_m]
             return np.mean(D[np.arange(len(D))[:, None], nearest], axis=1)
-        similarities = np.exp(-self.gamma * D ** 2)
+        # Log-sum-exp stabilisation: subtracting each row's max logit leaves the ratio below
+        # unchanged but prevents every similarity underflowing to 0 (audit P0-01).
+        logits = -self.gamma * np.asarray(D, dtype=np.float64) ** 2
+        similarities = np.exp(logits - logits.max(axis=1, keepdims=True))
         return np.sum(
             similarities * weights[None, :] * (labels[None, :] == 1),
             axis=1,
@@ -720,15 +745,9 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
             metric=self.metric, outlier_score_mode="top_m", top_m=5,
             feature_weights=self.feature_weights, random_state=self.random_state,
         ).fit(X, y)
-        self.stack_ = LogisticRegression(class_weight="balanced", max_iter=300)
-        stack_oof = cross_val_predict(
-            LogisticRegression(class_weight="balanced", max_iter=300),
-            meta_oof, y, cv=StratifiedKFold(n_splits=n_splits, shuffle=True,
-                                           random_state=self.random_state),
-            method="predict_proba",
-        )[:, 1]
+        self.stack_ = make_calibrated_stacker(max_iter=300, random_state=self.random_state)
         self.stack_.fit(meta_oof, y)
-        self.isotonic_ = IsotonicRegression(out_of_bounds="clip").fit(stack_oof, y)
+        self.isotonic_ = None  # calibration now lives inside stack_ (CalibratedClassifierCV)
         return self
 
     def predict_proba(self, X):
@@ -738,8 +757,7 @@ class DualManifoldPrototypeClassifier(ClassifierMixin, BaseEstimator):
                 balanced.predict_proba(X)[:, 1],
                 outlier.predict_proba(X)[:, 1],
             )).astype(np.float32)
-            raw = self.stack_.predict_proba(meta)[:, 1]
-            fold_predictions.append(self.isotonic_.predict(raw).astype(np.float32))
+            fold_predictions.append(self.stack_.predict_proba(meta)[:, 1].astype(np.float32))
         positive = np.clip(np.mean(fold_predictions, axis=0), 0, 1)
         return np.column_stack((1 - positive, positive)).astype(np.float32)
 

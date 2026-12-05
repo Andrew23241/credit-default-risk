@@ -131,15 +131,13 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
             oof[valid] = fold_features
             self.fold_models_.append(models)
 
-        stack_cv = StratifiedKFold(n_splits=n_splits, shuffle=True,
-                                   random_state=self.random_state + 101)
-        stack_oof = cross_val_predict(
-            LogisticRegression(class_weight="balanced", max_iter=1500),
-            oof, y, cv=stack_cv, method="predict_proba",
-        )[:, 1]
-        self.stack_ = LogisticRegression(class_weight="balanced", max_iter=1500)
-        self.stack_.fit(oof, y)
-        self.isotonic_ = IsotonicRegression(out_of_bounds="clip").fit(stack_oof, y)
+        from .prototype_model import make_calibrated_stacker
+
+        # Drop constant meta-feature columns (e.g. empty prototype slots) before stacking.
+        self.meta_keep_ = np.flatnonzero(np.nanstd(oof, axis=0) > 1e-8)
+        self.stack_ = make_calibrated_stacker(max_iter=1500, random_state=self.random_state + 101)
+        self.stack_.fit(oof[:, self.meta_keep_], y)
+        self.isotonic_ = None  # calibration now lives inside stack_ (CalibratedClassifierCV)
         self.final_models_ = None
         return self
 
@@ -150,8 +148,9 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
             self.fold_models_, desc="Hybrid inference folds", unit="fold", leave=False,
         ):
             meta = self._probabilities(models, X)
-            raw = self.stack_.predict_proba(meta)[:, 1]
-            fold_predictions.append(self.isotonic_.predict(raw).astype(np.float32))
+            fold_predictions.append(
+                self.stack_.predict_proba(meta[:, self.meta_keep_])[:, 1].astype(np.float32)
+            )
         positive = np.clip(np.mean(fold_predictions, axis=0), 0, 1)
         return np.column_stack((1 - positive, positive)).astype(np.float32)
 

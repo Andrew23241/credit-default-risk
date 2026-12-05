@@ -32,7 +32,7 @@ for K in (3, 10, 30):
     out = BalancedPrototypeClassifier(submodel="outlier_cluster", K=K, outlier_score_mode="top_m", feature_weights=w).fit(A, y[tr])
     print(f"   outlier AUROC {auc(y[va], out.predict_proba(B)[:,1]):.4f}  calibrator coef {out.calibrator_.coef_.ravel()}")
 dual = DualManifoldPrototypeClassifier(K=3, feature_weights=w).fit(A, y[tr]); pd_ = dual.predict_proba(B)[:,1]
-print("Dual AUROC", round(auc(y[va], pd_),4), "uniq", len(np.unique(pd_)), "stack coef", dual.stack_.coef_.ravel())
+print("Dual AUROC", round(auc(y[va], pd_),4), "uniq", len(np.unique(pd_)), "stack coef", [c.estimator[-1].coef_.ravel().round(3).tolist() for c in dual.stack_.calibrated_classifiers_])
 M = dual.transform_meta_features(B)
 print("Dual meta-feature AUROCs:", [round(max(auc(y[va],M[:,j]),1-auc(y[va],M[:,j])),3) if np.std(M[:,j])>0 else 'const' for j in range(M.shape[1])])
 h = HybridPrototypeGBDTClassifier(K=3, n_splits=2, feature_weights=w, fast_mode=True).fit(A, y[tr])
@@ -40,6 +40,6 @@ ph = h.predict_proba(B)[:,1]; Mh = h.transform_meta_features(B)
 print("Hybrid AUROC", round(auc(y[va], ph),4), "uniq", len(np.unique(ph)))
 print("Hybrid meta col AUROCs (last3 = lgbm,xgb,cat):", [round(auc(y[va],Mh[:,j]),3) if np.std(Mh[:,j])>0 else 'const' for j in range(Mh.shape[1])])
 print("Hybrid meta col scales (std):", np.round(Mh.std(0),3).tolist())
-print("Hybrid stack coef:", np.round(h.stack_.coef_.ravel(),3).tolist(), "n_iter", h.stack_.n_iter_)
-raw = h.stack_.predict_proba(Mh)[:,1]; print("Hybrid raw stack AUROC (pre-isotonic)", round(auc(y[va], raw),4))
+print("Hybrid stack coef (split 1, standardised):", np.round(h.stack_.calibrated_classifiers_[0].estimator[-1].coef_.ravel(),3).tolist())
+raw = h.stack_.predict_proba(Mh[:, h.meta_keep_])[:,1]; print("Hybrid stack AUROC on averaged meta", round(auc(y[va], raw),4))
 from sklearn.preprocessing import StandardScaler; from sklearn.linear_model import LogisticRegression
