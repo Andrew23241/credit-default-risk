@@ -180,3 +180,41 @@ def delong_test(y, p1, p2, alpha: float = 0.05) -> dict[str, float]:
     return {"auc1": float(aucs[0]), "auc2": float(aucs[1]), "delta": delta, "se": se,
             "z": float(z), "p": p_value,
             "ci_low": delta - critical * se, "ci_high": delta + critical * se}
+
+
+def subgroup_metrics(y_true, y_prob, groups, fold_ids=None) -> list[dict]:
+    """AUROC, n and default rate per subgroup (e.g. NAME_CONTRACT_TYPE) of pooled OOF scores.
+
+    ``groups`` is aligned row-by-row with ``y_true``/``y_prob``; missing groups are labelled
+    ``"<missing>"``. With ``fold_ids`` the per-fold AUROC mean/std inside each subgroup is
+    added (folds where the subgroup has only one class are skipped). AUROC is NaN for a
+    subgroup containing a single class.
+    """
+    y_true = np.asarray(y_true).astype(int)
+    y_prob = np.asarray(y_prob, dtype=np.float64)
+    groups = np.asarray([("<missing>" if g is None or (isinstance(g, float) and np.isnan(g))
+                          else str(g)) for g in groups], dtype=object)
+    if not (len(y_true) == len(y_prob) == len(groups)):
+        raise ValueError("y_true, y_prob and groups must have the same length")
+    rows = []
+    for group in sorted(set(groups.tolist())):
+        mask = groups == group
+        yg, pg = y_true[mask], y_prob[mask]
+        two_classes = len(np.unique(yg)) == 2
+        row = {"subgroup": group, "n": int(mask.sum()), "n_default": int(yg.sum()),
+               "default_rate": float(yg.mean()) if mask.any() else float("nan"),
+               "AUROC": float(roc_auc_score(yg, pg)) if two_classes else float("nan")}
+        if fold_ids is not None:
+            fold_ids_arr = np.asarray(fold_ids)
+            per_fold = []
+            for fold in np.unique(fold_ids_arr[mask]):
+                fm = mask & (fold_ids_arr == fold)
+                if len(np.unique(y_true[fm])) == 2:
+                    per_fold.append(roc_auc_score(y_true[fm], y_prob[fm]))
+            per_fold = np.asarray(per_fold, dtype=np.float64)
+            row["AUROC_fold_mean"] = float(per_fold.mean()) if len(per_fold) else float("nan")
+            row["AUROC_fold_std"] = (float(per_fold.std(ddof=1)) if len(per_fold) > 1
+                                     else float("nan"))
+            row["n_folds_scored"] = int(len(per_fold))
+        rows.append(row)
+    return rows

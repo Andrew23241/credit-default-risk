@@ -162,3 +162,98 @@ class HybridPrototypeGBDTClassifier(ClassifierMixin, BaseEstimator):
 
     def predict(self, X):
         return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int32)
+
+
+class TunedLightGBMClassifier(ClassifierMixin, BaseEstimator):
+    """U1 tuned LightGBM (Checkpoint C, validated in scripts/pilots/u1_tuned_lgbm.py, cfgB).
+
+    Fit protocol, using only the rows passed to :meth:`fit` (the OUTER-TRAIN rows):
+
+    1. carve a stratified ``inner_holdout`` (10%) share with seed ``random_state + fold``;
+    2. fit up to ``max_estimators`` trees on the remaining 90% with early stopping
+       (``patience`` rounds) on the inner holdout, tracking AUC ONLY (``metric='auc'``
+       plus ``first_metric_only=True``, so binary_logloss never drives the stop);
+    3. refit on 100% of the rows with ``round(best_iteration / (1 - inner_holdout))`` trees.
+
+    The outer validation fold is never seen. ``fit_info_`` records best_iteration,
+    the refit tree count and the inner-holdout AUROC for the run log.
+    """
+
+    def __init__(self, learning_rate=0.02, num_leaves=16, colsample_bytree=0.2,
+                 subsample=0.8, subsample_freq=1, min_child_samples=70, reg_lambda=5.0,
+                 reg_alpha=0.0, max_depth=-1, max_estimators=5000, patience=200,
+                 inner_holdout=0.10, fold=0, random_state=42, n_jobs=-1):
+        self.learning_rate = learning_rate
+        self.num_leaves = num_leaves
+        self.colsample_bytree = colsample_bytree
+        self.subsample = subsample
+        self.subsample_freq = subsample_freq
+        self.min_child_samples = min_child_samples
+        self.reg_lambda = reg_lambda
+        self.reg_alpha = reg_alpha
+        self.max_depth = max_depth
+        self.max_estimators = max_estimators
+        self.patience = patience
+        self.inner_holdout = inner_holdout
+        self.fold = fold
+        self.random_state = random_state
+        self.n_jobs = n_jobs
+
+    def _booster(self, n_estimators):
+        # No class_weight (U1 protocol); metric='auc' is the only tracked eval metric.
+        return LGBMClassifier(
+            n_estimators=int(n_estimators), learning_rate=self.learning_rate,
+            num_leaves=self.num_leaves, colsample_bytree=self.colsample_bytree,
+            subsample=self.subsample, subsample_freq=self.subsample_freq,
+            min_child_samples=self.min_child_samples, reg_lambda=self.reg_lambda,
+            reg_alpha=self.reg_alpha, max_depth=self.max_depth,
+            random_state=self.random_state, n_jobs=self.n_jobs, verbosity=-1, metric="auc",
+        )
+
+    def fit(self, X, y):
+        import lightgbm as lgb
+        from sklearn.metrics import roc_auc_score
+        from sklearn.model_selection import train_test_split
+
+        X = np.asarray(X, dtype=np.float32)
+        y = np.asarray(y, dtype=np.int32)
+        inner_fit, inner_hold = train_test_split(
+            np.arange(len(y)), test_size=self.inner_holdout, stratify=y,
+            random_state=int(self.random_state) + int(self.fold),
+        )
+        es_model = self._booster(self.max_estimators).fit(
+            X[inner_fit], y[inner_fit], eval_set=[(X[inner_hold], y[inner_hold])],
+            eval_metric="auc",
+            callbacks=[lgb.early_stopping(int(self.patience), first_metric_only=True,
+                                          verbose=False)],
+        )
+        tracked = sorted(es_model.evals_result_["valid_0"].keys())
+        best = int(es_model.best_iteration_ or len(es_model.evals_result_["valid_0"]["auc"]))
+        self.inner_auc_curve_ = np.asarray(es_model.evals_result_["valid_0"]["auc"])
+        self.best_iteration_ = best
+        self.refit_n_estimators_ = max(1, int(round(best / (1.0 - self.inner_holdout))))
+        inner_auc = float(roc_auc_score(
+            y[inner_hold], es_model.predict_proba(X[inner_hold], num_iteration=best)[:, 1]))
+        self.model_ = self._booster(self.refit_n_estimators_).fit(X, y)
+        self.classes_ = self.model_.classes_
+        self.fit_info_ = {
+            "best_iteration": best,
+            "refit_n_estimators": self.refit_n_estimators_,
+            "inner_auc": inner_auc,
+            "inner_auc_curve_argmax": int(np.argmax(self.inner_auc_curve_)) + 1,
+            "es_metrics_tracked": ",".join(tracked),
+            "inner_split_seed": int(self.random_state) + int(self.fold),
+            "inner_fit_rows": int(len(inner_fit)), "inner_holdout_rows": int(len(inner_hold)),
+        }
+        return self
+
+    def predict_proba(self, X):
+        return self.model_.predict_proba(np.asarray(X, dtype=np.float32))
+
+    def predict(self, X):
+        return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int32)
+
+
+def tuned_lightgbm(random_state=42, fold=0, n_jobs=-1):
+    """Factory for the U1 tuned LightGBM (cfgB)."""
+    return TunedLightGBMClassifier(random_state=random_state, fold=fold, n_jobs=n_jobs)

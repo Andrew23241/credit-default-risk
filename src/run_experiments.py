@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import os
 import sys
 import time
 from pathlib import Path
@@ -16,11 +17,25 @@ from tqdm.auto import tqdm
 from .data_loader import load_application
 from .external_data import add_external_features
 from .folds import check_split_config, ensure_folds_sha256, get_folds
-from .metrics import calculate_metrics, choose_threshold, threshold_metrics
+from .metrics import calculate_metrics, choose_threshold, subgroup_metrics, threshold_metrics
 from .preprocessing import FoldCategoricalEncoder, LeakFreePreprocessor
 from .results_log import RunContext, metrics_to_master, slugify
 from .prototype_model import BalancedPrototypeClassifier, DualManifoldPrototypeClassifier, MissingAwareKNNClassifier
-from .traditional_models import HybridPrototypeGBDTClassifier, logistic, lightgbm, catboost, xgboost
+from .traditional_models import (HybridPrototypeGBDTClassifier, TunedLightGBMClassifier,
+                                 catboost, lightgbm, logistic, tuned_lightgbm, xgboost)
+
+# Suites selectable with --suites (comma list). "all" = every suite, the historical behaviour.
+#   baselines  : LR / LightGBM / XGBoost / CatBoost / LightGBM tuned (U1) x feature tiers  [R1]
+#   prototypes : Balanced Prototype metric/mode ablation + prototype feature tiers        [R2]
+#   knn        : Missing-Aware k-NN benchmark                                              [R2]
+#   proposed   : Dual-Manifold Prototype + Hybrid Prototype-GBDT stack                    [R2/R6]
+#   external   : LightGBM external-source ablation (A/B/C via add_external_features)
+#   export     : processed-dataset export + README + run_summary (writes data/processed
+#                for official runs)
+#   kaggle     : predict_kaggle (R6; normally launched separately)
+SUITES = ("baselines", "prototypes", "knn", "proposed", "external", "export", "kaggle")
+U1_LABEL = "LightGBM tuned (U1)"
+MASTER_LOCK = Path("results") / ".results_master.lock"
 
 
 def numeric_features(frame):
@@ -71,7 +86,7 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
         fold_path, mode="a", header=not fold_path.exists() or fold_path.stat().st_size == 0,
         index=False,
     )
-    ctx.publish("fold_metrics.csv")
+    ctx.publish("fold_metrics.csv", _legacy_name(ctx, "fold_metrics.csv"))
     common = dict(exp_id=slugify(name), model=name, feature_set=feature_set or suite,
                   external_sources=external_sources, ablation_tag=ablation_tag or suite,
                   n_features=n_features, n_prototypes=n_prototypes)
@@ -88,8 +103,57 @@ def append_result(rows, name, suite, y, prob, fit_seconds, infer_seconds, fold_m
         threshold_rule=fold_metrics[0].get("threshold_rule") if fold_metrics else None,
         threshold_source=fold_metrics[0].get("threshold_source") if fold_metrics else None,
         **metrics_to_master(_summary_metrics(y, prob, fold_metrics))))
-    ctx.log(master_rows)
+    log_master_locked(ctx, master_rows)
     return pd.DataFrame(rows)
+
+
+def _legacy_name(ctx, filename):
+    """Legacy publish name: unchanged for an all-suite run, suite-tagged otherwise, so
+    parallel jobs with different --suites never overwrite each other's results/*.csv."""
+    suffix = getattr(ctx, "legacy_suffix", "")
+    if not suffix:
+        return filename
+    stem, dot, ext = filename.rpartition(".")
+    return f"{stem}{suffix}.{ext}" if dot else f"{filename}{suffix}"
+
+
+def log_master_locked(ctx, rows, lock_path=None, timeout_s=600.0, stale_s=600.0):
+    """Append rows to results_master under an exclusive lock file.
+
+    A per-run copy (``<run_dir>/results_master_rows.csv``) is always written first, so the
+    rows can be re-merged if a shared append ever fails. The lock (O_CREAT|O_EXCL) serialises
+    concurrent run_experiments jobs; a lock older than ``stale_s`` is treated as abandoned.
+    """
+    from .results_log import MASTER_COLUMNS
+
+    rows = list(rows)
+    local = ctx.path("results_master_rows.csv")
+    pd.DataFrame([{c: r.get(c) for c in MASTER_COLUMNS} for r in rows],
+                 columns=MASTER_COLUMNS).to_csv(
+        local, mode="a", header=not local.exists() or local.stat().st_size == 0, index=False)
+    lock_path = Path(lock_path) if lock_path is not None else ctx.root / MASTER_LOCK.name
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + timeout_s
+    handle = None
+    while handle is None:
+        try:
+            handle = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                if time.time() - lock_path.stat().st_mtime > stale_s:
+                    lock_path.unlink(missing_ok=True)
+                    continue
+            except FileNotFoundError:
+                continue
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"could not acquire {lock_path}; rows kept in {local}")
+            time.sleep(0.2)
+    try:
+        os.write(handle, f"{os.getpid()} {ctx.run_id}".encode())
+        return ctx.log(rows)
+    finally:
+        os.close(handle)
+        lock_path.unlink(missing_ok=True)
 
 
 def _summary_metrics(y, prob, fold_metrics):
@@ -122,7 +186,15 @@ def prepare_fold_preprocessors(X, y, folds, scaling="robust", top_k=None,
     return preprocessors
 
 
-def _inner_threshold(factory, weights, Xt, y_train, rule="f1", holdout=0.2, seed=42):
+def _set_fold(model, fold_number):
+    """U1 tuned LightGBM seeds its inner early-stopping split with random_state + fold."""
+    if isinstance(model, TunedLightGBMClassifier):
+        model.set_params(fold=int(fold_number))
+    return model
+
+
+def _inner_threshold(factory, weights, Xt, y_train, rule="f1", holdout=0.2, seed=42,
+                     fold_number=None):
     """Choose a decision threshold using only the outer-training fold.
 
     A clone of the model is fitted on a stratified (1 - holdout) share of the outer-train rows
@@ -135,6 +207,8 @@ def _inner_threshold(factory, weights, Xt, y_train, rule="f1", holdout=0.2, seed
         np.arange(len(y_train)), test_size=holdout, stratify=y_train, random_state=seed,
     )
     clone = factory(weights)
+    if fold_number is not None:
+        _set_fold(clone, fold_number)
     clone.fit(Xt[inner_fit], y_train[inner_fit])
     inner_prob = clone.predict_proba(Xt[inner_hold])[:, 1]
     return choose_threshold(y_train[inner_hold], inner_prob, rule=rule)
@@ -142,7 +216,9 @@ def _inner_threshold(factory, weights, Xt, y_train, rule="f1", holdout=0.2, seed
 
 def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=False,
              fold_preprocessors=None, model_label=None, threshold_rule="f1",
-             threshold_holdout=0.2):
+             threshold_holdout=0.2, fit_info=None):
+    """Outer-fold CV. ``fit_info`` (optional list) collects per-fold ``model.fit_info_``
+    (e.g. best_iteration of the U1 tuned LightGBM); the return value is unchanged."""
     oof = np.zeros(len(y), dtype=np.float32)
     fold_metrics, fit_times, infer_times = [], [], []
     fold_progress = tqdm(
@@ -172,14 +248,16 @@ def evaluate(X, y, folds, factory, scaling="robust", top_k=None, missing_aware=F
             Xt[train_mask == 0] = np.nan
             Xv[test_mask == 0] = np.nan
         weights = preprocessor.weights_.astype(np.float32)
-        model = factory(weights)
+        model = _set_fold(factory(weights), fold_number)
         start = time.perf_counter(); model.fit(Xt, y[train]); fit_times.append(time.perf_counter() - start)
+        if fit_info is not None and getattr(model, "fit_info_", None) is not None:
+            fit_info.append({"fold": fold_number, **model.fit_info_})
         start = time.perf_counter(); prob = model.predict_proba(Xv)[:, 1].astype(np.float32); infer_times.append(time.perf_counter() - start)
         oof[test] = prob
         fold_result = calculate_metrics(y[test], prob)
         if threshold_rule:
             threshold = _inner_threshold(factory, weights, Xt, y[train], rule=threshold_rule,
-                                         holdout=threshold_holdout)
+                                         holdout=threshold_holdout, fold_number=fold_number)
             fold_result.update(threshold_metrics(y[test], prob, threshold))
             fold_result["threshold_rule"] = threshold_rule
             fold_result["threshold_source"] = f"inner_holdout_{threshold_holdout:g}_of_outer_train"
@@ -209,14 +287,46 @@ def save_oof(frame, name, oof, ctx=None, folds=None):
         data["fold"] = fold_column
     path = ctx.oof_path(name)
     pd.DataFrame(data).to_csv(path, index=False)
+    write_subgroups(ctx, frame, name, oof, data.get("fold"))
     ctx.publish(path.relative_to(ctx.run_dir),
                 Path("oof_predictions") / f"{legacy_oof_name(name)}.csv")
     return path
 
 
+def write_subgroups(ctx, frame, name, oof, fold_ids=None, column="NAME_CONTRACT_TYPE"):
+    """Append Cash loans / Revolving loans (``column`` of the raw frame, row-aligned with
+    ``oof``) AUROC, n and default rate to <run_dir>/subgroup_metrics.csv."""
+    if ctx is None or column not in frame:
+        return None
+    rows = subgroup_metrics(frame["TARGET"].to_numpy(), oof, frame[column].to_numpy(),
+                            fold_ids=fold_ids)
+    path = ctx.path("subgroup_metrics.csv")
+    columns = ["model", "subgroup_column", "subgroup", "n", "n_default", "default_rate",
+               "AUROC", "AUROC_fold_mean", "AUROC_fold_std", "n_folds_scored"]
+    pd.DataFrame([{"model": name, "subgroup_column": column, **row} for row in rows],
+                 columns=columns).to_csv(
+        path, mode="a", header=not path.exists() or path.stat().st_size == 0, index=False)
+    ctx.publish("subgroup_metrics.csv", _legacy_name(ctx, "subgroup_metrics.csv"))
+    return path
+
+
+def write_fit_info(ctx, name, fit_info):
+    """Append per-fold fit diagnostics (U1 best_iteration etc.) to <run_dir>/fit_info.csv."""
+    if ctx is None or not fit_info:
+        return None
+    path = ctx.path("fit_info.csv")
+    columns = ["model", "fold", "best_iteration", "refit_n_estimators", "inner_auc",
+               "inner_auc_curve_argmax", "es_metrics_tracked", "inner_split_seed",
+               "inner_fit_rows", "inner_holdout_rows"]
+    pd.DataFrame([{"model": name, **row} for row in fit_info], columns=columns).to_csv(
+        path, mode="a", header=not path.exists() or path.stat().st_size == 0, index=False)
+    ctx.publish("fit_info.csv", _legacy_name(ctx, "fit_info.csv"))
+    return path
+
+
 def write_comparisons(ctx, rows):
     pd.DataFrame(rows).to_csv(ctx.path("all_comparisons.csv"), index=False)
-    ctx.publish("all_comparisons.csv")
+    ctx.publish("all_comparisons.csv", _legacy_name(ctx, "all_comparisons.csv"))
 
 
 def write_processed_readme(processed, processed_dir="data/processed"):
@@ -347,9 +457,16 @@ def run(args):
         folds, desc="OOF categorical encodings", unit="fold", leave=False,
     )):
         fold_encoders.append(FoldCategoricalEncoder().fit(X.iloc[train], y[train]))
-    ctx = RunContext("run_experiments", sample_frac=args.sample_frac, smoke=args.smoke,
+    suites = parse_suites(getattr(args, "suites", "all"))
+    all_suites = set(suites) == set(SUITES)
+    n_jobs = int(getattr(args, "n_jobs", -1) or -1)
+    exp_name = "run_experiments" if all_suites else "run_experiments_" + "_".join(suites)
+    ctx = RunContext(exp_name, sample_frac=args.sample_frac, smoke=args.smoke,
                      args=args, seed=random_state, folds_sha256=folds_hash)
-    print(f"Run directory: {ctx.run_dir} (official={ctx.official})")
+    # Suite-tagged legacy publish names so parallel jobs never overwrite each other.
+    ctx.legacy_suffix = "" if all_suites else "_" + "_".join(suites)
+    print(f"Run directory: {ctx.run_dir} (official={ctx.official}) suites={','.join(suites)} "
+          f"n_jobs={n_jobs}")
     rows = []
     base_preprocessors = {}
 
@@ -420,167 +537,213 @@ def run(args):
         )
         return
 
-    base_specs = [("Logistic Regression", "Traditional Baselines", lambda w: logistic(random_state)),
-                  ("LightGBM", "Traditional Baselines", lambda w: lightgbm(random_state)),
-                  ("XGBoost", "Traditional Baselines", lambda w: xgboost(random_state)),
-                  ("CatBoost", "Traditional Baselines", lambda w: catboost(random_state))]
-    tiers = [None, 20, 40, 80]
-    if args.smoke:
-        tiers = [40]
-        base_specs = [base_specs[1]]
-    for tier in tqdm(tiers, desc="Feature-tier configurations", unit="config"):
-        suite = "All Features" if tier is None else f"Top-{tier} Features"
-        for name, _, factory in tqdm(base_specs, desc=f"{suite} models", unit="model", leave=False):
-            try:
-                oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
-                                           fold_preprocessors=prepared_base(tier),
-                                           model_label=f"{name} ({suite})")
-                append_result(rows, f"{name} ({suite})", suite, y, oof, ft, it, fm, ctx=ctx,
-                              feature_set="all" if tier is None else f"top{tier}",
-                              n_features=tier)
-                write_comparisons(ctx, rows)
-                save_oof(frame, f"{name}_{suite}", oof, ctx, folds)
-                gc.collect()
-            except Exception as exc:
-                print(f"[WARN] {name} {suite}: {exc}", file=sys.stderr)
 
-    prototype_metrics = ("overlap_l2",) if args.smoke else ("overlap_l2", "overlap_l1", "overlap_cosine")
-    prototype_modes = ("supervised",) if args.smoke else ("supervised", "em")
-    for metric in tqdm(prototype_metrics, desc="Prototype metrics", unit="config"):
-        for mode in tqdm(prototype_modes, desc=f"{metric} modes", unit="mode", leave=False):
-            name = f"Balanced Prototype {mode} {metric} K30"
-            try:
-                oof, fm, ft, it = evaluate(X, y, folds,
-                    lambda w, metric=metric, mode=mode: BalancedPrototypeClassifier(K=15 if args.smoke else 30,
-                        submodel="balanced_cluster", metric=metric, training_mode=mode,
-                        center_update="kmedians" if mode == "supervised" else "kmeans",
-                        feature_weights=w, random_state=random_state), top_k=None, missing_aware=True,
-                        fold_preprocessors=prepared_base(None), model_label=name)
-                append_result(rows, name, "Prototype Ablation", y, oof, ft, it, fm, ctx=ctx,
-                              feature_set="all")
-                write_comparisons(ctx, rows)
-                save_oof(frame, name, oof, ctx, folds)
-            except Exception as exc:
-                print(f"[WARN] {name}: {exc}", file=sys.stderr)
+    if "baselines" in suites:
+        base_specs = [
+            ("Logistic Regression", lambda w: logistic(random_state)),
+            ("LightGBM", lambda w: limit_threads(lightgbm(random_state), n_jobs)),
+            ("XGBoost", lambda w: limit_threads(xgboost(random_state), n_jobs)),
+            ("CatBoost", lambda w: limit_threads(catboost(random_state), n_jobs)),
+            (U1_LABEL, lambda w: tuned_lightgbm(random_state, n_jobs=n_jobs)),
+        ]
+        tiers = [None, 20, 40, 80]
+        if args.smoke:
+            # Smoke: baseline LightGBM vs U1 on the all-features and top-40 tiers only.
+            tiers = [None, 40]
+            base_specs = [spec for spec in base_specs if spec[0] in ("LightGBM", U1_LABEL)]
+        for tier in tqdm(tiers, desc="Feature-tier configurations", unit="config"):
+            suite = "All Features" if tier is None else f"Top-{tier} Features"
+            for name, factory in tqdm(base_specs, desc=f"{suite} models", unit="model", leave=False):
+                label = f"{name} ({suite})"
+                try:
+                    fit_info = []
+                    oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=tier,
+                                               fold_preprocessors=prepared_base(tier),
+                                               model_label=label, fit_info=fit_info)
+                    append_result(rows, label, suite, y, oof, ft, it, fm, ctx=ctx,
+                                  feature_set="all" if tier is None else f"top{tier}",
+                                  n_features=tier)
+                    write_comparisons(ctx, rows)
+                    save_oof(frame, f"{name}_{suite}", oof, ctx, folds)
+                    write_fit_info(ctx, label, fit_info)
+                    gc.collect()
+                except Exception as exc:
+                    print(f"[WARN] {name} {suite}: {exc}", file=sys.stderr)
 
-    prototype_tiers = (40,) if args.smoke else (20, 40, 80, None)
-    for tier in tqdm(prototype_tiers, desc="Prototype feature tiers", unit="config"):
-        tier_name = "All Features" if tier is None else f"Top-{tier} Features"
-        name = f"Balanced Prototype overlap_l2 {tier_name}"
-        try:
-            oof, fm, ft, it = evaluate(
-                X, y, folds,
-                lambda w: BalancedPrototypeClassifier(
-                    K=15 if args.smoke else 30, metric="overlap_l2",
-                    training_mode="supervised", center_update="kmedians",
-                    feature_weights=w, random_state=random_state,
-                ),
-                top_k=tier, missing_aware=True,
-                fold_preprocessors=prepared_base(tier),
-                model_label=name,
-            )
-            append_result(rows, name, "Prototype Feature Dimensionality", y,
-                          oof, ft, it, fm, ctx=ctx,
-                          feature_set="all" if tier is None else f"top{tier}", n_features=tier)
-            write_comparisons(ctx, rows)
-            save_oof(frame, name, oof, ctx, folds)
-        except Exception as exc:
-            print(f"[WARN] {name}: {exc}", file=sys.stderr)
-
-    knn_configs = [("overlap_l2", 15, "inverse_distance")] if args.smoke else [
-        (metric, k, weighting)
-        for metric in ("overlap_l2", "overlap_cosine")
-        for k in (15, 51)
-        for weighting in ("uniform", "inverse_distance")
-    ]
-    for metric, k, weighting in tqdm(knn_configs, desc="k-NN configurations", unit="config"):
-                name = f"Missing-Aware k-NN k{k} {weighting} {metric}"
+    if "prototypes" in suites:
+        prototype_metrics = ("overlap_l2",) if args.smoke else ("overlap_l2", "overlap_l1", "overlap_cosine")
+        prototype_modes = ("supervised",) if args.smoke else ("supervised", "em")
+        for metric in tqdm(prototype_metrics, desc="Prototype metrics", unit="config"):
+            for mode in tqdm(prototype_modes, desc=f"{metric} modes", unit="mode", leave=False):
+                name = f"Balanced Prototype {mode} {metric} K30"
                 try:
                     oof, fm, ft, it = evaluate(X, y, folds,
-                        lambda w, metric=metric, k=k, weighting=weighting: MissingAwareKNNClassifier(
-                            k=k, metric=metric, weighting=weighting, feature_weights=w,
-                            random_state=random_state), top_k=None, missing_aware=True,
-                        fold_preprocessors=prepared_base(None), model_label=name)
-                    append_result(rows, name, "k-NN Benchmark", y, oof, ft, it, fm, ctx=ctx,
+                        lambda w, metric=metric, mode=mode: BalancedPrototypeClassifier(K=15 if args.smoke else 30,
+                            submodel="balanced_cluster", metric=metric, training_mode=mode,
+                            center_update="kmedians" if mode == "supervised" else "kmeans",
+                            feature_weights=w, random_state=random_state), top_k=None, missing_aware=True,
+                            fold_preprocessors=prepared_base(None), model_label=name)
+                    append_result(rows, name, "Prototype Ablation", y, oof, ft, it, fm, ctx=ctx,
                                   feature_set="all")
                     write_comparisons(ctx, rows)
                     save_oof(frame, name, oof, ctx, folds)
                 except Exception as exc:
                     print(f"[WARN] {name}: {exc}", file=sys.stderr)
 
-    proposed_models = [
-        ("Dual-Manifold Prototype OOF-Calibrated", lambda w: DualManifoldPrototypeClassifier(
-            K=3 if args.smoke else 10, metric="overlap_l2",
-            feature_weights=w, random_state=random_state)),
-        ("Hybrid Prototype-GBDT OOF Stack", lambda w: HybridPrototypeGBDTClassifier(
-            K=3 if args.smoke else 8, random_state=random_state, n_splits=2,
-            feature_weights=w, fast_mode=args.smoke)),
-    ]
-    for name, factory in tqdm(proposed_models, desc="Proposed model configurations", unit="config"):
+        prototype_tiers = (40,) if args.smoke else (20, 40, 80, None)
+        for tier in tqdm(prototype_tiers, desc="Prototype feature tiers", unit="config"):
+            tier_name = "All Features" if tier is None else f"Top-{tier} Features"
+            name = f"Balanced Prototype overlap_l2 {tier_name}"
+            try:
+                oof, fm, ft, it = evaluate(
+                    X, y, folds,
+                    lambda w: BalancedPrototypeClassifier(
+                        K=15 if args.smoke else 30, metric="overlap_l2",
+                        training_mode="supervised", center_update="kmedians",
+                        feature_weights=w, random_state=random_state,
+                    ),
+                    top_k=tier, missing_aware=True,
+                    fold_preprocessors=prepared_base(tier),
+                    model_label=name,
+                )
+                append_result(rows, name, "Prototype Feature Dimensionality", y,
+                              oof, ft, it, fm, ctx=ctx,
+                              feature_set="all" if tier is None else f"top{tier}", n_features=tier)
+                write_comparisons(ctx, rows)
+                save_oof(frame, name, oof, ctx, folds)
+            except Exception as exc:
+                print(f"[WARN] {name}: {exc}", file=sys.stderr)
+
+    if "knn" in suites:
+        knn_configs = [("overlap_l2", 15, "inverse_distance")] if args.smoke else [
+            (metric, k, weighting)
+            for metric in ("overlap_l2", "overlap_cosine")
+            for k in (15, 51)
+            for weighting in ("uniform", "inverse_distance")
+        ]
+        for metric, k, weighting in tqdm(knn_configs, desc="k-NN configurations", unit="config"):
+            name = f"Missing-Aware k-NN k{k} {weighting} {metric}"
+            try:
+                oof, fm, ft, it = evaluate(X, y, folds,
+                    lambda w, metric=metric, k=k, weighting=weighting: MissingAwareKNNClassifier(
+                        k=k, metric=metric, weighting=weighting, feature_weights=w,
+                        random_state=random_state), top_k=None, missing_aware=True,
+                    fold_preprocessors=prepared_base(None), model_label=name)
+                append_result(rows, name, "k-NN Benchmark", y, oof, ft, it, fm, ctx=ctx,
+                              feature_set="all")
+                write_comparisons(ctx, rows)
+                save_oof(frame, name, oof, ctx, folds)
+            except Exception as exc:
+                print(f"[WARN] {name}: {exc}", file=sys.stderr)
+
+    if "proposed" in suites:
+        proposed_models = [
+            ("Dual-Manifold Prototype OOF-Calibrated", lambda w: DualManifoldPrototypeClassifier(
+                K=3 if args.smoke else 10, metric="overlap_l2",
+                feature_weights=w, random_state=random_state)),
+            ("Hybrid Prototype-GBDT OOF Stack", lambda w: HybridPrototypeGBDTClassifier(
+                K=3 if args.smoke else 8, random_state=random_state, n_splits=2,
+                feature_weights=w, fast_mode=args.smoke)),
+        ]
+        for name, factory in tqdm(proposed_models, desc="Proposed model configurations", unit="config"):
+            try:
+                oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=None,
+                                           missing_aware=True, fold_preprocessors=prepared_base(None),
+                                           model_label=name)
+                append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm, ctx=ctx,
+                              feature_set="all")
+                write_comparisons(ctx, rows)
+                save_oof(frame, name, oof, ctx, folds)
+                gc.collect()
+            except Exception as exc:
+                print(f"[WARN] {name}: {exc}", file=sys.stderr)
+
+    if "external" in suites:
+        external_sets = {"Internal Only": ()} if args.smoke else {
+            "Internal Only": (), "+Macro": ("A",), "+Occupation": ("B",),
+            "+Cost-of-Living": ("C",), "+All 3 External Sources": ("A", "B", "C")
+        }
+        for label, sources in tqdm(external_sets.items(), desc="External configurations", unit="config"):
+            ef = add_external_features(base_frame.copy(), sources=sources)
+            ex, ey = numeric_features(ef)
+            try:
+                ext_folds = get_folds(ef, ey)
+                oof, fm, ft, it = evaluate(
+                    ex, ey, ext_folds, lambda w: limit_threads(lightgbm(random_state), n_jobs),
+                    top_k=None, model_label=f"LightGBM {label}",
+                )
+                append_result(rows, f"LightGBM {label}", "External Ablation", ey, oof, ft, it, fm,
+                              ctx=ctx, feature_set="all", external_sources=",".join(sources),
+                              ablation_tag=f"external:{label}")
+                write_comparisons(ctx, rows)
+                # OOF rows are aligned with ef (its own SK_ID_CURR order and folds).
+                save_oof(ef, f"LightGBM {label}", oof, ctx, ext_folds)
+            except Exception as exc:
+                print(f"[WARN] External {label}: {exc}", file=sys.stderr)
+            del ef, ex, ey; gc.collect()
+
+    if "export" in suites:
+        processed = frame.drop(columns=["TARGET"]).copy(); processed["TARGET"] = y
+        processed_dir = ctx.processed_dir()
+        for c in processed.select_dtypes(include=[np.float64]).columns:
+            processed[c] = processed[c].astype(np.float32)
+        processed.to_csv(processed_dir / "home_credit_preprocessed_with_external.csv", index=False)
         try:
-            oof, fm, ft, it = evaluate(X, y, folds, factory, top_k=None,
-                                       missing_aware=True, fold_preprocessors=prepared_base(None),
-                                       model_label=name)
-            append_result(rows, name, "Proposed Hybrid Methods", y, oof, ft, it, fm, ctx=ctx,
-                          feature_set="all")
-            write_comparisons(ctx, rows)
-            save_oof(frame, name, oof, ctx, folds)
-            gc.collect()
+            processed.to_parquet(processed_dir / "home_credit_preprocessed_with_external.parquet", index=False)
         except Exception as exc:
-            print(f"[WARN] {name}: {exc}", file=sys.stderr)
+            print(f"[WARN] Parquet unavailable: {exc}", file=sys.stderr)
 
-    external_sets = {"Internal Only": ()} if args.smoke else {
-        "Internal Only": (), "+Macro": ("A",), "+Occupation": ("B",),
-        "+Cost-of-Living": ("C",), "+All 3 External Sources": ("A", "B", "C")
-    }
-    for label, sources in tqdm(external_sets.items(), desc="External configurations", unit="config"):
-        ef = add_external_features(base_frame.copy(), sources=sources)
-        ex, ey = numeric_features(ef)
-        try:
-            oof, fm, ft, it = evaluate(
-                ex, ey, get_folds(ef, ey), lambda w: lightgbm(random_state),
-                top_k=None, model_label=f"LightGBM {label}",
-            )
-            append_result(rows, f"LightGBM {label}", "External Ablation", ey, oof, ft, it, fm,
-                          ctx=ctx, feature_set="all", external_sources=",".join(sources),
-                          ablation_tag=f"external:{label}")
-            write_comparisons(ctx, rows)
-            save_oof(frame, f"LightGBM {label}", oof, ctx, folds)
-        except Exception as exc:
-            print(f"[WARN] External {label}: {exc}", file=sys.stderr)
-        del ef, ex, ey; gc.collect()
+        write_processed_readme(processed, processed_dir)
 
-    processed = frame.drop(columns=["TARGET"]).copy(); processed["TARGET"] = y
-    processed_dir = ctx.processed_dir()
-    for c in processed.select_dtypes(include=[np.float64]).columns:
-        processed[c] = processed[c].astype(np.float32)
-    processed.to_csv(processed_dir / "home_credit_preprocessed_with_external.csv", index=False)
-    try:
-        processed.to_parquet(processed_dir / "home_credit_preprocessed_with_external.parquet", index=False)
-    except Exception as exc:
-        print(f"[WARN] Parquet unavailable: {exc}", file=sys.stderr)
+        pd.DataFrame([{"artifact":"preprocessed_dataset", "rows":len(processed),
+                       "columns":processed.shape[1], "features":max(processed.shape[1] - 2, 0),
+                       "raw_target_default_rate":float(y.mean())}]).to_json(
+            ctx.path("run_summary.json"), orient="records", indent=2
+        )
+        ctx.publish("run_summary.json")
+    if rows:
+        print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
+    if "kaggle" in suites:
+        from .predict_kaggle import run as predict_kaggle
 
-    write_processed_readme(processed, processed_dir)
+        predict_kaggle(
+            sample_frac=args.sample_frac, config_path=args.config,
+            smoke=args.smoke, train_frame=frame, run_ctx=ctx,
+        )
+    print(f"Run directory: {ctx.run_dir}")
 
-    pd.DataFrame([{"artifact":"preprocessed_dataset", "rows":len(processed),
-                   "columns":processed.shape[1], "features":max(processed.shape[1] - 2, 0),
-                   "raw_target_default_rate":float(y.mean())}]).to_json(
-        ctx.path("run_summary.json"), orient="records", indent=2
-    )
-    ctx.publish("run_summary.json")
-    print(pd.DataFrame(rows).sort_values("AUROC_mean", ascending=False).head(30).to_string(index=False))
-    from .predict_kaggle import run as predict_kaggle
 
-    predict_kaggle(
-        sample_frac=args.sample_frac, config_path=args.config,
-        smoke=args.smoke, train_frame=frame, run_ctx=ctx,
-    )
+def parse_suites(value):
+    """Parse ``--suites`` ("all" or a comma list of SUITES) into an ordered tuple."""
+    if value is None or str(value).strip().lower() in ("", "all"):
+        return SUITES
+    requested = [part.strip().lower() for part in str(value).split(",") if part.strip()]
+    unknown = sorted(set(requested) - set(SUITES))
+    if unknown:
+        raise ValueError(f"unknown suite(s) {unknown}; choose from {list(SUITES)} or 'all'")
+    return tuple(suite for suite in SUITES if suite in requested)
+
+
+def limit_threads(model, n_jobs):
+    """Cap a GBDT's thread count (n_jobs <= 0 keeps the model default, i.e. all cores)."""
+    if n_jobs is None or int(n_jobs) <= 0:
+        return model
+    params = model.get_params(deep=False)
+    if "n_jobs" in params:
+        model.set_params(n_jobs=int(n_jobs))
+    elif "thread_count" in params:
+        model.set_params(thread_count=int(n_jobs))
+    return model
 
 
 def parse_args():
     parser = argparse.ArgumentParser(); parser.add_argument("--sample-frac", type=float, default=1.0)
     parser.add_argument("--config", default="config.yaml"); parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--supplementary-only", action="store_true")
+    parser.add_argument("--suites", default="all",
+                        help="comma list of " + ",".join(SUITES) + " or 'all' (default: all)")
+    parser.add_argument("--n-jobs", type=int, default=-1,
+                        help="thread cap for LightGBM/XGBoost/CatBoost/U1 (-1 = all cores)")
     return parser
 
 
