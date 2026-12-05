@@ -373,6 +373,17 @@ Every value below was re-read from the cited file on 2026-12-05.
 
 ---
 
+## Additions 2026-12-05 (3) — R3 full external comparison and pilot findings H1/H2/H3/H5/H7 (`06_results.tex` §External data, §"Additional findings (pilot)"; `07_conclusion.tex` Summary)
+
+| ID | Location | Claim | Cited source | Checked against | Verified | Note |
+|---|---|---|---|---|---|---|
+| CS-01 | 06 `tab:res-ext-r3`; 06 §R3 paragraph; 07 Summary | R3 full data (307,511 rows, 5 folds, seed 42): AUROC I 0.78479, L 0.78512, R 0.78484, Ro 0.78483; Δ L−I +0.00033 [−0.00019, 0.00085] p=0.21; R−I +0.00005 [−0.00048, 0.00057] p=0.86; Ro−I +0.00004 [−0.00049, 0.00056] p=0.89; R−L −0.00029 p=0.28; features 676/696/690/688 | results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json (arms, pairs); run_meta.json | audit/checkpoint_c.md last bullet | Y | full data, official |
+| CS-02 | 06 §H1, `tab:res-h1`; 07 | 7-seed SD 0.0014 (default) / 0.0009 (tuned); means 0.7638 / 0.7727; 10/10 ablation deltas and 9/9 teammate top-10 gaps below 2×SD; mean gap 0.0089 | results/smoke/20261205T114426Z_pilot_h1_seed_noise/{h1_seed_stats.csv,h1_comparison.csv,h1_items.csv} | h1_summary.md | Y | pilot, 20% fold 1 |
+| CS-03 | 06 §H2, `tab:res-h2`; 07 | AUROC/Brier/ECE/mean pred per arm; all DeLong p≥0.49; mean pred 0.30–0.40 vs observed 0.081; Platt ECE ≤0.006; teammate LGBM deltas −0.0008/−0.0041/−0.0010/+0.0012/−0.0283 | results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/{h2_arms.csv,h2_teammate_stage2_deltas.csv,summary.json} | same | Y | pilot, 20% fold 1; SMOTE on 40k capped rows, low mean pred treated as anomaly |
+| CS-04 | 06 §H3, `tab:res-h3`, `fig:res-h3-gain-vs-n`; 07 | Δ (p) of E3/E4/E8/G1/G2/G3 at 5% / 20% f1 / full; G1 +0.0080 (0.019) → +0.0027 (0.40) → +0.0007 (0.092) | results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv | R4 ablation_e0_e9.csv | Y | 5% runs 24 trees (capacity confound) |
+| CS-05 | 06 §H5, `tab:res-h5`; 07 | Coverage train/test per table (bureau_balance 0.300 / 0.868); OOF n 15,375, AUROC 0.740, reweighted 0.731 (−0.009), ESS 5,665, bureau_balance-only −0.005, per-fold gaps −0.053..+0.015 | results/smoke/20261205T114440Z_pilot_findings_h5_shift_coverage/{coverage.csv,summary.json} | same | Y | coverage label-free full data; AUROC 5% smoke OOF, unstable |
+| CS-06 | 06 §H7, `tab:res-h7`; 07 | n 15,375, AUROC 0.733, 80% approval; gender AUROC 0.730/0.725, approval 82.8%/74.5%, default 6.9%/10.4%; age approval 68.1%–98.2%, AUROC 0.602–0.750; 65+ 13 defaults CI [0.43, 0.75]; gap table; no-gender Δ 0.0018 [−0.0032, 0.0067] p=0.49 | results/smoke/20261205T114447Z_pilot_h7_fairness/{summary.json,h7_subgroups.csv,h7_gaps.csv} | same | Y | 5% smoke OOF; no-gender pilot 20% fold 1 |
+
 ## Counts
 
 About 150 claim rows were checked, counting grouped table cells as one row each.

@@ -160,9 +160,34 @@ The fill is now restricted to the columns the external module creates (commit \t
 The pre-audit LightGBM runs with different external sources differed by at most 0.0004 AUROC, but the configuration that adds only the three constant columns also changed per-row predictions; the spread came from random column subsampling (\texttt{colsample\_bytree}) changing with the column count, not from the external data, and the full-data ``Internal Only'' reference had been overwritten. % SRC: audit/external_data_validity.md §6 (0.77265--0.77301 span 0.0004, pre-audit)
 These numbers are therefore not reported as an ablation.
 
-\paragraph{Rebuilt external ablation.}
+\paragraph{Legacy vs.\ rebuilt external features (full data, run R3).}
+\textbf{Official full-data numbers:} all 307{,}511 training rows, the five fixed folds of \texttt{folds.csv}, seed 42, the same LightGBM configuration in every arm; AUROC on pooled out-of-fold predictions. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/run_meta.json: sample_frac 1.0, official true, seed 42, args.folds 1-5; summary.json: n_rows_evaluated 307511
+Table~\ref{tab:res-ext-r3} shows that neither the legacy nor the rebuilt external features change AUROC measurably; the largest difference, legacy minus internal-only, is $+0.0003$ with $p=0.21$.
+This confirms the null result of the 20\,\% pilot (Table~\ref{tab:res-pilots}) and of the validity audit above.
+
+\begin{table}[htbp]
+  \centering
+  \caption{External-data comparison on full data (run R3; 307{,}511 rows, five fixed folds). $\Delta$ is arm minus internal-only AUROC with paired DeLong 95\,\% CI and $p$ on the pooled OOF predictions.}
+  \label{tab:res-ext-r3}
+  \footnotesize
+  \begin{tabular}{@{}lrrrl@{}}
+    \toprule
+    Arm & Features & AUROC & PR-AUC & $\Delta$ vs.\ internal [95\,\% CI], $p$ \\
+    \midrule
+    Internal only (I) & 676 & 0.78479 & 0.2757 & -- \\ % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.I (AUROC 0.784790, PR-AUC 0.275680, n_features 676)
+    Legacy external (L) & 696 & 0.78512 & 0.2763 & $+0.00033$ $[-0.00019, 0.00085]$, $p=0.21$ \\ % SRC: summary.json: arms.L (AUROC 0.785121, PR-AUC 0.276288, n_features 696); pairs.L-I (delta 0.000332, ci -0.000190..0.000853, p 0.2124)
+    Rebuilt external (R) & 690 & 0.78484 & 0.2756 & $+0.00005$ $[-0.00048, 0.00057]$, $p=0.86$ \\ % SRC: summary.json: arms.R (AUROC 0.784836, PR-AUC 0.275645, n_features 690); pairs.R-I (delta 0.0000463, ci -0.000480..0.000572, p 0.8629)
+    Rebuilt, no regional scenario (Ro) & 688 & 0.78483 & 0.2761 & $+0.00004$ $[-0.00049, 0.00056]$, $p=0.89$ \\ % SRC: summary.json: arms.Ro (AUROC 0.784825, PR-AUC 0.276098, n_features 688); pairs.Ro-I (delta 0.0000354, ci -0.000488..0.000559, p 0.8944)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Rebuilt minus legacy is $-0.00029$ $[-0.00080, 0.00023]$, $p=0.28$. % SRC: summary.json: pairs.R-L (delta -0.000285, ci -0.000802..0.000232, p 0.2793)
+R3 uses a single seed with \texttt{colsample\_bytree}$=0.8$, so differences of this size are of the same order as the column-subsampling spread described above (0.0004). % SRC: run_meta.json seed 42; src/traditional_models.py lightgbm() colsample_bytree=0.8; audit/external_data_validity.md §6 (span 0.0004)
+
+\paragraph{Per-source external ablation.}
 \resultpending{Internal Only vs.\ +A (Macro) vs.\ +B (Occupation) vs.\ +C (Cost-of-living) vs.\ +All~3 on the E9 configuration, same folds and hyperparameters, $\geq 3$ seeds or \texttt{colsample\_bytree}$=1.0$, DeLong $\Delta$AUROC with 95\,\% CI; produced by the external-ablation run approved at Checkpoint C. Expected: null result for A and C.}
-\resultpending{Validity table for the rebuilt occupation-benchmark features (Section~\ref{sec:methods-external}) in the format of Table~\ref{tab:res-ext-validity}, and legacy vs.\ rebuilt external ablation; produced by the Track~A validation step (\texttt{reports/external\_data\_audit.md}).}
+\resultpending{Validity table for the rebuilt occupation-benchmark features (Section~\ref{sec:methods-external}) in the format of Table~\ref{tab:res-ext-validity}; produced by the Track~A validation step (\texttt{reports/external\_data\_audit.md}).}
 \todo{Table~\ref{tab:res-ext-validity} repeats Table~\ref{tab:methods-legacy-external} in Section 4; keep the full table in one place and reference it from the other.}
 
 % ---------------------------------------------------------------------
@@ -425,7 +450,7 @@ These numbers are single-fold or sampled, hence noisy; for promoted methods they
     G1 & E3 + shrinkage-LDA score (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0080$ $[0.0013, 0.0147]$, $p=0.019$ & Promoted (R4); not significant on full data \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta_AUROC 0.008033, ci 0.001325..0.014742, delong_p 0.0189
     G2 & E3 + IsolationForest($y{=}0$) score (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0011$ $[-0.0031, 0.0053]$, $p=0.62$ & Promoted (R4); not significant on full data \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G2 delta_AUROC 0.001076, ci -0.003133..0.005286, delong_p 0.616
     G3 & E3 + both scores (ref.\ E3) & 5\,\% smoke, 24 trees & $+0.0085$ $[0.0019, 0.0152]$, $p=0.012$ & Promoted (R4); not significant on full data \\ % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G3 delta_AUROC 0.008545, ci 0.001875..0.015215, delong_p 0.0120
-    Ext & Rebuilt external features vs.\ internal only & 20\,\%, 5 folds (61,502 rows) & $-0.0001$ $[-0.0023, 0.0021]$, $p=0.94$ & Promoted (R3; expected null) \\ % SRC: results/smoke/20261205T063145Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I (delta -0.0000781, ci -0.002286..0.002130, p 0.945); n_rows_evaluated 61502
+    Ext & Rebuilt external features vs.\ internal only & 20\,\%, 5 folds (61,502 rows) & $-0.0001$ $[-0.0023, 0.0021]$, $p=0.94$ & Promoted (R3); null confirmed on full data \\ % SRC: results/smoke/20261205T063145Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I (delta -0.0000781, ci -0.002286..0.002130, p 0.945); n_rows_evaluated 61502
     \bottomrule
   \end{tabular}
 \end{table}
@@ -492,11 +517,153 @@ On full data (R4) none of the three is significant against E3: G1 $+0.0007$ ($p=
 
 \paragraph{External data: legacy vs.\ rebuilt (promoted as R3).}
 On the 20\,\% sample with all five folds (61,502 rows), neither the rebuilt nor the legacy external features change AUROC measurably against internal-only features: rebuilt $-0.0001$ ($p=0.94$), rebuilt without the regional scenario feature $+0.0016$ ($p=0.15$), legacy $+0.0006$ ($p=0.58$). % SRC: results/smoke/20261205T063145Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I (delta -0.0000781, p 0.945), pairs.Ro-I (delta 0.001585, p 0.155), pairs.L-I (delta 0.000638, p 0.576); n_rows_evaluated 61502
-\resultpending{Full-data external comparison (run R3); expected to confirm the null result.}
+The full-data run R3 confirms the null result: rebuilt $+0.00005$ ($p=0.86$), rebuilt without the regional scenario $+0.00004$ ($p=0.89$), legacy $+0.00033$ ($p=0.21$) against internal-only AUROC 0.78479 (Table~\ref{tab:res-ext-r3}). % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I, Ro-I, L-I; arms.I.metrics.AUROC 0.784790
 
 \paragraph{Stretch tier (S1--S5).}
 S1 reject inference with refused previous applications; S2 table-level leave-one-out and grouped permutation importance; S3 label propagation on the $k$-NN graph as a cross-fitted GBDT feature; S4 Explainable Boosting Machine in the F4 ladder; S5 collinearity clean-up (e.g.\ the implicit-interest pair seen in the LDA coefficients) with an AUROC-unchanged check.
 \resultpending{Run only if the promoted full-data runs finish before the freeze.}
+
+% ---------------------------------------------------------------------
+\subsection{Additional findings (pilot)}
+\label{sec:res-findings}
+
+We tried five further analyses (H1--H3, H5, H7) on samples, under the pilot protocol of Section~\ref{sec:methods-pilot}.
+\textbf{All numbers in this subsection are pilot numbers}; the sample and fold are stated for each, and full-data confirmation is pending unless noted.
+
+\paragraph{H1 Seed noise vs.\ reported gains (20\,\% sample, fold~1, 7 seeds).}
+We refit the default and the tuned LightGBM (U1) with seven seeds on the same rows (Table~\ref{tab:res-h1}). % SRC: results/smoke/20261205T114426Z_pilot_h1_seed_noise/h1_summary.md: title (20% sample, fold 1, 7 seeds)
+The seed SD of validation AUROC is 0.0014 for the default and 0.0009 for the tuned model. % SRC: results/smoke/20261205T114426Z_pilot_h1_seed_noise/h1_seed_stats.csv: sd 0.0013504, 0.0009025
+All ten R4 ablation steps E3--E9 and G1--G3 have $|\Delta|$ below twice either seed SD, including E8 ($+0.0011$), which is highly significant by DeLong ($p<10^{-17}$) because DeLong conditions on the fitted models and does not include training (seed) variance; so do all nine gaps between the team member's top-10 configurations and their best one. % SRC: results/smoke/20261205T114426Z_pilot_h1_seed_noise/h1_comparison.csv: ablation_deltas_below_2sd 10/10, teammate_top10_gaps_below_2sd 9/9 (both models); h1_items.csv: E8 value 0.001056
+The tuned-minus-default gap in seed means, $0.0089$, is several times larger than both thresholds. % SRC: h1_seed_stats.csv: mean 0.772653 - 0.763797 = 0.008856
+Caveat: the seed SD comes from a 20\,\% single-fold sample with application and external features only, whereas the deltas come from full-data five-fold runs with all features; the seed SD may be smaller on full data, so the comparison is a scale check, not a test. % SRC: h1_summary.md caveat line; scripts/findings/h1_seed_noise.py caveat string
+
+\begin{table}[htbp]
+  \centering
+  \caption{H1 pilot: validation AUROC over 7 seeds (20\,\% sample, fold~1).}
+  \label{tab:res-h1}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Model & Mean & SD & Min & Max & $2\times$SD \\
+    \midrule
+    Default LightGBM & 0.7638 & 0.0014 & 0.7617 & 0.7651 & 0.0027 \\ % SRC: results/smoke/20261205T114426Z_pilot_h1_seed_noise/h1_seed_stats.csv: baseline_lgbm (0.763797, 0.0013504, 0.761746, 0.765072); h1_comparison.csv two_seed_sd 0.0027008
+    Tuned LightGBM (U1) & 0.7727 & 0.0009 & 0.7708 & 0.7737 & 0.0018 \\ % SRC: h1_seed_stats.csv: u1_tuned_lgbm (0.772653, 0.0009025, 0.770850, 0.773709); h1_comparison.csv two_seed_sd 0.0018049
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{H2 Imbalance treatments vs.\ calibration (20\,\% sample, fold~1).}
+We trained LightGBM with no treatment, balanced class weights, random under- and oversampling to 1:1, and SMOTE, and refit each on an inner 80\,\% with Platt scaling on the remaining 20\,\% (Table~\ref{tab:res-h2}). % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/summary.json: sample_frac 0.2, fold 1, n_inner_fit 39321, n_inner_platt 9831
+No treatment changes AUROC significantly (all $p\geq 0.49$), but class weights and random under- and oversampling inflate the mean predicted probability from 0.075 to 0.30--0.40 against an observed rate of 0.081, with ECE 0.22--0.32. % SRC: h2_arms.csv: delong_p (0.962, 0.490, 0.490, 0.771); mean_pred (none 0.0745, class_weight 0.3062, ros 0.3028, rus 0.4023); observed_rate 0.08138; ece10 (0.2248, 0.2214, 0.3210)
+Platt scaling restores calibration for every arm (ECE $\leq 0.006$, Brier 0.0685--0.0687). % SRC: h2_arms.csv: ece10_platt (0.0052, 0.0022, 0.0055, 0.0017, 0.0029), brier_platt (0.068634..0.068746)
+This matters for us because the project's default LightGBM uses balanced class weights: its probabilities must not be read as PDs without recalibration.
+Caveats: the SMOTE arm was trained on a 40{,}000-row capped, imputed subset, and its near-correct mean prediction is likely an artefact of synthetic-vs-real differences, not evidence of calibration. % SRC: summary.json: resample_info.smote.capped_to 40000
+On the team member's features, LightGBM deltas against their plain model are $-0.0008$ (class weight), $-0.0041$ (RUS), $-0.0010$ (ROS), $+0.0012$ (multi-RUS) and $-0.0283$ (SMOTENC, 40k-row cap) in fold-mean AUROC; none is a material gain, consistent with our pilot. % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/h2_teammate_stage2_deltas.csv: rows 8-12 delta_vs_baseline
+Full-data confirmation pending.
+
+\begin{table}[htbp]
+  \centering
+  \caption{H2 pilot (20\,\% sample, fold~1; 12{,}350 validation rows, observed default rate 0.081). $\Delta$: arm minus no treatment, paired DeLong. ``Platt'': model refit on an inner 80\,\%, Platt scaling fitted on the inner 20\,\%.}
+  \label{tab:res-h2}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Treatment & AUROC & $\Delta$ ($p$) & Brier & ECE & Mean pred. & Brier Platt & ECE Platt \\
+    \midrule
+    None & 0.7638 & -- & 0.0687 & 0.011 & 0.075 & 0.0686 & 0.005 \\ % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/h2_arms.csv: none
+    Class weight & 0.7639 & $+0.0002$ (0.96) & 0.1377 & 0.225 & 0.306 & 0.0687 & 0.002 \\ % SRC: h2_arms.csv: class_weight
+    RUS 1:1 & 0.7613 & $-0.0025$ (0.49) & 0.2028 & 0.321 & 0.402 & 0.0687 & 0.006 \\ % SRC: h2_arms.csv: rus
+    ROS 1:1 & 0.7615 & $-0.0023$ (0.49) & 0.1368 & 0.221 & 0.303 & 0.0687 & 0.002 \\ % SRC: h2_arms.csv: ros
+    SMOTE$^{a}$ & 0.7628 & $-0.0010$ (0.77) & 0.0685 & 0.007 & 0.081 & 0.0685 & 0.003 \\ % SRC: h2_arms.csv: smote
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \parbox{\linewidth}{\footnotesize $^{a}$Trained on a 40{,}000-row capped, imputed subset; the low mean prediction is treated as an anomaly, not as calibration.}
+\end{table}
+
+\paragraph{H3 Gain shrinkage with sample size (5\,\% and 20\,\% samples vs.\ full data).}
+The same ablation steps, measured at three sample sizes, show small apparent gains shrinking towards zero as $n$ grows (Table~\ref{tab:res-h3}, Figure~\ref{fig:res-h3-gain-vs-n}); the one large gain, relational features (E1), grows instead, from $+0.0125$ at 5\,\% to $+0.0160$ on full data. % SRC: h3_gain_shrinkage.csv: E1 rows (0.012457 p 1.26e-4 at 5%; 0.015954 p 3.49e-125 full) % SRC: results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv
+The LDA score G1 is significant only on the 5\,\% sample: $+0.0080$ ($p=0.019$) at 5\,\%, $+0.0027$ ($p=0.40$) at 20\,\% fold~1, $+0.0007$ ($p=0.092$) on full data. % SRC: h3_gain_shrinkage.csv: G1 rows (0.008033 p 0.0189; 0.002722 p 0.4008; 0.000732 p 0.0915)
+Caveat: the 5\,\% runs used 24 trees instead of 300, so sample size and model capacity are confounded there; the 20\,\% run is a single fold. % SRC: h3_gain_shrinkage.csv: n_estimators 24.0 vs 300.0; config_flag
+Even so, the pattern supports promoting methods only on full-data evidence.
+
+\begin{table}[htbp]
+  \centering
+  \caption{H3: $\Delta$AUROC (DeLong $p$) of the same ablation steps at three sample sizes. 5\,\%: 5 folds, 24 trees; 20\,\%: fold~1 only, 300 trees; full: R4, 5 folds, 300 trees. ``--'': stage not run.}
+  \label{tab:res-h3}
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Step & 5\,\% smoke & 20\,\% fold~1 & Full data (R4) \\
+    \midrule
+    E1 vs.\ E0 & $+0.0125$ ($<10^{-3}$) & -- & $+0.0160$ ($<10^{-100}$) \\ % SRC: h3_gain_shrinkage.csv: E1 rows (0.012457 p 1.26e-4; 0.015954 p 3.49e-125)
+    E3 vs.\ E2 & $-0.0028$ (0.25) & $-0.0015$ (0.58) & $-0.0004$ (0.25) \\ % SRC: results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv: E3 rows
+    E4 vs.\ E3 & $-0.0013$ (0.65) & $-0.0005$ (0.86) & $-0.0002$ (0.53) \\ % SRC: h3_gain_shrinkage.csv: E4 rows
+    E8 vs.\ E7 & $+0.0070$ ($<10^{-9}$) & -- & $+0.0011$ ($<10^{-17}$) \\ % SRC: h3_gain_shrinkage.csv: E8 rows (0.006959 p 1.29e-10; 0.001056 p 3.70e-18)
+    G1 vs.\ E3 & $+0.0080$ (0.019) & $+0.0027$ (0.40) & $+0.0007$ (0.092) \\ % SRC: h3_gain_shrinkage.csv: G1 rows
+    G2 vs.\ E3 & $+0.0011$ (0.62) & $+0.0007$ (0.77) & $-0.0004$ (0.15) \\ % SRC: h3_gain_shrinkage.csv: G2 rows
+    G3 vs.\ E3 & $+0.0085$ (0.012) & -- & $+0.0002$ (0.57) \\ % SRC: h3_gain_shrinkage.csv: G3 rows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig_gain_vs_n.png} % SRC: results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv
+  \caption{H3: $\Delta$AUROC (95\,\% CI) of ablation steps E1--E9 and G1--G3 against training rows per outer fold (5\,\% smoke with 24 trees, 20\,\% fold~1, full data R4; hollow markers: trees or folds differ from the full-data run). Sample size and model capacity are confounded at 5\,\%. Small gains shrink towards zero; the relational gain E1 does not.}
+  \label{fig:res-h3-gain-vs-n}
+\end{figure}
+
+\paragraph{H5 Train/test coverage shift (label-free full data; AUROC on 5\,\% smoke OOF).}
+Relational-table coverage differs between train and the Kaggle test set (Table~\ref{tab:res-h5}); the largest difference is \texttt{bureau\_balance}, present for 30.0\,\% of training and 86.8\,\% of test applicants. % SRC: results/smoke/20261205T114440Z_pilot_findings_h5_shift_coverage/coverage.csv: bureau_balance train_all 0.29993, test 0.86802
+These shares are computed on all rows without labels.
+To estimate the effect on AUROC, we reweighted 5\,\% smoke OOF predictions (15{,}375 rows, AUROC 0.740) to the test coverage patterns. % SRC: summary.json: n_oof 15375, overall_auroc 0.74014
+The importance-weighted estimate is 0.731 ($-0.009$; effective sample size 5{,}665), with \texttt{bureau\_balance} alone accounting for $-0.005$. % SRC: summary.json: joint_reweighted_auroc 0.73092, joint_gap_vs_overall -0.00922, joint_effective_sample_size 5665.4; single_table_reweighting.bureau_balance.gap_vs_overall -0.00487
+Per fold the gap ranges from $-0.053$ to $+0.015$, so the pooled estimate is unstable; it is an estimate under coverage shift only, not a test score. Full-data confirmation pending. % SRC: summary.json: per_fold (fold 5: 0.74867 -> 0.69564; fold 2: 0.74061 -> 0.75609); note
+
+\begin{table}[htbp]
+  \centering
+  \caption{H5: share of applicants with at least one row in each relational table (all train and test rows, label-free).}
+  \label{tab:res-h5}
+  \footnotesize
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Table & Train & Test \\
+    \midrule
+    \texttt{bureau} & 0.857 & 0.868 \\ % SRC: results/smoke/20261205T114440Z_pilot_findings_h5_shift_coverage/coverage.csv: bureau
+    \texttt{previous\_application} & 0.946 & 0.981 \\ % SRC: coverage.csv: previous_application
+    \texttt{installments} & 0.948 & 0.984 \\ % SRC: coverage.csv: installments
+    \texttt{pos\_cash} & 0.941 & 0.981 \\ % SRC: coverage.csv: pos_cash
+    \texttt{credit\_card} & 0.283 & 0.342 \\ % SRC: coverage.csv: credit_card
+    \texttt{bureau\_balance} & 0.300 & 0.868 \\ % SRC: coverage.csv: bureau_balance
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{H7 Subgroup fairness (5\,\% smoke OOF; 20\,\% fold~1 for the gender ablation).}
+On 15{,}375 smoke OOF predictions (AUROC 0.733), with one threshold set to approve 80\,\% of applicants, we compared AUROC and approval rates across groups with at least 100 members (Table~\ref{tab:res-h7}). % SRC: results/smoke/20261205T114447Z_pilot_h7_fairness/summary.json: n 15375, overall_auroc 0.73277, approval_rate 0.8, threshold 0.29467; h7_gaps.csv: min_n 100
+Gender gaps are small in AUROC (0.730 vs.\ 0.725) but not in approval (82.8\,\% for women, 74.5\,\% for men), which tracks the difference in default rate (6.9\,\% vs.\ 10.4\,\%). % SRC: h7_subgroups.csv: CODE_GENDER F/M (auroc, approval_rate, default_rate)
+Age shows the largest gaps: approval ranges from 68.1\,\% (under 25) to 98.2\,\% (65+), and AUROC from 0.602 (65+) to 0.750 (35--44); without the 65+ band the AUROC range is 0.656 (under 25) to 0.750. % SRC: h7_subgroups.csv: age_band rows (<25 auroc 0.65638)
+The 65+ band has only 13 defaults (AUROC 95\,\% CI $[0.43, 0.75]$), so its AUROC is not interpretable. % SRC: h7_subgroups.csv: 65+ n_default 13, ci 0.4306..0.7510
+On the 20\,\% fold-1 pilot, AUROC with minus without \texttt{CODE\_GENDER} is $+0.0018$ $[-0.0032, 0.0067]$, $p=0.49$, i.e.\ no significant change; the run log reports 696 features in both arms, so the removal is not confirmed by the feature count. % SRC: summary.json: pilot_no_gender (delta_with_minus_without 0.001756, ci -0.003198..0.006709, p 0.4873; n_features_with 696, n_features_without 696)
+These are descriptive gaps on a small sample, not a fairness audit; full-data confirmation pending.
+
+\begin{table}[htbp]
+  \centering
+  \caption{H7 pilot: largest between-group gaps (max minus min over groups with $\geq 100$ members) at an 80\,\% approval threshold; 5\,\% smoke OOF, 15{,}375 rows. The age AUROC gap is set by the 65+ band, which has only 13 defaults.}
+  \label{tab:res-h7}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Attribute & Groups & AUROC gap & Approval gap & Default-rate-among-approved gap \\
+    \midrule
+    Gender & 2 & 0.005 & 0.083 & 0.018 \\ % SRC: results/smoke/20261205T114447Z_pilot_h7_fairness/h7_gaps.csv: CODE_GENDER
+    Age band & 6 & 0.148 & 0.302 & 0.044 \\ % SRC: h7_gaps.csv: age_band
+    Contract type & 2 & 0.009 & 0.044 & 0.012 \\ % SRC: h7_gaps.csv: NAME_CONTRACT_TYPE
+    Education & 4 & 0.061 & 0.189 & 0.017 \\ % SRC: h7_gaps.csv: NAME_EDUCATION_TYPE
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------------
 \subsection{Insights}
