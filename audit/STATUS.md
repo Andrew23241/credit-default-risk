@@ -67,6 +67,16 @@ Each is piloted on a 20% sample, single fold (under 30 min) before any full-data
 - [ ] U9 CV vs Kaggle gap explained by coverage shift (descriptive only)
 - [ ] U10 teammate: confirm folds/fold-safety, get OOF → paired DeLong + stacking; U1 on teammate features (blocked on teammate)
 
+## Out-of-box batch (user, 2026-12-06) — scripts/findings/c*.py
+- [ ] C1 correlation clustering of features (pivot/KwikCluster vs hierarchical): grouped importance + one-per-cluster model
+- [ ] C2 defaulter archetypes (kNN-graph community detection + correlation clustering); per-archetype recall/AUROC on U1 OOF
+- [ ] C3 Rashomon / model multiplicity: decision flips across equally good models and seeds, by subgroup
+- [ ] C4 confident learning: likely label errors (train rows only), drop/relabel/downweight effect
+- [ ] C5 recourse: minimal credit reduction to approval, recourse gap by group (model recourse, not causal)
+- [ ] C6 data-quality artefacts (DAYS_EMPLOYED sentinel, XNA, income outliers) and model reliance
+- [ ] C7 perturbation stability of decisions (income/credit/employment ±)
+- [ ] C8 TabPFN on small samples — last, only if installable without workarounds
+
 ## P2 (after 12/12)
 - [ ] Fix duplicate is_missing_* columns at source (data_loader.py:559 flags vs preprocessing.py:313 flags for the same raw columns) — after the final full runs, since it changes the feature set; posthoc_full already merges duplicate SHAP columns
 - [ ] primal-dual / metric-axiom audit · [ ] hierarchical prototypes · [ ] domain validation · [ ] demo app on saved pipeline
