@@ -253,21 +253,21 @@ Table~\ref{tab:res-geometry} collects the results and Figures~\ref{fig:geom-pca-
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_pca_lda.png}
+  \includegraphics[width=\linewidth]{figures/fig_geometry_pca_lda.png}
   \caption{PCA and LDA views of the validation rows (diagnostic: 20\,\% sample, fold~1). Left to right: PCA scatter, LR AUROC as a function of the number of leading PCs, and the one-dimensional LDA projection by class.} % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
   \label{fig:geom-pca-lda}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_tsne_outlier.png}
+  \includegraphics[width=\linewidth]{figures/fig_geometry_tsne_outlier.png}
   \caption{Left: t-SNE of validation rows (3{,}000 non-defaulters, up to 1{,}000 defaulters, as in the figure legend; for visual inspection only, t-SNE distances are not interpretable). Right: density of validation defaulters over the anomaly-score percentile of three detectors fitted on non-defaulters only; a flat line at 1 would mean no effect (diagnostic: 20\,\% sample, fold~1).} % SRC: legend of results/smoke/20261205T003541Z_class_geometry/fig_geometry_tsne_outlier.png
   \label{fig:geom-tsne}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}
+  \includegraphics[width=\linewidth]{figures/fig_geometry_knn_components.png}
   \caption{Left: share of defaulters among the 15 nearest training rows of each validation row, by class. Right: connected-component statistics of the mutual 10-NN graph on training defaulters versus five equal-size random samples of non-defaulters (diagnostic: 20\,\% sample, fold~1).} % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.knn=15; class_geometry_summary.csv: F_graph notes (mutual 10-NN, 5 random subsamples)
   \label{fig:geom-knn}
 \end{figure}

@@ -77,8 +77,8 @@ G1--G3 (\cref{sec:methods-ablation}) test LDA and IsolationForest scores directl
 \begin{figure}[htbp]
   \centering
   % results/ is gitignored: upload the PNG to this path on Overleaf, otherwise a placeholder is shown.
-  \IfFileExists{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_pca_lda.png}{%
-    \includegraphics[width=\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_pca_lda.png}}{%
+  \IfFileExists{figures/fig_geometry_pca_lda.png}{%
+    \includegraphics[width=\linewidth]{figures/fig_geometry_pca_lda.png}}{%
     \resultpending{Figure fig\_geometry\_pca\_lda.png from the class-geometry diagnostic run (results/smoke/20261205T003541Z\_class\_geometry/); file not found at compile time.}}
   \caption{Class geometry diagnostic (20\,\% sample, fold 1, 40 features; diagnostic only). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json
   Left: first two principal components of validation rows. Middle: validation AUROC of a
@@ -89,8 +89,8 @@ G1--G3 (\cref{sec:methods-ablation}) test LDA and IsolationForest scores directl
 
 \begin{figure}[htbp]
   \centering
-  \IfFileExists{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}{%
-    \includegraphics[width=0.9\linewidth]{../../results/smoke/20261205T003541Z_class_geometry/fig_geometry_knn_components.png}}{%
+  \IfFileExists{figures/fig_geometry_knn_components.png}{%
+    \includegraphics[width=0.9\linewidth]{figures/fig_geometry_knn_components.png}}{%
     \resultpending{Figure fig\_geometry\_knn\_components.png from the class-geometry diagnostic run (results/smoke/20261205T003541Z\_class\_geometry/); file not found at compile time.}}
   \caption{Neighbourhood structure (same diagnostic run). Left: share of defaulters among the
   15 nearest training rows, for validation defaulters and non-defaulters. Right: connected % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_meta.json: args.knn
