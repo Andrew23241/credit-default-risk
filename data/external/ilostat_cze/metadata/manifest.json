@@ -1,0 +1,245 @@
+{
+  "source": "ilostat_cze",
+  "user_agent": "credit-default-risk-research-script/1.0",
+  "entries": {
+    "ear_4mth_requested": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_4MTH_SEX_OCU_CUR_NB",
+        "format": ".csv",
+        "ref_area": "CZE"
+      },
+      "filters": {
+        "ref_area": "CZE",
+        "dataset": "EAR_4MTH_SEX_OCU_CUR_NB",
+        "description": "Dataset id named in the plan (EAR_4MTH_SEX_OCU_CUR_NB). Kept so the refusal ('deprecated or invalid dataset id') is on record."
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "Successor per ILOSTAT table of contents: EAR_EMTA_SEX_OCU_CUR_NB_A",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_EAR_4MTH_SEX_OCU_CUR_NB_CZE.csv",
+      "access_date_utc": "2026-12-05T05:59:44Z",
+      "local_path": null,
+      "http_status": 400,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_4MTH_SEX_OCU_CUR_NB&format=.csv&ref_area=CZE",
+      "content_type": "application/json",
+      "status": "failed",
+      "message": "HTTP 400: {\"error\":\"deprecated or invalid dataset id=EAR_4MTH_SEX_OCU_CUR_NB\",\"documentation\":\"check workflow and id with: https://rplumber.ilo.org/metadata/toc/indicator?lang=en&format=.csv\"}",
+      "sha256": null,
+      "bytes": null,
+      "last_action": "attempt failed"
+    },
+    "ear_emta_cur": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+        "format": ".csv",
+        "ref_area": "CZE"
+      },
+      "filters": {
+        "ref_area": "CZE",
+        "dataset": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+        "description": "Average monthly earnings of employees by sex, occupation and currency (annual), CZE"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_CZE.csv",
+      "access_date_utc": "2026-12-05T05:59:45Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_CZE.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_CUR_NB_A&format=.csv&ref_area=CZE",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "2b7ccf37dd6859ffa485e2d1310f929ec706d6f7ed5336f8dd54a3feb33eef70",
+      "bytes": 361098,
+      "last_action": "downloaded"
+    },
+    "ear_emtm_cur": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTM_SEX_OCU_CUR_NB_A",
+        "format": ".csv",
+        "ref_area": "CZE"
+      },
+      "filters": {
+        "ref_area": "CZE",
+        "dataset": "EAR_EMTM_SEX_OCU_CUR_NB_A",
+        "description": "Median monthly earnings of employees by sex, occupation and currency (annual), CZE"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_EAR_EMTM_SEX_OCU_CUR_NB_A_CZE.csv",
+      "access_date_utc": "2026-12-05T05:59:47Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_EAR_EMTM_SEX_OCU_CUR_NB_A_CZE.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_EMTM_SEX_OCU_CUR_NB_A&format=.csv&ref_area=CZE",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "a9676038d5a47a1b2e43f02d0a755238246007e2f3ab9ec8c911537d4d32383c",
+      "bytes": 360970,
+      "last_action": "downloaded"
+    },
+    "emp_oc2": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EMP_TEMP_SEX_OC2_NB_A",
+        "format": ".csv",
+        "ref_area": "CZE"
+      },
+      "filters": {
+        "ref_area": "CZE",
+        "dataset": "EMP_TEMP_SEX_OC2_NB_A",
+        "description": "Employment by sex and occupation, ISCO level 2 (thousands, annual), CZE. ILOSTAT publishes no 2-digit earnings for CZE; this gives 2-digit employment weights."
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_EMP_TEMP_SEX_OC2_NB_A_CZE.csv",
+      "access_date_utc": "2026-12-05T05:59:48Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_EMP_TEMP_SEX_OC2_NB_A_CZE.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EMP_TEMP_SEX_OC2_NB_A&format=.csv&ref_area=CZE",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "5d77465edf317ff41255c28e865098e8be4656c4e068be18a2ad86ba156bab01",
+      "bytes": 269262,
+      "last_action": "downloaded"
+    },
+    "dic_classif1": {
+      "url": "https://rplumber.ilo.org/metadata/dic/",
+      "params": {
+        "var": "classif1",
+        "lang": "en",
+        "format": ".csv"
+      },
+      "filters": {
+        "var": "classif1",
+        "description": "ILOSTAT code dictionary for 'classif1' (labels for codes)"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_dic_classif1.csv",
+      "access_date_utc": "2026-12-05T05:59:50Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_dic_classif1.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/metadata/dic/?var=classif1&lang=en&format=.csv",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "96c35bce59b46dfa88df360b90df9e008fcc0c8ff09e5e05beb9d396860fe91d",
+      "bytes": 86883,
+      "last_action": "downloaded"
+    },
+    "dic_note_indicator": {
+      "url": "https://rplumber.ilo.org/metadata/dic/",
+      "params": {
+        "var": "note_indicator",
+        "lang": "en",
+        "format": ".csv"
+      },
+      "filters": {
+        "var": "note_indicator",
+        "description": "ILOSTAT code dictionary for 'note_indicator' (labels for codes)"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_dic_note_indicator.csv",
+      "access_date_utc": "2026-12-05T05:59:51Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_dic_note_indicator.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/metadata/dic/?var=note_indicator&lang=en&format=.csv",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "a929bde556e0d4dfbe8779b463aeca420a74d61462b9a5b88fe7fd50eea31531",
+      "bytes": 35408,
+      "last_action": "downloaded"
+    },
+    "dic_note_source": {
+      "url": "https://rplumber.ilo.org/metadata/dic/",
+      "params": {
+        "var": "note_source",
+        "lang": "en",
+        "format": ".csv"
+      },
+      "filters": {
+        "var": "note_source",
+        "description": "ILOSTAT code dictionary for 'note_source' (labels for codes)"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_dic_note_source.csv",
+      "access_date_utc": "2026-12-05T05:59:53Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_dic_note_source.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/metadata/dic/?var=note_source&lang=en&format=.csv",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "2e524ea1a725e7e135cd4c0b1a13342f30c8a9d7c14cd0897670a1c0d28e8d62",
+      "bytes": 14314,
+      "last_action": "downloaded"
+    },
+    "dic_obs_status": {
+      "url": "https://rplumber.ilo.org/metadata/dic/",
+      "params": {
+        "var": "obs_status",
+        "lang": "en",
+        "format": ".csv"
+      },
+      "filters": {
+        "var": "obs_status",
+        "description": "ILOSTAT code dictionary for 'obs_status' (labels for codes)"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_dic_obs_status.csv",
+      "access_date_utc": "2026-12-05T05:59:54Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_dic_obs_status.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/metadata/dic/?var=obs_status&lang=en&format=.csv",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "4f78a0a382c92e52fca71e94ef8f544fafb8bb3f877d1fcc5cb0de838eb9424a",
+      "bytes": 157,
+      "last_action": "downloaded"
+    },
+    "dic_source": {
+      "url": "https://rplumber.ilo.org/metadata/dic/",
+      "params": {
+        "var": "source",
+        "lang": "en",
+        "format": ".csv"
+      },
+      "filters": {
+        "var": "source",
+        "description": "ILOSTAT code dictionary for 'source' (labels for codes)"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "",
+      "expected_path": "data/external/ilostat_cze/raw/ilostat_dic_source.csv",
+      "access_date_utc": "2026-12-05T05:59:55Z",
+      "local_path": "data/external/ilostat_cze/raw/ilostat_dic_source.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/metadata/dic/?var=source&lang=en&format=.csv",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "f7e8cdb28e8675960146b52755f4ed197d18b77b86672472377690357fdaf5f7",
+      "bytes": 208392,
+      "last_action": "downloaded"
+    }
+  },
+  "last_updated_utc": "2026-12-05T05:59:57Z"
+}

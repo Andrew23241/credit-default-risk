@@ -1,6 +1,12 @@
 # External Data Audit and Rebuild (Track A)
 
-Status: section 1 (the step A0 initial audit) written 2026-12-03. Later sections (downloads, processing, mappings, features, validation, legacy-vs-rebuilt comparison) are **Planned**. Later Track A steps will append them.
+Status: section 1 (the step A0 initial audit) was written 2026-12-03. Sections 2-8 were added 2026-12-05 and cover sources, downloads, processing, mapping, scenario parameters, feature validation and the comparison plan.
+
+| Part | Tag |
+|---|---|
+| Downloads, processing, `ext2_` feature build and descriptive validation | **Implemented / Evaluated** (descriptive only) |
+| Legacy-vs-rebuilt LightGBM comparison | **Planned**: the script exists and passed a smoke run; the full run is pending until the pilots finish (section 8) |
+| `src/` training pipeline | **Not modified** |
 
 ## 1. Initial data audit
 
@@ -290,3 +296,311 @@ Source: `results/external_validity.csv` (written by `scripts/audit_external_vali
 | Occupation wages (ILOSTAT CZE, BLS OEWS) | `OCCUPATION_TYPE` (18 + missing) | Genuine categorical join through a manually reviewable mapping with confidence levels. At most 19 distinct values. Missing is split into pensioner and unreported. |
 | OECD regional indicators | none: `REGION_POPULATION_RELATIVE` is anonymised and `REGION_RATING_*` is an internal ordinal rating | Proxy/scenario features only, labelled and kept separate |
 | Czech macro 2014-2018 | none: there is no absolute date | Scenario features only, labelled, with no calendar join |
+
+## 2. Sources and licences
+
+**Status: Implemented.** Every download goes through `scripts/download_external_data.py`, which is idempotent and checks sha256. Sources are defined in `scripts/external/sources.py`.
+
+Each new source gets a **new** subfolder: `data/external/<source>/{raw,processed,metadata}`. Each manifest (`data/external/<source>/metadata/manifest.json`) records URL, query, access time (UTC), HTTP status, licence, sha256 and size for every attempt.
+
+Requests send only the client name `credit-default-risk-research-script/1.0` as the User-Agent. No personal details are sent, no browser is impersonated and no mirrors are used.
+
+> Note: the A3 macro downloads (2026-12-03) used `Mozilla/5.0 (compatible; academic-research-script)`. `scripts/external/macro_sources.py` now uses the honest client name and can no longer overwrite a pre-existing file.
+
+| Source folder | Provider / dataset | Scope fetched | Licence (as stated by provider) |
+|---|---|---|---|
+| `ilostat_cze/` | ILOSTAT rplumber API: `EAR_EMTA_SEX_OCU_CUR_NB_A` (mean monthly earnings), `EAR_EMTM_SEX_OCU_CUR_NB_A` (median), `EMP_TEMP_SEX_OC2_NB_A` (employment, ISCO level 2), plus 5 code dictionaries | `ref_area=CZE`, all years | ILO terms of use, https://ilostat.ilo.org/about/terms-of-use/ |
+| `bls_oews/` | BLS OEWS May 2023 national, `oesm23nat.zip` | national, cross-industry | BLS copyright information, https://www.bls.gov/opub/copyright-information.htm |
+| `oecd_cze/` | OECD SDMX `OECD.CFE.EDS,DSD_REG_ECO@DF_INC` (B6N household disposable income, net) | CZE + 8 TL2 + 14 TL3, all units/prices/years | OECD terms and conditions, https://www.oecd.org/en/about/terms-conditions.html |
+| `oecd_cze/` | OECD SDMX `OECD.WISE.INE,DSD_WISE_IDD@DF_IDD` (Income Distribution Database) | CZE national | same |
+| `macro_cze/raw/` (pre-existing, A3) | FRED (6 series), World Bank WDI (2), ECB MIR (5), CZSO 010022 CPI (+ schema) | Czechia | per `scripts/external/macro_sources.py` (`license_note` / `terms_url` per series) |
+| `macro_cze_processed/` | provenance manifest and tidy tables for the A3 files | n/a | n/a |
+
+**Licences not verified by script.** All three terms pages (ILO, OECD, BLS) returned HTTP 403 to a scripted request with the honest User-Agent on 2026-12-05. The licence column therefore quotes each provider's stated terms page. **The team should confirm the terms in a browser before redistributing the data** (for example in the dataset zip).
+
+## 3. What was downloaded, and what failed
+
+Reproduce with: `.venv/Scripts/python.exe scripts/download_external_data.py [--source all|ilostat_cze|bls_oews|oecd_cze|macro_cze] [--force]`. A second run skips every file whose sha256 matches its manifest; this was checked on `oecd_cze` and `bls_oews`.
+
+| Entry | Status | HTTP | Access (UTC) | sha256 (first 16) | Note |
+|---|---|---|---|---|---|
+| ilostat_cze / `EAR_4MTH_SEX_OCU_CUR_NB` (id named in the plan) | **failed** | 400 | 2026-12-05T05:59:44Z | - | API reply: `deprecated or invalid dataset id`. The ILOSTAT table of contents lists `EAR_EMTA_SEX_OCU_CUR_NB_A` ("Average monthly earnings of employees by sex, occupation and currency") as the current dataset, and that is what was used. |
+| ilostat_cze / `EAR_EMTA_SEX_OCU_CUR_NB_A` | ok | 200 | 2026-12-05T05:59:45Z | 2b7ccf37dd6859ff | 361,098 bytes |
+| ilostat_cze / `EAR_EMTM_SEX_OCU_CUR_NB_A` | ok | 200 | 2026-12-05T05:59:47Z | a9676038d5a47a1b | 360,970 bytes |
+| ilostat_cze / `EMP_TEMP_SEX_OC2_NB_A` | ok | 200 | 2026-12-05T05:59:48Z | 5d77465edf317ff4 | 269,262 bytes |
+| ilostat_cze / dictionaries (classif1, note_indicator, note_source, obs_status, source) | ok | 200 | 2026-12-05T05:59:50Z to 05:59:55Z | see manifest | code labels |
+| bls_oews / `oesm23nat.zip` | ok | 200 | 2026-12-05T05:59:57Z | 8ce5e8277c3ba68a | 271,583 bytes; contains `oesm23nat/national_M2023_dl.xlsx`. See the BLS note below the table. |
+| oecd_cze / regional B6N disposable income | ok | 200 | 2026-12-05T05:59:58Z | 6306c0b62ddf06fc | 6,351 tidy rows |
+| oecd_cze / regional `HOUSE_COST` (housing cost) | **failed** | 404 | 2026-12-05T06:04:58Z | - | `NoRecordsFound`. A full 2010+ pull of the flow has `HOUSE_COST` for 28 countries, none of them Czech. |
+| oecd_cze / regional `S80S20_INC_DISP` + `PR_INC_DISP_PL_50` (inequality) | **failed** | 404 | 2026-12-05T06:04:58Z | - | `NoRecordsFound` for **every** country, although the flow's content constraint lists both measures. The national OECD IDD is used instead. |
+| oecd_cze / IDD Czechia | ok | 200 | 2026-12-05T06:00:00Z | b95b401405a9e51a | 3,451 rows |
+| macro_cze (15 pre-existing files) | verified | - | file mtime 2026-12-03 | match | sha256 equals `data/external/integrity/preexisting_files_sha256.json`. The A3 manifest is not on disk, so the access date is the file mtime (labelled as such). |
+| macro_cze / CNB ARAD API | not downloaded | - | - | - | needs a registered API key (A3 finding) |
+
+**BLS, an inconsistent refusal.** A preliminary `curl` probe with the same honest User-Agent got **HTTP 403 Access Denied**. The dispatcher's Python `requests` download a few minutes later got HTTP 200 and a valid zip. No other User-Agent and no mirror was tried.
+
+If a later re-download is refused, `manifest.json` records the failure with manual instructions:
+
+1. Download `oesm23nat.zip` in a browser from https://www.bls.gov/oes/tables.htm.
+2. Save it unchanged as `data/external/bls_oews/raw/oesm23nat.zip`.
+3. Re-run the dispatcher, which registers the file as `status=manual` with its sha256.
+
+The ILOSTAT bulk-download URL given in the plan (`www.ilo.org/ilostat-files/WEB_bulk_download/...`) answered with a 301 redirect to `webapps.ilo.org`. It was not needed: the rplumber API serves the same dataset filtered to CZE.
+
+**Integrity of legacy files.** Before anything was written, the sha256 of all 22 pre-existing files under `data/external/` was recorded in `data/external/integrity/preexisting_files_sha256.json` (UTC timestamp inside). `tests/test_external_features.py::test_preexisting_external_files_unchanged` re-hashes them, and every writer calls `assert_not_preexisting()` before writing.
+
+## 4. Processed tables
+
+**Status: Implemented.**
+
+### Occupational wages
+
+Script: `scripts/process_occupational_wages.py`.
+
+| Output | Content |
+|---|---|
+| `ilostat_cze/processed/ilostat_cze_observations.csv` | All 8,895 original ILOSTAT observations, with codes and decoded labels |
+| `ilostat_cze/processed/isco08_1digit_earnings_cze.csv` | Mean and median monthly earnings in EUR, PPP and USD, by ISCO-08 major group (0-9 plus TOTAL), sex and year (2011-2025) |
+| `ilostat_cze/processed/isco08_2digit_cze.csv` | Employment (thousands) and employment share for 43 ISCO-08 2-digit groups, 2011-2024 |
+| `bls_oews/processed/bls_oews_2023_selected.csv` | The 25 mapped SOC codes plus `00-0000` |
+| `occupation_wages/processed/home_credit_occupation_wages.csv` | 18 occupations plus `(missing)` |
+| `occupation_wages/processed/mapping_applied.csv` | Every mapping row with the values it pulled |
+
+Facts from the downloaded data:
+
+- **Currency.** The ILOSTAT "local currency" column for CZE is **EUR**. Note `T30:387` decodes (ILOSTAT note dictionary) to "Currency: CZE - Euro (EUR)". For example, the 2018 total mean is 1,477.487 (EUR), 1,744.912 (USD) and 2,707.334 (PPP).
+- **Source and resolution.**
+  - Earnings source: `BB:301` = "HIES - EU Statistics on Income and Living Conditions", repository "ILO-STATISTICS - Micro data processing". Minimum age: 16.
+  - **ILOSTAT publishes no 2-digit earnings for Czechia.** It has only ISCO-08 major groups (1-digit). The 2-digit table therefore holds 2-digit **employment** (source `BA:149` "LFS - Labour Force Sample Survey") together with the parent 1-digit earnings, flagged `wage_resolution = isco08_1digit_parent`.
+  - The 2018 2-digit employment shares sum to 0.99987.
+  - 4 of the 199 2-digit observations in 2014-2018 carry flag `U` (unreliable). All four are group 95, "Street and related sales and service workers": 2014 = 0.543 and 2015 = 0.419 thousand, while 2016 and 2018 have no value. No Home Credit occupation maps to group 95.
+- **ISCO-08 by major group, Czechia 2018, both sexes** (`isco08_1digit_earnings_cze.csv`):
+
+  | ISCO-08 | Mean monthly EUR | Median monthly EUR |
+  |---|---|---|
+  | 1 Managers | 2,649.6 | 2,297.4 |
+  | 2 Professionals | 1,894.9 | 1,653.1 |
+  | 3 Technicians | 1,670.2 | 1,580.1 |
+  | 4 Clerical | 1,323.5 | 1,251.0 |
+  | 5 Service/sales | 1,071.2 | 940.2 |
+  | 6 Agriculture | 1,113.7 | 1,075.2 |
+  | 7 Crafts | 1,342.7 | 1,261.3 |
+  | 8 Operators | 1,262.7 | 1,213.2 |
+  | 9 Elementary | 901.6 | 844.6 |
+  | 0 Armed forces | 2,074.9 | 1,908.7 |
+  | Total | 1,477.5 | 1,312.6 |
+
+### Macroeconomic series
+
+Script: `scripts/process_macroeconomic_data.py`. Outputs are in `macro_cze_processed/processed/`:
+
+| Output | Content |
+|---|---|
+| `macro_cze_monthly_tidy.csv` | 4,209 rows: 6 FRED series, 5 ECB MIR series and 3 CZSO all-items CPI comparison bases |
+| `macro_cze_annual_tidy.csv` | 67 rows, World Bank |
+| `macro_cze_scenario_2014_2018.csv` | 16 series: n, mean, std, min, p10, median, p90, max over 2014-01 to 2018-12 |
+
+- Consumer-loan rates: the APRC series (`A2B.A.C`) covers all 60 months of 2014-2018. The AAR series (`A2B.A.R`) starts in 2017-08 (17 months).
+- The base years of the FRED index series were not recorded at download time, so none is asserted.
+
+### Regional economics and inequality
+
+Script: `scripts/process_regional_economics.py`. Outputs are in `oecd_cze/processed/`:
+
+| Output | Content |
+|---|---|
+| `oecd_regional_cze_tidy.csv` | Columns: country, region, region_name, tl_level, year, indicator, unit, prices, value |
+| `oecd_idd_cze_tidy.csv` | National IDD series |
+| `regional_income_tl3_2014_2018.csv` | B6N per person, current prices, relative to CZE, mean over 2014-2018. Prague 1.3280 is the highest and Ústí 0.8494 the lowest of the 14 TL3 regions |
+| `regional_scenario_parameters.csv` | Quantiles used by the regional scenario feature (section 6) |
+| `inequality_scenario_2014_2018.csv` | National inequality, CZE, total population, income definition since 2012, 2014-2018 |
+
+National inequality values (mean, with min to max):
+
+| Measure | Mean | Range |
+|---|---|---|
+| Gini (disposable income) | 0.2532 | 0.2485-0.2579 |
+| S80/S20 | 3.5770 | 3.5072-3.6584 |
+| P90/P10 | 3.0469 | |
+| Poverty rate, 50% line | 5.9188 % | |
+| Poverty rate, 60% line | 11.6175 % | |
+
+**No join to Home Credit regions.** No Home Credit column holds a geographic code (section 1.4).
+
+## 5. Occupation mapping with confidence
+
+The mappings are the manually reviewable files `data/external/occupation_mapping/mappings/home_credit_to_{isco08,soc}.csv`, which are read-only. Each Home Credit occupation maps to one or more codes. Weights sum to 1 per occupation (tested). Confidence is high, medium or low; the table shows the **minimum** over an occupation's rows.
+
+The relative wage is the occupation's mean wage divided by the all-occupation mean:
+
+- **CZ:** ILOSTAT mean monthly earnings, mapped through each 2-digit code's 1-digit parent, averaged over 2014-2018.
+- **US:** BLS `A_MEAN` May 2023 divided by `00-0000`.
+
+Source: `occupation_wages/processed/home_credit_occupation_wages.csv`.
+
+| Home Credit occupation | ISCO-08 codes (weight) | ISCO conf. | CZ rel. wage 2014-18 | CZ log-change 2014→18 | CZ employment share | SOC codes (weight) | SOC conf. | US rel. wage 2023 |
+|---|---|---|---|---|---|---|---|---|
+| Accountants | 24(0.6)+33(0.4) | medium | 1.2513 | -0.0431 | 0.0441 | 13-2011(0.6)+43-3031(0.4) | medium | 1.1349 |
+| Cleaning staff | 91(1) | high | 0.5752 | 0.0852 | 0.0187 | 37-2011(0.6)+37-2012(0.4) | high | 0.5439 |
+| Cooking staff | 51(0.7)+94(0.3) | medium | 0.6784 | 0.0182 | 0.0358 | 35-2014(0.7)+35-2021(0.3) | medium | 0.5366 |
+| Core staff | 3(0.5)+4(0.5) | low | 1.0164 | 0.0033 | 0.1349 | 43-0000(1) | low | 0.7322 |
+| Drivers | 83(1) | high | 0.8534 | 0.0015 | 0.0669 | 53-3000(1) | high | 0.7611 |
+| HR staff | 24(0.7)+33(0.3) | medium | 1.2713 | -0.0502 | 0.0391 | 13-1071(1) | high | 1.1618 |
+| High skill tech staff | 21(0.5)+31(0.5) | medium | 1.2313 | -0.0357 | 0.0419 | 17-0000(1) | medium | 1.5135 |
+| IT staff | 25(0.7)+35(0.3) | high | 1.2713 | -0.0502 | 0.0138 | 15-1200(1) | high | 1.7301 |
+| Laborers | 93(0.5)+71(0.25)+72(0.25) | low | 0.7313 | 0.0539 | 0.0410 | 47-2061(0.4)+53-7062(0.3)+51-0000(0.3) | low | 0.7015 |
+| Low-skill Laborers | 93(0.5)+96(0.5) | medium | 0.5752 | 0.0852 | 0.0153 | 53-7062(0.5)+37-3011(0.5) | low | 0.6075 |
+| Managers | 1(1) | high | 1.8200 | -0.0413 | 0.0510 | 11-0000(1) | high | 2.1040 |
+| Medicine staff | 22(0.4)+32(0.6) | medium | 1.2112 | -0.0280 | 0.0210 | 29-0000(0.6)+31-0000(0.4) | medium | 1.1688 |
+| Private service staff | 51(0.6)+53(0.4) | low | 0.7226 | -0.0049 | 0.0382 | 39-0000(1) | low | 0.5870 |
+| Realty agents | 33(1) | high | 1.1310 | 0.0054 | 0.0741 | 41-9022(1) | high | 1.0632 |
+| Sales staff | 52(1) | high | 0.7226 | -0.0049 | 0.0614 | 41-2000(1) | high | 0.5273 |
+| Secretaries | 41(1) | high | 0.9018 | 0.0006 | 0.0242 | 43-6014(1) | high | 0.6948 |
+| Security staff | 54(1) | high | 0.7226 | -0.0049 | 0.0205 | 33-9032(1) | high | 0.6177 |
+| Waiters/barmen staff | 51(1) | high | 0.7226 | -0.0049 | 0.0499 | 35-3031(0.7)+35-3011(0.3) | high | 0.5605 |
+| (missing) | not mapped | n/a | NaN | NaN | NaN | not mapped | n/a | NaN |
+
+**The Czech wage feature has only 13 distinct values for 18 occupations.** Because Czech earnings exist only at the 1-digit level, several occupations share a value:
+
+- Sales, Security, Waiters/barmen and Private service staff: 0.7226 (all major group 5)
+- Cleaning staff and Low-skill Laborers: 0.5752 (group 9)
+- HR staff and IT staff: 0.7/0.3 mixes of groups 2 and 3, giving 1.2713
+
+The values are kept as they are. No 2-digit wage was invented to separate them.
+
+**Missing occupation (31.35% of train) is not mapped and not imputed.** The feature `ext2_occ_missing_kind` describes it instead:
+
+| `ext2_occ_missing_kind` | Meaning | Train rows | Test rows | Train default rate |
+|---|---|---|---|---|
+| 0 | occupation reported | 211,120 | 33,139 | 0.0879 |
+| 1 | missing, `NAME_INCOME_TYPE == Pensioner` | 55,357 | 9,273 | 0.0539 |
+| 2 | missing, other (unreported) | 41,034 | 6,332 | 0.0803 |
+
+## 6. Scenario and proxy parameters (never a per-applicant date or region join)
+
+**Status: Implemented.** All values come from `data/external/features/scenario_parameters.csv` or `oecd_cze/processed/regional_scenario_parameters.csv`.
+
+### Regional proxy
+
+`ext2_scn_region_disp_income_rel` is a **SCENARIO assumption, not a geographic join.**
+
+- **What it encodes.** The value is a quantile of TL3 disposable income per person relative to Czechia (2014-2018 mean) across the 14 TL3 regions.
+- **Assignment rule.** `REGION_RATING_CLIENT` 1/2/3 maps to P75/P50/P25, giving 0.9649 / 0.9357 / 0.9050. Rating 1 is read as "best" because its train default rate is the lowest (0.0482 against 0.1110 for rating 3, section 1.2).
+- **Sensitivity variant.** P90/P50/P10 gives 1.0322 / 0.9357 / 0.8837. It is kept in the parameters file only: it has the same ordering, so tree models would see the same splits.
+- **Limitation.** By construction the feature is **information-equivalent to `REGION_RATING_CLIENT`**. It is a monotone function of 3 levels and cannot add discriminative information to a tree model. It exists to make the scenario explicit and auditable.
+
+### Macro and inequality scenario constants
+
+These are national constants for Czechia, 2014-2018. They are not written to the feature parquet, because a constant column carries no per-applicant information. Instead they are listed in `scenario_parameters.csv` and in the validation table with `in_feature_file = False`.
+
+| Parameter | Baseline (mean) | Benign (min) | Stress (max) | Source |
+|---|---|---|---|---|
+| CPI y/y % | 1.1876 | 0.0000 | 2.8770 | FRED `CPALTT01CZM659N`, n=60 |
+| Consumer-loan APRC % | 11.7027 | 8.7600 | 15.3400 | ECB MIR `A2B.A.C`, n=60 |
+| PRIBOR 3M % | 0.5266 | 0.2800 | 2.0147 | FRED `IR3TIB01CZM156N`, n=60 |
+| Gini (disposable income) | 0.2532 | | | OECD IDD |
+| S80/S20 | 3.5770 | | | OECD IDD |
+| Poverty rate (50% line) % | 5.9188 | | | OECD IDD |
+
+## 7. Feature validation summary
+
+**Status: Evaluated (descriptive only).**
+
+`scripts/build_external_features.py` writes:
+
+- `data/external/features/external_features_{train,test}.parquet`: train (307,511 × 8) and test (48,744 × 8). Columns are `SK_ID_CURR` plus 7 `ext2_` columns, in the row order of `data/raw/application_{train,test}.csv` (tested).
+- `reports/external_feature_validation.csv`.
+
+No train statistic is used to build any feature, so the features are fold-independent (tested). `TARGET` is read only for the descriptive columns below. `auroc_max` = max(AUROC, 1-AUROC) on train rows where the feature is not null.
+
+| Feature | Type | n_unique train/test | Missing % train/test | Min / median / max | Pearson r with TARGET | Spearman | AUROC_max (non-null) |
+|---|---|---|---|---|---|---|---|
+| `ext2_occ_wage_rel_cze` | genuine | 13 / 13 | 31.3455 / 32.0142 | 0.5752 / 0.7313 / 1.8200 | -0.0598 | -0.0603 | 0.5606 |
+| `ext2_occ_wage_rel_logchange_cze` | genuine | 13 / 13 | 31.3455 / 32.0142 | -0.0502 / 0.0015 / 0.0852 | 0.0580 | 0.0519 | 0.5522 |
+| `ext2_occ_emp_share_cze` | genuine | 18 / 18 | 31.3455 / 32.0142 | 0.0138 / 0.0441 / 0.1349 | -0.0294 | -0.0242 | 0.5244 |
+| `ext2_occ_wage_rel_us` | genuine (foreign benchmark) | 18 / 18 | 31.3455 / 32.0142 | 0.5273 / 0.7015 / 2.1040 | -0.0486 | -0.0487 | 0.5490 |
+| `ext2_occ_missing_kind` | derived (internal) | 3 / 3 | 0 / 0 | 0 / 0 / 2 | -0.0253 | -0.0331 | 0.5287 |
+| `ext2_log_income_minus_log_occ_wage_rel_cze` | derived | 4,153 / 1,361 | 31.3455 / 32.0142 | 9.6047 / 12.0819 / 18.8906 | 0.0090 | 0.0102 | 0.5104 |
+| `ext2_scn_region_disp_income_rel` | scenario | 3 / 3 | 0 / 0 | 0.9050 / 0.9357 / 0.9649 | -0.0589 | -0.0589 | 0.5481 |
+
+**Leakage.** No `ext2_` feature uses `TARGET`, a train-set statistic, the test set or any `DAYS_*` column. The 12 scenario constants use no applicant data. Per-feature notes are in the `leakage_assessment` column.
+
+**Redundancy, stated plainly:**
+
+- **Occupation lookups.** All four `ext2_occ_*` lookups are deterministic functions of `OCCUPATION_TYPE`, with at most 18 non-missing values (tested). They add no new partition of applicants. What they can add is an ordering and similarity structure across occupations (for example, pooling small categories such as IT staff, 526 train rows, with similarly paid groups).
+- **Regional scenario feature.** It is equivalent to `REGION_RATING_CLIENT`.
+- **Income feature.** The only feature with row-level cardinality is the derived income-relative-to-occupation-pay feature. Its cardinality comes from `AMT_INCOME_TOTAL`, not from any artificial noise.
+
+**Comparison with the legacy features.** The univariate AUROC_max of `ext2_occ_wage_rel_cze` (0.5606, non-null rows) is above the legacy `ext_occ_wage_index` (0.5190, section 1.3). The two numbers are **not directly comparable**: the legacy figure is over all rows, with missing occupations merged into the "everything else" bucket. Univariate AUROC says nothing about marginal value over the internal features. Only the controlled comparison in section 8 can answer that.
+
+## 8. Legacy-vs-rebuilt comparison: plan (results pending)
+
+**Status: Planned.** The script `scripts/external/compare_legacy_vs_rebuilt.py` is implemented and passed a smoke run. The full run will be started by the orchestrator after the Checkpoint C pilots finish. `src/` is not modified.
+
+### Design
+
+The external feature block is the only factor that changes between arms.
+
+| Arm | Features |
+|---|---|
+| I | Internal only: `add_external_features(sources=())`. Keeps the internal `ext_source_*` columns, not zero-filled. |
+| L | Internal + legacy A, B, C: `add_external_features(sources=("A","B","C"))` |
+| R | Internal + all 7 `ext2_` columns, merged one-to-one on `SK_ID_CURR` (row order verified) |
+| Ro | R without the scenario column `ext2_scn_*`, so genuine and derived columns only |
+
+The protocol is shared by all arms:
+
+- Fixed outer folds from `data/processed/folds.csv`.
+- `FoldCategoricalEncoder` fitted on outer-train rows only (the E2-style matrices the pilots use).
+- The project LightGBM (`src.traditional_models.lightgbm`, seed 42).
+- Pooled out-of-fold predictions scored with `src.metrics.calculate_metrics`.
+- Paired DeLong tests R-I, Ro-I, L-I and R-L on the same rows.
+- No Kaggle LB, no test-set statistic, no threshold tuning.
+
+### Commands
+
+```
+# smoke (done): results/smoke/
+.venv/Scripts/python.exe scripts/external/compare_legacy_vs_rebuilt.py --sample-frac 0.02 --folds 1 --n-jobs 2 --smoke
+# full (PENDING, orchestrator, after the pilots): results/runs/
+.venv/Scripts/python.exe scripts/external/compare_legacy_vs_rebuilt.py --sample-frac 1.0 --folds 1 2 3 4 5 --n-jobs 8
+```
+
+Outputs: `summary.json` (metrics per arm, feature counts, list of `ext2_` / legacy `ext_` columns seen by the model, DeLong per pair) and `oof_predictions.csv`.
+
+### Smoke run (pipeline check only, NOT a result)
+
+Run directory: `results/smoke/20261205T060610Z_external_legacy_vs_rebuilt`. Settings: 2% sample, fold 1, 1,212 evaluated rows.
+
+- All four arms trained.
+- The encoder passed all 7 `ext2_` columns (R) and the 6 legacy `ext_` columns (L) through to LightGBM.
+- Feature counts: I 676, L 696, R 690, Ro 688. These counts include encoder-engineered companion columns.
+- Every DeLong 95% CI spanned zero, with p ≥ 0.49. At this sample size the run cannot separate the arms, and **no conclusion may be drawn from it**.
+
+### Reporting rule for the full run
+
+Report AUROC per arm with fold SD, and ΔAUROC with its DeLong CI and p for each pair.
+
+- **If R and Ro do not beat I:** state that the rebuilt external data, like the legacy data, adds no measurable signal. That is the honest negative result agreed under option (c).
+- **If they do:** fallback (a) is not needed. Report only the CV gain; any Kaggle submission is a sanity check, not a selection criterion.
+
+**Pending:** every full-run number in this section.
+
+### Limitations
+
+- **Time.** There is no calendar anchor, so the 2014-2018 window is a reference period, not an application date.
+- **Occupation resolution.** Czech earnings exist only at ISCO 1-digit level.
+- **Mapping confidence.** The mapping is a judgement call: 3 occupations are `low` confidence for ISCO (Core staff, Laborers, Private service staff), and the same three plus Low-skill Laborers for SOC.
+- **US benchmark.** BLS is a different labour market, used only as a relative index.
+- **Unavailable OECD series.** Regional housing cost and regional inequality are not available for Czech regions through the OECD API, so inequality is national only.
+
+### Reproduce sections 2-8
+
+```
+.venv/Scripts/python.exe scripts/download_external_data.py
+.venv/Scripts/python.exe scripts/process_occupational_wages.py
+.venv/Scripts/python.exe scripts/process_macroeconomic_data.py
+.venv/Scripts/python.exe scripts/process_regional_economics.py
+.venv/Scripts/python.exe scripts/build_external_features.py
+.venv/Scripts/python.exe -m pytest tests/test_external_features.py -q
+```

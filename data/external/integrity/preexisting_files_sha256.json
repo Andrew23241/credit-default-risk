@@ -1,0 +1,94 @@
+{
+  "recorded_utc": "2026-12-05T05:52:26Z",
+  "purpose": "sha256 of every file under data/external/ that existed before the Track A rebuild step (A4+). tests/test_external_features.py checks these stay byte-identical.",
+  "files": {
+    "data/external/ilostat_occupational_wages.csv": {
+      "sha256": "c5274a98bb6f62f4e93fe92c439c5433b3560436335ff6aad24397ed64448033",
+      "bytes": 5670407
+    },
+    "data/external/macro_cze/raw/czso_010022_cpi.csv": {
+      "sha256": "bc8d4139fc6ea3662d8a544f8a2832bb1d5827e62327c67d1782db953077502c",
+      "bytes": 2965231
+    },
+    "data/external/macro_cze/raw/czso_010022_schema.json": {
+      "sha256": "389ded11457923144286f67c0b6699d12a116e66fd7fb05297c55823c9a6852a",
+      "bytes": 3160
+    },
+    "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_C_A_2250_CZK_N.csv": {
+      "sha256": "3749f03b932a07ddd7d002732ed408f8591eedda43747dc1def1e305f4f69ccf",
+      "bytes": 165459
+    },
+    "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_R_A_2250_CZK_N.csv": {
+      "sha256": "8a8ce12bce7848354117701c3fc17ba77968b35e5e7f4ed9184d81f6ce4b9e2a",
+      "bytes": 79941
+    },
+    "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_R_A_2250_CZK_P.csv": {
+      "sha256": "454e2d23f54c65fdf2a57753128045e2220c6c508ab75f7bf3c689121db417f8",
+      "bytes": 71420
+    },
+    "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2C_A_C_A_2250_CZK_N.csv": {
+      "sha256": "72013a78d7cad0f3f10efbf93e353c8aafb33c1776f61db635ec9f45f626de73",
+      "bytes": 167488
+    },
+    "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2C_A_R_A_2250_CZK_N.csv": {
+      "sha256": "1f46052e5fb990b63a7fb852669dc828a54a6c95b9dfffb6e4ac384289a91cd6",
+      "bytes": 96735
+    },
+    "data/external/macro_cze/raw/fred_CP0000CZM086NEST.csv": {
+      "sha256": "751203e705019f005a4b2eed0cbfa13935360a7b066846c900d953209a881f4e",
+      "bytes": 6340
+    },
+    "data/external/macro_cze/raw/fred_CPALTT01CZM657N.csv": {
+      "sha256": "1b1716e3f460af1d5e0311160f5cceef082108dc9d4177079777d12869451256",
+      "bytes": 12451
+    },
+    "data/external/macro_cze/raw/fred_CPALTT01CZM659N.csv": {
+      "sha256": "3edfef1e6d8067bd4abf9db1242b1a4e296cbde15f78db55e9d85b642a0a9b6d",
+      "bytes": 12490
+    },
+    "data/external/macro_cze/raw/fred_CZECPIALLMINMEI.csv": {
+      "sha256": "b11fed29e73dee239a901ba621994584d98fa2d7b31a1d0bacdcd86102cfbe8e",
+      "bytes": 12513
+    },
+    "data/external/macro_cze/raw/fred_IR3TIB01CZM156N.csv": {
+      "sha256": "afa281d7d7f90f07d75e34ae3526a9abf458bb1c477f753d85ae6692bf787def",
+      "bytes": 11868
+    },
+    "data/external/macro_cze/raw/fred_IRSTCI01CZM156N.csv": {
+      "sha256": "406f9986baeb83cb26c233c8ea955e3309a01c15caabd31ee44308615b09d332",
+      "bytes": 11862
+    },
+    "data/external/macro_cze/raw/worldbank_CZE_FP.CPI.TOTL.ZG.json": {
+      "sha256": "a1d23a36a64030f79b6e1dde7c6ac71fffea1e7f64d9746a7cf13d7a9e3538a6",
+      "bytes": 14685
+    },
+    "data/external/macro_cze/raw/worldbank_CZE_FR.INR.LEND.json": {
+      "sha256": "300372a08d71a75d934c30186331b9e20d3ceeaa544f8889f45851e6e0570513",
+      "bytes": 13664
+    },
+    "data/external/Metadata_Country_API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv": {
+      "sha256": "eb2b248a5a2dd23d0238b210475ca8a3753d0ae7b1207828c7db377c592880a1",
+      "bytes": 65232
+    },
+    "data/external/Metadata_Indicator_API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv": {
+      "sha256": "2d733136836708adb9cbdd979053eeb6d341fb9e097adf5729240e54c1257b93",
+      "bytes": 454
+    },
+    "data/external/occupation_mapping/mappings/home_credit_to_isco08.csv": {
+      "sha256": "ce66b2199e8f42261815de0c06e9b337e6997d1f2f757cd22e50704e814d56db",
+      "bytes": 4822
+    },
+    "data/external/occupation_mapping/mappings/home_credit_to_soc.csv": {
+      "sha256": "4bf650b699c3942c931219b1c58e114c9661dcf453ecb065d95718356b0a73fa",
+      "bytes": 3300
+    },
+    "data/external/oecd_regional_annual_wages.csv": {
+      "sha256": "e03fd61478b28a553bfa543f5849b0d06aa5090406f59716397f9c89c7a61b49",
+      "bytes": 694119
+    },
+    "data/external/world_bank_macro_cpi.csv": {
+      "sha256": "1afbe8fdd62aa9fa1c9677fb87c5fd35b74d1b9d0e9d48495dce1b3a20af751f",
+      "bytes": 259701
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "source": "oecd_cze",
+  "user_agent": "credit-default-risk-research-script/1.0",
+  "entries": {
+    "reg_inc_b6n": {
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_ECO@DF_INC,/A..CZE+CZ01+CZ02+CZ03+CZ04+CZ05+CZ06+CZ07+CZ08+CZ010+CZ020+CZ031+CZ032+CZ041+CZ042+CZ051+CZ052+CZ053+CZ063+CZ064+CZ071+CZ072+CZ080..B6N....",
+      "params": {},
+      "filters": {
+        "dataflow": "OECD.CFE.EDS:DSD_REG_ECO@DF_INC",
+        "REF_AREA": "CZE + 8 TL2 + 14 TL3",
+        "MEASURE": "B6N",
+        "description": "OECD Regional Database: household disposable income, net (B6N), Czech country/TL2/TL3, all units/prices/years"
+      },
+      "licence": "OECD data: reuse with attribution per OECD terms and conditions (stated by provider; not re-verified by script)",
+      "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
+      "notes": "",
+      "expected_path": "data/external/oecd_cze/raw/oecd_REG_ECO_DF_INC_B6N_CZ.csv",
+      "access_date_utc": "2026-12-05T05:59:58Z",
+      "local_path": "data/external/oecd_cze/raw/oecd_REG_ECO_DF_INC_B6N_CZ.csv",
+      "http_status": 200,
+      "final_url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_ECO@DF_INC,/A..CZE+CZ01+CZ02+CZ03+CZ04+CZ05+CZ06+CZ07+CZ08+CZ010+CZ020+CZ031+CZ032+CZ041+CZ042+CZ051+CZ052+CZ053+CZ063+CZ064+CZ071+CZ072+CZ080..B6N....",
+      "content_type": "application/vnd.sdmx.data+csv; charset=utf-8; labels=both",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "6306c0b62ddf06fc991396a13cc99ef44041755c0d7507ab321b737f63e327ce",
+      "bytes": 1846023,
+      "last_action": "skipped: file exists with matching sha256 (use --force to re-download)",
+      "last_checked_utc": "2026-12-05T06:04:58Z"
+    },
+    "reg_house_cost": {
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_SOC@DF_HOUSING,/A..CZE+CZ01+CZ02+CZ03+CZ04+CZ05+CZ06+CZ07+CZ08+CZ010+CZ020+CZ031+CZ032+CZ041+CZ042+CZ051+CZ052+CZ053+CZ063+CZ064+CZ071+CZ072+CZ080..HOUSE_COST...",
+      "params": {},
+      "filters": {
+        "dataflow": "OECD.CFE.EDS:DSD_REG_SOC@DF_HOUSING",
+        "MEASURE": "HOUSE_COST",
+        "description": "OECD Regional Database: cost of housing (% of disposable income), Czech regions"
+      },
+      "licence": "OECD data: reuse with attribution per OECD terms and conditions (stated by provider; not re-verified by script)",
+      "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
+      "notes": "HOUSE_COST exists for other countries (28 countries in a 2010+ full-flow pull on 2026-12-05) but not for Czech regions",
+      "expected_path": "data/external/oecd_cze/raw/oecd_REG_SOC_HOUSE_COST_CZ.csv",
+      "access_date_utc": "2026-12-05T06:04:58Z",
+      "local_path": null,
+      "http_status": 404,
+      "final_url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_SOC@DF_HOUSING,/A..CZE+CZ01+CZ02+CZ03+CZ04+CZ05+CZ06+CZ07+CZ08+CZ010+CZ020+CZ031+CZ032+CZ041+CZ042+CZ051+CZ052+CZ053+CZ063+CZ064+CZ071+CZ072+CZ080..HOUSE_COST...",
+      "content_type": "text/plain",
+      "status": "failed",
+      "message": "HTTP 404: NoRecordsFound",
+      "sha256": null,
+      "bytes": null,
+      "last_action": "attempt failed"
+    },
+    "reg_income_ineq": {
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_SOC@DF_INCOME_INEQ,/A..CZE+CZ01+CZ02+CZ03+CZ04+CZ05+CZ06+CZ07+CZ08+CZ010+CZ020+CZ031+CZ032+CZ041+CZ042+CZ051+CZ052+CZ053+CZ063+CZ064+CZ071+CZ072+CZ080..S80S20_INC_DISP+PR_INC_DISP_PL_50...",
+      "params": {},
+      "filters": {
+        "dataflow": "OECD.CFE.EDS:DSD_REG_SOC@DF_INCOME_INEQ",
+        "MEASURE": "S80S20_INC_DISP+PR_INC_DISP_PL_50",
+        "description": "OECD Regional Database: S80/S20 income ratio and relative poverty rate, Czech regions"
+      },
+      "licence": "OECD data: reuse with attribution per OECD terms and conditions (stated by provider; not re-verified by script)",
+      "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
+      "notes": "Measures are listed in the flow's content constraint but returned NoRecordsFound for every country on 2026-12-05",
+      "expected_path": "data/external/oecd_cze/raw/oecd_REG_SOC_INCOME_INEQ_CZ.csv",
+      "access_date_utc": "2026-12-05T06:04:58Z",
+      "local_path": null,
+      "http_status": 404,
+      "final_url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_SOC@DF_INCOME_INEQ,/A..CZE+CZ01+CZ02+CZ03+CZ04+CZ05+CZ06+CZ07+CZ08+CZ010+CZ020+CZ031+CZ032+CZ041+CZ042+CZ051+CZ052+CZ053+CZ063+CZ064+CZ071+CZ072+CZ080..S80S20_INC_DISP+PR_INC_DISP_PL_50...",
+      "content_type": "text/plain",
+      "status": "failed",
+      "message": "HTTP 404: NoRecordsFound",
+      "sha256": null,
+      "bytes": null,
+      "last_action": "attempt failed"
+    },
+    "idd_cze": {
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,/CZE.A.......",
+      "params": {},
+      "filters": {
+        "dataflow": "OECD.WISE.INE:DSD_WISE_IDD@DF_IDD",
+        "REF_AREA": "CZE",
+        "description": "OECD Income Distribution Database, Czechia (national): inequality, poverty, income levels"
+      },
+      "licence": "OECD data: reuse with attribution per OECD terms and conditions (stated by provider; not re-verified by script)",
+      "licence_url": "https://www.oecd.org/en/about/terms-conditions.html",
+      "notes": "National fallback for inequality because the regional S80/S20 and poverty series are empty",
+      "expected_path": "data/external/oecd_cze/raw/oecd_WISE_IDD_CZE.csv",
+      "access_date_utc": "2026-12-05T06:00:00Z",
+      "local_path": "data/external/oecd_cze/raw/oecd_WISE_IDD_CZE.csv",
+      "http_status": 200,
+      "final_url": "https://sdmx.oecd.org/public/rest/data/OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,/CZE.A.......",
+      "content_type": "application/vnd.sdmx.data+csv; labels=both; charset=utf-8",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "b95b401405a9e51af5d10e4e7eaf0f8c605a7c20e8971ac090823820311ea190",
+      "bytes": 1172607,
+      "last_action": "skipped: file exists with matching sha256 (use --force to re-download)",
+      "last_checked_utc": "2026-12-05T06:04:59Z"
+    }
+  },
+  "last_updated_utc": "2026-12-05T06:04:59Z"
+}

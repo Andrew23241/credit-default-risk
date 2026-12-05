@@ -1,0 +1,305 @@
+{
+  "source": "macro_cze_processed",
+  "user_agent": "credit-default-risk-research-script/1.0",
+  "entries": {
+    "fred_CZECPIALLMINMEI": {
+      "status": "ok",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CZECPIALLMINMEI",
+      "provider": "FRED (St. Louis Fed)",
+      "series_id": "CZECPIALLMINMEI",
+      "description": "OECD MEI CPI all items, Czechia (index level)",
+      "filters": {
+        "series_id": "CZECPIALLMINMEI",
+        "period": "full history (no filter)"
+      },
+      "licence": "FRED redistributes OECD/Eurostat data; reuse governed by FRED legal notice and the original source's terms (not independently verified).",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "access_date_utc": "2026-12-03T04:56:35Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/fred_CZECPIALLMINMEI.csv",
+      "sha256": "b11fed29e73dee239a901ba621994584d98fa2d7b31a1d0bacdcd86102cfbe8e",
+      "bytes": 12513,
+      "integrity_sha256": "b11fed29e73dee239a901ba621994584d98fa2d7b31a1d0bacdcd86102cfbe8e"
+    },
+    "fred_CPALTT01CZM657N": {
+      "status": "ok",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPALTT01CZM657N",
+      "provider": "FRED (St. Louis Fed)",
+      "series_id": "CPALTT01CZM657N",
+      "description": "OECD MEI CPI all items, growth rate previous period (m/m)",
+      "filters": {
+        "series_id": "CPALTT01CZM657N",
+        "period": "full history (no filter)"
+      },
+      "licence": "FRED redistributes OECD/Eurostat data; reuse governed by FRED legal notice and the original source's terms (not independently verified).",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "access_date_utc": "2026-12-03T04:56:35Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/fred_CPALTT01CZM657N.csv",
+      "sha256": "1b1716e3f460af1d5e0311160f5cceef082108dc9d4177079777d12869451256",
+      "bytes": 12451,
+      "integrity_sha256": "1b1716e3f460af1d5e0311160f5cceef082108dc9d4177079777d12869451256"
+    },
+    "fred_CPALTT01CZM659N": {
+      "status": "ok",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPALTT01CZM659N",
+      "provider": "FRED (St. Louis Fed)",
+      "series_id": "CPALTT01CZM659N",
+      "description": "OECD MEI CPI all items, growth rate same period previous year (y/y)",
+      "filters": {
+        "series_id": "CPALTT01CZM659N",
+        "period": "full history (no filter)"
+      },
+      "licence": "FRED redistributes OECD/Eurostat data; reuse governed by FRED legal notice and the original source's terms (not independently verified).",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "access_date_utc": "2026-12-03T04:56:36Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/fred_CPALTT01CZM659N.csv",
+      "sha256": "3edfef1e6d8067bd4abf9db1242b1a4e296cbde15f78db55e9d85b642a0a9b6d",
+      "bytes": 12490,
+      "integrity_sha256": "3edfef1e6d8067bd4abf9db1242b1a4e296cbde15f78db55e9d85b642a0a9b6d"
+    },
+    "fred_CP0000CZM086NEST": {
+      "status": "ok",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CP0000CZM086NEST",
+      "provider": "FRED (St. Louis Fed)",
+      "series_id": "CP0000CZM086NEST",
+      "description": "Eurostat HICP all items, Czechia (index level)",
+      "filters": {
+        "series_id": "CP0000CZM086NEST",
+        "period": "full history (no filter)"
+      },
+      "licence": "FRED redistributes OECD/Eurostat data; reuse governed by FRED legal notice and the original source's terms (not independently verified).",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "access_date_utc": "2026-12-03T04:56:37Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/fred_CP0000CZM086NEST.csv",
+      "sha256": "751203e705019f005a4b2eed0cbfa13935360a7b066846c900d953209a881f4e",
+      "bytes": 6340,
+      "integrity_sha256": "751203e705019f005a4b2eed0cbfa13935360a7b066846c900d953209a881f4e"
+    },
+    "fred_IR3TIB01CZM156N": {
+      "status": "ok",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IR3TIB01CZM156N",
+      "provider": "FRED (St. Louis Fed)",
+      "series_id": "IR3TIB01CZM156N",
+      "description": "OECD MEI 3-month interbank rate, Czechia (PRIBOR 3M)",
+      "filters": {
+        "series_id": "IR3TIB01CZM156N",
+        "period": "full history (no filter)"
+      },
+      "licence": "FRED redistributes OECD/Eurostat data; reuse governed by FRED legal notice and the original source's terms (not independently verified).",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "access_date_utc": "2026-12-03T04:56:38Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/fred_IR3TIB01CZM156N.csv",
+      "sha256": "afa281d7d7f90f07d75e34ae3526a9abf458bb1c477f753d85ae6692bf787def",
+      "bytes": 11868,
+      "integrity_sha256": "afa281d7d7f90f07d75e34ae3526a9abf458bb1c477f753d85ae6692bf787def"
+    },
+    "fred_IRSTCI01CZM156N": {
+      "status": "ok",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=IRSTCI01CZM156N",
+      "provider": "FRED (St. Louis Fed)",
+      "series_id": "IRSTCI01CZM156N",
+      "description": "OECD MEI immediate (call money) rate, Czechia",
+      "filters": {
+        "series_id": "IRSTCI01CZM156N",
+        "period": "full history (no filter)"
+      },
+      "licence": "FRED redistributes OECD/Eurostat data; reuse governed by FRED legal notice and the original source's terms (not independently verified).",
+      "licence_url": "https://fred.stlouisfed.org/legal/",
+      "access_date_utc": "2026-12-03T04:56:38Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/fred_IRSTCI01CZM156N.csv",
+      "sha256": "406f9986baeb83cb26c233c8ea955e3309a01c15caabd31ee44308615b09d332",
+      "bytes": 11862,
+      "integrity_sha256": "406f9986baeb83cb26c233c8ea955e3309a01c15caabd31ee44308615b09d332"
+    },
+    "worldbank_FP.CPI.TOTL.ZG": {
+      "status": "ok",
+      "url": "https://api.worldbank.org/v2/country/CZE/indicator/FP.CPI.TOTL.ZG?format=json&per_page=200",
+      "provider": "World Bank API v2",
+      "series_id": "FP.CPI.TOTL.ZG",
+      "description": "World Bank WDI annual indicator for CZE",
+      "filters": {
+        "country": "CZE",
+        "indicator": "FP.CPI.TOTL.ZG",
+        "period": "all years"
+      },
+      "licence": "World Bank datasets terms of use (CC BY 4.0 per WB data catalog; not independently verified for this indicator).",
+      "licence_url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets",
+      "access_date_utc": "2026-12-03T04:56:39Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/worldbank_CZE_FP.CPI.TOTL.ZG.json",
+      "sha256": "a1d23a36a64030f79b6e1dde7c6ac71fffea1e7f64d9746a7cf13d7a9e3538a6",
+      "bytes": 14685,
+      "integrity_sha256": "a1d23a36a64030f79b6e1dde7c6ac71fffea1e7f64d9746a7cf13d7a9e3538a6"
+    },
+    "worldbank_FR.INR.LEND": {
+      "status": "ok",
+      "url": "https://api.worldbank.org/v2/country/CZE/indicator/FR.INR.LEND?format=json&per_page=200",
+      "provider": "World Bank API v2",
+      "series_id": "FR.INR.LEND",
+      "description": "World Bank WDI annual indicator for CZE",
+      "filters": {
+        "country": "CZE",
+        "indicator": "FR.INR.LEND",
+        "period": "all years"
+      },
+      "licence": "World Bank datasets terms of use (CC BY 4.0 per WB data catalog; not independently verified for this indicator).",
+      "licence_url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets",
+      "access_date_utc": "2026-12-03T04:56:40Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/worldbank_CZE_FR.INR.LEND.json",
+      "sha256": "300372a08d71a75d934c30186331b9e20d3ceeaa544f8889f45851e6e0570513",
+      "bytes": 13664,
+      "integrity_sha256": "300372a08d71a75d934c30186331b9e20d3ceeaa544f8889f45851e6e0570513"
+    },
+    "ecb_mir_M.CZ.B.A2B.A.R.A.2250.CZK.N": {
+      "status": "ok",
+      "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.CZ.B.A2B.A.R.A.2250.CZK.N?format=csvdata",
+      "provider": "ECB Data Portal (MIR)",
+      "series_id": "MIR.M.CZ.B.A2B.A.R.A.2250.CZK.N",
+      "description": "Loans to households for consumption, AAR, new business",
+      "filters": {
+        "dataset": "MIR",
+        "key": "M.CZ.B.A2B.A.R.A.2250.CZK.N",
+        "period": "full history (no filter)"
+      },
+      "licence": "ECB statistics reuse permitted with source attribution per ECB usage policy (not independently verified).",
+      "licence_url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+      "access_date_utc": "2026-12-03T04:56:44Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_R_A_2250_CZK_N.csv",
+      "sha256": "8a8ce12bce7848354117701c3fc17ba77968b35e5e7f4ed9184d81f6ce4b9e2a",
+      "bytes": 79941,
+      "integrity_sha256": "8a8ce12bce7848354117701c3fc17ba77968b35e5e7f4ed9184d81f6ce4b9e2a"
+    },
+    "ecb_mir_M.CZ.B.A2B.A.C.A.2250.CZK.N": {
+      "status": "ok",
+      "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.CZ.B.A2B.A.C.A.2250.CZK.N?format=csvdata",
+      "provider": "ECB Data Portal (MIR)",
+      "series_id": "MIR.M.CZ.B.A2B.A.C.A.2250.CZK.N",
+      "description": "Loans to households for consumption, APRC, new business",
+      "filters": {
+        "dataset": "MIR",
+        "key": "M.CZ.B.A2B.A.C.A.2250.CZK.N",
+        "period": "full history (no filter)"
+      },
+      "licence": "ECB statistics reuse permitted with source attribution per ECB usage policy (not independently verified).",
+      "licence_url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+      "access_date_utc": "2026-12-03T04:56:48Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_C_A_2250_CZK_N.csv",
+      "sha256": "3749f03b932a07ddd7d002732ed408f8591eedda43747dc1def1e305f4f69ccf",
+      "bytes": 165459,
+      "integrity_sha256": "3749f03b932a07ddd7d002732ed408f8591eedda43747dc1def1e305f4f69ccf"
+    },
+    "ecb_mir_M.CZ.B.A2B.A.R.A.2250.CZK.P": {
+      "status": "ok",
+      "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.CZ.B.A2B.A.R.A.2250.CZK.P?format=csvdata",
+      "provider": "ECB Data Portal (MIR)",
+      "series_id": "MIR.M.CZ.B.A2B.A.R.A.2250.CZK.P",
+      "description": "Loans to households for consumption, AAR, pure new loans",
+      "filters": {
+        "dataset": "MIR",
+        "key": "M.CZ.B.A2B.A.R.A.2250.CZK.P",
+        "period": "full history (no filter)"
+      },
+      "licence": "ECB statistics reuse permitted with source attribution per ECB usage policy (not independently verified).",
+      "licence_url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+      "access_date_utc": "2026-12-03T04:56:52Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_R_A_2250_CZK_P.csv",
+      "sha256": "454e2d23f54c65fdf2a57753128045e2220c6c508ab75f7bf3c689121db417f8",
+      "bytes": 71420,
+      "integrity_sha256": "454e2d23f54c65fdf2a57753128045e2220c6c508ab75f7bf3c689121db417f8"
+    },
+    "ecb_mir_M.CZ.B.A2C.A.R.A.2250.CZK.N": {
+      "status": "ok",
+      "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.CZ.B.A2C.A.R.A.2250.CZK.N?format=csvdata",
+      "provider": "ECB Data Portal (MIR)",
+      "series_id": "MIR.M.CZ.B.A2C.A.R.A.2250.CZK.N",
+      "description": "Loans to households for house purchase, AAR, new business",
+      "filters": {
+        "dataset": "MIR",
+        "key": "M.CZ.B.A2C.A.R.A.2250.CZK.N",
+        "period": "full history (no filter)"
+      },
+      "licence": "ECB statistics reuse permitted with source attribution per ECB usage policy (not independently verified).",
+      "licence_url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+      "access_date_utc": "2026-12-03T04:56:56Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2C_A_R_A_2250_CZK_N.csv",
+      "sha256": "1f46052e5fb990b63a7fb852669dc828a54a6c95b9dfffb6e4ac384289a91cd6",
+      "bytes": 96735,
+      "integrity_sha256": "1f46052e5fb990b63a7fb852669dc828a54a6c95b9dfffb6e4ac384289a91cd6"
+    },
+    "ecb_mir_M.CZ.B.A2C.A.C.A.2250.CZK.N": {
+      "status": "ok",
+      "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.CZ.B.A2C.A.C.A.2250.CZK.N?format=csvdata",
+      "provider": "ECB Data Portal (MIR)",
+      "series_id": "MIR.M.CZ.B.A2C.A.C.A.2250.CZK.N",
+      "description": "Loans to households for house purchase, APRC, new business",
+      "filters": {
+        "dataset": "MIR",
+        "key": "M.CZ.B.A2C.A.C.A.2250.CZK.N",
+        "period": "full history (no filter)"
+      },
+      "licence": "ECB statistics reuse permitted with source attribution per ECB usage policy (not independently verified).",
+      "licence_url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+      "access_date_utc": "2026-12-03T04:56:59Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2C_A_C_A_2250_CZK_N.csv",
+      "sha256": "72013a78d7cad0f3f10efbf93e353c8aafb33c1776f61db635ec9f45f626de73",
+      "bytes": 167488,
+      "integrity_sha256": "72013a78d7cad0f3f10efbf93e353c8aafb33c1776f61db635ec9f45f626de73"
+    },
+    "czso_010022_csv": {
+      "status": "ok",
+      "url": "https://csu.gov.cz/docs/107508/cfcf22e1-06b0-92a6-cf41-fb554acc545a/010022-25data011326.csv?version=1.0",
+      "provider": "Czech Statistical Office (CZSO)",
+      "series_id": "010022",
+      "description": "CZSO open data 010022: consumer price indices (ECOICOP), all index bases",
+      "filters": {
+        "dataset": "010022",
+        "note": "resource link taken from https://vdb.czso.cz/pll/eweb/package_show?id=010022 on 2026-12-03"
+      },
+      "licence": "CZSO open data terms (not independently verified).",
+      "licence_url": "https://csu.gov.cz/otevrena-data",
+      "access_date_utc": "2026-12-03T04:57:07Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/czso_010022_cpi.csv",
+      "sha256": "bc8d4139fc6ea3662d8a544f8a2832bb1d5827e62327c67d1782db953077502c",
+      "bytes": 2965231,
+      "integrity_sha256": "bc8d4139fc6ea3662d8a544f8a2832bb1d5827e62327c67d1782db953077502c"
+    },
+    "czso_010022_schema": {
+      "status": "ok",
+      "url": "https://csu.gov.cz/docs/107508/a09a9e70-51a2-a4ad-6c9a-6f95c6ba18cf/010022-25schema011326.json?version=1.0",
+      "provider": "Czech Statistical Office (CZSO)",
+      "series_id": "010022",
+      "description": "CSVW schema (column descriptions) for CZSO 010022",
+      "filters": {
+        "dataset": "010022"
+      },
+      "licence": "CZSO open data terms (not independently verified).",
+      "licence_url": "https://csu.gov.cz/otevrena-data",
+      "access_date_utc": "2026-12-03T04:57:09Z",
+      "access_date_basis": "file mtime (A3 manifest not on disk)",
+      "local_path": "data/external/macro_cze/raw/czso_010022_schema.json",
+      "sha256": "389ded11457923144286f67c0b6699d12a116e66fd7fb05297c55823c9a6852a",
+      "bytes": 3160,
+      "integrity_sha256": "389ded11457923144286f67c0b6699d12a116e66fd7fb05297c55823c9a6852a"
+    },
+    "cnb_arad_api": {
+      "url": "https://www.cnb.cz/aradb/api/v1/data",
+      "status": "not_downloaded",
+      "message": "Requires a registered API key; not used.",
+      "licence_url": "https://www.cnb.cz/aradb/"
+    }
+  },
+  "note": "Provenance of files downloaded in step A3 by scripts/external/macro_sources.py into data/external/macro_cze/raw/. The original A3 manifest is not on disk, so the access date below is the file modification time (UTC), not a logged timestamp. A3 used the User-Agent 'Mozilla/5.0 (compatible; academic-research-script)'; from A4 on the honest client name in user_agent is used.",
+  "last_updated_utc": "2026-12-05T06:00:00Z"
+}

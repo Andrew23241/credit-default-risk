@@ -29,9 +29,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "data" / "external" / "macro_cze"
 RAW = BASE / "raw"
-META = BASE / "metadata"
-MANIFEST = META / "download_manifest.json"
-USER_AGENT = "Mozilla/5.0 (compatible; academic-research-script)"
+# The A3 files in macro_cze/raw are pre-existing and must stay byte-identical
+# (data/external/integrity/preexisting_files_sha256.json); new provenance goes to a
+# NEW folder. A3 originally ran with UA "Mozilla/5.0 (compatible; academic-research-script)";
+# from A4 on the honest client name below is used.
+META = ROOT / "data" / "external" / "macro_cze_processed" / "metadata"
+MANIFEST = META / "a3_download_manifest.json"
+USER_AGENT = "credit-default-risk-research-script/1.0"
 TIMEOUT = 60
 
 FRED_TERMS = "https://fred.stlouisfed.org/legal/"
@@ -205,6 +209,13 @@ def download_all(force: bool = False) -> dict:
         rec["attempted_utc"] = _now()
         if src["filename"]:
             path = RAW / src["filename"]
+            if path.exists():
+                # Never overwrite a pre-existing raw file (with or without --force).
+                rec.update(status="present_not_overwritten", sha256=sha256_file(path),
+                           local_path=str(path.relative_to(ROOT)).replace("\\", "/"))
+                entries[src["id"]] = rec
+                print(f"[keep]   {src['id']} (pre-existing, not overwritten)")
+                continue
             rec["local_path"] = str(path.relative_to(ROOT)).replace("\\", "/")
             if (path.exists() and not force and prev.get("sha256")
                     and sha256_file(path) == prev["sha256"]):
