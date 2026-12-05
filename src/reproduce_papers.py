@@ -28,6 +28,43 @@ from .results_log import RunContext, metrics_to_master, slugify
 from .traditional_models import lightgbm, xgboost
 
 
+def _ocsvm_adaptive_boundary(Xt, y_train, Xv, seed, fold, max_normal=12000):
+    """P1 OC-SVM with a logistic boundary fitted on scores the detector never saw (P0-03-13).
+
+    The OneClassSVM is fitted on at most ``max_normal`` class-0 outer-train rows (as before).
+    The boundary LogisticRegression is fitted on the decision scores of the remaining
+    outer-train rows (the unused class-0 rows plus every class-1 row), so its map is learned
+    on out-of-sample detector scores. Those rows over-represent class 1, so they are
+    re-weighted to the outer-train class counts (training labels only). If no class-0 row is
+    left over (outer-train has <= ``max_normal`` class-0 rows), the boundary falls back to
+    the in-sample scores of all outer-train rows and the fallback is logged.
+    """
+    rng = np.random.default_rng(seed)
+    all_normal = np.flatnonzero(y_train == 0)
+    normal = all_normal
+    if len(normal) > max_normal:
+        normal = rng.choice(normal, size=max_normal, replace=False)
+    detector = OneClassSVM(kernel="rbf", nu=0.08, gamma="scale").fit(Xt[normal])
+    held = np.setdiff1d(np.arange(len(y_train)), normal)
+    held_counts = np.bincount(y_train[held], minlength=2)
+    if held_counts.min() > 0:
+        train_counts = np.bincount(y_train, minlength=2)
+        class_weight = train_counts / held_counts
+        boundary_rows = held
+        sample_weight = class_weight[y_train[held]]
+    else:
+        tqdm.write(f"[ocsvm fold {fold}] boundary fit set lacks a class (held-out counts "
+                   f"{held_counts.tolist()}); falling back to in-sample detector scores.")
+        boundary_rows = np.arange(len(y_train))
+        sample_weight = None
+    boundary_score = detector.decision_function(Xt[boundary_rows]).ravel()
+    boundary = LogisticRegression(max_iter=300).fit(
+        boundary_score.reshape(-1, 1), y_train[boundary_rows], sample_weight=sample_weight,
+    )
+    test_score = detector.decision_function(Xv).ravel()
+    return boundary.predict_proba(test_score.reshape(-1, 1))[:, 1]
+
+
 def evaluate_methods(X, y, cv, seed, ctx=None, external_label=""):
     methods = [
         ("P1 Song et al. 2023 — OC-SVM + Adaptive Boundary", "ocsvm"),
@@ -75,15 +112,7 @@ def evaluate_methods(X, y, cv, seed, ctx=None, external_label=""):
             y_train = y[train]
 
             if kind == "ocsvm":
-                normal = np.flatnonzero(y_train == 0)
-                rng = np.random.default_rng(seed + fold)
-                if len(normal) > 12000:
-                    normal = rng.choice(normal, size=12000, replace=False)
-                detector = OneClassSVM(kernel="rbf", nu=0.08, gamma="scale").fit(Xt[normal])
-                train_score = detector.decision_function(Xt).ravel()
-                test_score = detector.decision_function(Xv).ravel()
-                boundary = LogisticRegression(max_iter=300).fit(train_score.reshape(-1, 1), y_train)
-                probability = boundary.predict_proba(test_score.reshape(-1, 1))[:, 1]
+                probability = _ocsvm_adaptive_boundary(Xt, y_train, Xv, seed + fold, fold)
             elif kind == "ru_bma":
                 fit_idx, valid_idx = train_test_split(np.arange(len(y_train)), test_size=0.15,
                                                       stratify=y_train, random_state=seed + fold)

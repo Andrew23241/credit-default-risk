@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import warnings
-from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.cluster import KMeans
 from sklearn.linear_model import LogisticRegression
@@ -38,14 +38,83 @@ def make_calibrated_stacker(max_iter=1000, random_state=42):
     )
 
 
+def _stratified_row_cap(rows, y, max_rows, rng):
+    """Return at most ``max_rows`` of ``rows`` with per-class quotas (>= 1 row per class)."""
+    if max_rows is None or len(rows) <= int(max_rows):
+        return rows
+    keep = []
+    for label in np.unique(y[rows]):
+        members = rows[y[rows] == label]
+        quota = max(1, int(round(int(max_rows) * len(members) / len(rows))))
+        keep.append(rng.choice(members, size=min(quota, len(members)), replace=False))
+    return np.sort(np.concatenate(keep))
+
+
+def _fit_out_of_sample_calibrator(model, X, y):
+    """Fit the logistic calibrator of a prototype model on out-of-sample scores (P0-03-18).
+
+    ``model`` must expose ``_fit_prototype_stage(X, y)`` (prototype/medoid fitting only),
+    ``_calibration_features(X)`` (the 2-D matrix the calibrator consumes) and the params
+    ``calibration_cv``, ``calibration_max_rows`` and ``random_state``.
+
+    Cross-fitted mode: an inner StratifiedKFold(calibration_cv, shuffle, random_state) splits
+    the rows passed to ``fit`` (outer-train only). For each inner split a fresh clone fits its
+    prototype stage on the inner-train rows (optionally capped at ``calibration_max_rows``
+    with per-class quotas) and scores the inner-held-out rows; the calibrator is fitted on
+    the concatenated held-out scores. Clones run with ``calibration_cv=0`` and only call
+    ``_fit_prototype_stage``, so there is no recursion. The prototypes used at predict time
+    are the ones the caller fitted on all training rows.
+
+    Fallback: if ``calibration_cv < 2`` (disabled; ``mode='in_sample'``) or a class has fewer
+    than ``calibration_cv`` rows (``mode='in_sample_fallback'``), the calibrator is fitted on
+    the in-sample scores of the already-fitted model.
+
+    Returns (fitted LogisticRegression, calibration mode string).
+    """
+    cv = int(model.calibration_cv or 0)
+    counts = np.bincount(np.asarray(y, dtype=int), minlength=2)
+    if cv < 2 or counts.min() < cv:
+        features = model._calibration_features(X)
+        mode = "in_sample" if cv < 2 else "in_sample_fallback"
+        if mode == "in_sample_fallback":
+            warnings.warn(
+                f"{type(model).__name__}: a class has fewer than calibration_cv={cv} rows "
+                f"(counts {counts.tolist()}); calibrator fitted on in-sample scores.",
+                RuntimeWarning,
+            )
+    else:
+        rng = np.random.default_rng(model.random_state)
+        splitter = StratifiedKFold(n_splits=cv, shuffle=True, random_state=model.random_state)
+        features = None
+        for inner_train, held_out in splitter.split(np.zeros((len(y), 1)), y):
+            fit_rows = _stratified_row_cap(inner_train, y, model.calibration_max_rows, rng)
+            inner = clone(model).set_params(calibration_cv=0)
+            inner._fit_prototype_stage(X[fit_rows], y[fit_rows])
+            block = np.asarray(inner._calibration_features(X[held_out]), dtype=np.float64)
+            if features is None:
+                features = np.empty((len(y), block.shape[1]), dtype=np.float64)
+            features[held_out] = block
+        mode = "cross_fitted"
+    calibrator = LogisticRegression(class_weight="balanced", max_iter=300)
+    calibrator.fit(features, y)
+    return calibrator, mode
+
+
 class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
-    """Class-balanced center or normal-manifold prototype classifier."""
+    """Class-balanced center or normal-manifold prototype classifier.
+
+    The logistic calibrator is fitted on inner cross-fitted scores (``calibration_cv`` folds
+    of the training rows; see ``_fit_out_of_sample_calibrator``). ``calibration_cv=0``
+    restores the in-sample calibrator; ``calibration_max_rows`` optionally caps the rows
+    used by each inner prototype refit (held-out scoring always uses every row).
+    """
 
     def __init__(self, submodel="balanced_cluster", K=15,
                  metric="overlap_l2", center_update="kmeans",
                  training_mode="supervised", prob_method="softmax_rbf",
                  outlier_score_mode="min", top_m=5, gamma=1.0,
-                 feature_weights=None, random_state=42):
+                 feature_weights=None, random_state=42,
+                 calibration_cv=3, calibration_max_rows=None):
         self.submodel = submodel
         self.K = K
         self.metric = metric
@@ -57,6 +126,8 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
         self.gamma = gamma
         self.feature_weights = feature_weights
         self.random_state = random_state
+        self.calibration_cv = calibration_cv
+        self.calibration_max_rows = calibration_max_rows
 
     def _to_mask(self, X):
         X = np.asarray(X, dtype=np.float32)
@@ -111,9 +182,10 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
 
     def _fit_centers(self, X, y):
         if self.center_update == "fl_median":
+            # Only the medoids are used here, so the inner model skips cross-fitted calibration.
             facility = FacilityLocationMedoidClassifier(
                 feature_weights=self.feature_weights,
-                random_state=self.random_state,
+                random_state=self.random_state, calibration_cv=0,
             ).fit(X, y)
             self.class_centers_ = facility.class_centers_
             self.center_masks_ = facility.center_masks_
@@ -211,8 +283,24 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
                     )
 
     def fit(self, X, y):
+        """Fit prototypes on all training rows, then the calibrator on cross-fitted scores."""
         X = np.asarray(X, dtype=float)
         y = np.asarray(y)
+        self._fit_prototype_stage(X, y)
+        self.calibrator_, self.calibration_mode_ = _fit_out_of_sample_calibrator(self, X, y)
+        return self
+
+    def _calibration_features(self, X):
+        """Raw score matrix (n, 1) that the logistic calibrator maps to P(default)."""
+        if self.submodel == "outlier_cluster":
+            return self._outlier_scores(X).reshape(-1, 1)
+        raw_support = self._support_scores(X)
+        if self.prob_method == "inverse_dist_vote":
+            raw_support = -raw_support
+        return np.asarray(raw_support).reshape(-1, 1)
+
+    def _fit_prototype_stage(self, X, y):
+        """Fit centers/spreads on the given rows only (no calibrator)."""
         if self.submodel == "outlier_cluster":
             normal = X[y == 0]
             k = min(self.K, len(normal))
@@ -244,17 +332,9 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
                     member_distances = distances[:, k_index]
                 spreads.append(max(float(np.percentile(member_distances, 90)), 1e-6))
             self.spreads_ = np.asarray(spreads)
-            scores = self._outlier_scores(X)
-            self.calibrator_ = LogisticRegression(class_weight="balanced", max_iter=300)
-            self.calibrator_.fit(scores.reshape(-1, 1), y)
             return self
 
         self._fit_centers(X, y)
-        raw_support = self._support_scores(X)
-        if self.prob_method == "inverse_dist_vote":
-            raw_support = -raw_support
-        self.calibrator_ = LogisticRegression(class_weight="balanced", max_iter=300)
-        self.calibrator_.fit(raw_support.reshape(-1, 1), y)
         return self
 
     def _support_scores(self, X):
@@ -450,11 +530,18 @@ class BalancedPrototypeClassifier(ClassifierMixin, BaseEstimator):
 
 
 class FacilityLocationMedoidClassifier(ClassifierMixin, BaseEstimator):
-    """Adaptive class-conditional facility-location model with observed-row medoids."""
+    """Adaptive class-conditional facility-location model with observed-row medoids.
+
+    The logistic calibrator on the geometry features is fitted on inner cross-fitted
+    features (``calibration_cv`` folds of the training rows; see
+    ``_fit_out_of_sample_calibrator``). ``calibration_cv=0`` restores the in-sample fit;
+    ``calibration_max_rows`` optionally caps the rows used by each inner medoid refit.
+    """
 
     def __init__(self, opening_cost=0.05, opening_cost_0=None, opening_cost_1=None,
                  max_candidates=128, feature_weights=None, gamma=1.0,
-                 min_overlap_ratio=0.1, random_state=42):
+                 min_overlap_ratio=0.1, random_state=42,
+                 calibration_cv=3, calibration_max_rows=None):
         self.opening_cost = opening_cost
         self.opening_cost_0 = opening_cost_0
         self.opening_cost_1 = opening_cost_1
@@ -463,6 +550,8 @@ class FacilityLocationMedoidClassifier(ClassifierMixin, BaseEstimator):
         self.gamma = gamma
         self.min_overlap_ratio = min_overlap_ratio
         self.random_state = random_state
+        self.calibration_cv = calibration_cv
+        self.calibration_max_rows = calibration_max_rows
 
     def _opening_cost_for(self, label):
         value = self.opening_cost_0 if label == 0 else self.opening_cost_1
@@ -479,6 +568,7 @@ class FacilityLocationMedoidClassifier(ClassifierMixin, BaseEstimator):
         )
 
     def fit(self, X, y):
+        """Fit medoids on all training rows, then the calibrator on cross-fitted geometry."""
         input_frame = X if isinstance(X, pd.DataFrame) else None
         values = np.asarray(X, dtype=np.float32)
         if values.ndim != 2 or not np.isfinite(np.asarray(y, dtype=float)).all():
@@ -488,11 +578,25 @@ class FacilityLocationMedoidClassifier(ClassifierMixin, BaseEstimator):
             raise ValueError("FacilityLocationMedoidClassifier supports binary labels 0 and 1")
         if not np.any(labels == 0) or not np.any(labels == 1):
             raise ValueError("Both classes must be represented")
-        self.X_train_ = values.copy()
-        self.y_train_ = labels.copy()
+        self._fit_prototype_stage(values, labels)
         self.feature_names_in_ = (np.asarray(input_frame.columns, dtype=object)
                                   if input_frame is not None else None)
-        self.feature_weights_ = (np.ones(values.shape[1], dtype=np.float32)
+        self.calibrator_, self.calibration_mode_ = _fit_out_of_sample_calibrator(
+            self, values, labels,
+        )
+        return self
+
+    def _calibration_features(self, X):
+        """Geometry feature matrix that the logistic calibrator maps to P(default)."""
+        return self.transform_geometry_features(X)
+
+    def _fit_prototype_stage(self, values, labels):
+        """Select medoids and per-class logs from the given rows only (no calibrator)."""
+        values = np.asarray(values, dtype=np.float32)
+        labels = np.asarray(labels, dtype=np.int32)
+        self.X_train_ = values.copy()
+        self.y_train_ = labels.copy()
+        self.feature_weights_ =(np.ones(values.shape[1], dtype=np.float32)
                                  if self.feature_weights is None
                                  else np.asarray(self.feature_weights, dtype=np.float32))
         if self.feature_weights_.shape != (values.shape[1],):
@@ -572,9 +676,6 @@ class FacilityLocationMedoidClassifier(ClassifierMixin, BaseEstimator):
             "min_dist_c1", "mean_top3_dist_c1", "cluster_dispersion_c1",
             "normalized_class_margin", "normal_abnormality_score",
         ]
-        geometry = self.transform_geometry_features(values)
-        self.calibrator_ = LogisticRegression(class_weight="balanced", max_iter=300)
-        self.calibrator_.fit(geometry, labels)
         return self
 
     def transform_geometry_features(self, X):
