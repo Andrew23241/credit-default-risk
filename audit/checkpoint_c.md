@@ -59,3 +59,34 @@ Totals: about 17–35 h sequential, or about 8–14 h wall-clock with 3 jobs in 
 - **F2 done** (full, 5 folds): `results/runs/20261205T125721Z_findings_f2_ext_source_dependence/`. Removing all EXT-derived columns (52) costs **0.0271 [0.0252, 0.0291]** (0.7851 → 0.7580). Thin-file (≥2 EXT missing) loses **0.0144**, *less* than non-thin 0.0291 — the pilot direction (thin lose more, 0.034) did **not** replicate on full data.
 - **F4 done** (full, 5 folds): `results/runs/20261205T125722Z_findings_f4_interpretability_cost/`. Monotone LightGBM −0.0012 [−0.0018, −0.0007], p=4e-6 (small but significant on full data; n.s. in pilot). OOF-WoE scorecard (30 vars) 0.7619, −0.0233 vs free LightGBM; LightGBM on the same 30 features 0.7788 (−0.0064), so WoE costs ≈0.017 vs LightGBM on equal features — the pilot "equal on same 30 features" did **not** replicate.
 - **R6 done** (official, full data): `results/runs/20261205T065127Z_predict_kaggle/` (OOF, test predictions, 6 validated submission files, saved pipelines; nothing uploaded). Pooled OOF AUROC: stacked 0.78560, XGBoost 0.78456, LightGBM 0.78436, CatBoost 0.77929, Hybrid prototype-GBDT 0.76136, Dual-manifold prototype 0.69188. Hybrid fold-5 fit 4,197 s. The prototype models are below plain GBDTs on full data. U1 (R1, 0.78988) has no test predictions yet.
+
+## Findings batch results (2026-12-06; all reviewed adversarially, numbers from the cited files)
+
+**Kaggle late submissions (user-approved "submit all and record", descriptive only; never used for selection)** — `tables/kaggle_submissions.csv`: private LB XGBoost 0.78567, stacked 0.78512, LightGBM 0.78314, CatBoost 0.77683, Hybrid 0.75709, Dual 0.69862 (pre-audit: LightGBM 0.76712, Dual 0.55194, Hybrid 0.50912).
+
+**Full data (official OOF)**
+- U4 blend (`results/runs/20261205T163217Z_u4_blend_calibrate`): cross-fitted blend of 12 OOF columns 0.78990 vs U1 alone 0.78988 (+0.00002, p=0.61); weight 0.91 on U1. Blending adds nothing; U1 alone is the CV pick.
+- Post-hoc (`results/runs/20261205T164039Z_posthoc_full` + R1 run): U1 ECE 0.0016, Brier 0.0657; default LightGBM ECE 0.295 (mean PD 0.376, 4.7x the default rate; class_weight=balanced).
+- H5 (`results/findings/h5_shift_coverage_full/`): test-coverage-reweighted AUROC U1 0.7859 (−0.0040), LightGBM 0.7791 (−0.0053); ~80% from bureau_balance coverage (30% train vs 87% test); negative in all 5 folds.
+- H7 (`results/findings/h7_*`, U1): AUROC F 0.790 vs M 0.780; at 80% approval: approval F 83.7% vs M 72.8%, FPR ratio M/F 1.70; <25 AUROC 0.744, approval 61.6%.
+- U8 profit (`results/runs/20261205T161458Z_u8_profit_curve_full`): U1 highest cross-fitted profit in all 4 assumption cells; U1 − LightGBM +47 to +93 M (CIs exclude 0). Uncalibrated LightGBM with a break-even PD rule approves only 2–37%.
+- U6 noise ceiling: exact-key pairs give ~0.99 (near-duplicate same-day applications, not a label-noise cap); loose key 0.7996 [0.749, 0.835] — U1 0.7899 is not distinguishable from it. Assumption-laden; report as such.
+- C2 defaulter archetypes (`results/findings/c2_*`): 19 Louvain archetypes; recall at 80% approval tracks the segment default rate (Spearman 0.97); missed archetypes are low-base-rate segments (pensioners with the DAYS_EMPLOYED placeholder, revolving, higher-educated).
+- C3 Rashomon (`results/findings/c3_rashomon_full/20261205T164228Z`): 4 GBMs within 0.011 AUROC disagree on 8.5% of applicants at 80% approval (11.5% incl. LR); ambiguity ratio <25 1.63x, 65+ 0.37x, M 1.25x. Pilot, 10 seeds: LightGBM ambiguity 15.2%, U1 9.2%.
+- C4 confident learning (full, U1 OOF): 9.5% of rows flagged (24.9% of defaults); flagged defaults profile like non-defaulters → model-unpredictable, not obviously mislabeled. Pilot drop/relabel/downweight: no significant AUROC change.
+- C6 data quality (`results/findings/c6_data_quality_full`): DAYS_EMPLOYED=365243 in 18.0% train / 19.0% test, = pensioners/unemployed, fully duplicated by ORGANIZATION_TYPE=XNA; U1 AUROC inside 0.762 vs outside 0.790.
+
+**Pilots (20% sample, fold 1 unless stated)**
+- N1 missingness only: AUROC 0.603 (0.591 without EXT missingness); missing count alone 0.523.
+- N2 top-k: top-50 of 696 ≈ all (−0.0010, p=0.78); top-30 −0.0078; top-20 −0.019.
+- N3 hard defaults: defaulters scored safest have much higher EXT_SOURCE (SMD +2.8), are older, more often higher-educated.
+- S1 reject inference: fuzzy/parcel augmentation no significant gain; hard-bad labelling of refusals −0.13. Negative result.
+- S3 label propagation: +lp −0.0001 (p=0.98); redundant with neighbors_target_mean (Spearman 0.76). Negative.
+- S4 EBM top-50: 0.767 vs free LightGBM 0.764 (+0.003, n.s.), calibrated (ECE 0.005); beats the WoE scorecard.
+- S5 collinearity: dropping 273/696 columns −0.0019 mean over 4 seeds, within seed noise.
+- U7 small-data curve (1–10% of train): prototype features E4/E5 vs E3 within ±0.005, mixed sign → no small-data advantage (null).
+- C1 feature correlation clustering: 272 clusters from 696 at tau 0.8 (seed ARI 0.94); one-per-cluster model keeps AUROC (n.s.); EXT_SOURCE cluster joint permutation drop 0.067 vs 0.023 for its best single member (per-feature importance understates groups).
+- C5 recourse: 58% of rejected can reach approval by cutting the loan (median −50%); M rejected 9.3 pp more often than F.
+- C7 perturbation: ±5% loan changes flip 1.1% (LightGBM) vs 0.5% (U1) of decisions; U1 is more stable on every perturbation with a significant difference.
+- C8 TabPFN: NOT_AVAILABLE. Package installs (tabpfn 10.3.0 + torch CPU in .venv), but the weight download requires a Prior Labs account, licence acceptance and a TABPFN_TOKEN API key. Not circumvented; runnable later if the user sets TABPFN_TOKEN.
+- S2 table LOO: fixed rerun died; queued in `scripts/overnight.ps1` lane C.
