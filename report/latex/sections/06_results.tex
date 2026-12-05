@@ -557,7 +557,7 @@ We trained LightGBM with no treatment, balanced class weights, random under- and
 No treatment changes AUROC significantly (all $p\geq 0.49$), but class weights and random under- and oversampling inflate the mean predicted probability from 0.075 to 0.30--0.40 against an observed rate of 0.081, with ECE 0.22--0.32. % SRC: h2_arms.csv: delong_p (0.962, 0.490, 0.490, 0.771); mean_pred (none 0.0745, class_weight 0.3062, ros 0.3028, rus 0.4023); observed_rate 0.08138; ece10 (0.2248, 0.2214, 0.3210)
 Platt scaling restores calibration for every arm (ECE $\leq 0.006$, Brier 0.0685--0.0687). % SRC: h2_arms.csv: ece10_platt (0.0052, 0.0022, 0.0055, 0.0017, 0.0029), brier_platt (0.068634..0.068746)
 This matters for us because the project's default LightGBM uses balanced class weights: its probabilities must not be read as PDs without recalibration.
-Caveats: the SMOTE arm was trained on a 40{,}000-row capped, imputed subset, and its near-correct mean prediction is likely an artefact of synthetic-vs-real differences, not evidence of calibration. % SRC: summary.json: resample_info.smote.capped_to 40000
+Caveats: the SMOTE arm was trained on a 40{,}000-row capped, median-imputed subset resampled to 1:1, yet its mean prediction (0.081) is close to the observed rate, unlike the other 1:1 arms; we did not investigate the cause and treat it as an anomaly, not as evidence of calibration. % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/summary.json: resample_info.smote (capped_to 40000, n_out 73554, pos_out 36777); h2_arms.csv: smote mean_pred 0.08052; scripts/findings/h2_imbalance_calibration.py docstring (median-imputed for this arm only)
 On the team member's features, LightGBM deltas against their plain model are $-0.0008$ (class weight), $-0.0041$ (RUS), $-0.0010$ (ROS), $+0.0012$ (multi-RUS) and $-0.0283$ (SMOTENC, 40k-row cap) in fold-mean AUROC; none is a material gain, consistent with our pilot. % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/h2_teammate_stage2_deltas.csv: rows 8-12 delta_vs_baseline
 Full-data confirmation pending.
 
@@ -578,11 +578,11 @@ Full-data confirmation pending.
     \bottomrule
   \end{tabular}
   \par\smallskip
-  \parbox{\linewidth}{\footnotesize $^{a}$Trained on a 40{,}000-row capped, imputed subset; the low mean prediction is treated as an anomaly, not as calibration.}
+  \parbox{\linewidth}{\footnotesize $^{a}$Trained on a 40{,}000-row capped, median-imputed subset resampled to 1:1; its near-observed mean prediction, unlike the other 1:1 arms, is treated as an anomaly, not as calibration.}
 \end{table}
 
 \paragraph{H3 Gain shrinkage with sample size (5\,\% and 20\,\% samples vs.\ full data).}
-The same ablation steps, measured at three sample sizes, show small apparent gains shrinking towards zero as $n$ grows (Table~\ref{tab:res-h3}, Figure~\ref{fig:res-h3-gain-vs-n}); the one large gain, relational features (E1), grows instead, from $+0.0125$ at 5\,\% to $+0.0160$ on full data. % SRC: h3_gain_shrinkage.csv: E1 rows (0.012457 p 1.26e-4 at 5%; 0.015954 p 3.49e-125 full) % SRC: results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv
+The same ablation steps, measured at three sample sizes, show small apparent gains shrinking towards zero as $n$ grows (Table~\ref{tab:res-h3}, Figure~\ref{fig:res-h3-gain-vs-n}); the one large gain, relational features (E1), grows instead, from $+0.0125$ at 5\,\% to $+0.0160$ on full data, and the temporal windows (E2) go from $-0.0001$ ($p=0.98$) to $+0.0012$ ($p=0.0003$). % SRC: results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv: E1 rows (0.012457 p 1.26e-4 at 5%; 0.015954 p 3.49e-125 full); E2 rows (-0.0000533 p 0.982 at 5%; 0.001151 p 0.000283 full)
 The LDA score G1 is significant only on the 5\,\% sample: $+0.0080$ ($p=0.019$) at 5\,\%, $+0.0027$ ($p=0.40$) at 20\,\% fold~1, $+0.0007$ ($p=0.092$) on full data. % SRC: h3_gain_shrinkage.csv: G1 rows (0.008033 p 0.0189; 0.002722 p 0.4008; 0.000732 p 0.0915)
 Caveat: the 5\,\% runs used 24 trees instead of 300, so sample size and model capacity are confounded there; the 20\,\% run is a single fold. % SRC: h3_gain_shrinkage.csv: n_estimators 24.0 vs 300.0; config_flag
 Even so, the pattern supports promoting methods only on full-data evidence.
@@ -610,7 +610,7 @@ Even so, the pattern supports promoting methods only on full-data evidence.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/fig_gain_vs_n.png} % SRC: results/smoke/20261205T114456Z_pilot_h3_gain_shrinkage/h3_gain_shrinkage.csv
-  \caption{H3: $\Delta$AUROC (95\,\% CI) of ablation steps E1--E9 and G1--G3 against training rows per outer fold (5\,\% smoke with 24 trees, 20\,\% fold~1, full data R4; hollow markers: trees or folds differ from the full-data run). Sample size and model capacity are confounded at 5\,\%. Small gains shrink towards zero; the relational gain E1 does not.}
+  \caption{H3: $\Delta$AUROC (95\,\% CI) of ablation steps E1--E9 and G1--G3 against training rows per outer fold (5\,\% smoke with 24 trees, 20\,\% fold~1, full data R4; hollow markers: trees or folds differ from the full-data run). E steps are measured against the previous stage, G1--G3 against E3. Sample size and model capacity are confounded at 5\,\%. Small gains shrink towards zero; the relational gain E1 does not.}
   \label{fig:res-h3-gain-vs-n}
 \end{figure}
 
