@@ -57,6 +57,16 @@ Each is piloted on a 20% sample, single fold (under 30 min) before any full-data
   - [ ] S5 Collinearity cleanup (AVG/MODE/MEDI triplets, implicit_interest pair) with an AUROC-unchanged check
 - [x] G1–G3 ablation stages: cross-fitted shrinkage-LDA score / IsolationForest-on-y=0 score / both (implemented; full-data results in R4)
 
+## Upgrade batch 2 (user, 2026-12-05) — scripts in scripts/findings/
+- [x] H1 seed noise · H2 imbalance vs calibration · H3 gain shrinkage · H5 coverage shift · H7 fairness — pilots done (71d967c); full H5/H7 on R1/R6 OOF pending
+- [ ] U4 cross-fitted blend (U1/XGB/Cat/Hybrid) + cross-fitted Platt/isotonic → final-submission candidate (needs R1/R6 OOF)
+- [ ] U5 U1 seed bagging (5 seeds), pilot then full if CPU allows
+- [ ] U6 label-noise AUROC ceiling from same-borrower pairs (analysis)
+- [ ] U7 small-data learning curve: prototype features vs plain LightGBM at 1–10% (+ R4 as 100%)
+- [ ] U8 profit curves under stated loan-economics assumptions; calibrated vs cut-off thresholds
+- [ ] U9 CV vs Kaggle gap explained by coverage shift (descriptive only)
+- [ ] U10 teammate: confirm folds/fold-safety, get OOF → paired DeLong + stacking; U1 on teammate features (blocked on teammate)
+
 ## P2 (after 12/12)
 - [ ] Fix duplicate is_missing_* columns at source (data_loader.py:559 flags vs preprocessing.py:313 flags for the same raw columns) — after the final full runs, since it changes the feature set; posthoc_full already merges duplicate SHAP columns
 - [ ] primal-dual / metric-axiom audit · [ ] hierarchical prototypes · [ ] domain validation · [ ] demo app on saved pipeline
