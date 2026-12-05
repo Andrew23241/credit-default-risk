@@ -443,7 +443,7 @@ def run_shap(pipelines_dir, feature_frame, oof_lookup, n_rows=2000, seed=42, n_j
     """Explain each fold's LightGBM pipeline on rows of that fold only."""
     pipelines_dir = Path(pipelines_dir)
     rng = np.random.default_rng(seed)
-    pooled, cases, info = [], [], {"folds": {}}
+    pooled, signed_pooled, cases, info = [], [], [], {"folds": {}}
     names = raw_names = None
     for k in range(1, 6):
         path = pipelines_dir / f"{model_prefix}_fold{k}.joblib"
@@ -475,14 +475,24 @@ def run_shap(pipelines_dir, feature_frame, oof_lookup, n_rows=2000, seed=42, n_j
                             "additivity_max_abs_err": additivity,
                             "oof_parity_max_abs_diff": parity}
         pooled.append((k, np.abs(values)))
+        signed_pooled.append((k, values))
         cases.append({"fold": k, "ids": part["SK_ID_CURR"].to_numpy(),
                       "y": part["TARGET"].to_numpy().astype(int), "p": prob,
                       "values": values, "display": display, "base": base})
     if not pooled:
         return None
     stacked = np.vstack([v for _, v in pooled])
-    global_table = pd.DataFrame({"feature": names, "mean_abs_shap": stacked.mean(axis=0)})
-    for k, v in pooled:
+    # Exact-duplicate encoder columns (same raw name) are merged: their signed SHAP
+    # values are summed per row before taking |.|, so importance is not split.
+    groups = {}
+    for i, name in enumerate(raw_names):
+        groups.setdefault(name, []).append(i)
+    merged = [(k, np.abs(np.column_stack([v[:, idx].sum(axis=1) for idx in groups.values()])))
+              for k, v in signed_pooled]
+    stacked = np.vstack([v for _, v in merged])
+    global_table = pd.DataFrame({"feature": list(groups), "mean_abs_shap": stacked.mean(axis=0),
+                                 "n_duplicate_columns": [len(i) for i in groups.values()]})
+    for k, v in merged:
         global_table[f"mean_abs_shap_fold{k}"] = v.mean(axis=0)
     global_table = global_table.sort_values("mean_abs_shap", ascending=False).reset_index(drop=True)
     global_table.insert(0, "rank", np.arange(1, len(global_table) + 1))

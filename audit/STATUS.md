@@ -58,6 +58,7 @@ Each is piloted on a 20% sample, single fold (under 30 min) before any full-data
 - [x] G1–G3 ablation stages: cross-fitted shrinkage-LDA score / IsolationForest-on-y=0 score / both (implemented; full-data results in R4)
 
 ## P2 (after 12/12)
+- [ ] Fix duplicate is_missing_* columns at source (data_loader.py:559 flags vs preprocessing.py:313 flags for the same raw columns) — after the final full runs, since it changes the feature set; posthoc_full already merges duplicate SHAP columns
 - [ ] primal-dual / metric-axiom audit · [ ] hierarchical prototypes · [ ] domain validation · [ ] demo app on saved pipeline
 
 ## Open risks
