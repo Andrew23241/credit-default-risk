@@ -10,7 +10,8 @@ Arms (all scored on the same validation rows):
                       column of the pre-encoding feature frame (``_features(frame)``: raw
                       application columns + loader-derived + external/aggregated features).
                       Indicator columns constant on outer-train rows are dropped.
-  * miss_ind_no_ext - miss_ind without the EXT_SOURCE_* indicators (robustness: is the signal
+  * miss_ind_no_ext - miss_ind without the EXT_SOURCE_* and engineered ext_source_* indicators
+                      (case-insensitive prefix; robustness: is the signal
                       only "bureau score missing"?).
   * miss_count      - the per-row count of missing fields alone, used directly as the score;
                       its sign is fixed on outer-train rows (train AUROC < 0.5 -> negated).
@@ -51,8 +52,14 @@ Z95 = float(norm.ppf(0.975))
 
 
 def missing_indicators(X: pd.DataFrame, train_idx, drop_prefixes=()):
-    """0/1 is-null matrix (float32) and names; drops columns constant on the train rows."""
-    cols = [c for c in X.columns if not any(str(c).startswith(p) for p in drop_prefixes)]
+    """0/1 is-null matrix (float32) and names; drops columns constant on the train rows.
+
+    ``drop_prefixes`` match case-insensitively, so ("EXT_SOURCE",) also removes the engineered
+    lower-case ext_source_* columns (products, ratios, mean/min/max/std) that inherit the
+    EXT_SOURCE missingness pattern.
+    """
+    low = tuple(str(p).lower() for p in drop_prefixes)
+    cols = [c for c in X.columns if not str(c).lower().startswith(low)] if low else list(X.columns)
     M = X[cols].isna().to_numpy(dtype=np.float32)
     rate = M[train_idx].mean(axis=0)
     keep = (rate > 0) & (rate < 1)
@@ -116,6 +123,7 @@ def run_arms(X: pd.DataFrame, y, train_idx, valid_idx, base_train=None, base_val
     _, preds["miss_ind_no_ext"] = fit_predict(Mx[train_idx], ytr, Mx[valid_idx], n_jobs, **o)
     timing["miss_ind_no_ext"] = time.perf_counter() - t
     info["n_indicators_no_ext"] = len(names_x)
+    info["dropped_ext_indicators"] = sorted(set(names) - set(names_x))
 
     count = X.isna().sum(axis=1).to_numpy(dtype=np.float32)
     sign, oriented = oriented_count(count, train_idx, ytr)

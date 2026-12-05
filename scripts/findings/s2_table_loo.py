@@ -12,11 +12,18 @@ Protocol (pilot, non-official, results/smoke/):
       credit_card          card_*
       application          everything else (application_train columns, app-level ratios,
                            implicit_interest_*, ext_* external data, cohort/neighbour encodings)
+      cross_table          EXT_SOURCE_<k>_oof_imputed / _oof_residual: the in-fold EXT_SOURCE
+                           imputer (src/preprocessing) regresses on *all* numeric columns,
+                           including every relational aggregate, so these columns carry
+                           information from all tables and cannot be attributed to one family
     missing indicators ``is_missing_<col>`` (possibly nested) follow their source column;
-  * arms: ``full`` (all columns) and ``drop_<family>`` for each relational family, plus
-    ``app_only`` (all five relational families dropped); baseline LightGBM
+  * arms: ``full`` (all columns), ``full_no_cross`` (cross_table removed; the reference arm),
+    ``drop_<family>`` for each relational family and ``app_only`` (all five relational
+    families dropped); every arm except ``full`` excludes cross_table, so a dropped table
+    cannot leak back in through the EXT_SOURCE imputer. Baseline LightGBM
     (common.baseline_lgbm) trained on the fold's train rows, scored on its validation rows;
-    paired DeLong full vs each arm (delta = AUROC(full) - AUROC(arm));
+    paired DeLong reference vs each arm (delta = AUROC(reference) - AUROC(arm)); the reference
+    is ``full_no_cross`` for drop/app_only arms and ``full`` for ``full_no_cross``;
   * grouped permutation importance of the ``full`` model on the validation rows: one row
     permutation is applied jointly to all columns of a family (keeps within-family structure),
     ``--perm-repeats`` repeats; importance = AUROC(full) - AUROC(permuted). The model is never
@@ -26,6 +33,7 @@ Outputs: family_map.csv (column -> family), arms.csv, permutation.csv, summary.j
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from pathlib import Path
@@ -43,6 +51,9 @@ PREFIXES = (("bureau_", "bureau"), ("previous_", "previous_application"),
             ("installment_", "installments"), ("pos_", "pos_cash"), ("card_", "credit_card"))
 SPECIAL = {"annuity_to_max_installment": "installments"}
 MISSING = "is_missing_"
+CROSS = "cross_table"
+CROSS_PATTERN = re.compile(r"^EXT_SOURCE_\d+_oof_(imputed|residual)$")
+ENCODED_SUFFIXES = ("__target_mean", "__frequency")
 
 
 def family_of(name: str) -> str:
@@ -51,6 +62,8 @@ def family_of(name: str) -> str:
         base = base[len(MISSING):]
     if base in SPECIAL:
         return SPECIAL[base]
+    if CROSS_PATTERN.match(base):
+        return CROSS
     for prefix, family in PREFIXES:
         if base.startswith(prefix):
             return family
@@ -63,10 +76,13 @@ def family_map(names) -> pd.DataFrame:
 
 def arm_columns(fmap: pd.DataFrame) -> dict[str, np.ndarray]:
     fam = fmap["family"].to_numpy()
+    clean = fam != CROSS
     arms = {"full": np.arange(len(fam))}
+    if (~clean).any():
+        arms["full_no_cross"] = np.flatnonzero(clean)
     for family in FAMILIES:
         if (fam == family).any():
-            arms[f"drop_{family}"] = np.flatnonzero(fam != family)
+            arms[f"drop_{family}"] = np.flatnonzero(clean & (fam != family))
     arms["app_only"] = np.flatnonzero(fam == "application")
     return arms
 
@@ -87,11 +103,14 @@ def run_arms(X_tr, y_tr, X_va, y_va, fmap, model_factory, log=print):
                      "seconds": round(time.perf_counter() - t0, 1)})
         log(f"{arm}: n_features={len(cols)} auroc={rows[-1]['auroc']:.5f} "
             f"({rows[-1]['seconds']}s)")
+    ref = "full_no_cross" if "full_no_cross" in preds else "full"
     for row in rows:
         if row["arm"] == "full":
             continue
-        d = delong_test(y_va, preds["full"], preds[row["arm"]])
-        row.update({"delta_full_minus_arm": d["delta"], "delong_se": d["se"],
+        reference = "full" if row["arm"] == ref else ref
+        d = delong_test(y_va, preds[reference], preds[row["arm"]])
+        row.update({"reference": reference,
+                    "delta_ref_minus_arm": d["delta"], "delong_se": d["se"],
                     "delong_ci_low": d["ci_low"], "delong_ci_high": d["ci_high"],
                     "delong_p": d["p"]})
     return pd.DataFrame(rows), full_model, preds["full"]
@@ -103,7 +122,7 @@ def grouped_permutation(model, X_va, y_va, fmap, n_repeats=3, seed=42):
     fam = fmap["family"].to_numpy()
     rng = np.random.default_rng(seed)
     rows = []
-    for family in ("application",) + FAMILIES:
+    for family in ("application",) + FAMILIES + (CROSS,):
         cols = np.flatnonzero(fam == family)
         if len(cols) == 0:
             continue
@@ -121,11 +140,16 @@ def grouped_permutation(model, X_va, y_va, fmap, n_repeats=3, seed=42):
 
 
 def coverage(X_va, fmap) -> dict[str, float]:
-    """Share of validation rows with at least one non-NaN value-column (no is_missing_*)."""
+    """Share of validation rows with at least one non-NaN value-column.
+
+    Excludes is_missing_* indicators and categorical encodings (__target_mean/__frequency),
+    which the encoder fills for every row (also for applicants without the table).
+    """
     out = {}
     names = fmap["column"].astype(str)
+    value = ~names.str.startswith(MISSING).to_numpy() & ~names.str.endswith(ENCODED_SUFFIXES).to_numpy()
     for family in FAMILIES:
-        cols = np.flatnonzero((fmap["family"] == family).to_numpy() & ~names.str.startswith(MISSING).to_numpy())
+        cols = np.flatnonzero((fmap["family"] == family).to_numpy() & value)
         if len(cols):
             out[family] = float(np.mean(np.isfinite(X_va[:, cols]).any(axis=1)))
     return out
@@ -168,8 +192,12 @@ def main():
         "arms": arms.to_dict(orient="records"),
         "permutation": perm.to_dict(orient="records"),
         "seconds_total": round(time.perf_counter() - t_start, 1),
-        "notes": ("Pilot (results/smoke), single fold. delta_full_minus_arm > 0 means the "
-                  "dropped table helps. Permutation is measurement only on the full model."),
+        "notes": ("Pilot (results/smoke), single fold, single seed, no multiplicity correction. "
+                  "delta_ref_minus_arm > 0 means the dropped table helps given the others "
+                  "(LOO understates tables whose signal is redundant with other tables). "
+                  "Reference = full_no_cross (EXT_SOURCE OOF-imputer columns removed because "
+                  "they are regressed on all tables). Permutation is measurement only on "
+                  "the full model."),
     }
     write_summary(run_dir, summary)
     print("run_dir:", run_dir)

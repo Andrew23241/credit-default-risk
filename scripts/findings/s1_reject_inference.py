@@ -23,8 +23,11 @@ Protocol (one outer fold, pilot E2 encoder matrices from scripts/pilots/common.e
     honest limit of the mapping and is reported, not hidden. DAYS_DECISION is used only to
     pick the most recent refusals (ordering), never as a feature or calendar date.
   * Pseudo outcome: PD of a *cross-fitted* scorer (LightGBM, project config but
-    class_weight=None so probabilities are PD-like): the pseudo rows of an applicant are
-    scored by a model that did not see that applicant's row.
+    class_weight=None): the pseudo rows of an applicant are scored by a model that did not
+    see that applicant's row. The 2% smoke showed these raw PDs are badly under-dispersed
+    (cross-fitted mean on real outer-train rows 0.020 vs default rate 0.081), so by default
+    they are Platt-recalibrated on (cross-fitted real-row PD, real label) pairs of the
+    outer-train fold (--pd-calibration platt; "none" keeps the raw PDs).
   * Variants (all trained on the same real outer-train rows, evaluated on the same
     validation rows):
       baseline        real rows only (project LightGBM config)
@@ -185,27 +188,56 @@ def build_pseudo_rows(train_matrix, names, train_ids, refusals):
               "n_columns": len(names), "n_columns_recomputed": len(written),
               "columns_recomputed": sorted(written), "columns_stale_loan_dependent": stale,
               "contract_type_counts": refusals["NAME_CONTRACT_TYPE"].value_counts().to_dict()
-              if "NAME_CONTRACT_TYPE" in refusals else {}}
+              if "NAME_CONTRACT_TYPE" in refusals else {},
+              # not mapped: the owner's current NAME_CONTRACT_TYPE encoding is kept even when
+              # the refused application was a different contract type
+              "share_missing_annuity": float(np.isnan(num("AMT_ANNUITY")).mean()) if len(X) else 0.0,
+              "share_missing_goods_price": float(np.isnan(num("AMT_GOODS_PRICE")).mean())
+              if len(X) else 0.0}
     return X, owner, report
 
 
 # ----- pseudo labels and augmentation ---------------------------------------------------
 
 def crossfit_pseudo_pd(Xtr, ytr, X_pseudo, owner, n_splits=5, n_jobs=2, model_factory=None,
-                       seed=SEED):
-    """PD for each pseudo row from a model that never saw the owner's real row."""
+                       seed=SEED, return_real=False):
+    """PD for each pseudo row from a model that never saw the owner's real row.
+
+    With ``return_real`` also returns the cross-fitted PD of every real outer-train row
+    (same models), so the pseudo-row PD can be compared with the PD of the owners' own real
+    rows: the difference isolates the effect of swapping in the refused loan terms.
+    """
     factory = model_factory or (lambda: baseline_lgbm(n_jobs=n_jobs, class_weight=None))
     pd_hat = np.full(len(X_pseudo), np.nan)
+    real_hat = np.full(len(Xtr), np.nan)
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
     for fit_idx, hold_idx in skf.split(Xtr, ytr):
         mask = np.isin(owner, hold_idx)
-        if not mask.any():
+        if not mask.any() and not return_real:
             continue
         model = factory().fit(Xtr[fit_idx], ytr[fit_idx])
-        pd_hat[mask] = model.predict_proba(X_pseudo[mask])[:, 1]
+        if mask.any():
+            pd_hat[mask] = model.predict_proba(X_pseudo[mask])[:, 1]
+        if return_real:
+            real_hat[hold_idx] = model.predict_proba(Xtr[hold_idx])[:, 1]
     if np.isnan(pd_hat).any():
         raise RuntimeError("some pseudo rows were not scored")
-    return pd_hat
+    return (pd_hat, real_hat) if return_real else pd_hat
+
+
+def platt_calibrate(real_hat, ytr, pseudo_hat, eps=1e-6):
+    """Map pseudo-row PDs through a Platt (logistic-on-logit) recalibration fitted on the
+    cross-fitted PDs of the real outer-train rows and their real labels (outer-train only)."""
+    from sklearn.linear_model import LogisticRegression
+
+    def logit(v):
+        v = np.clip(np.asarray(v, dtype=np.float64), eps, 1 - eps)
+        return (np.log(v) - np.log1p(-v))[:, None]
+
+    ok = np.isfinite(real_hat)
+    cal = LogisticRegression(C=1e6, max_iter=1000).fit(logit(real_hat[ok]), ytr[ok])
+    return (cal.predict_proba(logit(pseudo_hat))[:, 1],
+            {"platt_slope": float(cal.coef_[0, 0]), "platt_intercept": float(cal.intercept_[0])})
 
 
 def augment(Xtr, ytr, X_pseudo, p, mode, lam=0.5, k=2.0):
@@ -243,18 +275,36 @@ def evaluate(yva, p, p_base, has_refusal):
 
 
 def run_variants(Xtr, ytr, Xva, yva, names, X_pseudo, owner, has_refusal_va, *, lam=0.5, k=2.0,
-                 n_jobs=2, model_factory=None, pd_factory=None, variants=None):
+                 n_jobs=2, model_factory=None, pd_factory=None, variants=None,
+                 pd_calibration="platt"):
     """Fit every variant on outer-train (+pseudo) rows; score real validation rows only."""
     factory = model_factory or (lambda: baseline_lgbm(n_jobs=n_jobs))
     variants = variants or ["baseline", "no_refusal_hist", "ri_fuzzy", "ri_parcel",
                             "ri_hard_bad"]
     t = time.perf_counter()
-    p_pseudo = (crossfit_pseudo_pd(Xtr, ytr, X_pseudo, owner, n_jobs=n_jobs,
-                                   model_factory=pd_factory) if len(X_pseudo) else np.empty(0))
-    pd_info = {"pseudo_pd_mean": float(p_pseudo.mean()) if len(p_pseudo) else float("nan"),
-               "owner_real_default_rate": float(ytr[owner].mean()) if len(owner) else float("nan"),
+    if len(X_pseudo):
+        p_pseudo, p_real = crossfit_pseudo_pd(Xtr, ytr, X_pseudo, owner, n_jobs=n_jobs,
+                                              model_factory=pd_factory, return_real=True)
+    else:
+        p_pseudo, p_real = np.empty(0), np.full(len(Xtr), np.nan)
+    nan = float("nan")
+    pd_info = {"pseudo_pd_mean": float(p_pseudo.mean()) if len(p_pseudo) else nan,
+               # same cross-fitted models scored on the owners' own real rows (one value per
+               # pseudo row, so directly comparable with pseudo_pd_mean)
+               "owner_real_row_crossfit_pd_mean": float(p_real[owner].mean()) if len(owner) else nan,
+               "train_crossfit_pd_mean": float(np.nanmean(p_real)) if len(owner) else nan,
+               "owner_real_default_rate": float(ytr[owner].mean()) if len(owner) else nan,
                "train_default_rate": float(ytr.mean()),
-               "crossfit_seconds": time.perf_counter() - t}
+               "crossfit_seconds": time.perf_counter() - t,
+               "pd_calibration": pd_calibration}
+    if pd_calibration == "platt" and len(p_pseudo):
+        p_pseudo, cal_info = platt_calibrate(p_real, ytr, p_pseudo)
+        pd_info.update(cal_info)
+        pd_info["pseudo_pd_mean_calibrated"] = float(p_pseudo.mean())
+        pd_info["owner_real_row_pd_mean_calibrated"] = float(
+            platt_calibrate(p_real, ytr, p_real[owner])[0].mean())
+    elif pd_calibration not in ("platt", "none"):
+        raise ValueError(pd_calibration)
     keep_cols = np.array([not REFUSAL_PATTERN.search(n) for n in names])
     preds, rows = {}, []
     for v in variants:
@@ -292,6 +342,8 @@ def main(argv=None):
     ap.add_argument("--lam", type=float, default=0.5, help="total weight per pseudo row")
     ap.add_argument("--parcel-k", type=float, default=2.0)
     ap.add_argument("--max-refusals-per-applicant", type=int, default=3)
+    ap.add_argument("--pd-calibration", choices=["platt", "none"], default="platt",
+                    help="recalibrate cross-fitted pseudo PDs on real outer-train OOF PDs")
     ap.add_argument("--raw-dir", default=str(ROOT / "data" / "raw"))
     a = ap.parse_args(argv)
     t0 = time.perf_counter()
@@ -320,7 +372,8 @@ def main(argv=None):
     del prev
     rows, preds, pd_info = run_variants(enc["train"], y[tr], enc["valid"], y[va], names,
                                         X_pseudo, owner, has_refusal_va, lam=a.lam,
-                                        k=a.parcel_k, n_jobs=a.n_jobs)
+                                        k=a.parcel_k, n_jobs=a.n_jobs,
+                                        pd_calibration=a.pd_calibration)
     res = pd.DataFrame(rows)
     res.to_csv(run_dir / "variants.csv", index=False)
     (run_dir / "oof").mkdir(exist_ok=True)
@@ -333,6 +386,7 @@ def main(argv=None):
                     "previous applications of outer-train applicants; validation = real rows "
                     "and labels only; DeLong vs baseline",
         "sample_frac": a.sample_frac, "fold": a.fold, "lam": a.lam, "parcel_k": a.parcel_k,
+        "pd_calibration": a.pd_calibration,
         "max_refusals_per_applicant": a.max_refusals_per_applicant,
         "mapping": {k: v for k, v in mapping.items()
                     if k not in ("columns_recomputed", "refusal_history_columns_dropped_in_ablation")},

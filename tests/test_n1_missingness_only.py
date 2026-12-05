@@ -50,3 +50,15 @@ def test_run_arms_end_to_end():
     assert a["miss_ind"] > 0.65 and a["miss_count"] > 0.6
     assert imp["indicator"].iloc[0] in {"SIGNAL", "EXT_SOURCE_1"}
     assert {"baseline", "miss_count", "miss_ind_no_ext"} <= set(pairs["vs"])
+
+
+def test_drop_prefixes_case_insensitive_removes_engineered_ext():
+    import numpy as np
+    import pandas as pd
+    from scripts.findings.n1_missingness_only import missing_indicators
+    rng = np.random.default_rng(0)
+    a = np.where(rng.random(50) < 0.3, np.nan, 1.0)
+    X = pd.DataFrame({"EXT_SOURCE_1": a, "ext_source_mean": a, "ext_source_1_2_product": a,
+                      "OTHER": np.where(rng.random(50) < 0.3, np.nan, 1.0)})
+    _, names = missing_indicators(X, np.arange(50), drop_prefixes=("EXT_SOURCE",))
+    assert names == ["OTHER"]

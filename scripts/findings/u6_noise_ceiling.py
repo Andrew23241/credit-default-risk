@@ -10,7 +10,7 @@ Caveats: repeat loans differ in time, amount and circumstances (inflates noise -
 low) and repeat applicants are a selected population; Beta shape is an assumption.
 CI: bootstrap over groups. Reference AUROCs are computed from existing OOF files.
 
-Run: .venv/Scripts/python.exe scripts/findings/u6_noise_ceiling.py [--n-boot 2000]
+Run: .venv/Scripts/python.exe scripts/findings/u6_noise_ceiling.py [--n-boot 2000] [--oof-files ...] [--kaggle-oof f]
 """
 
 from __future__ import annotations
@@ -29,9 +29,14 @@ from scripts.pilots.common import ROOT, SEED, pilot_run_dir, write_summary  # no
 from scripts.pilots.f1_same_borrower import KEYS, make_key  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
+# Full-data R1 OOFs (official run). Explicit file list: the R1 oof/ dir may still receive
+# files from later tiers, so we do not glob it. predict_kaggle OOF (R6) not used until finished.
+R1_OOF_DIR = ROOT / "results/runs/20261205T113854Z_run_experiments_baselines/oof"
+R1_OOF_NAMES = ["lightgbm_tuned_u1_all_features", "lightgbm_all_features", "xgboost_all_features",
+                "catboost_all_features", "logistic_regression_all_features"]
 OOF_FILES = {
-    "predict_kaggle_oof": ROOT / "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv",
-    "baselines_oof_dir": ROOT / "results/smoke/20261205T105936Z_run_experiments_baselines/oof",
+    "predict_kaggle_oof": None,
+    "baselines_oof_files": [R1_OOF_DIR / f"{n}.csv" for n in R1_OOF_NAMES],
 }
 TEAMMATE = ROOT / "tables/teammate_stage1_4/summary_key_columns.csv"
 
@@ -88,14 +93,16 @@ def bootstrap(n, k, n_boot, rng):
 def reference_aurocs():
     ref = {}
     f = OOF_FILES["predict_kaggle_oof"]
-    if f.exists():
+    if f is not None and f.exists():
         df = pd.read_csv(f)
         for c in ["lightgbm", "dual", "hybrid", "stacked"]:
             if c in df:
                 ref[f"{f.relative_to(ROOT).as_posix()}::{c}"] = {
                     "auroc": float(roc_auc_score(df["TARGET"], df[c])), "n_rows": int(len(df))}
-    d = OOF_FILES["baselines_oof_dir"]
-    for f in sorted(d.glob("*.csv")) if d.exists() else []:
+    for f in OOF_FILES["baselines_oof_files"]:
+        if not f.exists():
+            print("missing OOF, skipped:", f)
+            continue
         df = pd.read_csv(f)
         ref[f"{f.relative_to(ROOT).as_posix()}::PREDICTION"] = {
             "auroc": float(roc_auc_score(df["TARGET"], df["PREDICTION"])), "n_rows": int(len(df))}
@@ -110,7 +117,16 @@ def reference_aurocs():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument("--oof-files", nargs="*", default=None,
+                    help="override reference OOF csvs (cols TARGET, PREDICTION); default = R1 full OOFs")
+    ap.add_argument("--kaggle-oof", default=None, help="optional predict_kaggle OOF csv")
     args = ap.parse_args()
+    if args.oof_files:
+        OOF_FILES["baselines_oof_files"] = [Path(x) if Path(x).is_absolute() else ROOT / x
+                                            for x in args.oof_files]
+    if args.kaggle_oof:
+        OOF_FILES["predict_kaggle_oof"] = (Path(args.kaggle_oof) if Path(args.kaggle_oof).is_absolute()
+                                       else ROOT / args.kaggle_oof)
     run_dir = pilot_run_dir("findings_u6_noise_ceiling", sample_frac=1.0, args=vars(args))
     cols = sorted({c for v in KEYS.values() for c in v})
     train = pd.read_csv(RAW / "application_train.csv", usecols=["TARGET"] + cols)

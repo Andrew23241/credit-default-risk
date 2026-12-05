@@ -83,3 +83,30 @@ def test_parse_spec():
     assert n3.parse_oof_spec("C:/a/b.csv:lightgbm") == ("C:/a/b.csv", "lightgbm")
     assert n3.parse_oof_spec("C:/a/b.csv") == ("C:/a/b.csv", "PREDICTION")
     assert n3.parse_oof_spec("res/b.csv") == ("res/b.csv", "PREDICTION")
+
+
+def test_default_oofs_are_r1_full_data(tmp_path):
+    for spec in n3.DEFAULT_OOFS:
+        path, col = n3.parse_oof_spec(spec)
+        assert col == "PREDICTION" and path.startswith("results/runs/20261205T113854Z")
+    f = tmp_path / "run" / "oof" / "m.csv"
+    f.parent.mkdir(parents=True)
+    pd.DataFrame({"SK_ID_CURR": [1, 2], "TARGET": [1.0, 0.0], "PREDICTION": [.3, .1],
+                  "fold": [1, 2]}).to_csv(f, index=False)
+    df, label = n3.load_score(str(f))
+    assert label == "run:m:PREDICTION" and list(df.columns) == ["SK_ID_CURR", "TARGET", "score", "fold"]
+
+
+def test_zero_cell_level_not_significant():
+    # level absent in cohort a: degenerate bootstrap must not be reported as significant
+    n_a, n_b = 30, 2000
+    y = np.r_[np.ones(n_a), np.zeros(n_b)].astype(int)
+    occ = np.r_[["Laborers"] * n_a, np.where(np.arange(n_b) % 20 == 0, "Medicine staff", "Laborers")]
+    prof = pd.DataFrame({"age_years": np.r_[np.full(n_a, 50.0), np.full(n_b, 40.0)] + np.arange(n_a + n_b) % 3,
+                         "NAME_CONTRACT_TYPE": "Cash loans", "OCCUPATION_TYPE": occ,
+                         "NAME_EDUCATION_TYPE": "Higher education"})
+    cohorts = np.where(y == 1, "hidden", "lookalike").astype(object)
+    t = n3.compare(prof, cohorts, "hidden", "lookalike", n_boot=100, min_level_n=1, min_cell=5)
+    row = t[t.variable == "OCCUPATION_TYPE=Medicine staff"].iloc[0]
+    assert row["k_hidden"] == 0 and not row["ci_reliable"] and not row["ci_excludes_0"]
+    assert t[t.variable == "age_years"].iloc[0]["ci_reliable"]

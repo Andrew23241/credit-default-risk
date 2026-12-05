@@ -16,7 +16,12 @@ Numeric variables: means per cohort and standardized mean difference
   SMD = (mean_a - mean_b) / sqrt((var_a + var_b) / 2)  (pairwise-complete per variable).
 Categorical variables: one indicator per level (missing -> "<missing>"), same SMD formula.
 95% CIs: percentile bootstrap, cohorts resampled independently (``--n-boot``, default 500).
+Level shares with fewer than ``--min-cell`` (default 5) members or non-members in either cohort
+(e.g. a level no hidden defaulter has) get a degenerate bootstrap (zero variance in that cohort,
+CI collapses around the observed value): they are flagged ``ci_reliable=False`` and never count
+as ``ci_excludes_0``.
 
+Default input: the official full-data R1 OOF (U1-tuned LightGBM, plus untuned LightGBM).
 Row selection: rows of the OOF file restricted to the stratified application_train sample of
 ``--sample-frac`` (same groupby(TARGET).sample(frac, random_state=42) as src.data_loader, so the
 5% smoke sample is nested in the 20% one) and to outer fold ``--fold`` (0 = all folds). Quantile
@@ -37,9 +42,12 @@ if str(ROOT) not in sys.path:
 sys.path.insert(0, str(ROOT / "scripts" / "pilots"))
 
 SEED = 42
+# Official full-data OOF of R1 (run_experiments baselines): U1-tuned LightGBM (primary) and the
+# untuned LightGBM for comparison. Columns SK_ID_CURR, TARGET, PREDICTION, fold.
+R1_OOF_DIR = "results/runs/20261205T113854Z_run_experiments_baselines/oof"
 DEFAULT_OOFS = (
-    "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv:lightgbm",
-    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_all_features.csv:PREDICTION",
+    f"{R1_OOF_DIR}/lightgbm_tuned_u1_all_features.csv:PREDICTION",
+    f"{R1_OOF_DIR}/lightgbm_all_features.csv:PREDICTION",
 )
 APP_COLS = ["SK_ID_CURR", "TARGET", "NAME_CONTRACT_TYPE", "DAYS_BIRTH", "AMT_INCOME_TOTAL",
             "AMT_CREDIT", "DAYS_EMPLOYED", "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
@@ -143,36 +151,42 @@ def variable_columns(profile, min_level_n=1):
     return cols
 
 
-def compare(profile, cohorts, a, b, n_boot=500, seed=SEED, min_level_n=1):
+def compare(profile, cohorts, a, b, n_boot=500, seed=SEED, min_level_n=1, min_cell=5):
     ma, mb = cohorts == a, cohorts == b
     rows = []
     for k, (name, x) in enumerate(variable_columns(profile[ma | mb], min_level_n).items()):
         sub = cohorts[ma | mb]
         xa, xb = x[sub == a], x[sub == b]
         lo, hi = bootstrap_smd(xa, xb, n_boot, seed + k)
+        is_level = name not in NUMERIC
+        fa, fb = xa[np.isfinite(xa)], xb[np.isfinite(xb)]
+        cells = (fa.sum(), len(fa) - fa.sum(), fb.sum(), len(fb) - fb.sum())
+        reliable = (min(cells) >= min_cell) if is_level else True
         rows.append({
             "contrast": f"{a}_vs_{b}", "variable": name,
             "kind": "numeric" if name in NUMERIC else "level_share",
             f"n_{a}": int(np.isfinite(xa).sum()), f"n_{b}": int(np.isfinite(xb).sum()),
             f"mean_{a}": float(np.nanmean(xa)) if np.isfinite(xa).any() else np.nan,
             f"mean_{b}": float(np.nanmean(xb)) if np.isfinite(xb).any() else np.nan,
-            "smd": smd(xa, xb), "smd_ci_low": lo, "smd_ci_high": hi,
+            f"k_{a}": int(fa.sum()) if is_level else np.nan,
+            f"k_{b}": int(fb.sum()) if is_level else np.nan,
+            "smd": smd(xa, xb), "smd_ci_low": lo, "smd_ci_high": hi, "ci_reliable": bool(reliable),
         })
     df = pd.DataFrame(rows)
     if len(df):
-        df["ci_excludes_0"] = (df["smd_ci_low"] > 0) | (df["smd_ci_high"] < 0)
+        df["ci_excludes_0"] = ((df["smd_ci_low"] > 0) | (df["smd_ci_high"] < 0)) & df["ci_reliable"]
         df["abs_smd"] = df["smd"].abs()
         df = df.sort_values("abs_smd", ascending=False).drop(columns="abs_smd")
     return df.reset_index(drop=True)
 
 
-def analyse(frame, p_col, quantile=0.2, n_boot=500, min_level_n=20):
+def analyse(frame, p_col, quantile=0.2, n_boot=500, min_level_n=20, min_cell=5):
     """``frame`` = profile merged with TARGET and the score column. Returns (table, info)."""
     cohorts, lo, hi = assign_cohorts(frame["TARGET"], frame[p_col], quantile)
     tables = []
     for a, b in (("hidden", "caught"), ("hidden", "lookalike")):
-        t = compare(frame, cohorts, a, b, n_boot, SEED, min_level_n)
-        t = t.rename(columns={f"n_{a}": "n_a", f"n_{b}": "n_b",
+        t = compare(frame, cohorts, a, b, n_boot, SEED, min_level_n, min_cell)
+        t = t.rename(columns={f"n_{a}": "n_a", f"n_{b}": "n_b", f"k_{a}": "k_a", f"k_{b}": "k_b",
                               f"mean_{a}": "mean_a", f"mean_{b}": "mean_b"})
         tables.append(t)
     y = frame["TARGET"].to_numpy(dtype=int)
@@ -202,7 +216,10 @@ def load_score(spec):
         raise KeyError(f"{col} not in {path}")
     df["SK_ID_CURR"] = df["SK_ID_CURR"].astype(np.int64)
     df["TARGET"] = df["TARGET"].astype(int)
-    label = f"{path.parent.name}:{path.stem}:{col}"
+    if df["SK_ID_CURR"].duplicated().any():
+        raise ValueError(f"duplicate SK_ID_CURR in {path}")
+    run = path.parent.parent.name if path.parent.name == "oof" else path.parent.name
+    label = f"{run}:{path.stem}:{col}"
     return df.rename(columns={col: "score"}), label
 
 
@@ -216,8 +233,8 @@ def read_ids(path):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--oof", action="append", default=None,
-                    help="path[:score_col] (repeatable); default: Kaggle-pipeline LightGBM OOF + "
-                         "run_experiments LightGBM OOF")
+                    help="path[:score_col] (repeatable); default: R1 full-data OOF of the "
+                         "U1-tuned LightGBM + untuned LightGBM (all_features)")
     ap.add_argument("--sample-frac", type=float, default=0.2)
     ap.add_argument("--fold", type=int, default=1, help="outer fold to keep; 0 = all folds")
     ap.add_argument("--n-jobs", type=int, default=2, help="unused (analysis only); kept for CLI parity")
@@ -225,6 +242,9 @@ def main(argv=None):
     ap.add_argument("--n-boot", type=int, default=500)
     ap.add_argument("--min-level-n", type=int, default=20,
                     help="categorical levels with fewer rows (in the two cohorts) are dropped")
+    ap.add_argument("--min-cell", type=int, default=5,
+                    help="level shares need >= this many members and non-members per cohort for a "
+                         "reliable CI (else ci_reliable=False, ci_excludes_0=False)")
     ap.add_argument("--raw-dir", default=str(ROOT / "data" / "raw"))
     args = ap.parse_args(argv)
     specs = args.oof or list(DEFAULT_OOFS)
@@ -250,7 +270,8 @@ def main(argv=None):
         frame = sel.join(profile, on="SK_ID_CURR", how="left")
         if len(frame) == 0:
             raise ValueError(f"no rows left for {label} (sample_frac={args.sample_frac}, fold={args.fold})")
-        table, info = analyse(frame, "score", args.quantile, args.n_boot, args.min_level_n)
+        table, info = analyse(frame, "score", args.quantile, args.n_boot, args.min_level_n,
+                              args.min_cell)
         table.insert(0, "oof", label)
         info["oof"] = label
         info["n_rows_in_oof_file"] = int(len(scores))
@@ -265,6 +286,7 @@ def main(argv=None):
     common.write_summary(run_dir, {
         "idea": "n3_hard_defaults", "sample_frac": args.sample_frac, "fold": args.fold,
         "quantile": args.quantile, "n_boot": args.n_boot, "min_level_n": args.min_level_n,
+        "min_cell": args.min_cell,
         "smd_definition": "(mean_a - mean_b)/sqrt((var_a+var_b)/2); a=hidden; b=caught or lookalike",
         "cohorts": infos, "table": "n3_smd_table.csv"})
     print("run_dir:", run_dir)

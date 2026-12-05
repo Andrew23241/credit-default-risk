@@ -102,3 +102,28 @@ def test_run_variants_scores_real_validation_rows_only():
     assert by["ri_fuzzy"]["n_pseudo_rows"] == 240 and by["ri_hard_bad"]["n_pseudo_rows"] == 120
     assert by["no_refusal_hist"]["n_features"] == len(NAMES) - 1
     assert 0.5 < by["baseline"]["auroc"] <= 1 and 0 < info["pseudo_pd_mean"] < 1
+
+
+def test_crossfit_return_real_scores_every_train_row():
+    from scripts.findings.s1_reject_inference import crossfit_pseudo_pd
+    rng = np.random.default_rng(3)
+    X = _matrix(300, rng)
+    y = (X[:, NAMES.index("EXT_SOURCE_2")] + rng.normal(size=300) > 0.8).astype(np.int32)
+    owner = rng.integers(0, 300, 50)
+    f = lambda: _LR(max_iter=500)  # noqa: E731
+    p, real = crossfit_pseudo_pd(X, y, X[owner], owner, model_factory=f, return_real=True)
+    assert p.shape == (50,) and real.shape == (300,) and not np.isnan(real).any()
+    # a pseudo row identical to its owner's row gets the owner's cross-fitted PD
+    np.testing.assert_allclose(p, real[owner], rtol=1e-6)
+
+
+def test_platt_calibration_restores_base_rate():
+    from scripts.findings.s1_reject_inference import platt_calibrate
+    rng = np.random.default_rng(4)
+    true_p = rng.uniform(0.02, 0.3, 5000)
+    y = (rng.uniform(size=5000) < true_p).astype(int)
+    shrunk = true_p / 4                                # under-predicting scorer
+    cal, info = platt_calibrate(shrunk, y, shrunk[:100])
+    full, _ = platt_calibrate(shrunk, y, shrunk)
+    assert abs(full.mean() - y.mean()) < 0.01 and info["platt_slope"] > 0
+    assert np.all(np.diff(cal[np.argsort(shrunk[:100])]) >= -1e-12)   # monotone
