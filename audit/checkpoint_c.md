@@ -90,3 +90,4 @@ Totals: about 17–35 h sequential, or about 8–14 h wall-clock with 3 jobs in 
 - C7 perturbation: ±5% loan changes flip 1.1% (LightGBM) vs 0.5% (U1) of decisions; U1 is more stable on every perturbation with a significant difference.
 - C8 TabPFN: NOT_AVAILABLE. Package installs (tabpfn 10.3.0 + torch CPU in .venv), but the weight download requires a Prior Labs account, licence acceptance and a TABPFN_TOKEN API key. Not circumvented; runnable later if the user sets TABPFN_TOKEN.
 - S2 table LOO: fixed rerun died; queued in `scripts/overnight.ps1` lane C.
+- **R1 fully done** (all tiers; `results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv`, fold-mean AUROC): U1 all 0.7899 > XGB all 0.7848 > LGBM all 0.7844 > U1 top-80 0.7823 > Cat all 0.7793 > U1 top-40 0.7792 > … > LR top-20 0.7577. U1 is the best config at every feature tier (top-20/40/80/all). Dropping from all features to top-80 costs U1 0.0076; top-20 costs 0.0214.
