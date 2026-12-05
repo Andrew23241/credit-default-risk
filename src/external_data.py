@@ -81,6 +81,7 @@ def add_external_features(frame: pd.DataFrame,
     """Add parsed external features using only the three exact-named real source files."""
     frame = frame.copy()
     input_rows = len(frame)
+    input_columns = set(frame.columns)
     external_dir = Path(external_dir)
     if "ext_source_mean" not in frame and {
         "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"
@@ -145,17 +146,18 @@ def add_external_features(frame: pd.DataFrame,
     if has_applicant_key and frame["SK_ID_CURR"].duplicated().any():
         raise RuntimeError("External merge duplicated application rows")
     frame = frame.replace([np.inf, -np.inf], np.nan)
+    # Only columns created here from the external sources are checked. Internal columns that
+    # merely share the ``ext_`` prefix (e.g. data_loader's ext_source_* summaries) are left
+    # untouched, and NaN is preserved so fold-local imputation and missing masks see it
+    # (previously every ``ext_*`` column was zero-filled; audit P0-02-F).
     external_columns = [
         column for column in frame.columns
-        if column.startswith("ext_")
-        or column in {"applicant_income_to_ext_occ_ratio", "net_disposable_income_after_col",
-                      "annuity_to_net_disposable_income"}
+        if column not in input_columns and column != "ext_source_mean"
     ]
     for column in external_columns:
-        values = pd.to_numeric(frame[column], errors="coerce")
-        frame[column] = values.fillna(0.0)
-        if not np.isfinite(frame[column].to_numpy(dtype=np.float64)).all():
-            raise RuntimeError(f"External feature {column} contains non-finite values")
+        values = pd.to_numeric(frame[column], errors="coerce").to_numpy(dtype=np.float64)
+        if np.isinf(values).any():
+            raise RuntimeError(f"External feature {column} contains infinite values")
     if input_rows == 307_511:
         assert len(frame) == 307_511
     for column in frame.select_dtypes(include=[np.number]).columns:
