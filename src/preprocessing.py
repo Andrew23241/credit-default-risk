@@ -505,17 +505,46 @@ class FoldCategoricalEncoder:
         return encoded
 
 
+class ObservedRobustScaler:
+    """Median/IQR scaling computed on observed (non-NaN) values only.
+
+    Zero-IQR columns fall back to the observed standard deviation, then to 1. ``transform``
+    keeps NaN (the caller imputes after scaling). Audit P0-01.
+    """
+
+    def fit(self, X):
+        import warnings
+
+        X = np.asarray(X, dtype=np.float64)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            center = np.nanmedian(X, axis=0)
+            q1, q3 = np.nanpercentile(X, [25, 75], axis=0)
+            spread = np.nanstd(X, axis=0)
+        iqr = q3 - q1
+        scale = np.where(np.isfinite(iqr) & (iqr > 1e-12), iqr,
+                         np.where(np.isfinite(spread) & (spread > 1e-12), spread, 1.0))
+        self.center_ = np.where(np.isfinite(center), center, 0.0).astype(np.float32)
+        self.scale_ = scale.astype(np.float32)
+        return self
+
+    def transform(self, X):
+        return ((np.asarray(X, dtype=np.float32) - self.center_) / self.scale_).astype(np.float32)
+
+
 class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
     """Fit clipping, scaling, selection, and imputation strictly on training folds."""
 
     def __init__(self, scaling: str = "robust", feature_selection: str = "importance_weighted",
-                 top_k: int = 40, winsor_limits: tuple[float, float] = (0.01, 99.0),
-                 feature_names=None):
+                 top_k: int = 40, winsor_limits: tuple[float, float] = (0.01, 0.99),
+                 feature_names=None, scaled_clip: float = 10.0, weight_cap: float = 5.0):
         self.scaling = scaling
         self.feature_selection = feature_selection
         self.top_k = top_k
         self.winsor_limits = winsor_limits
         self.feature_names = feature_names
+        self.scaled_clip = scaled_clip
+        self.weight_cap = weight_cap
 
     def fit(self, X, y=None):
         X = np.asarray(X, dtype=np.float32)
@@ -540,7 +569,10 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
         imputed = self.raw_imputer_.transform(clipped).astype(np.float32)
 
         if self.scaling == "robust":
-            self.scaler_ = RobustScaler().fit(imputed)
+            # Robust statistics on OBSERVED values only (audit P0-01). Fitting RobustScaler on
+            # the median-imputed matrix gave sparse columns IQR = 0 -> scale 1, so raw amounts
+            # (~1e6) leaked into prototype distances. Fallback: observed std, then 1.
+            self.scaler_ = ObservedRobustScaler().fit(clipped)
         elif self.scaling == "quantile":
             self.scaler_ = QuantileTransformer(
                 n_quantiles=min(1000, max(10, clipped.shape[0] // 5)),
@@ -585,11 +617,10 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
             if self.feature_selection == "top_k":
                 k = min(int(self.top_k), self.n_features_in_)
                 self.selected_features_ = np.argsort(self.feature_scores_)[-k:]
-                self.weights_ = self.feature_scores_[self.selected_features_].astype(np.float32)
+                self.weights_ = self._normalise_weights(self.feature_scores_[self.selected_features_])
             else:
                 self.selected_features_ = np.arange(self.n_features_in_, dtype=int)
-                total = self.feature_scores_.sum()
-                self.weights_ = (self.feature_scores_ / max(total / self.n_features_in_, 1e-12)).astype(np.float32)
+                self.weights_ = self._normalise_weights(self.feature_scores_)
         elif self.feature_selection == "all_equal":
             self.selected_features_ = np.arange(self.n_features_in_, dtype=int)
             self.weights_ = np.ones(self.n_features_in_, dtype=np.float32)
@@ -599,7 +630,32 @@ class LeakFreePreprocessor(BaseEstimator, TransformerMixin):
 
         return self
 
+    def _normalise_weights(self, scores):
+        """Mean-1 importance weights, capped at ``weight_cap`` (then renormalised)."""
+        weights = np.asarray(scores, dtype=np.float64)
+        weights = weights / max(float(weights.mean()), 1e-12)
+        if self.weight_cap is not None and np.isfinite(self.weight_cap):
+            for _ in range(10):
+                capped = np.minimum(weights, float(self.weight_cap))
+                capped = capped / max(float(capped.mean()), 1e-12)
+                if np.allclose(capped, weights):
+                    break
+                weights = capped
+            weights = np.minimum(weights, float(self.weight_cap))
+        return weights.astype(np.float32)
+
     def _scale(self, X):
+        if isinstance(self.scaler_, ObservedRobustScaler):
+            raw = np.asarray(X, dtype=np.float32)
+            scaled = self.scaler_.transform(raw)
+            if self.scaled_clip is not None:
+                scaled = np.clip(scaled, -self.scaled_clip, self.scaled_clip)
+            scaled = np.where(np.isnan(scaled), np.float32(0), scaled).astype(np.float32)
+            preserve = self.preserve_scale_features_
+            if len(preserve):
+                kept = raw[:, preserve]
+                scaled[:, preserve] = np.where(np.isnan(kept), self.scaler_.center_[preserve], kept)
+            return scaled
         X = self.raw_imputer_.transform(X).astype(np.float32)
         if self.scaler_ is None:
             return X
