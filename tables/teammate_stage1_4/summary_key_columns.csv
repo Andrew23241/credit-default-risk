@@ -1,0 +1,48 @@
+row,experiment,stage,model,method,feature_mode,n_model_features_mean,roc_auc_fold_mean,roc_auc_fold_std,average_precision_fold_mean,oof_roc_auc,seconds_sum
+1,Logistic Regression,Stage 1 - Baseline,Logistic Regression,baseline,all,1941.0,0.750354,0.005977,0.227532,0.750342,
+2,Decision Tree,Stage 1 - Baseline,Decision Tree,baseline,all,1941.0,0.704376,0.003680,0.179229,0.704574,
+3,Random Forest,Stage 1 - Baseline,Random Forest,baseline,all,1941.0,0.739547,0.003598,0.213840,0.739513,
+4,LightGBM baseline,Stage 1 - Baseline,LightGBM,baseline,all,1941.0,0.789747,0.005098,0.283335,0.789722,617.4
+5,XGBoost baseline,Stage 1 - Baseline,XGBoost,baseline,all,1941.0,0.787958,0.004796,0.282752,0.787924,669.8
+6,LightGBM application-only,Stage 3 - Application-only vs Multi-table,LightGBM,baseline,all,260.8,0.760232,0.004531,0.245111,0.760210,49.1
+7,XGBoost application-only,Stage 3 - Application-only vs Multi-table,XGBoost,baseline,all,260.8,0.759841,0.004887,0.244858,0.759820,77.4
+8,LightGBM class_weight,Stage 2 - Literature-inspired,LightGBM,class_weight,all,1941.0,0.788979,0.004833,0.284638,0.788959,647.5
+9,LightGBM rus_1.0,Stage 2 - Literature-inspired,LightGBM,rus_1.0,all,1941.0,0.785668,0.005037,0.274222,0.785648,336.7
+10,LightGBM ros_1.0,Stage 2 - Literature-inspired,LightGBM,ros_1.0,all,1941.0,0.788756,0.004704,0.284063,0.788741,969.9
+11,LightGBM multi_rus,Stage 2 - Literature-inspired,LightGBM,multi_rus,all,1941.0,0.790960,0.004894,0.285799,0.790935,958.1
+12,LightGBM smotenc (40k-row cap),Stage 2 - Literature-inspired,LightGBM,smotenc,all,1952.6,0.761421,0.004588,0.237179,0.761430,1880.6
+13,LightGBM bma_rus,Stage 2 - Literature-inspired,LightGBM,bma_rus,all,194.0,0.785294,0.005469,0.273905,0.785259,818.4
+14,XGBoost class_weight,Stage 2 - Literature-inspired,XGBoost,class_weight,all,1941.0,0.787025,0.004635,0.281286,0.786998,683.7
+15,XGBoost rus_1.0,Stage 2 - Literature-inspired,XGBoost,rus_1.0,all,1941.0,0.784697,0.005219,0.273993,0.784669,313.3
+16,XGBoost ros_1.0,Stage 2 - Literature-inspired,XGBoost,ros_1.0,all,1941.0,0.786353,0.004328,0.280352,0.786326,1254.5
+17,XGBoost multi_rus,Stage 2 - Literature-inspired,XGBoost,multi_rus,all,1941.0,0.788188,0.005256,0.282205,0.788159,995.7
+18,XGBoost smotenc (40k-row cap),Stage 2 - Literature-inspired,XGBoost,smotenc,all,1952.6,0.754224,0.004133,0.229514,0.754241,1952.3
+19,XGBoost bma_rus,Stage 2 - Literature-inspired,XGBoost,bma_rus,all,186.4,0.784145,0.005109,0.274062,0.784109,854.5
+20,LightGBM gain>0 selection,Stage 3 - Feature selection,LightGBM,baseline,gain0,742.0,0.789348,0.004940,0.283961,0.789320,676.1
+21,LightGBM corr filter 0.98,Stage 3 - Feature selection,LightGBM,baseline,corr098,1433.2,0.788356,0.005169,0.282982,0.788331,8553.7
+22,XGBoost gain>0 selection,Stage 3 - Feature selection,XGBoost,baseline,gain0,730.4,0.788151,0.005085,0.283051,0.788127,758.7
+23,XGBoost corr filter 0.98,Stage 3 - Feature selection,XGBoost,baseline,corr098,1433.2,0.786756,0.005046,0.278718,0.786728,8660.0
+24,LightGBM rus_0.25,Stage 3 - RUS ratio,LightGBM,rus_0.25,all,1941.0,0.789217,0.004870,0.282500,0.789195,419.3
+25,LightGBM rus_0.50,Stage 3 - RUS ratio,LightGBM,rus_0.50,all,1941.0,0.788428,0.005729,0.281280,0.788409,351.8
+26,XGBoost rus_0.25,Stage 3 - RUS ratio,XGBoost,rus_0.25,all,1941.0,0.787144,0.004613,0.280555,0.787129,445.9
+27,XGBoost rus_0.50,Stage 3 - RUS ratio,XGBoost,rus_0.50,all,1941.0,0.786435,0.005268,0.278646,0.786402,362.1
+28,50:50 LGBM+XGB (baseline),Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.790321,0.004887,0.285821,0.790291,
+29,50:50 LGBM+XGB (multi_rus),Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.790220,0.005078,0.285320,0.790195,
+30,50:50 LGBM+XGB (class_weight),Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.789922,0.004806,0.286319,0.789897,
+31,50:50 LGBM+XGB (bma_rus),Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.787040,0.005354,0.277993,0.787003,
+32,50:50 LGBM+XGB (gain0),Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.790227,0.005072,0.286476,0.790196,
+33,LightGBM class_weight + gain>0,Stage 4 - Combination,LightGBM,class_weight,gain0,742.0,0.789199,0.005028,0.283620,0.789166,970.7
+34,LightGBM rus_0.25 + gain>0,Stage 4 - Combination,LightGBM,rus_0.25,gain0,742.0,0.788903,0.005121,0.281875,0.788871,753.7
+35,LightGBM multi_rus + gain>0,Stage 4 - Combination,LightGBM,multi_rus,gain0,742.0,0.791097,0.004876,0.285305,0.791072,1093.0
+36,LightGBM bma_rus + gain>0,Stage 4 - Combination,LightGBM,bma_rus,gain0,154.8,0.784744,0.005186,0.274178,0.784720,999.4
+37,XGBoost class_weight + gain>0,Stage 4 - Combination,XGBoost,class_weight,gain0,730.4,0.786686,0.004815,0.279953,0.786665,822.0
+38,XGBoost rus_0.25 + gain>0,Stage 4 - Combination,XGBoost,rus_0.25,gain0,730.4,0.787135,0.004757,0.281722,0.787123,739.7
+39,XGBoost multi_rus + gain>0,Stage 4 - Combination,XGBoost,multi_rus,gain0,730.4,0.788233,0.004968,0.281387,0.788209,1232.5
+40,XGBoost bma_rus + gain>0,Stage 4 - Combination,XGBoost,bma_rus,gain0,151.0,0.783595,0.004622,0.272988,0.783560,977.5
+41,50:50 gain>0 + rus_0.25 LGBM+XGB,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.789584,0.005024,0.284747,0.789560,
+42,50:50 gain>0 + multi_rus LGBM+XGB,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.790323,0.004925,0.284713,0.790297,
+43,50:50 gain>0 + class_weight LGBM+XGB,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.789834,0.004986,0.285066,0.789811,
+44,50:50 gain>0 + bma_rus LGBM+XGB,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.786600,0.004935,0.277768,0.786569,
+45,Baseline ensemble LGBM weight 0.25,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.789526,0.004825,0.285013,0.789491,
+46,Baseline ensemble LGBM weight 0.50,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.790321,0.004887,0.285821,0.790291,
+47,Baseline ensemble LGBM weight 0.75,Stage 3/4 - Ensemble,Ensemble,weighted_average,varies,,0.790401,0.004978,0.285186,0.790372,
