@@ -46,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File scripts\overnight2.ps1
 
 With R2 that adds up to 12 of 20 threads. Free RAM was 12.9 GB with R2 at 7.8 GB (peak 10.3 GB), so the script warns when fewer than 20 GB are free. Closing other large python programs gives more headroom.
 
-**After R2 finishes:** run `powershell -ExecutionPolicy Bypass -File scriptsfter_r2.ps1`. It applies `patches\dedupe_missing_flags.patch` (an opt-in flag, OFF by default; it passed 8 tests in a throwaway worktree), tests it, and runs U1 seed 42 with `--dedupe-missing` (~3–4 h). It is deferred because the patch edits `src/preprocessing.py`, which R2's loky workers re-import. The script refuses to run while R2 is alive.
+**After R2 finishes:** run `powershell -ExecutionPolicy Bypass -File scripts\after_r2.ps1`. It applies `patches\dedupe_missing_flags.patch` (an opt-in flag, OFF by default; it passed 8 tests in a throwaway worktree), tests it, and runs U1 seed 42 with `--dedupe-missing` (~3–4 h). It is deferred because the patch edits `src/preprocessing.py`, which R2's loky workers re-import. The script refuses to run while R2 is alive.
 
 Estimates come from the 20% pilot `total_seconds` and from the U1 `fit_info.csv`. They are not measured at full scale. A failed step does not block the next one in its lane.
 
