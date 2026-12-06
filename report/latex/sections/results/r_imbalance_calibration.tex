@@ -1,0 +1,118 @@
+% ---------------------------------------------------------------------
+% Snippet: class imbalance, calibration and prior shift (full data).
+% To be \input from 06_results.tex. All numbers are full-data (307,511 rows, folds.csv).
+% ---------------------------------------------------------------------
+\subsection{Class imbalance, calibration and prior shift}
+\label{sec:res-imbalance}
+
+\textbf{All numbers in this subsection are full-data numbers}: 307{,}511 training rows and the five fixed folds of \texttt{folds.csv}. % SRC: results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv: n 307511; results/findings/h2_full_pooled/summary.json: folds_sha256, arms[*].n_folds 5
+ECE is the expected calibration error over 10 equal-width bins. The observed default rate is 0.0807. % SRC: scripts/findings/h2_imbalance_calibration.py: ece(n_bins=10); results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv: default_rate 0.080729
+
+\paragraph{AUROC hides miscalibration.}
+AUROC depends only on the ranking of the scores, so any monotone distortion of the probabilities leaves it unchanged.
+The project's default LightGBM uses balanced class weights. Its OOF AUROC is 0.7844, close to the tuned U1 model (seed~42: 0.7899), but its mean predicted PD is 0.376, 4.7 times the default rate, and its ECE is 0.295 against 0.0016 for U1 seed~42 (Table~\ref{tab:res-imbalance-calib}; the all-metrics comparison is in Section~\ref{sec:res-all_metrics}). % SRC: results/runs/20261205T161420Z_posthoc_full/summary.json: models.lightgbm_all_features.auroc 0.78436, models.lightgbm_tuned_u1_all_features.auroc 0.78988; calibration_summary.csv: lightgbm_all_features (mean_pd 0.37597, ece_uniform10 0.29524), lightgbm_tuned_u1_all_features ece_uniform10 0.00159; 0.37597/0.08073 = 4.66
+In the Brier decomposition (10 quantile bins) the two models have almost the same resolution (0.0071 vs.\ 0.0075), but the reliability term is 0.108 for the class-weighted model and below $10^{-5}$ for U1 seed~42. % SRC: results/runs/20261205T161420Z_posthoc_full/calibration_summary.csv: resolution (0.007080, 0.007473), reliability (0.108224, 7.76e-6), decomposition_bins quantile_10
+So the class-weighted model ranks applicants about as well but its outputs cannot be read as PDs. All other models in Table~\ref{tab:res-imbalance-calib}, including the final pick (U1 3-seed bag), have ECE at most 0.005. % SRC: results/runs/20261205T164039Z_posthoc_full/calibration_summary.csv: ece_uniform10 max over non-lightgbm rows 0.00493 (dual); results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv: u1_bag3 0.00197
+
+\begin{table}[htbp]
+  \centering
+  \caption{Calibration of the full-data OOF predictions (307{,}511 rows, 5 folds). AUROC: pooled OOF. ECE: 10 equal-width bins. Reliability: Brier decomposition with 10 quantile bins. XGBoost: OOF of the R6 run, which gives AUROC 0.7846; the R1 baseline OOF used in the all-metrics table gives 0.7848.} % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.xgboost.source 20261205T065127Z_predict_kaggle:xgboost, auroc 0.784559; tables/main_metrics_full.csv: XGBoost (R1 baselines OOF) AUROC 0.784760
+  \label{tab:res-imbalance-calib}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Model & AUROC & ECE & Mean PD & Brier & Reliability \\
+    \midrule
+    U1 3-seed bag (final pick) & 0.7906 & 0.0020 & 0.0801 & 0.0657 & $7.9\times10^{-6}$ \\ % SRC: results/runs/20261206T014254Z_posthoc_full/summary.json: models.u1_bag3.auroc 0.790563; calibration_summary.csv: u1_bag3 (ece_uniform10 0.001971, mean_pd 0.080093, brier 0.065694, reliability 7.92e-6)
+    U1 seed 42 & 0.7899 & 0.0016 & 0.0802 & 0.0657 & $7.8\times10^{-6}$ \\ % SRC: results/runs/20261206T014254Z_posthoc_full/summary.json: models.u1_seed42.auroc 0.789878; calibration_summary.csv: u1_seed42 (0.001585, 0.080162, 0.065742, 7.76e-6)
+    LightGBM (balanced class weights) & 0.7844 & 0.2952 & 0.3760 & 0.1748 & 0.1082 \\ % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.lightgbm.auroc 0.784356; calibration_summary.csv: lightgbm (0.295240, 0.375969, 0.174831, 0.108224)
+    XGBoost (R6) & 0.7846 & 0.0021 & 0.0797 & 0.0661 & $8.7\times10^{-6}$ \\ % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.xgboost.auroc 0.784559; calibration_summary.csv: xgboost (0.002059, 0.079696, 0.066106, 8.74e-6)
+    CatBoost & 0.7793 & 0.0040 & 0.0806 & 0.0664 & $2.2\times10^{-5}$ \\ % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.catboost.auroc 0.779286; calibration_summary.csv: catboost (0.003973, 0.080567, 0.066389, 2.16e-5)
+    Stacked L2 & 0.7856 & 0.0003 & 0.0807 & 0.0660 & $3.4\times10^{-7}$ \\ % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.stacked.auroc 0.785597; calibration_summary.csv: stacked (0.000337, 0.080737, 0.066039, 3.43e-7)
+    Hybrid prototype-GBDT & 0.7614 & 0.0012 & 0.0808 & 0.0679 & $4.0\times10^{-6}$ \\ % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.hybrid.auroc 0.761360; calibration_summary.csv: hybrid (0.001230, 0.080801, 0.067938, 4.00e-6)
+    Dual-manifold & 0.6919 & 0.0049 & 0.0831 & 0.0717 & $7.2\times10^{-5}$ \\ % SRC: results/runs/20261205T164039Z_posthoc_full/summary.json: models.dual.auroc 0.691883; calibration_summary.csv: dual (0.004933, 0.083121, 0.071694, 7.18e-5)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{H2 on full data (supersedes the pilot in Table~\ref{tab:res-h2}).}
+We reran the H2 comparison of Section~\ref{sec:res-findings} on full data, all five folds (Table~\ref{tab:res-imbalance-h2}). The run directories sit under \texttt{results/smoke/} but each has \texttt{sample\_frac} 1.0 and 246{,}008 training rows in fold~1. % SRC: results/findings/h2_full_pooled/summary.json: inputs 1-5; results/smoke/20261205T175226Z_pilot_h2_imbalance_calibration/summary.json: sample_frac 1.0, n_train 246008
+Per-row predictions were not saved, so we report fold means and an approximate fixed-effect combination of the per-fold DeLong deltas against no treatment (it treats folds as independent although their training sets overlap). % SRC: results/findings/h2_full_pooled/summary.json: per_row_predictions_available false; method
+Class weights give a small AUROC gain ($+0.0009$, positive in 5 of 5 folds, significant in 2), random oversampling no significant change ($p=0.16$), random undersampling a loss ($-0.0032$, significant in 4 folds) and SMOTE a clear loss ($-0.0155$, significant in all 5). % SRC: results/findings/h2_full_pooled/h2_pooled_delong.csv: approx_fixed_effect_delta (class_weight 0.000948, ros 0.000507 p 0.159, rus -0.003155, smote -0.015489); n_folds_pos/n_folds_sig_pos/n_folds_sig_neg
+This changes the pilot conclusion: on the 20\,\% fold-1 pilot no treatment differed significantly; with full data the two resampling losses are significant, and so is the small class-weight gain in the fixed-effect combination ($p=0.006$). % SRC: results/findings/h2_full_pooled/h2_pooled_delong.csv: approx_fixed_effect_p (class_weight 0.00637, rus 3.8e-13, smote 9.8e-120) % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/h2_arms.csv: delong_p (0.962, 0.490, 0.490, 0.771)
+The calibration result is confirmed: the three 1:1 treatments raise the mean prediction to 0.37--0.40 against an observed rate of 0.081, with ECE 0.29--0.32, and Platt scaling brings every arm back to a fold-mean ECE $\leq 0.003$. % SRC: results/findings/h2_full_pooled/h2_pooled_arms.csv: mean_pred_mean (0.3747, 0.4005, 0.3729), observed_rate_mean 0.080729, ece10_mean (0.2939, 0.3198, 0.2922), ece10_platt_mean max 0.00281 (none)
+SMOTE was again trained on a 40{,}000-row capped subset; its near-observed mean prediction (0.081) is not evidence that SMOTE is calibrated. % SRC: results/smoke/20261205T175226Z_pilot_h2_imbalance_calibration/summary.json: resample_info.smote.capped_to 40000; h2_pooled_arms.csv: smote mean_pred_mean 0.081304
+In short: no reweighting or resampling gives a material AUROC gain, and the ones that rebalance the classes break calibration. The U1 model is trained without class weights, which these results support. % SRC: src/traditional_models.py: line 203 comment "No class_weight (U1 protocol)"
+
+\begin{table}[htbp]
+  \centering
+  \caption{H2 full data: imbalance treatments for LightGBM (307{,}511 rows, 5 folds; fold mean $\pm$ SD). $\Delta$: approximate fixed-effect combination of per-fold paired DeLong deltas against no treatment, 95\,\% CI. Sig.: folds with a significant positive / negative delta. ECE Platt: model refit on an inner 80\,\%, Platt scaling on the inner 20\,\%.}
+  \label{tab:res-imbalance-h2}
+  \scriptsize
+  \begin{tabular}{@{}lrrcrrrr@{}}
+    \toprule
+    Treatment & AUROC & $\Delta$ [95\,\% CI] & Sig. & Brier & ECE & Mean pred. & ECE Platt \\
+    \midrule
+    None & $0.7842 \pm 0.0040$ & -- & -- & 0.0661 & 0.0025 & 0.0803 & 0.0028 \\ % SRC: results/findings/h2_full_pooled/h2_pooled_arms.csv: none (auroc_mean 0.784204, auroc_sd 0.004026, brier_mean 0.066112, ece10_mean 0.002548, mean_pred_mean 0.080342, ece10_platt_mean 0.002808)
+    Class weight & $0.7852 \pm 0.0042$ & $+0.0009$ $[+0.0003, +0.0016]$ & 2 / 0 & 0.1741 & 0.2939 & 0.3747 & 0.0022 \\ % SRC: h2_pooled_arms.csv: class_weight (0.785150, 0.004219, 0.174144, 0.293930, 0.374658, 0.002201); h2_pooled_delong.csv: class_weight (0.000948, 0.000267..0.001629, sig_pos 2, sig_neg 0)
+    RUS 1:1 & $0.7810 \pm 0.0035$ & $-0.0032$ $[-0.0040, -0.0023]$ & 0 / 4 & 0.1915 & 0.3198 & 0.4005 & 0.0015 \\ % SRC: h2_pooled_arms.csv: rus (0.781047, 0.003483, 0.191524, 0.319784, 0.400513, 0.001516); h2_pooled_delong.csv: rus (-0.003155, -0.004006..-0.002303, 0, 4)
+    ROS 1:1 & $0.7847 \pm 0.0036$ & $+0.0005$ $[-0.0002, +0.0012]$ & 0 / 0 & 0.1730 & 0.2922 & 0.3729 & 0.0022 \\ % SRC: h2_pooled_arms.csv: ros (0.784698, 0.003592, 0.173048, 0.292207, 0.372935, 0.002168); h2_pooled_delong.csv: ros (0.000507, -0.000199..0.001213, 0, 0)
+    SMOTE$^{a}$ & $0.7687 \pm 0.0048$ & $-0.0155$ $[-0.0168, -0.0142]$ & 0 / 5 & 0.0674 & 0.0046 & 0.0813 & 0.0022 \\ % SRC: h2_pooled_arms.csv: smote (0.768703, 0.004847, 0.067396, 0.004553, 0.081304, 0.002179); h2_pooled_delong.csv: smote (-0.015489, -0.016794..-0.014184, 0, 5)
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \parbox{\linewidth}{\footnotesize Observed default rate 0.0807 in every fold. $^{a}$Trained on a 40{,}000-row capped subset resampled to 1:1.} % SRC: h2_pooled_arms.csv: observed_rate_mean 0.080729; results/smoke/20261205T175226Z_pilot_h2_imbalance_calibration/summary.json: resample_info.smote.capped_to 40000
+\end{table}
+
+\paragraph{I8 Prior shift: correcting PD for a different portfolio default rate.}
+A model trained at an 8.07\,\% default rate is calibrated for that rate only. We reweighted the U1 3-seed bag OOF predictions by class to simulate portfolios with default rates of 2, 4, 12 and 16\,\% and applied the standard prior-shift correction, $\operatorname{logit} p' = \operatorname{logit} p + \operatorname{logit}\pi' - \operatorname{logit}\pi$ (Table~\ref{tab:res-imbalance-i8}). % SRC: results/findings/i8_prior_shift_full/20261206T015334Z/summary.json: model u1_bag3, n_rows 307511, base_default_rate 0.080729, target_rates; prior_shift_calibration.csv: logit_shift (e.g. 0.02: -1.4593)
+Without correction the mean PD stays at 0.073--0.089 whatever the true rate, and ECE rises to 0.035--0.071. The correction brings ECE to 0.0004--0.0045 and lowers it in all five folds at every non-base rate. AUROC is unchanged (0.7906), because the correction is monotone. % SRC: prior_shift_calibration.csv: raw mean_pd (0.0731, 0.0754, 0.0846, 0.0892), raw ece_uniform10 (0.0531, 0.0354, 0.0354, 0.0708), prior_corrected ece_uniform10 (0.00038, 0.00061, 0.00323, 0.00455), auroc_weighted 0.79056; summary.json: folds_where_correction_lowers_ece 5 for each non-base rate
+The PD matters for decisions. With a break-even PD rule (illustrative economics: margin 0.05, LGD 0.75), at a 16\,\% default rate the raw PDs approve 57.3\,\% of applicants for a profit of 794 per applicant, while the corrected PDs approve 31.3\,\% for 4{,}370, close to the in-sample oracle (4{,}453). % SRC: results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_thresholds.csv: target 0.16, margin 0.05, lgd 0.75 (breakeven_raw_approval 0.5729, breakeven_raw_profit_pa 793.66, breakeven_corrected_approval 0.3128, breakeven_corrected_profit_pa 4369.84, oracle_insample_profit_pa 4453.48)
+At a 2\,\% rate the error goes the other way: raw PDs approve 78.0\,\% for 21{,}928 per applicant, corrected PDs 97.6\,\% for 24{,}761 (margin 0.05, LGD 0.45). Profit is in \texttt{AMT\_CREDIT} currency units under assumed economics, not a fact about Home Credit. % SRC: prior_shift_thresholds.csv: target 0.02, margin 0.05, lgd 0.45 (0.7803, 21928.47, 0.9764, 24760.92); summary.json: profit_assumptions
+Caveats: the correction uses the true simulated rate $\pi'$; in practice $\pi'$ must be estimated, and we did not run the EM estimator of Saerens et al. The simulation assumes pure prior shift ($P(x\mid y)$ fixed), which real portfolios do not satisfy. % SRC: results/findings/i8_prior_shift_full/20261206T015334Z/summary.json: caveats 1-2
+
+\begin{table}[htbp]
+  \centering
+  \caption{I8 prior shift (U1 3-seed bag OOF, 307{,}511 rows, reweighted by class to each target default rate). ECE: 10 equal-width bins, weighted. At the base rate the correction is the identity.}
+  \label{tab:res-imbalance-i8}
+  \footnotesize
+  \begin{tabular}{@{}rrrrrc@{}}
+    \toprule
+    Target rate & Raw mean PD & Raw ECE & Corrected mean PD & Corrected ECE & Folds improved \\
+    \midrule
+    0.020 & 0.0731 & 0.0531 & 0.0198 & 0.0004 & 5/5 \\ % SRC: results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_calibration.csv: 0.02 raw (0.073147, 0.053147), prior_corrected (0.019837, 0.000383); summary.json: folds_where_correction_lowers_ece 0.02: 5
+    0.040 & 0.0754 & 0.0354 & 0.0397 & 0.0006 & 5/5 \\ % SRC: prior_shift_calibration.csv: 0.04 raw (0.075435, 0.035435), prior_corrected (0.039671, 0.000614); summary.json: 0.04: 5
+    0.081 (base) & 0.0801 & 0.0020 & 0.0801 & 0.0020 & -- \\ % SRC: prior_shift_calibration.csv: base row (mean_pd 0.080093, ece_uniform10 0.001971), is_base True
+    0.120 & 0.0846 & 0.0354 & 0.1191 & 0.0032 & 5/5 \\ % SRC: prior_shift_calibration.csv: 0.12 raw (0.084584, 0.035416), prior_corrected (0.119129, 0.003226); summary.json: 0.12: 5
+    0.160 & 0.0892 & 0.0708 & 0.1590 & 0.0045 & 5/5 \\ % SRC: prior_shift_calibration.csv: 0.16 raw (0.089159, 0.070841), prior_corrected (0.158956, 0.004550); summary.json: 0.16: 5
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{D3 Calibration under the train/test coverage shift.}
+The Kaggle test set has a different mix of relational-table coverage (Table~\ref{tab:res-h5}). Reweighting the U1 3-seed bag OOF predictions to the test coverage mix (6 coverage flags; effective sample size 114{,}498) leaves calibration intact: mean PD 0.0845 against a reweighted default rate of 0.0846, ECE 0.0020 (unweighted 0.0020; difference CI $[-0.0007, +0.0017]$). % SRC: results/findings/d3_calibration_shift/20261206T014442Z/d3_overall.csv: joint_6tables (ess 114498.1, mean_pd 0.084460, default_rate 0.084583, ece_uniform10 0.002048), unweighted ece_uniform10 0.001971; d3_diffs_vs_unweighted.csv: joint_6tables ece_uniform10 ci -0.000674..0.001693
+This is an estimate under the assumption that $P(y\mid x)$ is the same within each coverage pattern in train and test; it is not a test-set measurement. % SRC: summary.json: caveats[0]
+The test predictions do not follow that assumption. If only the coverage mix had changed, the test mean PD would be 0.0845; it is 0.0735 ($-0.0110$). Note that the test mean PD is a model prediction, not an observed default rate. % SRC: summary.json: test_check (expected_test_mean_pd_if_only_coverage_shift 0.084460, test_mean_pd 0.073477, test_minus_expected -0.010984)
+Within each of the four most frequent test coverage patterns (together 97.5\,\% of test rows) the test mean PD is lower than the train mean PD, by 0.0018 to 0.0146 (Table~\ref{tab:res-imbalance-d3}). % SRC: d3_patterns.csv: test_share top 4 (111101 0.5517, 111111 0.2967, 011100 0.0880, 011110 0.0387; sum 0.9751, computed); d3_cells.csv: test_minus_train_mean_pd (111101 -0.010805, 111111 -0.014570, 011100 -0.001843, 011110 -0.012586)
+The coarse cell \texttt{bureau\_balance}=False goes the other way ($+0.0155$). This is a mix effect: in train 79.6\,\% of that cell has bureau records, in test 0.1\,\%, and applicants without bureau records have higher PD (OOF mean PD 0.099--0.101 in patterns 011100 and 011110, against 0.081--0.086 in 111101 and 111111). % SRC: d3_cells.csv: bureau_balance=False test_minus_train_mean_pd 0.015494; d3_patterns.csv: train_share/test_share summed over patterns with bureau_balance=0, split by bureau flag (computed: train 0.5569/0.7001, test 0.000185/0.1320); d3_cells.csv: mean_pd (011100 0.101133, 011110 0.099141, 111101 0.080557, 111111 0.086154)
+So the test population differs from train within coverage patterns as well, and a coverage-only reweighting does not describe it fully.
+
+\begin{table}[htbp]
+  \centering
+  \caption{D3: OOF calibration and test mean PD by coverage cell (U1 3-seed bag; 307{,}511 train and 48{,}744 test rows). Pattern flags: bureau, previous application, installments, POS cash, credit card, bureau balance. Test mean PD is a prediction, not an observed rate.}
+  \label{tab:res-imbalance-d3}
+  \scriptsize
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Cell & $n$ train & Train share & Test share & OOF mean PD & OOF default rate & Test mean PD & Test $-$ train PD \\
+    \midrule
+    \texttt{bureau\_balance}=True & 92{,}231 & 0.300 & 0.868 & 0.0815 & 0.0814 & 0.0702 & $-0.0113$ \\ % SRC: results/findings/d3_calibration_shift/20261206T014442Z/d3_cells.csv: bureau_balance=True; summary.json: test_check.n_test 48744
+    \texttt{bureau\_balance}=False & 215{,}280 & 0.700 & 0.132 & 0.0795 & 0.0804 & 0.0950 & $+0.0155$ \\ % SRC: d3_cells.csv: bureau_balance=False
+    Pattern 111101 & 58{,}981 & 0.192 & 0.552 & 0.0806 & 0.0812 & 0.0698 & $-0.0108$ \\ % SRC: d3_cells.csv: pattern=111101
+    Pattern 111111 & 28{,}931 & 0.094 & 0.297 & 0.0862 & 0.0848 & 0.0716 & $-0.0146$ \\ % SRC: d3_cells.csv: pattern=111111
+    Pattern 011100 & 29{,}848 & 0.097 & 0.088 & 0.1011 & 0.1036 & 0.0993 & $-0.0018$ \\ % SRC: d3_cells.csv: pattern=011100
+    Pattern 011110 & 11{,}148 & 0.036 & 0.039 & 0.0991 & 0.0993 & 0.0866 & $-0.0126$ \\ % SRC: d3_cells.csv: pattern=011110
+    \bottomrule
+  \end{tabular}
+\end{table}

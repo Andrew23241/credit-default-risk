@@ -1,0 +1,93 @@
+% =====================================================================
+% Results snippet: missing values (M1, M3, C6 full data; N1 pilot; M2 smoke)
+% \input from sections/06_results.tex. Every number carries a "% SRC:" comment.
+% =====================================================================
+\subsection{Missing values: mechanism, patterns, and what models do with them}
+\label{sec:res-missing}
+
+M1, M3 and C6 are \textbf{full-data descriptive analyses} of the raw application tables (307{,}511 training and 48{,}744 test rows); they fit no default model. % SRC: results/findings/m1_missing_mechanism_full/summary.json: n_train 307511, n_test 48744
+N1 is a \textbf{pilot} (20\,\% sample, fold~1) and M2 has so far run only as a \textbf{2\,\% smoke test}; a full-data five-fold run of N1 and a five-fold run of M2 on a 20\,\% sample are queued.
+
+\paragraph{Mechanism (M1): no column is missing completely at random.}
+We took the 57 application columns with 1--99\,\% missing values in training. % SRC: results/findings/m1_missing_mechanism_full/run.log: line 1 "57 columns with 1%-99% missing; 53 fully observed predictor columns"
+For each column, a 100-tree LightGBM predicts the missing flag from the 53 fully observed raw columns; we report its cross-validated AUROC on a 100{,}000-row sample (fixed folds of \texttt{folds.csv}). % SRC: results/findings/m1_missing_mechanism_full/summary.json: n_trees 100, n_observed_predictors 53, sample_rows 100000, fold_source data/processed/folds.csv
+An AUROC below 0.6 would be consistent with MCAR; 0.6--0.75 we call weak MAR and $\geq 0.75$ MAR. % SRC: results/findings/m1_missing_mechanism_full/summary.json: thresholds
+No column is MCAR-like: 30 are MAR and 27 weak MAR, and the lowest AUROC is 0.644 (\texttt{EXT\_SOURCE\_3}). % SRC: results/findings/m1_missing_mechanism_full/summary.json: counts_by_mechanism (MAR 30, weak MAR 27); missing_mechanism.csv: min missing_auroc_cv 0.644034 (EXT_SOURCE_3)
+Observed data cannot separate MAR from MNAR, so ``MAR'' here only means ``predictable from other columns''.
+Some missingness is structural: \texttt{OWN\_CAR\_AGE} is missing almost exactly when \texttt{FLAG\_OWN\_CAR} is ``N'' (AUROC 1.000, 98\,\% of the gain on that one predictor). % SRC: results/findings/m1_missing_mechanism_full/missing_mechanism.csv: OWN_CAR_AGE missing_auroc_cv 0.999988, top1_predictor FLAG_OWN_CAR, top1_gain_share 0.975457; data/raw/application_train.csv: crosstab FLAG_OWN_CAR x OWN_CAR_AGE.isna() (N: 202924 missing, 0 observed; Y: 5 missing, 104582 observed)
+The columns fall into 10 co-missing blocks (Jaccard $\geq 0.9$), six with more than one column (Table~\ref{tab:res-missing-blocks}). % SRC: results/findings/m1_missing_mechanism_full/summary.json: jaccard_threshold 0.9, n_blocks 10, n_blocks_multi 6
+
+\paragraph{Missingness is informative, and not always in the same direction.}
+In all 57 columns the training default rate differs between rows with and without a value ($p\leq 2.1\times10^{-25}$). % SRC: results/findings/m1_missing_mechanism_full/summary.json: n_informative 57; missing_mechanism.csv: max dr_diff_p 2.093e-25 (EXT_SOURCE_1)
+For 56 columns a missing value means higher risk, by $+1.02$ to $+2.62$ percentage points (pp) against a base rate of 8.07\,\%. % SRC: results/findings/m1_missing_mechanism_full/missing_mechanism.csv: 56 rows with dr_diff>0, min 0.010240 (EXT_SOURCE_1), max 0.026180 (AMT_REQ_CREDIT_BUREAU_DAY); summary.json: base_default_rate 0.080729
+The exception is \texttt{OCCUPATION\_TYPE}: applicants without an occupation default \emph{less} (6.51\,\% vs.\ 8.79\,\%, $-2.27$\,pp, 95\,\% CI $[-2.47, -2.07]$). % SRC: results/findings/m1_missing_mechanism_full/missing_mechanism.csv: OCCUPATION_TYPE default_rate_missing 0.065131, default_rate_observed 0.087851, dr_diff -0.022720, ci -0.024691..-0.020749
+Its two strongest predictors are \texttt{FLAG\_EMP\_PHONE} and \texttt{DAYS\_EMPLOYED} (gain shares 0.44 and 0.41); \texttt{FLAG\_EMP\_PHONE}$=0$ marks almost exactly the rows with the \texttt{DAYS\_EMPLOYED} placeholder (C6 below), all of which are pensioners or unemployed. % SRC: results/findings/m1_missing_mechanism_full/missing_mechanism.csv: OCCUPATION_TYPE top1_predictor FLAG_EMP_PHONE (top1_gain_share 0.435958), top2_predictor DAYS_EMPLOYED (top2_gain_share 0.410753); results/findings/c6_data_quality_full/sentinel_proxies.csv: FLAG_EMP_PHONE == 0 n_proxy 55386, n_both 55374; NAME_INCOME_TYPE in {Pensioner, Unemployed} n_sentinel_not_proxy 0
+The missing rates are stable between train and test except for \texttt{EXT\_SOURCE\_1}: 56.4\,\% missing in train, 42.1\,\% in test ($-14.3$\,pp); the next largest shift is $-2.0$\,pp (\texttt{EXT\_SOURCE\_3}). % SRC: results/findings/m1_missing_mechanism_full/missing_mechanism.csv: EXT_SOURCE_1 missing_rate_train 0.563811, missing_rate_test 0.421221, missing_rate_diff -0.142590; EXT_SOURCE_3 missing_rate_diff -0.020426; summary.json: max_abs_missing_rate_shift 0.142590
+So a model that uses ``\texttt{EXT\_SOURCE\_1} is missing'' as a risk signal sees a different mix at test time.
+
+\begin{table}[htbp]
+  \centering
+  \caption{M1 co-missing blocks (full data, 307{,}511 training rows). Missing rates are block means; AUROC is the CV AUROC of predicting the missing flag from 53 fully observed columns (100{,}000-row sample); $\Delta$DR is the training default rate if missing minus if observed, in percentage points. Ranges are over the columns of a block.}
+  \label{tab:res-missing-blocks}
+  \scriptsize
+  \begin{tabular}{@{}lrrrlll@{}}
+    \toprule
+    Block (columns) & $n$ & Miss.\ train & Miss.\ test & AUROC & Mechanism & $\Delta$DR (pp) \\
+    \midrule
+    Building info A (\texttt{APARTMENTS}, \texttt{FLOORSMAX}, \ldots) & 19 & 49.8\,\% & 47.9\,\% & 0.768--0.776 & MAR & $+2.15$ to $+2.26$ \\ % SRC: results/findings/m1_missing_mechanism_full/missing_mechanism.csv: block 1 (mean missing_rate_train 0.497992, test 0.479336; missing_auroc_cv 0.767915..0.775942; dr_diff 0.021466..0.022582); comissing_blocks.csv: block 1 size 19
+    Building info B (\texttt{YEARS\_BUILD}, \texttt{COMMONAREA}, \ldots) & 16 & 68.4\,\% & 67.3\,\% & 0.743--0.746 & weak MAR & $+1.66$ to $+1.81$ \\ % SRC: missing_mechanism.csv: block 2 (0.684004, 0.672538; 0.742813..0.746245; 0.016640..0.018143)
+    \texttt{ELEVATORS}, \texttt{NONLIVINGAREA} & 6 & 54.2\,\% & 52.6\,\% & 0.762--0.768 & MAR & $+2.15$ to $+2.20$ \\ % SRC: missing_mechanism.csv: block 3 (0.542376, 0.525942; 0.762428..0.768463; 0.021456..0.022004)
+    \texttt{AMT\_REQ\_CREDIT\_BUREAU\_*} & 6 & 13.5\,\% & 12.4\,\% & 0.657 & weak MAR & $+2.62$ \\ % SRC: missing_mechanism.csv: block 4 (0.135016, 0.124097; 0.656515; 0.026180)
+    \texttt{BASEMENTAREA\_*} & 3 & 58.5\,\% & 56.7\,\% & 0.755 & MAR & $+2.02$ \\ % SRC: missing_mechanism.csv: block 5 (0.585160, 0.567065; 0.754798; 0.020247)
+    \texttt{LANDAREA\_*} & 3 & 59.4\,\% & 58.0\,\% & 0.749 & weak MAR & $+1.84$ \\ % SRC: missing_mechanism.csv: block 6 (0.593767, 0.579641; 0.748669; 0.018385)
+    \texttt{OWN\_CAR\_AGE} & 1 & 66.0\,\% & 66.3\,\% & 1.000 & MAR & $+1.26$ \\ % SRC: missing_mechanism.csv: block 7 (0.659908, 0.662892; 0.999988; 0.012559)
+    \texttt{OCCUPATION\_TYPE} & 1 & 31.3\,\% & 32.0\,\% & 0.860 & MAR & $-2.27$ \\ % SRC: missing_mechanism.csv: block 8 (0.313455, 0.320142; 0.860302; -0.022720)
+    \texttt{EXT\_SOURCE\_1} & 1 & 56.4\,\% & 42.1\,\% & 0.703 & weak MAR & $+1.02$ \\ % SRC: missing_mechanism.csv: block 9 (0.563811, 0.421221; 0.702579; 0.010240)
+    \texttt{EXT\_SOURCE\_3} & 1 & 19.8\,\% & 17.8\,\% & 0.644 & weak MAR & $+1.55$ \\ % SRC: missing_mechanism.csv: block 10 (0.198253, 0.177827; 0.644034; 0.015454)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_missing_mechanism.png} % SRC: results/findings/m1_missing_mechanism_full/summary.json: figure (written by scripts/findings/m1_missing_mechanism.py)
+  \caption{M1 missingness mechanism (full data, 307{,}511 training rows; missing-flag classifiers on a 100{,}000-row sample). $x$: CV AUROC of predicting the missing flag from fully observed columns; $y$: default rate if missing minus if observed (pp, with 95\,\% CI). Marker area grows linearly with the training missing rate; ``$+k$'' marks $k$ further co-missing columns.}
+  \label{fig:res-missing-mechanism}
+\end{figure}
+
+\paragraph{Patterns of the building block (M3).}
+The 47 building-information columns are mostly missing together: 47.4\,\% of training rows miss all 47, 25.6\,\% miss none and 27.0\,\% miss some. % SRC: results/findings/m3_missing_patterns_full/summary.json: building_block.status (full 0.473983, none 0.255584, partial 0.270433); n_building_columns 47
+The default rate is 9.26\,\% when all are missing, against 7.04\,\% (partial) and 6.96\,\% (none). % SRC: results/findings/m3_missing_patterns_full/summary.json: building_block.status.*.default_rate (0.092607, 0.070382, 0.069648)
+The ``all missing'' versus rest odds ratio is 1.355 crude and 1.337 after Mantel--Haenszel stratification by housing type $\times$ contract type, so the effect is not explained by these two variables. % SRC: results/findings/m3_missing_patterns_full/summary.json: full_missing_odds_ratio.crude 1.355400, mantel_haenszel_housing_x_contract 1.336643
+The rate ratio is stable across the five folds (1.296 to 1.342). % SRC: results/findings/m3_missing_patterns_full/full_missing_by_fold.csv: rate_ratio min 1.296332 (fold 2), max 1.342369 (fold 3)
+The block has 1{,}858 distinct patterns in train; the top five cover 81.8\,\% of rows, and the pattern distribution barely shifts to test (total variation distance 0.036). % SRC: results/findings/m3_missing_patterns_full/summary.json: building_block.n_distinct_patterns_train 1858, train_share_covered_top5 0.817574, shift_patterns.tvd 0.036497
+Over all 67 columns with missing values the shift is larger (9{,}117 train patterns, TVD 0.188), in line with the \texttt{EXT\_SOURCE\_1} shift above. % SRC: results/findings/m3_missing_patterns_full/summary.json: n_columns_with_missing 67; overall.n_distinct_patterns_train 9117; overall.shift_patterns.tvd 0.188010
+These are associations only; the building block may proxy housing or product type in ways we did not stratify for.
+
+\paragraph{Placeholders and other artefacts (C6).}
+\texttt{DAYS\_EMPLOYED}$=365243$ is a placeholder, not a duration: it appears in 55{,}374 training rows (18.0\,\%) and 9{,}274 test rows (19.0\,\%). % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: days_employed_sentinel train_n 55374, train_share 0.180072, test_n 9274, test_share 0.190259
+It marks exactly the same rows as \texttt{ORGANIZATION\_TYPE}$=$XNA (row agreement 1.0) and almost exactly the pensioners and unemployed (10 extra rows of 55{,}384). % SRC: results/findings/c6_data_quality_full/summary.json: sentinel_proxies (ORGANIZATION_TYPE == XNA row_agreement 1.0; NAME_INCOME_TYPE in {Pensioner, Unemployed} n_proxy 55384, n_proxy_not_sentinel 10)
+These rows default less (5.40\,\% vs.\ 8.66\,\%). % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: days_employed_sentinel train_default_rate_in 0.053996, train_default_rate_out 0.086600
+Our loader replaces the value by NaN and adds an \texttt{is\_unemployed\_pensioner} flag, so the placeholder is treated as a missing value with its own indicator. % SRC: src/data_loader.py: lines 374-375
+On these rows the U1 LightGBM (seed 42, full-data OOF) ranks worse: AUROC 0.762 $[0.753, 0.771]$ inside versus 0.790 $[0.787, 0.793]$ outside. % SRC: results/findings/c6_data_quality_full/oof_auroc_by_artefact.csv: days_employed_sentinel in auroc 0.761649 (ci 0.752699..0.770600), out 0.790413 (0.787364..0.793462); summary.json: oof_file results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv (run_meta sample_frac 1.0)
+A phone change on the application day (\texttt{DAYS\_LAST\_PHONE\_CHANGE}$=0$) affects 12.3\,\% of training rows, with a higher default rate (9.67\,\% vs.\ 7.85\,\%). % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: phone_change_zero train_share 0.122506, train_default_rate_in 0.096650, out 0.078506
+Other artefacts are rare: 4 training rows with \texttt{CODE\_GENDER}$=$XNA, 2 with unknown family status, 3 with extreme income and 10 with 10 or more children; there are no duplicate rows. % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: code_gender_xna 4, family_status_unknown 2, income_extreme 3, children_ge_10 10; summary.json: duplicates.train_rows_in_duplicate_groups 0, test_rows_matching_a_train_row 0
+
+\paragraph{How much signal is in the missingness alone (N1, pilot: 20\,\% sample, fold~1).}
+On 49{,}152 training and 12{,}350 validation rows, a LightGBM on the 263 missing indicators alone reaches AUROC 0.603 $[0.585, 0.622]$, against 0.764 for the baseline on all 696 features. % SRC: results/smoke/20261205T163034Z_pilot_findings_n1_missingness_only/summary.json: sample_frac 0.2, fold 1, n_train 49152, n_valid 12350, n_indicators 263, n_features_baseline 696; arms miss_ind auroc 0.603262 (ci 0.584781..0.621743), baseline 0.763937
+That is 39\,\% of the baseline's lift over random. Without the 14 \texttt{EXT\_SOURCE}-derived indicators it reaches 0.591 ($-0.012$ $[-0.022, -0.003]$, $p=0.01$). % SRC: results/smoke/20261205T163034Z_pilot_findings_n1_missingness_only/summary.json: miss_ind share_of_baseline_lift 0.391238; dropped_ext_indicators (14); miss_ind_no_ext auroc 0.591040; delong_pairs.csv: miss_ind vs miss_ind_no_ext delta 0.012222 (ci 0.002669..0.021775, p 0.0122)
+The number of missing values alone is weak (0.523 as a raw score, 0.543 through LightGBM). % SRC: results/smoke/20261205T163034Z_pilot_findings_n1_missingness_only/summary.json: miss_count auroc 0.522746, miss_count_lgbm auroc 0.542910
+The indicator with the second largest gain is the one for \texttt{DAYS\_EMPLOYED}, i.e.\ the C6 placeholder. % SRC: results/smoke/20261205T163034Z_pilot_findings_n1_missingness_only/indicator_importance.csv: rank 2 DAYS_EMPLOYED (gain 4099.0, missing_rate_train 0.178)
+Missingness is a real signal, but it adds little once the observed values are in the model: in the full-data ablation, stage E3 (mixed preprocessing together with the missing indicators; Table~\ref{tab:res-ablation}) changes AUROC by $-0.0004$ ($p=0.25$). E3 bundles both changes, so this does not isolate the indicators. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E3 delta_AUROC -0.000358 (ci -0.000965..0.000248), delong_p 0.2468
+\resultpending{N1 five-fold confirmation (full data, all five folds, pooled with \texttt{pool\_folds.py}): queued in overnight lane L.} % SRC: scripts/overnight2.ps1: lane L --finding n1 --sample-frac 1.0
+
+\paragraph{Imputation strategy (M2, smoke test only).}
+M2 compares four ways to handle missing values in LightGBM and logistic regression: no imputation (native NaN handling for LightGBM, zero fill for logistic regression), median, median plus indicators, and MICE. % SRC: results/smoke/20261206T015951Z_pilot_findings_m2_imputation/pooled_metrics.csv: arms lgbm_native, lgbm_median, lgbm_median_ind, lgbm_mice, lr_zero, lr_median, lr_median_ind, lr_mice
+So far it has run only as a 2\,\% smoke test (folds 1--2, 2{,}397 scored rows), which checks that the code runs; AUROC standard errors there are about 0.02, larger than any difference between imputation arms of the same model (at most 0.008), so we draw no conclusion. % SRC: results/smoke/20261206T015951Z_pilot_findings_m2_imputation/summary.json: sample_frac 0.02, folds [1,2], n_rows_scored 2397; pooled_metrics.csv: auroc_se 0.0187..0.0222; auroc range lgbm_* 0.730282..0.737134 (0.0069), lr_* 0.669909..0.677758 (0.0078)
+\resultpending{M2 imputation comparison on a 20\,\% sample, all five folds: queued in overnight lane H.}
+
+\paragraph{Duplicated missing flags.}
+The data loader adds an \texttt{is\_missing\_*} flag for 13 fixed raw columns; for the numeric ones among them (e.g.\ the three \texttt{EXT\_SOURCE} scores and \texttt{OWN\_CAR\_AGE}) the preprocessing step adds a second flag with the same name and the same values, so the model sees two identical indicator columns. % SRC: src/data_loader.py: lines 552-559 (13 columns); src/preprocessing.py: line 313 (is_missing_ for every numeric column); patches/dedupe_missing_flags.patch: comment in FoldCategoricalEncoder.__init__
+For trees this mainly splits importance and SHAP values between the copies; our post-hoc SHAP analysis merges them. % SRC: audit/STATUS.md: line 81 (posthoc_full already merges duplicate SHAP columns)
+An opt-in fix drops the second copy; it is tested but not yet used for any reported number. % SRC: audit/OVERNIGHT_RUNS.md: line 49 (patches/dedupe_missing_flags.patch, opt-in, 8 tests)
+\resultpending{U1 seed-42 rerun with \texttt{--dedupe-missing} (five folds, full data) against the reported U1: runs after R2 via \texttt{scripts/after\_r2.ps1}.}

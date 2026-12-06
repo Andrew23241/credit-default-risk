@@ -37,7 +37,7 @@ Pilot studies on 5\,\% and 20\,\% samples, which decided which methods were prom
   \end{tabular}
 \end{table}
 
-\resultpending{Threshold metrics (F1 / sensitivity / specificity at the inner-holdout threshold) for the same models, and a short discussion of which model is selected by CV.}
+The full-data comparison of the nine final models on every criterion, including the threshold metrics (F1, sensitivity, specificity, MCC, sensitivity at 80\,\% approval) and the CV-based pick, is in Section~\ref{sec:res-all_metrics} (Table~\ref{tab:res-all-metrics}); it supersedes the placeholder above.
 
 % ---------------------------------------------------------------------
 \subsection{Ablation study}
@@ -320,6 +320,7 @@ On one diagnostic fold (5\,\% sample) 58 of 696 features had a 99th percentile o
 The Dual-Manifold stacker then learned coefficients $[0,0]$ and produced a constant output, and the Hybrid's logistic stacker, fed with unscaled distance meta-features, shrank every coefficient to about 0. % SRC: audit/00_repo_map.md §1 item 2
 The fix (commits \texttt{c6c1e98} and \texttt{2c04cfd}) scales on observed values with a fallback when the IQR is 0, computes similarities with a numerically stable log-sum-exp, and standardises the stacker inputs and calibrates the stackers with an internal 3-fold \texttt{CalibratedClassifierCV}; full cross-fitting of the stackers is part of the Phase~2 work still in progress.
 
+Post-fix CV AUROC against the private leaderboard for the post-fix late submissions is shown in Section~\ref{sec:res-all_metrics} (Figure~\ref{fig:res-all_metrics-cvlb}; descriptive only).
 \resultpending{Post-fix CV AUROC and one post-fix late submission per finalist model (rows above), from \texttt{src/predict\_kaggle.py} after the approved full run; plus the inference-parity check (validation fold scored through the inference path equals the training-loop AUROC to $10^{-6}$).}
 
 % ---------------------------------------------------------------------
@@ -484,7 +485,7 @@ On the 20\,\% sample (all 5 folds), group-aware folds change the pooled OOF AURO
 \paragraph{F2 Dependence on bureau scores (promoted).}
 Removing all 52 EXT\_SOURCE-derived columns (696 to 644 features) lowers AUROC from 0.7639 to 0.7351. % SRC: results/smoke/20261205T055018Z_pilot_f2_ext_source_dependence/summary.json: n_features_baseline 696, n_features_no_ext 644; metrics_baseline.AUROC 0.76394, metrics_no_ext.AUROC 0.73512
 The loss is slightly larger for thin-file applicants ($\geq 2$ of the three scores missing; $n=1{,}529$): $0.0344$ $[0.0033, 0.0655]$, $p=0.03$. % SRC: results/smoke/20261205T055018Z_pilot_f2_ext_source_dependence/summary.json: subgroups["thin_file (>=2 EXT missing)"] (n 1529, delta 0.034413, ci 0.003306..0.065520, p 0.0301)
-\resultpending{Five-fold full-data AUROC with and without EXT\_SOURCE, overall and thin-file.}
+This pilot is superseded by the full-data, five-fold F2 run in Section~\ref{sec:res-features_cost}, where the thin-file direction did not replicate.
 
 \paragraph{F3 Conformal reject option (promoted, post-hoc).}
 The validation fold was split 50/50 into calibration and evaluation halves, 20 times. Class-conditional (Mondrian) split-conformal sets~\cite{res_vovk2005alrw} keep per-class coverage at the target in the pilot: at $\alpha=0.10$, 0.899 for non-defaulters and 0.903 for defaulters (Figure~\ref{fig:res-f3-conformal}). % SRC: scripts/pilots/f3_conformal_reject.py docstring (50/50 stratified, N_SPLITS = 20); results/smoke/20261205T055333Z_pilot_f3_conformal_reject/summary_by_alpha.csv: conformal_mondrian,0.1 coverage_class0_mean 0.89937, coverage_class1_mean 0.90328
@@ -559,7 +560,7 @@ Platt scaling restores calibration for every arm (ECE $\leq 0.006$, Brier 0.0685
 This matters for us because the project's default LightGBM uses balanced class weights: its probabilities must not be read as PDs without recalibration.
 Caveats: the SMOTE arm was trained on a 40{,}000-row capped, median-imputed subset resampled to 1:1, yet its mean prediction (0.081) is close to the observed rate, unlike the other 1:1 arms; we did not investigate the cause and treat it as an anomaly, not as evidence of calibration. % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/summary.json: resample_info.smote (capped_to 40000, n_out 73554, pos_out 36777); h2_arms.csv: smote mean_pred 0.08052; scripts/findings/h2_imbalance_calibration.py docstring (median-imputed for this arm only)
 On the team member's features, LightGBM deltas against their plain model are $-0.0008$ (class weight), $-0.0041$ (RUS), $-0.0010$ (ROS), $+0.0012$ (multi-RUS) and $-0.0283$ (SMOTENC, 40k-row cap) in fold-mean AUROC; none is a material gain, consistent with our pilot. % SRC: results/smoke/20261205T115542Z_pilot_h2_imbalance_calibration/h2_teammate_stage2_deltas.csv: rows 8-12 delta_vs_baseline
-Full-data confirmation pending.
+This pilot is superseded by the full-data, five-fold H2 run in Section~\ref{sec:res-imbalance} (Table~\ref{tab:res-imbalance-h2}).
 
 \begin{table}[htbp]
   \centering
@@ -619,7 +620,7 @@ Relational-table coverage differs between train and the Kaggle test set (Table~\
 These shares are computed on all rows without labels.
 To estimate the effect on AUROC, we reweighted 5\,\% smoke OOF predictions (15{,}375 rows, AUROC 0.740) to the test coverage patterns. % SRC: summary.json: n_oof 15375, overall_auroc 0.74014
 The importance-weighted estimate is 0.731 ($-0.009$; effective sample size 5{,}665), with \texttt{bureau\_balance} alone accounting for $-0.005$. % SRC: summary.json: joint_reweighted_auroc 0.73092, joint_gap_vs_overall -0.00922, joint_effective_sample_size 5665.4; single_table_reweighting.bureau_balance.gap_vs_overall -0.00487
-Per fold the gap ranges from $-0.053$ to $+0.015$, so the pooled estimate is unstable; it is an estimate under coverage shift only, not a test score. Full-data confirmation pending. % SRC: summary.json: per_fold (fold 5: 0.74867 -> 0.69564; fold 2: 0.74061 -> 0.75609); note
+Per fold the gap ranges from $-0.053$ to $+0.015$, so the pooled estimate is unstable; it is an estimate under coverage shift only, not a test score. This AUROC estimate is superseded by the full-data H5 run in Section~\ref{sec:res-robustness}; Table~\ref{tab:res-h5} stays, as it is label-free full data. % SRC: summary.json: per_fold (fold 5: 0.74867 -> 0.69564; fold 2: 0.74061 -> 0.75609); note
 
 \begin{table}[htbp]
   \centering
@@ -646,7 +647,7 @@ Gender gaps are small in AUROC (0.730 vs.\ 0.725) but not in approval (82.8\,\% 
 Age shows the largest gaps: approval ranges from 68.1\,\% (under 25) to 98.2\,\% (65+), and AUROC from 0.602 (65+) to 0.750 (35--44); without the 65+ band the AUROC range is 0.656 (under 25) to 0.750. % SRC: h7_subgroups.csv: age_band rows (<25 auroc 0.65638)
 The 65+ band has only 13 defaults (AUROC 95\,\% CI $[0.43, 0.75]$), so its AUROC is not interpretable. % SRC: h7_subgroups.csv: 65+ n_default 13, ci 0.4306..0.7510
 On the 20\,\% fold-1 pilot, AUROC with minus without \texttt{CODE\_GENDER} is $+0.0018$ $[-0.0032, 0.0067]$, $p=0.49$, i.e.\ no significant change; the run log reports 696 features in both arms, so the removal is not confirmed by the feature count. % SRC: summary.json: pilot_no_gender (delta_with_minus_without 0.001756, ci -0.003198..0.006709, p 0.4873; n_features_with 696, n_features_without 696)
-These are descriptive gaps on a small sample, not a fairness audit; full-data confirmation pending.
+These are descriptive gaps on a small sample, not a fairness audit. This pilot is superseded by the full-data H7 run in Section~\ref{sec:res-robustness} (Table~\ref{tab:res-robustness-groups}).
 
 \begin{table}[htbp]
   \centering
@@ -664,6 +665,31 @@ These are descriptive gaps on a small sample, not a fairness audit; full-data co
     \bottomrule
   \end{tabular}
 \end{table}
+
+% ---------------------------------------------------------------------
+% Beyond AUROC: full-data findings. Each snippet below is a verified,
+% self-contained subsection under sections/results/ with its own % SRC comments.
+% ---------------------------------------------------------------------
+\subsection{Beyond AUROC: overview}
+\label{sec:res-beyond}
+
+AUROC ranks applicants, but it does not tell whether the predicted probabilities can be read as PDs, what happens at a cut-off, or how stable a result is.
+The next five subsections look at these questions, mostly on full data:
+every evaluation criterion for the nine final models, metric choice under imbalance and profit (Section~\ref{sec:res-all_metrics});
+missing values (Section~\ref{sec:res-missing});
+class imbalance, calibration and prior shift (Section~\ref{sec:res-imbalance});
+stability, multiplicity, fairness and drift (Section~\ref{sec:res-robustness});
+and which features carry the signal, and at what compute cost (Section~\ref{sec:res-features_cost}).
+Each subsection states whether its numbers are full data or pilot; pilot numbers carry their sample and fold.
+Where a full-data result replaces a pilot in Sections~\ref{sec:res-pilots} and~\ref{sec:res-findings}, the pilot paragraph says so.
+Runs that are still in progress are marked as pending where their numbers will go.
+\resultpending{Overnight runs with no place yet in the subsections below: S4 Explainable Boosting Machine in the F4 interpretability ladder and C7 decision stability under small input changes (five-fold full-data confirmations, overnight lane L, pooled with \texttt{pool\_folds.py}); R2 standalone prototype and $k$-NN family (\texttt{run\_experiments --suites prototypes,knn}, still running). The other pending runs (U1 prototype-block ablation, learning curve, N1, N2, C1, FE4, FE5, M2 on a 20\,\% sample, dedupe-flag U1 rerun after R2) are marked in place.} % SRC: scripts/overnight2.ps1: lanes H and L; audit/OVERNIGHT_RUNS.md: "Overnight run 2"
+
+\inputsection{sections/results/r_all_metrics}
+\inputsection{sections/results/r_missing}
+\inputsection{sections/results/r_imbalance_calibration}
+\inputsection{sections/results/r_robustness_fairness}
+\inputsection{sections/results/r_features_cost}
 
 % ---------------------------------------------------------------------
 \subsection{Insights}

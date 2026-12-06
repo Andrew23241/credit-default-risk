@@ -1,0 +1,83 @@
+% r_features_cost.tex -- Feature engineering: what the features buy, and at what cost.
+% To be \input from sections/06_results.tex. Full-data numbers are marked as such; pilot and
+% smoke numbers carry their sample and fold. Every number has a % SRC comment on its line.
+
+\subsection{Feature engineering: what the features buy, and at what cost}
+\label{sec:res-features_cost}
+
+This subsection asks which engineered features carry the signal, how stable that picture is, and how much compute each step up in AUROC costs.
+Full-data results come first; pilot results are labelled with their sample and fold.
+
+\paragraph{F2: dependence on the bureau scores (full data).}
+We refit the baseline LightGBM configuration on the E2 encoder matrix with and without all 52 EXT\_SOURCE-derived columns (696 vs.\ 644 features), on all 307{,}511 rows and the five fixed folds. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/summary.json: sample_frac 1.0, n_oof 307511, n_features_by_fold (baseline 696, no_ext 644)
+Pooled OOF AUROC falls from 0.7851 to 0.7580, a loss of 0.0271 $[0.0252, 0.0291]$ (paired DeLong, $p<10^{-100}$). % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/metrics.csv: baseline AUROC 0.785121, no_ext AUROC 0.757991, delta_vs_reference 0.027130, ci95 0.025195..0.029066, p 3.4e-166
+The subgroup breakdown and its figure are reported with the robustness results (Figure~\ref{fig:res-robustness-ext}); in short, thin-file applicants ($\geq 2$ of the three scores missing) lose 0.0144, less than the others (0.0291), so the pilot direction (Section~\ref{sec:res-pilots}) did not replicate. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/subgroups.csv: thin_file delta 0.014384, not_thin delta 0.029052
+The loss is largest when all three scores are present (0.0345, $n=109{,}589$). The model leans on the scores where they exist; it does not rescue thin files with them. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/subgroups.csv: ext_missing==0 (n 109589, delta 0.034494; largest delta of all subgroups)
+
+\paragraph{FE6: are the SHAP top features stable? (full-data models.)}
+We computed TreeSHAP for the 15 saved U1 pipelines (5 folds $\times$ 3 seeds) on 2{,}000 validation rows per fold, the same rows for all three seeds of a fold. % SRC: results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json: n_cells 15, args.n_rows 2000, args.seeds [42,1,2], args.folds 1..5
+Explanations are exact for the saved models: OOF parity $<10^{-16}$ and SHAP additivity error $<10^{-13}$. % SRC: results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json: max_oof_parity_abs_diff 9.97e-17, max_additivity_abs_err 4.62e-14
+Over all 105 pairs of cells, the Spearman correlation of mean $|$SHAP$|$ over the 685 distinct feature names (696 columns, exact-duplicate names merged) is 0.959 on average (min 0.942). % SRC: results/findings/fe6_shap_stability_full/20261206T015106Z/fe6_pair_summary.csv: all_pairs spearman_all (n_pairs 105, mean 0.958997, min 0.942476); summary.json: n_features 685, duplicate_names (n_columns 696, n_unique_names 685)
+The top of the ranking moves more: top-20 Jaccard is 0.756 on average (min 0.60), and top-10 Jaccard 0.695 (min 0.43). % SRC: results/findings/fe6_shap_stability_full/20261206T015106Z/fe6_pair_summary.csv: all_pairs jaccard_top20 (mean 0.755742, min 0.6), jaccard_top10 (mean 0.695390, min 0.428571)
+Changing the fold (which changes both the training rows and the explained rows) moves the top-20 more than changing the seed (Jaccard 0.761 vs.\ 0.816), but not the top-10 (0.766 vs.\ 0.712), so neither source of variation clearly dominates. % SRC: results/findings/fe6_shap_stability_full/20261206T015106Z/fe6_pair_summary.csv: across_folds jaccard_top20 mean 0.761000, jaccard_top10 mean 0.766200; across_seeds jaccard_top20 mean 0.815798, jaccard_top10 mean 0.711733
+Five features are in the top-10 of all 15 cells: \texttt{downpayment\_gap}, \texttt{ext\_source\_mean}, \texttt{neighbors\_target\_mean\_500}, \texttt{EXT\_SOURCE\_1\_oof\_imputed} and the gender/education/income cohort target mean; 11 are in every top-20. % SRC: results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json: headline.always_top10 (5 names), headline.always_top20 (11 names)
+Three of the five are EXT\_SOURCE-based (the neighbour mean is computed in EXT\_SOURCE space), consistent with F2. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/summary.json: dropped_columns (contains ext_source_mean, EXT_SOURCE_1_oof_imputed, neighbors_target_mean_500)
+So a short list of features is reliable, but the exact order inside a top-20 list is not, and a single-model SHAP ranking should not be read rank by rank.
+
+\paragraph{FE4: feature-family permutation (full-data models).}
+\resultpending{Joint permutation AUROC drop per feature family (application, EXT\_SOURCE, target encodings, neighbours, bureau, previous applications, installments, POS, credit card, external, missingness) for the saved U1 pipelines on the outer-validation rows; joint vs.\ sum of single-column drops. The first full-data run (\texttt{results/findings/fe4\_family\_permutation\_full/}) did not finish and wrote no results; it will be rerun after the overnight lanes and R2 have finished.} % SRC: results/findings/fe4_family_permutation_full/run.log (ends during feature building); 20261206T015424Z/ (empty)
+
+\paragraph{C1 and N2: how many features are needed? (pilot, 20\,\% sample, fold~1.)}
+N2 ranks the 696 features by gain on an inner split of the outer-training rows and refits on the top $k$. % SRC: results/smoke/20261205T163052Z_pilot_n2_topk_curve/summary.json: sample_frac 0.2, fold 1, n_features_all 696, n_inner_fit 39321
+The top 50 match all 696 features: $\Delta=-0.0010$ $[-0.0079, 0.0059]$, $p=0.78$, against a full-model AUROC of 0.7639. With 30 features the loss is 0.0078 ($p=0.047$), with 20 it is 0.0189. % SRC: results/smoke/20261205T163052Z_pilot_n2_topk_curve/topk_curve.csv: k=50 (delta -0.000981, ci -0.007851..0.005888, p 0.7795), k=696 auroc_valid 0.763937, k=30 (delta -0.007794, p 0.0466), k=20 (delta -0.018872)
+C1 groups features whose absolute correlation exceeds $\tau=0.8$ (pivot correlation clustering) into 272 clusters, with mean seed ARI 0.94 over 50 seeds. % SRC: results/smoke/20261205T162855Z_pilot_c1_feature_corrclust/clustering_summary.csv: pivot, tau 0.8 (n_clusters 272, n_seeds 50, seed_stability_mean_ari 0.941374)
+A model with one representative per cluster keeps AUROC: 0.7653 vs.\ 0.7639, $\Delta=+0.0014$ $[-0.0044, 0.0071]$, $p=0.64$. % SRC: results/smoke/20261205T162855Z_pilot_c1_feature_corrclust/representative_models.csv: pivot, 0.8 (delong_auroc_reduced 0.765299, delong_auroc_full 0.763937, delta 0.001363, ci -0.004419..0.007144, p 0.6441)
+Per-column importance understates correlated groups. Permuting the four-member EXT\_SOURCE cluster jointly lowers AUROC by 0.067, against 0.023 for its strongest single member and 0.029 for the sum of single-member drops. % SRC: results/smoke/20261205T162855Z_pilot_c1_feature_corrclust/grouped_importance_pivot_tau0.8.csv: cluster 139 (size 4, perm_auc_drop_joint 0.066854, perm_auc_drop_max_member 0.023026, perm_auc_drop_sum_of_members 0.029498)
+In this pilot most of the 696 columns are redundant for AUROC.
+\resultpending{Five-fold full-data confirmation of N2 (top-$k$ curve) and C1 (one feature per cluster), pooled with \texttt{scripts/findings/pool\_folds.py}; queued overnight (lane L).}
+
+\paragraph{FE5: how much would a leaky target encoding inflate CV AUROC?}
+Five encoder columns use labels: four smoothed category target means and the default rate of the 500 nearest neighbours (Section~\ref{sec:methods-encoder}). % SRC: scripts/findings/fe5_leaky_target_encoding.py: module docstring (five label-derived columns)
+FE5 replaces only these five columns and refits the same LightGBM. Arms: (a) our fold-safe encoding; (c) maps fitted on the outer-training rows and applied back to the same rows, so each row sees its own label; (b) maps fitted on all rows, including the validation labels; and a split check that leaks the labels of half of the validation fold and scores both halves. % SRC: scripts/findings/fe5_leaky_target_encoding.py: module docstring (arms a_fold_safe, c_te, c_knn, c_both, b_te, b_knn, b_both, b_split)
+In a smoke run (5\,\% sample, fold~1) no arm differed significantly from the fold-safe AUROC of 0.7360; the naive all-rows target mean gave $+0.0081$ $[-0.0050, 0.0212]$, $p=0.22$. % SRC: results/smoke/20261206T015105Z_pilot_fe5_leaky_te/fe5_summary_arms.csv: a_fold_safe auroc_pooled 0.735987; b_te pooled_delta_vs_a 0.008136, ci -0.004977..0.021250, p 0.2240; run_meta.json: sample_frac 0.05, smoke true
+This smoke run only checks the code; it is too small to measure the effect.
+\resultpending{FE5 on full data (all five folds): AUROC inflation of each leaky arm over the fold-safe arm, and the seen/unseen gap of the split check; queued overnight (lane H).}
+
+\paragraph{O10: compute cost against AUROC (full data).}
+Table~\ref{tab:res-features_cost-pareto} lists the models on the cost--AUROC Pareto front among the 50 full-data models with pooled OOF predictions. % SRC: results/findings/o10_cost_pareto_full/summary.json: n_pooled_rows 50, pareto_front_auroc (13 entries)
+Cost is the model-fit wall-clock time summed over five folds. The shared feature pipeline is excluded (R6 2{,}274\,s, U1 5{,}231\,s over five folds). % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: feature_seconds_total (R6 2274.04, U1 5231.45); summary.json: caveats[1], caveats[3]
+Timings were taken on a shared machine with several concurrent jobs; the same model timed in two runs differed by up to a factor of 2.1 (that pair also differed in \texttt{n\_jobs}), so the column is accurate only to a factor of about 2--3. % SRC: results/findings/o10_cost_pareto_full/summary.json: timing_noise_checks (ratio_a_over_b max 2.134, LightGBM (All Features) R1 vs R6 lightgbm), caveats[0], caveats[2]
+Most of the AUROC comes cheaply. LightGBM on the top 80 features reaches 0.7772 in 20\,s, and the default LightGBM on all features 0.7844 in 193\,s. % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: LightGBM (Top-80 Features) (0.777211, 19.94 s), R6 lightgbm (0.784356, 192.73 s)
+The tuned U1 (seed 42) adds 0.0055 for about 28 times the fit time, and the three-seed bag adds a further 0.0007 (paired DeLong $p<10^{-7}$) for about 3.3 times the fit time of one seed. % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: U1 u1_seed42 (0.789878, 5450.78 s) minus R6 lightgbm (0.784356, 192.73 s); u1_bag3 (0.790563, 18142.09 s) / 5450.78; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: delong_bag_vs_first_seed.delta 0.000685, p 1.38e-08
+The prototype models are off the front: the hybrid (0.7614, 13{,}462\,s) and the dual-manifold model (0.6919, 16{,}853\,s) cost more than a single U1 seed (5{,}451\,s) and score well below it (0.7899); the dual-manifold model scores below every other model in Table~\ref{tab:res-all-metrics}. % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: R6 hybrid (0.761360, 13461.74 s), R6 dual (0.691883, 16852.58 s), on_pareto_auroc False
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \caption{O10 (full data, 307{,}511 rows, five fixed folds): models on the cost--AUROC Pareto front. Fit time is summed over five folds and excludes feature engineering; read it to within a factor of 2--3. R1 top-$k$ rows are fitted on a prebuilt matrix, so they look cheaper end to end than they are. Front computed over the 50 models with pooled OOF predictions; H2 rows (no saved OOF) excluded, and R2 was still running, so only its models with all five folds are included.}
+  \label{tab:res-features_cost-pareto}
+  \begin{tabular}{lrr}
+    \toprule
+    Model (run) & Fit time (s) & Pooled OOF AUROC \\
+    \midrule
+    Logistic regression, top-20 features (R1) & 2.9 & 0.7577 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: Logistic Regression (Top-20 Features) (2.851, 0.757718)
+    Logistic regression, top-40 features (R1) & 9.0 & 0.7617 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: Logistic Regression (Top-40 Features) (9.009, 0.761693)
+    LightGBM, top-20 features (R1) & 11.6 & 0.7662 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: LightGBM (Top-20 Features) (11.647, 0.766217)
+    XGBoost, top-20 features (R1) & 19.3 & 0.7667 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: XGBoost (Top-20 Features) (19.342, 0.766656)
+    LightGBM, top-80 features (R1) & 19.9 & 0.7772 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: LightGBM (Top-80 Features) (19.940, 0.777211)
+    XGBoost, top-80 features (R1) & 52.4 & 0.7783 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: XGBoost (Top-80 Features) (52.443, 0.778324)
+    Tuned LightGBM U1, top-40 features (R1) & 112.0 & 0.7792 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: LightGBM tuned (U1) (Top-40 Features) (111.969, 0.779206)
+    LightGBM, all features (R6) & 192.7 & 0.7844 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: R6 lightgbm (192.729, 0.784356)
+    E3 + LDA + IsolationForest scores (R4 G3) & 235.0 & 0.7848 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: R4 G3 E3 + LDA + IsolationForest (234.991, 0.784759)
+    E3 + shrinkage-LDA score (R4 G1) & 338.6 & 0.7852 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: R4 G1 E3 + shrinkage-LDA score (338.599, 0.785246)
+    Tuned LightGBM U1, seed 42 & 5{,}450.8 & 0.7899 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: U1 u1_seed42 (5450.778, 0.789878)
+    Tuned LightGBM U1, seed 1 & 6{,}601.1 & 0.7901 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: U1 u1_seed1 (6601.144, 0.790096)
+    Tuned LightGBM U1, 3-seed bag (final CV pick) & 18{,}142.1 & 0.7906 \\ % SRC: results/findings/o10_cost_pareto_full/cost_pareto.csv: U1 u1_bag3 (18142.094, 0.790563); results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Pending: prototype block on top of U1, and the learning curve.}
+The R4 ablation (Section~\ref{sec:res-ablation}) used the default 300-tree LightGBM. Whether the prototype and class-geometry features (E4, E5, G1) help the tuned model is being tested now.
+\resultpending{U1 ablation: pooled OOF AUROC of tuned LightGBM on stages E3, E4, E5 and G1 (seed 42, five folds), with paired DeLong $\Delta$ against E3; run \texttt{src.ablation\_u1}, running overnight (lane H).} % SRC: scripts/overnight2.ps1: lane H (src.ablation_u1 --stages E3,E4,E5,G1 --seeds 42); R4 300 trees: report/latex/figures/SOURCES.txt fig_ablation_full.png
+\resultpending{Learning curve B: pooled AUROC of default LightGBM and U1 at 5, 10, 25, 50 and 100\,\% of the outer-training rows (nested subsamples, full validation folds); queued overnight (lane H).} % SRC: scripts/findings/b_learning_curve.py: docstring (--fractions default 0.05,0.10,0.25,0.50,1.00); scripts/overnight2.ps1: lane H

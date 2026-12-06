@@ -20,3 +20,5 @@ data/external/**/processed/
 data/external/features/
 results/
 logs/
+# The report snippet folder is named results/ too; keep it tracked.
+!report/latex/sections/results/

@@ -1,0 +1,152 @@
+% =====================================================================
+% Results snippet: stability, multiplicity, fairness and drift (full data).
+% To be \input from sections/06_results.tex by the integrator.
+% INTEGRATOR NOTE: the H5 and H7 paragraphs here are the full-data versions of
+% the pilot paragraphs in sec:res-findings (tab:res-h5 stays: it is label-free
+% full data; the pilot H5 AUROC estimate and the pilot table tab:res-h7 are
+% superseded by this subsection and can be shortened to a pointer here).
+% Number rule: every number carries a trailing "% SRC: <path>: <key>" comment.
+% =====================================================================
+\subsection{Stability, multiplicity, fairness and drift}
+\label{sec:res-robustness}
+
+\textbf{All numbers in this subsection are full-data numbers}: 307{,}511 training rows, pooled out-of-fold (OOF) predictions over the five fixed folds (Section~\ref{sec:methods-folds}), with no retraining. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: n 307511
+Two OOF files are used. D1, D2 and O9 use the final pick, the U1 3-seed bag. C2, C3, C4, H5 and H7 use the U1 seed-42 OOF from run R1, not the bag; its AUROC is 0.7899 against 0.7906 for the bag. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: pooled_auroc.u1_seed42 0.78988, u1_bag3 0.79056; c3/c2/c4 summary.json oof_file = R1 lightgbm_tuned_u1_all_features.csv
+Unless stated, decisions use an 80\,\% approval rate; in D1, D2 and C3 the cut-off of each fold is taken from the other four folds' scores. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: approve 0.8, threshold (cross-fitted); results/findings/c3_rashomon_full/20261205T164228Z/summary.json: threshold
+
+\paragraph{D1/C3 Seed and model multiplicity.}
+Ambiguity is the share of applicants whose approve/reject decision differs between at least two models of a set (Table~\ref{tab:res-robustness-multiplicity}).
+Changing only the seed of U1 moves AUROC by at most 0.0004 but changes the decision for 3.8\,\% of applicants. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/d1_sets.csv: u1_3seeds auroc_range 0.00043, ambiguity 0.03750
+Four GBMs whose AUROCs lie within 0.011 of each other disagree on 8.5\,\% of applicants. % SRC: results/findings/c3_rashomon_full/20261205T164228Z/summary.json: sets[gbm_only] auroc_range 0.01059, ambiguity 0.08453
+At equal set size, seed variation gives about half the ambiguity of model choice (3.8\,\% vs.\ a mean of 6.9\,\% over the four 3-GBM subsets). % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: comparison_with_c3.c3_gbm_3subset_ambiguity_mean 0.06940, u1_3seed_ambiguity_over_c3_gbm3_mean 0.540
+The bag disagrees with each of its own members on 1.4--1.5\,\% of applicants. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/d1_bag_vs_seeds.csv: disagreement_with_bag 0.01407 / 0.01457 / 0.01469
+Ambiguous applicants default more often than the rest (12.7\,\% vs.\ 7.6\,\% for the 4 GBMs), which fits the view that they sit near the cut-off. % SRC: results/findings/c3_rashomon_full/20261205T164228Z/summary.json: sets[gbm_only] default_rate_ambiguous 0.12665, default_rate_unambiguous 0.07649
+By subgroup, ambiguity is 1.63 times the overall value for applicants under 25 and 0.37 times for 65+ (Figure~\ref{fig:res-robustness-rashomon}); the seed-only set shows the same order (under 25: 1.72 times). % SRC: results/findings/c3_rashomon_full/20261205T164228Z/c3_full_subgroups.csv: gbm_only age_band <25 ambiguity_ratio 1.6267, 65+ 0.3710; results/findings/d1_seed_rashomon_full/20261206T013755Z/d1_subgroups.csv: u1_3seeds <25 1.7154
+This partly reflects how many applicants of a group sit near the cut-off, not only model instability.
+
+\begin{table}[htbp]
+  \centering
+  \caption{D1/C3: decision multiplicity at 80\,\% approval (full data, 307{,}511 rows, cross-fitted cut-offs). Ambiguity grows with the number of models, so compare sets of equal size.}
+  \label{tab:res-robustness-multiplicity}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Set & Models & AUROC range & Ambiguity & Mean pairwise disagreement \\
+    \midrule
+    U1, 3 seeds (D1) & 3 & 0.0004 & 3.8\,\% & 2.5\,\% \\ % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/d1_sets.csv: u1_3seeds (auroc_range 0.00043, ambiguity 0.03750, mean_pairwise_disagreement 0.02500)
+    3 GBMs, tightest (C3) & 3 & 0.0055 & 6.4\,\% & 4.3\,\% \\ % SRC: results/findings/c3_rashomon_full/20261205T164228Z/c3_full_sets.csv: rashomon_eps_tight (auroc_range 0.00552, ambiguity 0.06386, mean_pairwise_disagreement 0.04257)
+    4 GBMs (C3) & 4 & 0.0106 & 8.5\,\% & 4.6\,\% \\ % SRC: c3_full_sets.csv: gbm_only (auroc_range 0.01059, ambiguity 0.08453, mean_pairwise_disagreement 0.04627)
+    4 GBMs + LR (C3) & 5 & 0.0132 & 11.5\,\% & 5.5\,\% \\ % SRC: c3_full_sets.csv: rashomon_eps (auroc_range 0.01316, ambiguity 0.11528, mean_pairwise_disagreement 0.05540)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_rashomon_subgroups.png} % SRC: report/latex/figures/SOURCES.txt: fig_rashomon_subgroups (c3_full_subgroups.csv, set gbm_only)
+  \caption{C3: ambiguity ratio (subgroup ambiguity divided by overall ambiguity, 8.45\,\%) for the four GBMs (U1 seed~42, LightGBM, XGBoost, CatBoost; R1 OOF), full data, 80\,\% approval with cross-fitted per-model cut-offs.}
+  \label{fig:res-robustness-rashomon}
+\end{figure}
+
+\paragraph{H7 Subgroup gaps at one threshold.}
+With one cut-off for everyone (80\,\% approval on the pooled seed-42 OOF), AUROC differs little by gender (0.790 vs.\ 0.780), but approval does: 83.7\,\% for women and 72.8\,\% for men (Table~\ref{tab:res-robustness-groups}). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: CODE_GENDER F/M auroc 0.78963/0.77996, approval_rate 0.83742/0.72790
+Men who would repay are rejected 1.70 times as often as women who would repay (23.0\,\% vs.\ 13.6\,\%). The approval gap follows the default-rate gap (10.1\,\% vs.\ 7.0\,\%). % SRC: h7_subgroups.csv: fpr_reject_nondefaulters M 0.23045, F 0.13551 (ratio 1.70); default_rate M 0.10142, F 0.06999
+Age gives the largest approval gap: approval ranges from 61.6\,\% (under 25) to 96.4\,\% (65+), and AUROC is lowest for under-25s (0.744). % SRC: h7_subgroups.csv: age_band <25 approval_rate 0.61571, auroc 0.74433; 65+ approval_rate 0.96356
+The pilot 65+ AUROC (5\,\% smoke OOF, 13 defaults; Table~\ref{tab:res-h7}) was not interpretable; on full data it is 0.761 $[0.732, 0.788]$ with 288 defaults. % SRC: h7_subgroups.csv: age_band 65+ n_default 288, auroc 0.76149, ci 0.73202..0.78750; results/smoke/20261205T114447Z_pilot_h7_fairness/h7_subgroups.csv: 65+ n_default 13 (pilot)
+The education AUROC gap (0.089) is set by the ``Academic degree'' group, which has 164 members and 3 defaults, so we do not read it. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_gaps.csv: NAME_EDUCATION_TYPE auroc_gap 0.08940; h7_subgroups.csv: Academic degree n 164, n_default 3
+
+\begin{table}[htbp]
+  \centering
+  \caption{H7: U1 seed~42 (R1 OOF), full data, one cut-off at 80\,\% approval (PD 0.1194). Rates in \%; AUROC with 95\,\% bootstrap CI (200 resamples). This supersedes the pilot Table~\ref{tab:res-h7}.}
+  \label{tab:res-robustness-groups}
+  \scriptsize
+  \begin{tabular}{@{}lrrcrrrr@{}}
+    \toprule
+    Group & $n$ & Def.\ rate & AUROC [95\,\% CI] & Approved & Def.\ rate approved & Defaulters rej. & Repayers rej. \\
+    \midrule
+    Female & 202{,}448 & 7.0 & 0.790 [0.786, 0.793] & 83.7 & 4.0 & 52.2 & 13.6 \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: CODE_GENDER F (n, default_rate, auroc, ci, approval_rate, default_rate_approved, tpr_reject_defaulters, fpr_reject_nondefaulters)
+    Male & 105{,}059 & 10.1 & 0.780 [0.776, 0.785] & 72.8 & 5.0 & 64.1 & 23.0 \\ % SRC: h7_subgroups.csv: CODE_GENDER M
+    \midrule
+    Age $<25$ & 12{,}233 & 12.3 & 0.744 [0.731, 0.757] & 61.6 & 6.1 & 69.5 & 34.1 \\ % SRC: h7_subgroups.csv: age_band <25
+    25--34 & 72{,}429 & 10.7 & 0.781 [0.775, 0.786] & 70.0 & 5.0 & 67.3 & 25.5 \\ % SRC: h7_subgroups.csv: age_band 25-34
+    35--44 & 84{,}261 & 8.4 & 0.793 [0.788, 0.799] & 79.5 & 4.5 & 57.7 & 17.1 \\ % SRC: h7_subgroups.csv: age_band 35-44
+    45--54 & 70{,}190 & 7.0 & 0.788 [0.783, 0.794] & 83.6 & 4.0 & 52.6 & 13.7 \\ % SRC: h7_subgroups.csv: age_band 45-54
+    55--64 & 60{,}522 & 5.4 & 0.762 [0.753, 0.770] & 90.1 & 3.7 & 38.3 & 8.2 \\ % SRC: h7_subgroups.csv: age_band 55-64
+    65+ & 7{,}876 & 3.7 & 0.761 [0.732, 0.788] & 96.4 & 3.3 & 14.2 & 3.2 \\ % SRC: h7_subgroups.csv: age_band 65+
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{D2 Group-specific thresholds (post-processing analysis, not a policy recommendation).}
+On the U1 bag, we compared one threshold with per-group thresholds that equalise either approval rates or the approval rate of repayers (equal opportunity); with one threshold, the bag's gender approval rates (83.7\,\% vs.\ 72.8\,\%) equal the seed-42 H7 rates to one decimal. % SRC: results/findings/d2_fair_thresholds/20261206T013914Z/d2_groups.csv: CODE_GENDER single F 0.83749, M 0.72772; H7 h7_subgroups.csv F 0.83742, M 0.72790
+Closing one gap opens another (Table~\ref{tab:res-robustness-thresholds}): equal approval by gender removes the 11.0-point approval gap but more than doubles the gap in default rate among approved applicants (1.0 to 2.2 points). % SRC: results/findings/d2_fair_thresholds/20261206T013914Z/d2_policies.csv: CODE_GENDER single gap_approval_rate 0.10977, gap_default_rate_among_approved 0.01029; equal_approval 0.00002, 0.02236
+By age the effect is larger (2.7 to 6.1 points). Under the illustrative U8 profit assumptions, every group policy earns less than the single threshold in all four margin/LGD cells, and every bootstrap CI excludes zero. % SRC: d2_policies.csv: age_band single gap_default_rate_among_approved 0.02698, equal_approval 0.06117; d2_diffs_vs_single.csv: all 16 profit_* rows have ci_high < 0
+Group thresholds use the protected attribute at decision time, which may itself be restricted; the fairness criteria conflict, and we do not recommend one.
+
+\begin{table}[htbp]
+  \centering
+  \caption{D2: single vs.\ group-specific thresholds on the U1 3-seed bag (full data, about 80\,\% approval overall, cross-fitted). Gaps are max minus min over groups with $\geq 500$ members, in percentage points. Profit difference vs.\ single threshold in millions of \texttt{AMT\_CREDIT} units, margin 0.05, LGD 0.45 (illustrative), with 95\,\% bootstrap CI (200 resamples, decisions fixed).}
+  \label{tab:res-robustness-thresholds}
+  \scriptsize
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Attribute & Policy & Approval gap & Repayer-appr.\ gap & Def.\ rate approved & Its gap & $\Delta$ profit (M) \\
+    \midrule
+    Gender & single & 11.0 & 9.5 & 4.30\,\% & 1.03 & -- \\ % SRC: results/findings/d2_fair_thresholds/20261206T013914Z/d2_policies.csv: CODE_GENDER single (gap_approval_rate 0.10977, gap_good_approval_rate 0.09539, default_rate_among_approved 0.04300, gap_default_rate_among_approved 0.01029)
+    Gender & equal approval & 0.0 & 0.9 & 4.37\,\% & 2.24 & $-59$ $[-84, -34]$ \\ % SRC: d2_policies.csv: CODE_GENDER equal_approval (0.00002, 0.00911, 0.04373, 0.02236); d2_diffs_vs_single.csv: CODE_GENDER equal_approval profit_m0.05_lgd0.45 -59.50M [-83.96M, -33.94M]
+    Gender & equal opportunity & 1.0 & 0.0 & 4.37\,\% & 2.14 & $-63$ $[-85, -38]$ \\ % SRC: d2_policies.csv: CODE_GENDER equal_opportunity (0.00956, 0.00005, 0.04372, 0.02141); d2_diffs_vs_single.csv: -62.70M [-84.62M, -37.81M]
+    Age band & single & 35.1 & 31.1 & 4.30\,\% & 2.70 & -- \\ % SRC: d2_policies.csv: age_band single (0.35146, 0.31123, 0.04300, 0.02698)
+    Age band & equal approval & 0.0 & 2.7 & 4.52\,\% & 6.12 & $-135$ $[-160, -104]$ \\ % SRC: d2_policies.csv: age_band equal_approval (0.00019, 0.02701, 0.04519, 0.06117); d2_diffs_vs_single.csv: -134.96M [-160.31M, -103.88M]
+    Age band & equal opportunity & 2.7 & 0.1 & 4.49\,\% & 5.89 & $-119$ $[-142, -91]$ \\ % SRC: d2_policies.csv: age_band equal_opportunity (0.02744, 0.00083, 0.04488, 0.05894); d2_diffs_vs_single.csv: -118.93M [-141.68M, -91.44M]
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{H5 Train/test coverage shift (full-data confirmation).}
+\texttt{bureau\_balance} covers 30.0\,\% of training and 86.8\,\% of test applicants (Table~\ref{tab:res-h5}). % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv: bureau_balance train_all 0.29993, test 0.86802
+Reweighting the seed-42 OOF rows to the test coverage patterns gives an estimated AUROC of 0.7859, $-0.0040$ below the unweighted 0.7899 (effective sample size 114{,}498). % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/summary.json: joint_reweighted_auroc 0.78592, joint_gap_vs_overall -0.003955, overall_auroc 0.78988, joint_effective_sample_size 114498.1
+Reweighting on \texttt{bureau\_balance} alone gives $-0.0032$, about 80\,\% of the joint gap. % SRC: summary.json: single_table_reweighting.bureau_balance.gap_vs_overall -0.003188 (/ -0.003955 = 0.81)
+Unlike the 5\,\% pilot, the sign is stable: the gap is negative in all five folds ($-0.0083$ to $-0.0007$), and default LightGBM loses more ($-0.0053$; Figure~\ref{fig:res-robustness-shift}). % SRC: summary.json: per_fold (fold 1 0.78651 -> 0.77825; fold 5 0.78659 -> 0.78589); results/findings/h5_shift_coverage_full/lightgbm_all_features/summary.json: joint_gap_vs_overall -0.005284
+This is an importance-weighted estimate under coverage shift, not a test score.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_shift_folds.png} % SRC: report/latex/figures/SOURCES.txt: fig_shift_folds (h5_shift_coverage_full/*/summary.json: per_fold, joint_reweighted_auroc)
+  \caption{H5: reweighted minus unweighted OOF AUROC ($\times 10^{-3}$) per fold and pooled, when training rows are reweighted to the Kaggle-test coverage pattern of the six relational tables. Full data (307{,}511 OOF rows); U1 is seed~42 from R1, not the bag. An estimate, not a test score.}
+  \label{fig:res-robustness-shift}
+\end{figure}
+
+\paragraph{O9 Population stability (train vs.\ test).}
+The bag's score is stable overall: PSI 0.009 (bands: below 0.10 stable, 0.10--0.25 moderate, above 0.25 major). % SRC: results/findings/o9_psi_drift_full/psi_score.csv: all psi 0.00934; scripts/findings/o9_psi_drift.py docstring (bands)
+Within revolving loans it is moderate (0.120), but the test set has only 439 such loans. % SRC: psi_score.csv: Revolving loans psi 0.12040, n_test 439
+Of 120 raw application columns, 116 are stable; the two major shifts are \texttt{AMT\_REQ\_CREDIT\_BUREAU\_MON} (0.439) and \texttt{\_QRT} (0.310), and the two moderate ones are \texttt{NAME\_CONTRACT\_TYPE} (0.210) and \texttt{FLAG\_EMAIL} (0.124). % SRC: results/findings/o9_psi_drift_full/summary.json: n_features 120, band_counts (stable 116, moderate 2, major 2); top_drift.csv: AMT_REQ_CREDIT_BUREAU_MON 0.43944, AMT_REQ_CREDIT_BUREAU_QRT 0.30983, NAME_CONTRACT_TYPE 0.21023, FLAG_EMAIL 0.12406
+The largest shift is not in any column but in the \texttt{bureau\_balance} coverage flag (PSI 1.55), the same shift H5 measures. % SRC: results/findings/o9_psi_drift_full/psi_flags.csv: has_bureau_balance psi 1.55083
+
+\paragraph{F2 Dependence on bureau scores by subgroup.}
+The overall F2 loss from removing the 52 \texttt{EXT\_SOURCE}-derived columns is reported in Section~\ref{sec:res-features_cost}; Figure~\ref{fig:res-robustness-ext} gives it by subgroup. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/summary.json: n_features_by_fold baseline 696, no_ext 644 (52 columns; dropped_columns lists 49 distinct names)
+Thin-file applicants lose 0.0144 $[0.0097, 0.0191]$, less than the others (0.0291 $[0.0269, 0.0312]$), so the pilot direction (Section~\ref{sec:res-pilots}) did not replicate on full data. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/subgroups.csv: thin_file delta 0.014384, ci 0.009651..0.019117; not_thin delta 0.029052, ci 0.026934..0.031171
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_ext_subgroups.png} % SRC: report/latex/figures/SOURCES.txt: fig_ext_subgroups (results/runs/20261205T125721Z_findings_f2_ext_source_dependence/subgroups.csv)
+  \caption{F2: pooled OOF AUROC with minus without the 52 \texttt{EXT\_SOURCE}-derived columns, by subgroup (baseline LightGBM configuration on the E2 encoder matrix, not U1; full data, five folds); paired DeLong 95\,\% CIs. Subgroups with $n<1{,}000$ omitted.}
+  \label{fig:res-robustness-ext}
+\end{figure}
+
+\paragraph{C4 Confident learning (descriptive).}
+The confident-joint rule flags 9.5\,\% of rows (29{,}223): 8.2\,\% of non-defaulters and 24.9\,\% of defaulters. % SRC: results/findings/c4_confident_learning_full/20261205T164115Z/summary.json: flagging.n_flagged 29223, share_flagged 0.09503, share_flagged_within_y0 0.08151, share_flagged_within_y1 0.24894
+Flagged defaulters look like clean non-defaulters (median \texttt{EXT\_SOURCE\_3} 0.566 vs.\ 0.564; median age 44.6 vs.\ 44.1 years), not like clean defaulters (0.312; 37.5 years). % SRC: results/findings/c4_confident_learning_full/20261205T164115Z/c4_full_profiles.csv: flag_y1_lowp / clean_y0 / clean_y1 median EXT_SOURCE_3, AGE_YEARS
+The data cannot tell mislabelled rows from defaults that are unpredictable from these features; we did not drop or relabel rows at full scale.
+
+\paragraph{C2 Defaulter archetypes.}
+Louvain clustering of the 24{,}825 defaulters gives 19 archetypes; overall recall at the 80\,\% approval cut-off is 0.573. % SRC: results/findings/c2_defaulter_archetypes_full/summary.json: n_defaulters 24825, n_archetypes 19, overall_recall_at_threshold 0.57329
+Archetype recall ranges from 0.353 to 0.766 and follows the archetype's default rate (Spearman 0.97; Figure~\ref{fig:res-robustness-archetypes}). % SRC: results/findings/c2_defaulter_archetypes_full/archetypes.csv: recall_at_threshold min 0.35291, max 0.76598; Spearman(default_rate_mapped, recall_at_threshold) = 0.9702 recomputed from this file; audit/checkpoint_c.md: C2 line
+The seven archetypes with low recall all have default rates between 5.0\,\% and 7.1\,\% (pensioners with the \texttt{DAYS\_EMPLOYED} placeholder, revolving loans, higher-educated), and their within-archetype AUROC (0.750--0.800) is close to the overall 0.790. % SRC: archetypes.csv: missed==True default_rate_mapped 0.05036..0.07113; summary.json: missed_archetypes auroc_mapped 0.75027..0.80048, overall_auroc 0.78988
+So the model ranks these segments well; a single threshold rejects few of their defaulters because their base rate is low.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_archetype_recall.png} % SRC: report/latex/figures/SOURCES.txt: fig_archetype_recall (results/findings/c2_defaulter_archetypes_full/archetypes.csv)
+  \caption{C2: recall of each defaulter archetype at 80\,\% approval vs.\ the default rate of applicants mapped to it (19 archetypes, full data, U1 seed~42 R1 OOF, not the bag). Marker area is the number of defaulters; bars are 95\,\% CIs.}
+  \label{fig:res-robustness-archetypes}
+\end{figure}
