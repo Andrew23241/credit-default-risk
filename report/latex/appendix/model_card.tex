@@ -1,0 +1,242 @@
+% =============================================================================
+%  Appendix -- Model Card and Dataset Datasheet
+%  Structure: model card after Mitchell et al. (2019), "Model Cards for Model
+%  Reporting" (FAT* 2019); datasheet after Gebru et al. (2021), "Datasheets for
+%  Datasets" (Commun. ACM 64(12)).
+%  Sources: tables/main_metrics_full.csv, tables/kaggle_submissions.csv,
+%           results/runs/20261205T174713Z_predict_kaggle_u1/ (run_meta.json,
+%             summary.json, fit_info.csv, pipelines/),
+%           results/runs/20261205T161414Z_findings_h7_fairness/ (H7, U1 seed 42),
+%           results/findings/d2_fair_thresholds/20261206T013914Z/ (D2, U1 bag),
+%           results/findings/c3_rashomon_full/20261205T164228Z/ (C3),
+%           results/findings/d1_seed_rashomon_full/20261206T013755Z/ (D1),
+%           results/smoke/20261205T165128Z_pilot_c5_recourse/ (C5 pilot),
+%           results/runs/20261206T014254Z_posthoc_full/ (calibration, U1 bag),
+%           results/findings/d3_calibration_shift/20261206T014442Z/ (D3),
+%           results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/ (H5),
+%           results/findings/c6_data_quality_full/ (C6),
+%           results/runs/20261205T105017Z_external_legacy_vs_rebuilt/ (R3),
+%           results/runs/20261205T164039Z_posthoc_full/shap_global.csv (SHAP, R6 LightGBM),
+%           audit/checkpoint_c.md, reports/external_data_audit.md.
+%  Every number carries a % SRC comment (file: column/key). Do not invent numbers.
+%  Markdown twin: docs/MODEL_CARD.md (keep the two in sync).
+%  Not yet wired into main.tex: add \inputsection{appendix/model_card} after
+%  \inputsection{appendix/progress_log}.
+% =============================================================================
+
+\section{Model Card and Dataset Datasheet}
+\label{sec:app-model-card}
+
+This appendix documents the final model in the model-card format of Mitchell et al.\ (2019) and the Home Credit data in the datasheet format of Gebru et al.\ (2021).
+\todo{add bib entries for Mitchell et al.\ 2019 (Model Cards for Model Reporting, FAT* 2019) and Gebru et al.\ 2021 (Datasheets for Datasets, Commun.\ ACM 64(12)) and replace these textual references with \texttt{\textbackslash cite}}
+All numbers are out-of-fold (OOF) results on the full training set unless a row is marked \emph{pilot}.
+
+% -----------------------------------------------------------------------------
+\subsection{Model card}
+\label{sec:app-model-card-model}
+
+\paragraph{Model details.}
+\begin{itemize}
+  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC''. % SRC: audit/checkpoint_c.md: "Final CV pick (pre-registered rule) = U1 3-seed bag"
+  \item \textbf{Type.} Gradient-boosted decision trees (LightGBM~\cite{res_ke2017lightgbm}), binary classifier that outputs a probability of default (PD).
+    The bag is the mean of three PDs from seeds 42, 1 and 2. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2], columns u1_seed42/u1_seed1/u1_seed2/u1_bag3
+  \item \textbf{Hyperparameters (cfgB).} Learning rate 0.02, 16 leaves, \texttt{colsample\_bytree} 0.2, \texttt{subsample} 0.8, \texttt{min\_child\_samples} 70, $\lambda_2 = 5$, no class weighting. % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__ defaults (lines 182-185) and _booster comment "No class_weight"
+    Tree count: early stopping on AUROC (patience 200, at most 5{,}000 trees) on a stratified 10\% inner holdout of the outer-training rows, then a refit on all outer-training rows with $\mathrm{round}(\text{best}/0.9)$ trees. % SRC: src/traditional_models.py: TunedLightGBMClassifier docstring and fit() (max_estimators=5000, patience=200, inner_holdout=0.10)
+    Refit tree counts over the 15 fold-seed fits range from 1{,}649 to 3{,}604. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/fit_info.csv: refit_n_estimators min 1649, max 3604
+  \item \textbf{Input.} 696 engineered features per applicant (application fields, the legacy external features, relational and temporal aggregates of the six auxiliary tables, fold-safe target and frequency encodings). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/pipelines/u1_seed42_fold{1..5}.joblib: model.model_.n_features_in_ = 696 (read 2026-12-06); same count as R3 arm L (results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.L.n_features 696)
+    The features are rebuilt inside every outer fold by \texttt{FoldFeatures}; the saved pipelines carry the fitted encoders.
+  \item \textbf{Software and hardware.} Python 3.14.0, LightGBM 4.7.0, scikit-learn 1.9.1; Intel i7-12700, 39.65\,GB RAM, \texttt{n\_jobs}=4. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/run_meta.json: env.python, env.packages, env.cpu_model, env.ram_total_gb, args.n_jobs
+  \item \textbf{Training cost.} Summed fit time over the five folds: 5{,}451\,s (seed 42), 6{,}601\,s (seed 1), 6{,}090\,s (seed 2), plus 5{,}231\,s of per-fold feature building shared by the seeds. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/fit_info.csv: sum(fit_seconds) by model; sum(feature_seconds) over unique folds
+    These are wall-clock times from a run that shared the machine with other overnight lanes; single fold fits range from 342\,s to 2{,}496\,s, so the times are only indicative. % SRC: fit_info.csv: fit_seconds min 342.16, max 2495.92; audit/checkpoint_c.md: "U1 Kaggle run done (lane A, ...)"
+  \item \textbf{Artefacts.} OOF predictions, test predictions, 15 fold pipelines and the Kaggle submission file are in \texttt{results/runs/20261205T174713Z\_predict\_kaggle\_u1/}.
+  \item \textbf{Developers and date.} Team \teamid, December 2026, course term project. Code commit at training time \texttt{18e1655} (working tree dirty). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/run_meta.json: env.git_commit 18e1655c..., env.git_dirty true
+\end{itemize}
+
+\paragraph{Intended use.}
+The model is a research artefact for a university course project.
+It is meant for comparing credit-scoring methods on a public benchmark, for studying calibration, fairness and dataset shift, and for reproducing the numbers in this report.
+
+\paragraph{Out-of-scope uses.}
+\begin{itemize}
+  \item \textbf{Not a lending decision system.} It must not be used to approve, reject or price real credit applications. It has not been validated by a lender, a regulator or a domain expert, and no credit-risk model-risk-management review was done.
+  \item Not for use on any population other than the Home Credit Kaggle applicants. The data contain no country field and no calendar dates, so the time and place of validity are unknown.
+  \item Not for individual-level explanations that an applicant would rely on (adverse-action reasons). The recourse analysis below is a model-only pilot, not a causal statement.
+  \item Not for deciding on the basis of gender, age or other protected attributes (see Ethical considerations).
+\end{itemize}
+
+\paragraph{Training data.}
+All 307{,}511 labelled applications of \texttt{application\_train} with the six auxiliary tables (datasheet below). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_train 307511
+Each fold model is trained on the other four folds only.
+
+\paragraph{Evaluation data and protocol.}
+One fixed stratified 5-fold split (\texttt{data/processed/folds.csv}, SHA-256 prefix \texttt{3c08cd83}), shared by every model in the report. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/run_meta.json: folds_sha256 3c08cd838764...
+Metrics are computed on the pooled OOF predictions of all 307{,}511 rows; AUROC differences are tested with DeLong's test~\cite{res_delong1988}. % SRC: tables/main_metrics_full.csv: n 307511
+In \cref{tab:app-mc-metrics} no threshold is chosen on the rows it is evaluated on: the F1 threshold of the final model and of the stacked model is fitted per fold on the other four folds' OOF predictions (cross-fitted; the R1 models use the inner-holdout threshold of their training folds), and the 80\% approval threshold is a quantile of the other folds' predictions. % SRC: tables/main_metrics_full.csv: f1_threshold_source (crossfit_other_folds for U1 bag and Stacked L2, inner_holdout_R1 for the R1 rows); scripts/make_metrics_table.py docstring (approve80 = quantile of the other four folds)
+The subgroup audit below (H7) instead uses one label-free 80\% approval quantile of all pooled OOF scores. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: threshold 0.11936691, approval_rate 0.8000007
+The 48{,}744 unlabelled test applications were scored only for Kaggle late submissions, which were recorded as descriptive numbers and never used for selection. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_test 48744; tables/kaggle_submissions.csv: notes "Descriptive only"
+
+\paragraph{Metrics.}
+\Cref{tab:app-mc-metrics} lists all criteria for the final model and selected comparison models: its seed-42 member, the stacked ensemble, the two strongest R1 boosters and logistic regression as the linear baseline (CatBoost, which lies between the boosters and logistic regression in AUROC, is omitted for width).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Full-data OOF metrics (307{,}511 rows). F1 columns use the cross-fitted or inner-holdout F1 threshold; ``@80\%'' columns use the threshold that approves 80\% of applicants. ECE: 10 uniform bins.}
+  \label{tab:app-mc-metrics}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Metric & U1 bag (final) & U1 seed 42 & Stacked L2 & XGBoost & LightGBM & LR \\
+    \midrule
+    AUROC                & 0.7906 & 0.7899 & 0.7856 & 0.7848 & 0.7844 & 0.7767 \\ % SRC: tables/main_metrics_full.csv: AUROC (0.790563, 0.789878, 0.785597, 0.784760, 0.784356, 0.776717)
+    Gini                 & 0.5811 & 0.5798 & 0.5712 & 0.5695 & 0.5687 & 0.5534 \\ % SRC: tables/main_metrics_full.csv: Gini
+    PR-AUC               & 0.2834 & 0.2825 & 0.2757 & 0.2760 & 0.2732 & 0.2619 \\ % SRC: tables/main_metrics_full.csv: PR-AUC
+    KS                   & 0.4384 & 0.4362 & 0.4297 & 0.4277 & 0.4281 & 0.4170 \\ % SRC: tables/main_metrics_full.csv: KS
+    Brier                & 0.0657 & 0.0657 & 0.0660 & 0.0661 & 0.1748 & 0.1908 \\ % SRC: tables/main_metrics_full.csv: Brier
+    ECE                  & 0.0020 & 0.0016 & 0.0003 & 0.0020 & 0.2952 & 0.3203 \\ % SRC: tables/main_metrics_full.csv: ECE
+    AUROC fold mean (sd) & 0.7906 (0.0042) & 0.7899 (0.0041) & 0.7859 (0.0041) & 0.7848 (0.0041) & 0.7844 (0.0038) & 0.7767 (0.0044) \\ % SRC: tables/main_metrics_full.csv: AUROC_fold_mean, AUROC_fold_sd
+    \midrule
+    F1 (F1 thr.)         & 0.3405 & 0.3398 & 0.3365 & 0.3362 & 0.3342 & 0.3249 \\ % SRC: tables/main_metrics_full.csv: f1_F1
+    Sensitivity (F1 thr.)& 0.4319 & 0.4474 & 0.4578 & 0.4405 & 0.4528 & 0.4396 \\ % SRC: tables/main_metrics_full.csv: f1_Sensitivity
+    Specificity (F1 thr.)& 0.9030 & 0.8958 & 0.8890 & 0.8964 & 0.8896 & 0.8888 \\ % SRC: tables/main_metrics_full.csv: f1_Specificity
+    MCC (F1 thr.)        & 0.2767 & 0.2764 & 0.2732 & 0.2721 & 0.2705 & 0.2596 \\ % SRC: tables/main_metrics_full.csv: f1_MCC
+    \midrule
+    Sensitivity @80\%    & 0.5739 & 0.5733 & 0.5637 & 0.5653 & 0.5629 & 0.5511 \\ % SRC: tables/main_metrics_full.csv: approve80_Sensitivity
+    Specificity @80\%    & 0.8328 & 0.8328 & 0.8328 & 0.8321 & 0.8318 & 0.8308 \\ % SRC: tables/main_metrics_full.csv: approve80_Specificity
+    Precision @80\%      & 0.2316 & 0.2314 & 0.2284 & 0.2282 & 0.2272 & 0.2224 \\ % SRC: tables/main_metrics_full.csv: approve80_Precision
+    MCC @80\%            & 0.2770 & 0.2766 & 0.2704 & 0.2706 & 0.2688 & 0.2601 \\ % SRC: tables/main_metrics_full.csv: approve80_MCC
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The bag improves on its seed-42 member by $+0.00069$ AUROC (95\% CI $[0.00045, 0.00092]$, $p = 1.4\times10^{-8}$). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: delong_bag_vs_first_seed (delta 0.000685, ci 0.000449..0.000922, p 1.38e-8)
+At the 80\% approval threshold the model rejects 57.4\% of defaulters (14{,}246 of 24{,}825) and 16.7\% of non-defaulters. % SRC: tables/main_metrics_full.csv: U1 bag approve80_Sensitivity 0.57386, approve80_TP 14246, approve80_FN 10579, approve80_Specificity 0.83282 (1 - 0.83282 = 0.167)
+As a descriptive check only, the Kaggle late submission scored 0.79481 public and 0.79078 private; the top-10 private leaderboard ranges from 0.80354 to 0.80570. % SRC: tables/kaggle_submissions.csv: "LightGBM tuned U1, 3-seed bag" public_lb 0.79481, private_lb 0.79078; results/findings/u9_cv_vs_kaggle_gap_full/summary.json: top10_private_range [0.80354, 0.8057]
+
+\paragraph{Calibration.}
+The bag is calibrated to the base rate without a post-hoc calibrator: mean PD 0.0801 against a default rate of 0.0807, ECE 0.0020, Brier 0.0657 (reliability term $7.9\times10^{-6}$). % SRC: results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv: u1_bag3 mean_pd 0.080093, default_rate 0.080729, ece_uniform10 0.001971, brier 0.065694, reliability 7.92e-6
+For contrast, default LightGBM with \texttt{class\_weight=balanced} has mean PD 0.376 and ECE 0.295, so its scores cannot be read as probabilities. % SRC: results/runs/20261205T164039Z_posthoc_full/calibration_summary.csv: lightgbm mean_pd 0.375969, ece_uniform10 0.295240
+When the OOF rows are reweighted to the test set's auxiliary-table coverage (D3), calibration holds: mean PD 0.0845 against a reweighted default rate of 0.0846, ECE 0.0020, calibration slope 1.001 (effective sample size 114{,}498). % SRC: results/findings/d3_calibration_shift/20261206T014442Z/summary.json: overall[weighting=joint_6tables] mean_pd 0.084460, default_rate 0.084583, ece_uniform10 0.002048, calib_slope 1.00145, ess 114498.1
+
+\paragraph{Subgroup and fairness results.}
+\Cref{tab:app-mc-fair} reports the H7 audit at the 80\% approval threshold.
+H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the bag gives the same gender approval gap (10.98 pp vs 10.95 pp). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: oof .../lightgbm_tuned_u1_all_features.csv, gaps[CODE_GENDER].approval_rate_gap 0.10952; results/findings/d2_fair_thresholds/20261206T013914Z/summary.json: score u1_bag3, policies[CODE_GENDER, single].gap_approval_rate 0.10977
+
+\begin{table}[htbp]
+  \centering
+  \caption{H7 subgroup audit of U1 (seed 42) at the 80\% approval threshold (full OOF). ``Rejected non-def.'' is the share of non-defaulters who are rejected (false-positive rate); ``Rejected def.'' is the share of defaulters who are rejected (true-positive rate).}
+  \label{tab:app-mc-fair}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrcrrr}
+    \toprule
+    Attribute & Group & $n$ & Default rate & AUROC [95\% CI] & Approval & Rejected non-def. & Rejected def. \\
+    \midrule
+    Gender   & F     & 202{,}448 & 7.0\%  & 0.790 [0.786, 0.793] & 83.7\% & 13.6\% & 52.2\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: CODE_GENDER=F (n, default_rate, auroc, auroc_ci_low/high, approval_rate, fpr_reject_nondefaulters, tpr_reject_defaulters)
+    Gender   & M     & 105{,}059 & 10.1\% & 0.780 [0.776, 0.785] & 72.8\% & 23.0\% & 64.1\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: CODE_GENDER=M
+    Age      & $<$25 & 12{,}233  & 12.3\% & 0.744 [0.731, 0.757] & 61.6\% & 34.1\% & 69.5\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: age_band=<25
+    Age      & 25--34& 72{,}429  & 10.7\% & 0.781 [0.775, 0.786] & 70.0\% & 25.5\% & 67.3\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: age_band=25-34
+    Age      & 35--44& 84{,}261  & 8.4\%  & 0.793 [0.788, 0.799] & 79.5\% & 17.1\% & 57.7\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: age_band=35-44
+    Age      & 45--54& 70{,}190  & 7.0\%  & 0.788 [0.783, 0.794] & 83.6\% & 13.7\% & 52.6\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: age_band=45-54
+    Age      & 55--64& 60{,}522  & 5.4\%  & 0.762 [0.753, 0.770] & 90.1\% & 8.2\%  & 38.3\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: age_band=55-64
+    Age      & 65+   & 7{,}876   & 3.7\%  & 0.761 [0.732, 0.788] & 96.4\% & 3.2\%  & 14.2\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: age_band=65+
+    Contract & Cash  & 278{,}232 & 8.3\%  & 0.789 [0.786, 0.792] & 79.1\% & 17.5\% & 58.7\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: NAME_CONTRACT_TYPE=Cash loans
+    Contract & Revolving & 29{,}279 & 5.5\% & 0.781 [0.769, 0.794] & 88.9\% & 9.6\% & 37.7\% \\ % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: NAME_CONTRACT_TYPE=Revolving loans
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Gender.} Ranking quality differs little (AUROC gap 0.010), but at one shared threshold men are approved 10.95\,pp less often, and a non-defaulting man is rejected 1.70 times as often as a non-defaulting woman (23.0\% vs 13.6\%). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: gaps[CODE_GENDER] auroc_gap 0.00967, approval_rate_gap 0.10952; h7_subgroups.csv fpr_reject_nondefaulters M 0.230446 / F 0.135512 = 1.70
+    Men also have the higher base rate (10.1\% vs 7.0\% default), so one shared threshold produces unequal error rates (a separation or equalised-odds gap); per-group calibration was not checked in H7. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: default_rate M 0.101419, F 0.069993
+  \item \textbf{Age.} The approval gap across age bands is 34.8\,pp: 61.6\% for applicants under 25 against 96.4\% for 65+. The model also ranks the youngest and oldest groups worst (AUROC 0.744 and 0.761). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: gaps[age_band].approval_rate_gap 0.34785; h7_subgroups.csv age_band auroc
+  \item \textbf{Education.} The largest AUROC gap (0.089) comes from the ``Academic degree'' group, which has only 164 applicants and 3 defaults; it is not a reliable estimate. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: gaps[NAME_EDUCATION_TYPE].auroc_gap 0.08940; h7_subgroups.csv: Academic degree n 164, n_default 3
+  \item \textbf{Predictive multiplicity (C3, D1).} Four gradient-boosting models whose OOF AUROC lies within 0.011 of each other disagree on the 80\%-approval decision for 8.5\% of applicants (25{,}993); adding logistic regression raises this to 11.5\%. % SRC: results/findings/c3_rashomon_full/20261205T164228Z/summary.json: sets[gbm_only] auroc_range 0.01059, ambiguity 0.084527, n_ambiguous 25993; sets[rashomon_eps] ambiguity 0.115284
+    The burden is uneven: relative to the population rate, ambiguity is 1.63 times as high for applicants under 25, 1.25 times for men and 1.27 times for thin-file applicants, and 0.37 times for 65+. % SRC: results/findings/c3_rashomon_full/20261205T164228Z/c3_full_subgroups.csv: set=gbm_only ambiguity_ratio (<25 1.6267, M 1.2483, thin 1.2651, 65+ 0.3710)
+    Across the three seeds of the final model alone, 3.75\% of applicants (11{,}533) get different decisions; the bag disagrees with its seed-42 member on 1.41\%. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: u1_3seeds.ambiguity 0.037504, n_ambiguous 11533; bag_vs_seeds[u1_seed42].disagreement_with_bag 0.014068
+  \item \textbf{Recourse (C5, pilot).} On a 20\% sample, fold 1 only, with a default LightGBM (validation AUROC 0.764), 58.4\% of rejected applicants would be approved after a smaller loan, with a median reduction of 50\%; men are rejected 9.3\,pp more often than women. % SRC: results/smoke/20261205T165128Z_pilot_c5_recourse/summary.json: sample_frac 0.2, fold 1, valid_auroc 0.76394, feasible_share 0.58381, median_reduction_pct 50.0, gaps[CODE_GENDER].rejection_rate_gap 0.09277
+    This is model recourse (what changes the score), not a causal or legal statement, and it has not been run on U1 or on full data.
+\end{itemize}
+
+\paragraph{Dataset shift and drift.}
+\begin{itemize}
+  \item \textbf{Coverage shift (H5).} Only 30.0\% of training applicants have \texttt{bureau\_balance} history, against 86.8\% of test applicants. % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv: bureau_balance train_all 0.29993, test 0.86802
+    Reweighting the OOF rows to the test coverage pattern lowers U1 (seed 42) AUROC from 0.7899 to 0.7859 ($-0.0040$), and the drop appears in all five folds; \texttt{bureau\_balance} alone accounts for $-0.0032$. % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/summary.json: overall_auroc 0.78988, joint_reweighted_auroc 0.78592, joint_gap_vs_overall -0.003955, per_fold (all 5 lower), single_table_reweighting.bureau_balance.gap_vs_overall -0.003188
+  \item \textbf{Population Stability Index.} \resultpending{PSI of every feature and of the U1 bag score, train vs test, from \texttt{results/findings/o9\_psi\_drift\_full/} (task O9, analysis only; not yet run at the time of writing).}
+  \item \textbf{Time.} The data have no calendar dates, so drift over time cannot be measured, and we did not derive dates from the \texttt{DAYS\_*} offsets.
+\end{itemize}
+
+\paragraph{Ethical considerations.}
+\begin{itemize}
+  \item \textbf{Protected attributes in the input.} Age (\texttt{DAYS\_BIRTH}) is a direct model input. % SRC: results/runs/20261205T164039Z_posthoc_full/shap_global.csv: DAYS_BIRTH rank 33
+    Gender has no column of its own in the feature list, but it enters indirectly: through a fold-safe target encoding and a frequency encoding of the gender $\times$ education $\times$ income-type cohort, and through the occupation $\times$ organisation $\times$ gender $\times$ education group key used for the \texttt{\_\_group\_mean}/\texttt{\_\_group\_diff} features. % SRC: src/preprocessing.py: cohort_columns default ("CODE_GENDER", "NAME_EDUCATION_TYPE", "NAME_INCOME_TYPE") lines 207-209; _group_key columns line 231; results/runs/20261205T164039Z_posthoc_full/shap_global.csv: no feature name contains CODE_GENDER
+    The cohort target encoding is the 4th most important feature by mean $|\mathrm{SHAP}|$ in the R6 default LightGBM (the U1 pipelines store no feature names, so the U1 ranking is not available). % SRC: results/runs/20261205T164039Z_posthoc_full/shap_global.csv: rank 4 _gender_education_income_cohort__target_mean (mean_abs_shap 0.0965); run_meta.json pipelines_dir results/runs/20261205T065127Z_predict_kaggle/pipelines
+    Many jurisdictions restrict the use of gender and age in credit decisions; a deployable model would need these inputs removed and a fresh fairness audit.
+    \todo{decide whether to report a gender-blind U1 variant (needs a full-data training run)}
+  \item \textbf{Proxy risk.} Removing the attributes would not remove the information: occupation, organisation type, income type, education and the \texttt{DAYS\_EMPLOYED} pensioner placeholder (which matches \texttt{NAME\_INCOME\_TYPE} $\in$ \{Pensioner, Unemployed\} on all 55{,}374 flagged rows) are strong age and gender proxies. % SRC: results/findings/c6_data_quality_full/summary.json: sentinel_proxies[NAME_INCOME_TYPE in {Pensioner, Unemployed}] n_both 55374, n_sentinel_not_proxy 0
+  \item \textbf{Fairness criteria conflict.} With different base rates by group, calibration within groups and equal error rates cannot both hold. The D2 analysis of group-specific thresholds uses the protected attribute at decision time, which may itself be prohibited; we report it as analysis, not as a recommendation. % SRC: results/findings/d2_fair_thresholds/20261206T013914Z/summary.json: disclaimer
+  \item \textbf{Label meaning.} \texttt{TARGET}=1 means ``payment difficulties'' as defined by Home Credit, not legal default; rejected applicants are not in the data, so the model learns only from previously approved loans (selection bias; the reject-inference pilot S1 gave no gain). % SRC: audit/checkpoint_c.md: Pilots, S1 reject inference "no significant gain"
+\end{itemize}
+
+\paragraph{Caveats and recommendations.}
+\begin{itemize}
+  \item The model leans heavily on the bureau-type \texttt{EXT\_SOURCE} scores: removing all 52 EXT-derived columns costs 0.0271 AUROC (default LightGBM, full data). % SRC: audit/checkpoint_c.md: F2 done "costs 0.0271 [0.0252, 0.0291] (0.7851 -> 0.7580)"; results/runs/20261205T125721Z_findings_f2_ext_source_dependence/
+    Their provenance is undocumented by Home Credit.
+  \item Performance is lower for pensioners and unemployed applicants flagged by the \texttt{DAYS\_EMPLOYED} placeholder (U1 seed 42: AUROC 0.762 vs 0.790 for the rest). % SRC: results/findings/c6_data_quality_full/oof_auroc_by_artefact.csv: lightgbm_tuned_u1_all_features.csv days_employed_sentinel in 0.761649, out 0.790413
+  \item The private-leaderboard gap to the top-10 (about 0.013--0.015 AUROC) shows that the feature set is not competition-grade. % SRC: tables/kaggle_submissions.csv: U1 bag private_lb 0.79078; results/findings/u9_cv_vs_kaggle_gap_full/summary.json: top10_private_range [0.80354, 0.8057] (0.80354-0.79078 = 0.0128; 0.80570-0.79078 = 0.0149)
+  \item Fairness, multiplicity and shift results above are on OOF predictions of one fixed split; H7, H5 and the C6 AUROC split use the seed-42 member. Confidence intervals are bootstrap or DeLong intervals and do not cover the choice of split.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Datasheet for the Home Credit Default Risk data}
+\label{sec:app-model-card-datasheet}
+
+\paragraph{Motivation.}
+The data were released by Home Credit for the Kaggle competition ``Home Credit Default Risk'' (2018)~\cite{res_kaggle_hcdr} to improve default prediction for applicants with little or no credit history.
+We use them because they are real, public, large and relational, with a final private leaderboard as an external reference~\cite{res_kaggle_lb}.
+The data creator's funding and internal purpose beyond the competition are not documented.
+
+\paragraph{Composition.}
+\begin{itemize}
+  \item One row of \texttt{application\_train} is one loan application. There are 307{,}511 labelled applications and 48{,}744 unlabelled test applications. % SRC: results/eda/eda_summary_stats.csv: application_train,rows; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_train 307511, n_test 48744
+  \item 24{,}825 applications (8.07\%) have \texttt{TARGET}=1 (payment difficulties). % SRC: audit/01_audit_report.md: row R3.2-1 ("307,511 rows, 24,825 positive (8.073%)"); results/eda/eda_summary_stats.csv: application_train,target_default_rate 0.0807288
+  \item Six auxiliary tables (credit bureau, bureau monthly balances, previous Home Credit applications, POS/cash balances, instalment payments, credit-card balances) hold 1.7\,M to 27.3\,M rows each and are joined on \texttt{SK\_ID\_CURR}. % SRC: results/eda/eda_summary_stats.csv: rows (previous_application 1,670,214 ... bureau_balance 27,299,925)
+  \item Coverage of the auxiliary tables differs between train and test (\texttt{bureau\_balance} 30.0\% vs 86.8\%, credit cards 28.3\% vs 34.2\%). % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv: bureau_balance 0.29993/0.86802, credit_card 0.28261/0.34164
+  \item Sensitive fields: gender (\texttt{CODE\_GENDER}), age in days (\texttt{DAYS\_BIRTH}), family status, number of children, education, occupation, housing and region ratings. There are no names or addresses; \texttt{SK\_ID\_CURR} is a pseudonymous key.
+  \item No country, currency or calendar date is given; all time fields are day offsets relative to the application.
+  \item Repeat borrowers: an exact-key check finds 588 likely same-borrower pairs (0.38\% of rows) with 96\% label agreement; group-aware CV changes AUROC by $+0.0022$ ($p=0.15$). % SRC: audit/checkpoint_c.md: section 1, row F1
+\end{itemize}
+
+\paragraph{Collection process.}
+Applications come from Home Credit's consumer-lending operations; the sampling scheme, period and country are not disclosed.
+Only applications that Home Credit accepted and observed are labelled, so the label is subject to the lender's past approval policy.
+\todo{state whether Home Credit or Kaggle published any statement on consent or anonymisation; we found none in the repository}
+
+\paragraph{Preprocessing and known artefacts (C6).}
+No row is dropped. % SRC: report/latex/sections/05_experimental_setting.tex: dataset checklist ("no row is dropped")
+Features are rebuilt inside each training fold (aggregation, fold-safe target and frequency encoding, OOF imputation of \texttt{EXT\_SOURCE\_1}); the test set is transformed with the fitted fold encoders.
+Known artefacts in the raw data:
+\begin{itemize}
+  \item \texttt{DAYS\_EMPLOYED}=365243 is a placeholder, not a duration. It marks 55{,}374 training rows (18.0\%) and 9{,}274 test rows (19.0\%), the same rows as \texttt{ORGANIZATION\_TYPE}=XNA; the default rate is 5.4\% inside vs 8.7\% outside. % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: days_employed_sentinel train_n 55374, train_share 0.18007, test_n 9274, test_share 0.19026, train_default_rate_in 0.05400, out 0.08660; organization_type_xna identical
+  \item \texttt{DAYS\_LAST\_PHONE\_CHANGE}=0 occurs in 12.3\% of training rows (11.9\% of test). % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: phone_change_zero train_share 0.12251, test_share 0.11901
+  \item \texttt{CODE\_GENDER}=XNA in 4 training rows, unknown family status in 2, and income outliers up to 117{,}000{,}000 (median 147{,}150, 99th percentile 472{,}500). % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: code_gender_xna train_n 4, family_status_unknown train_n 2; summary.json: income_quantiles_train 0.5 147150, 0.99 472500, 1.0 117000000
+  \item No fully duplicated rows over 120 compared columns, and no test row duplicates a training row. % SRC: results/findings/c6_data_quality_full/summary.json: duplicates (train_rows_in_duplicate_groups 0, test_rows_matching_a_train_row 0)
+  \item 27.4\% of training rows carry at least one artefact. % SRC: results/findings/c6_data_quality_full/audit_artefacts.csv: any_artefact train_share 0.27407
+\end{itemize}
+
+\paragraph{External data (option c).}
+The legacy external features (World Bank CPI, ILOSTAT wages by occupation, OECD average wages) and a rebuilt occupation-wage integration (ILOSTAT, BLS OEWS, labelled macro scenarios) were tested on full data with a default LightGBM.
+Neither adds detectable signal: rebuilt minus internal-only $+0.00005$ AUROC ($p=0.86$), legacy minus internal-only $+0.00033$ ($p=0.21$). % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs R-I delta 4.63e-5 p 0.863; L-I delta 3.32e-4 p 0.212
+The final model keeps the legacy external features (696 inputs, same as arm L), so they are carried along but not relied on. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.L.n_features 696; src/predict_kaggle_u1.py: external_sources="A,B,C"
+Because Home Credit has no country or date field, the external series cannot be aligned to individual applications; no calendar dates were derived from \texttt{DAYS\_*}.
+
+\paragraph{Distribution, licence and terms.}
+\begin{itemize}
+  \item Home Credit data: available on Kaggle after accepting the competition rules (\url{https://www.kaggle.com/competitions/home-credit-default-risk/rules})~\cite{res_kaggle_hcdr}. We do not redistribute the raw files; \texttt{data/raw/} is read-only and not in the repository.
+    \todo{copy the exact data-use clause from the Kaggle Rules page (whether use is limited to the competition / non-commercial and academic use)}
+  \item External sources: the stated terms pages of ILO, OECD and BLS are recorded in \texttt{reports/external\_data\_audit.md} (section 2), but they could not be verified by script (HTTP 403). % SRC: reports/external_data_audit.md: section 2 "Licences not verified by script"
+    \todo{open question: confirm the ILO, OECD and BLS terms in a browser before redistributing any external file (e.g.\ in a dataset zip)}
+\end{itemize}
+
+\paragraph{Maintenance.}
+The competition is closed and the data are static. In this project the fold assignment (\texttt{data/processed/folds.csv}) and every run directory under \texttt{results/runs/} (with its \texttt{run\_meta.json}) are kept unchanged after the report freeze.

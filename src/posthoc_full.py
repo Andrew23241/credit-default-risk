@@ -669,7 +669,8 @@ def load_feature_frame(sample_frac):
 def run(oof_paths, model_columns=None, pipelines_dir=None, sample_frac=1.0,
         feature_sample_frac=None, threshold_rule="f1", n_error=10, n_waterfall=3,
         n_shap=2000, medoid_folds=(1,), medoid_rows=2000, medoids_per_class=5,
-        n_jobs=2, raw_path=RAW_PATH, feature_frame=None, ctx=None, smoke=None, seed=42):
+        n_jobs=2, raw_path=RAW_PATH, feature_frame=None, ctx=None, smoke=None, seed=42,
+        shap_prefix="lightgbm"):
     started = time.perf_counter()
     models = load_models(oof_paths, model_columns)
     input_smoke = any(m["meta"].get("smoke") or "smoke" in Path(m["path"]).parts for m in models)
@@ -682,6 +683,7 @@ def run(oof_paths, model_columns=None, pipelines_dir=None, sample_frac=1.0,
                                "pipelines_dir": str(pipelines_dir) if pipelines_dir else None,
                                "sample_frac": sample_frac, "feature_sample_frac": feature_sample_frac,
                                "threshold_rule": threshold_rule, "n_shap": n_shap,
+                               "shap_prefix": shap_prefix,
                                "medoid_folds": list(medoid_folds)})
     print(f"posthoc_full run directory: {ctx.run_dir}")
     all_ids = pd.unique(np.concatenate([m["frame"]["SK_ID_CURR"].to_numpy() for m in models]))
@@ -764,10 +766,11 @@ def run(oof_paths, model_columns=None, pipelines_dir=None, sample_frac=1.0,
         feature_frame = feature_frame[feature_frame["SK_ID_CURR"].isin(fold_of.index)].copy()
         feature_frame["fold"] = fold_of.reindex(feature_frame["SK_ID_CURR"]).to_numpy().astype(int)
         feature_frame = feature_frame.reset_index(drop=True)
-        lgbm = next((m for m in models if m["column"] == "lightgbm"), None)
+        # OOF column scored by the explained pipelines (parity check): <prefix> itself
+        lgbm = next((m for m in models if m["column"] == shap_prefix), None)
         lookup = lgbm["frame"].set_index("SK_ID_CURR")["p"] if lgbm is not None else None
         shap_result = run_shap(pipelines_dir, feature_frame, lookup, n_rows=n_shap,
-                               seed=seed, n_jobs=n_jobs)
+                               seed=seed, n_jobs=n_jobs, model_prefix=shap_prefix)
         if shap_result is not None:
             shap_result["global"].to_csv(ctx.path("shap_global.csv"), index=False)
             plot_shap_global(shap_result["global"], ctx.path("fig_shap_global.png"))
@@ -860,6 +863,9 @@ def parse_args(argv=None):
     parser.add_argument("--n-error", type=int, default=10)
     parser.add_argument("--n-waterfall", type=int, default=3)
     parser.add_argument("--n-shap", type=int, default=2000, help="explained rows per fold")
+    parser.add_argument("--shap-prefix", default="lightgbm",
+                        help="pipelines/<prefix>_fold{k}.joblib to explain (e.g. u1_seed42 for a "
+                             "predict_kaggle_u1 run); loads saved pipelines, never refits")
     parser.add_argument("--medoid-folds", default="1", help="comma list of folds or 'all'")
     parser.add_argument("--medoid-rows", type=int, default=2000, help="max rows per class for FL-Median")
     parser.add_argument("--medoids-per-class", type=int, default=5)
@@ -877,7 +883,8 @@ def main(argv=None):
         feature_sample_frac=args.feature_sample_frac, threshold_rule=args.threshold_rule,
         n_error=args.n_error, n_waterfall=args.n_waterfall, n_shap=args.n_shap,
         medoid_folds=folds, medoid_rows=args.medoid_rows,
-        medoids_per_class=args.medoids_per_class, n_jobs=args.n_jobs, raw_path=args.raw_path)
+        medoids_per_class=args.medoids_per_class, n_jobs=args.n_jobs, raw_path=args.raw_path,
+        shap_prefix=args.shap_prefix)
 
 
 if __name__ == "__main__":
