@@ -61,11 +61,11 @@ drawn with dashed borders.
         {\textbf{GBDT}\\ LightGBM,\\ XGBoost,\\ CatBoost};
     \node[ipobox=2.1cm, minimum height=2.5cm, below=of prep.south east, anchor=north east] (proto)
         {\textbf{Prototypes}\\ missing-aware\\ distances,\\ FL-Median\\ medoids};
-    % Dashed until the Phase 2 cross-fit stacker changes are committed and
-    % tested (audit/STATUS.md: P0-03 fixes "E9 stacker, Kaggle ridge/blend").
-    \node[ipobox=4.8cm, ipoplanned, below=of gbdt.south west, anchor=north west] (stack)
+    % Solid: the Phase 2 cross-fit stacker fixes are committed (audit/STATUS.md:
+    % P0-03 fixes [x], 23ab5e2 / 478757c) and were run on full data (R4, R6).
+    \node[ipobox=4.8cm, below=of gbdt.south west, anchor=north west] (stack)
         {\textbf{Hybrid / stacking}\\ geometry meta-features + GBDT;\\
-        cross-fitted L2 stacker (Phase~2, in progress)};
+        cross-fitted L2 stacker};
     \node[ipogrp, fit=(fold)(prep)(gbdt)(proto)(stack)] (gproc) {};
     \node[ipohead] at (gproc.north) {Process};
 
@@ -273,11 +273,13 @@ Differences in AUROC between two models are tested on the same OOF predictions
 with the paired DeLong test~\cite{delong1988comparing}, using the fast
 midrank algorithm of Sun and Xu~\cite{sun2014fast}; we report $\Delta$AUROC,
 its 95\% confidence interval and the two-sided $p$-value. % SRC: src/metrics.py: delong_test(alpha=0.05)
-\resultpending{DeLong $\Delta$AUROC, 95\% CI and $p$ for the key comparisons (E-ladder, external ablation), computed on the full-data OOF predictions after Checkpoint~C}
+The full-data tests are reported with each comparison: the ablation ladder
+(Table~\ref{tab:res-ablation}), the external-data comparison (Table~\ref{tab:res-ext-r3})
+and the final models (Section~\ref{sec:res-all_metrics}).
 
 \paragraph{External benchmark.}
-As an external sanity check only, finalist models are submitted once each to
-the Kaggle late-submission system; the private-leaderboard AUROC of the top~10
+As an external sanity check only, the post-fix models are submitted once each to
+the Kaggle late-submission system (Section~\ref{sec:exp-protocol}); the private-leaderboard AUROC of the top~10
 teams ranges from 0.80354 to 0.80570. % SRC: tables/kaggle_top10_private_lb.csv: rank 10 (0.80354) and rank 1 (0.80570)
 Leaderboard scores are never used for model selection, feature selection or
 threshold choice.

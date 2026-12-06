@@ -2,8 +2,8 @@
 % Section 5 -- 實驗設定 Experimental Setting
 % Number rule: every number is copied from a repository file and carries a
 % trailing "% SRC: <path>[: field]" comment on the same line.
-% Status of this draft (2026-12-05): Checkpoint C approved; full-data ablation
-% R4 done; R6/R3/R1 running; R5 dropped (team member's Stage 1-4 suite used).
+% Status of this draft (2026-12-06): Checkpoint C approved; full-data R1, R3,
+% R4, R6 and the U1 bag done; R2 running; R5 dropped (team member's Stage 1-4 suite used).
 % =====================================================================
 \section{實驗設定 Experimental Setting}
 \label{sec:exp-setting}
@@ -53,7 +53,7 @@ The course requires external data. The legacy pipeline integrates three public s
 \end{enumerate}
 Home Credit contains no country field and no calendar date (only relative \texttt{DAYS\_*} offsets), so sources A and C cannot be aligned to individual applications, and source B can only be joined through \texttt{OCCUPATION\_TYPE}.
 Section~\ref{sec:res-external} reports the resulting validity audit; we state the limitation here so that the external-data results are read with it in mind.
-A rebuilt integration (occupation wage benchmarks joined through an ISCO-08 mapping, and macro series used only as stress-scenario overlays) is in progress (\texttt{reports/external\_data\_audit.md}; Section~\ref{sec:methods-external}); its sources and validity are \planned{} for this section once the Track~A validation step has run.
+A rebuilt integration (occupation wage benchmarks joined through an ISCO-08 mapping, and macro series used only as stress-scenario overlays) is described in Section~\ref{sec:methods-external} and \texttt{reports/external\_data\_audit.md}. Its occupation features were compared with the legacy ones in the full-data run R3 (Table~\ref{tab:res-ext-r3}); listing its sources here is still \planned{}.
 \todo{Add access dates of the three legacy raw external files (data/external/) once confirmed; add urldate to bib entries. List the rebuilt sources here after Track A validation.}
 
 \paragraph{Dataset checklist.}
@@ -85,11 +85,14 @@ Table~\ref{tab:dataset-checklist} checks the main dataset against the course req
 
 \paragraph{Traditional baselines.}
 All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression (Top-20/40/80 feature tiers), LightGBM~\cite{res_ke2017lightgbm}, XGBoost and CatBoost (all features and Top-$K$ tiers), and missing-aware $k$-NN.
-Post-fix results for these models are \resultpending{5-fold OOF metrics of LR / LightGBM / XGBoost / CatBoost / $k$-NN from the approved full run of \texttt{src/run\_experiments.py} (Checkpoint C), logged to \texttt{results/results\_master.csv}}.
+Logistic regression and the default LightGBM use \texttt{class\_weight="balanced"}; XGBoost, CatBoost and the tuned LightGBM U1 use no class weights (Section~\ref{sec:methods-u1}). % SRC: src/traditional_models.py: logistic(), lightgbm() class_weight="balanced"; xgboost(), catboost(), TunedLightGBMClassifier without class weights
+The full-data results of LR, LightGBM, XGBoost, CatBoost and U1 (all features and Top-20/40/80 tiers) come from run R1 (\texttt{results/runs/20261205T113854Z\_run\_experiments\_baselines/}); the all-feature models are in Table~\ref{tab:res-all-metrics}. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv: model names (LR, LightGBM, XGBoost, CatBoost, LightGBM tuned (U1); All / Top-20 / Top-40 / Top-80)
+The $k$-NN results come from run R2, which is still running: \resultpending{missing-aware $k$-NN, 5-fold OOF metrics from run R2 (results/runs/20261205T182126Z\_run\_experiments\_prototypes\_knn, partial).}
 
 \paragraph{Ablation baseline.}
 The ablation ladder (Section~\ref{sec:res-ablation}) uses one fixed LightGBM configuration with 300 trees for every model stage (E8 also uses 300 trees for XGBoost and CatBoost); it is a baseline configuration, not a tuned one. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300; src/ablation_experiments.py: _base_models
-The tuned LightGBM (U1: learning rate 0.02, early stopping on AUROC on an inner holdout, refit) is evaluated separately in run R1. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: variants.*.params learning_rate 0.02
+The tuned LightGBM (U1: learning rate 0.02, early stopping on AUROC on an inner 10\,\% holdout, refit; Section~\ref{sec:methods-u1}) is evaluated separately: with seed 42 in run R1, and as a 3-seed bag (seeds 42, 1, 2) in run \texttt{20261205T174713Z\_predict\_kaggle\_u1}. % SRC: src/traditional_models.py: TunedLightGBMClassifier learning_rate=0.02, inner_holdout=0.10; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]
+The final model is the U1 3-seed bag, picked by the pre-registered rule ``highest pooled OOF AUROC on full data'' (Section~\ref{sec:methods-u1}). % SRC: README.md: "Final CV pick (pre-registered rule: highest full OOF AUROC) = U1 tuned LightGBM, 3-seed bag"
 
 \paragraph{Literature-inspired imbalance baselines.}
 \label{sec:exp-lit}
@@ -166,11 +169,21 @@ Sampled runs (e.g.\ a 20\,\% sample) join on \texttt{SK\_ID\_CURR} and therefore
 
 \paragraph{Leakage control.}
 Every fitted step (categorical target/frequency encoding, the neighbour-target feature \texttt{neighbors\_target\_mean\_500}, winsorisation, imputation, scaling, feature weighting, resampling, prototypes, stackers and calibrators) is fitted on the outer-training rows only; derived features for training rows are cross-fitted on inner folds so that no row sees its own label.
-The Phase 1 leakage audit found no target leakage in the main CV path; the in-sample stacking and calibration defects it found are being fixed in Phase 2 (Section~\ref{sec:res-kaggle}).\todo{cross-reference the leakage table in Section 4 or an appendix}
+The Phase 1 leakage audit found no target leakage in the main CV path; the in-sample stacking and calibration defects it found were fixed in Phase 2, before the full-data runs (Sections~\ref{sec:methods-lessons} and~\ref{sec:res-kaggle}).\todo{cross-reference the leakage table in Section 4 or an appendix}
 
 \paragraph{Metrics.}
-Because the positive class is rare (C1), we report threshold-free ranking and probability metrics on the out-of-fold (OOF) predictions: AUROC (primary), Gini $= 2\,\mathrm{AUROC}-1$, PR-AUC, Brier score, and the exact Kolmogorov--Smirnov statistic (maximum of $|\mathrm{TPR}-\mathrm{FPR}|$ over all distinct thresholds), as fold mean $\pm$ SD.
-F1, sensitivity and specificity need a decision threshold. For each outer fold the threshold is chosen on an \emph{inner 20\,\% stratified holdout} of the outer-training rows (a clone of the model is fitted on the other 80\,\% and the F1-maximising threshold on the holdout is kept), then applied unchanged to the outer validation fold. % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2, rule="f1")
+Because the positive class is rare (C1), we report threshold-free ranking and probability metrics on the out-of-fold (OOF) predictions: AUROC (primary), Gini $= 2\,\mathrm{AUROC}-1$, PR-AUC, Brier score, ECE and the exact Kolmogorov--Smirnov statistic (maximum of $|\mathrm{TPR}-\mathrm{FPR}|$ over all distinct thresholds).
+They are computed in two ways. \emph{Pooled OOF} metrics use the predictions of all 307{,}511 rows at once; they are the headline numbers and the basis of model selection and of the DeLong tests. % SRC: tables/main_metrics_full.csv: n 307511; scripts/make_metrics_table.py: model_row (calculate_metrics on pooled OOF)
+\emph{Fold mean $\pm$ SD} is the mean and standard deviation of the five per-fold values; we report it for AUROC as a measure of fold-to-fold spread (columns \texttt{AUROC\_fold\_mean}, \texttt{AUROC\_fold\_sd} of \texttt{tables/main\_metrics\_full.csv}). % SRC: scripts/make_metrics_table.py: model_row (AUROC_fold_mean, AUROC_fold_sd with ddof=1)
+For the U1 bag the two agree closely: pooled 0.79056, fold mean 0.79058 $\pm$ 0.00424. % SRC: tables/main_metrics_full.csv: U1 bag AUROC 0.790563, AUROC_fold_mean 0.790578, AUROC_fold_sd 0.004238
+
+F1, sensitivity, specificity and MCC need a decision threshold. In no case is a threshold chosen with the labels of the fold being scored. We use two operating points (Section~\ref{sec:res-all_metrics}):
+\begin{itemize}
+  \item \emph{F1 threshold.} For the models of run R1 (LR, LightGBM, XGBoost, CatBoost, U1 seed~42), the threshold of each outer fold is chosen on an \emph{inner 20\,\% stratified holdout} of the outer-training rows (a clone of the model is fitted on the other 80\,\% and the F1-maximising threshold on the holdout is kept), then applied unchanged to the outer validation fold. % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2, rule="f1")
+  The R6 models (stacked L2, Hybrid, Dual-Manifold) and the U1 bag have no such inner holdout. For them the threshold of fold $k$ is the F1-maximising cut-off on the OOF predictions of the other four folds (cross-fitted). % SRC: scripts/make_metrics_table.py: crossfit_f1_thresholds; tables/main_metrics_full.csv: f1_threshold_source (inner_holdout_R1 / crossfit_other_folds)
+  \item \emph{80\,\% approval.} The cut-off of fold $k$ is the score quantile that approves 80\,\% of the applicants in the other four folds; it uses no labels. This fixes the flag rate at about 20\,\% for every model, so sensitivity at this point (Sens.@80\,\%) compares models fairly. % SRC: scripts/make_metrics_table.py: crossfit_approval_thresholds(approve=0.80)
+\end{itemize}
+Pooled F1, sensitivity, specificity and MCC are computed from confusion counts summed over the five folds, each fold scored at its own threshold. % SRC: scripts/make_metrics_table.py: apply_thresholds (pooled confusion counts)
 The outer validation rows are never used to pick a threshold.
 
 \paragraph{Significance.}
@@ -178,13 +191,17 @@ Paired model comparisons use the DeLong test~\cite{res_delong1988} on the pooled
 \resultpending{Repeated stratified CV ($3\times5$) for the top-3 models, if the run budget approved at Checkpoint C allows it.}
 
 \paragraph{Kaggle late submissions.}
-At most one late submission per finalist model is made, after model selection by CV; public and private scores are logged in \texttt{tables/kaggle\_submissions.csv} and are not used for any decision.
+All Kaggle uploads are late submissions to the closed competition, and all are recorded in \texttt{tables/kaggle\_submissions.csv} with public and private scores.
+The file holds 3 pre-audit uploads and 10 post-fix uploads. % SRC: tables/kaggle_submissions.csv: submission_stage (3 pre-audit rows, 10 post-fix rows)
+The plan had been at most one upload per finalist. The team instead approved ``submit all and record'': every post-fix model with test predictions was uploaded once, the six R6 models on 2026-12-05 and the U1 bag and its three single seeds on 2026-12-06, after the bag had been fixed as the CV pick. % SRC: tables/kaggle_submissions.csv: source column (user-approved 'submit all and record'; dates 2026-12-05 17:20 UTC for R6 rows, 2026-12-06 for U1 rows); notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
+The scores are descriptive only and are not used for any decision.
 
 % ---------------------------------------------------------------------
 \subsection{Computing environment}
 \label{sec:exp-env}
 
-All logged runs so far used a single local workstation; seeds are fixed to 42 and every run writes its environment and git commit to a \texttt{run\_meta.json} file.
+All logged runs so far used a single local workstation, and every run writes its environment and git commit to a \texttt{run\_meta.json} file.
+The global seed is 42. The U1 bag adds seeds 1 and 2, and U1 seeds its inner early-stopping split with the seed plus the fold number (Section~\ref{sec:methods-u1}). % SRC: config.yaml: random_state 42; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]; fit_info.csv: inner_split_seed (seed + fold)
 Table~\ref{tab:env} lists the environment recorded by the most recent logged run.
 
 \begin{table}[htbp]

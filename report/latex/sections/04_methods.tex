@@ -1,8 +1,8 @@
 % =============================================================================
 % Section 4 -- 方法設計 Proposed Methods
 % Rules: every number is copied from a repository file and carries a "% SRC:" comment
-% on the same line. Post-fix full-data results do not exist yet -> \resultpending.
-% Status tags reflect the code on branch final-upgrade as of 2026-12-05.
+% on the same line. Full-data results live in Section 6; runs still in progress -> \resultpending.
+% Status tags reflect the code and the logged runs on branch final-upgrade as of 2026-12-06.
 % =============================================================================
 \section{方法設計 Proposed Methods}
 \label{sec:methods}
@@ -49,7 +49,9 @@ Zero- or median-filling such columns and then measuring Euclidean distances trea
 The contract mix differs between the splits: Cash/Revolving loans are 90.48/9.52\,\% in train % SRC: audit/01_audit_report.md: §1 headline 6
 and 99.10/0.90\,\% in test; % SRC: audit/01_audit_report.md: §1 headline 6
 the largest numeric shift is in credit-to-income (two-sample KS 0.131). % SRC: audit/01_audit_report.md: §1 headline 6
-Shift-aware validation is part of the approved upgrade list (U2) and is \planned{}.
+Shift-aware validation (U2) was piloted (20\,\% sample, fold~1): importance weighting lowered % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/run_meta.json: sample_frac 0.2, args.fold 1 (as cited in sec:methods-pilot)
+AUROC and was dropped (Section~\ref{sec:res-pilots}). The full-data coverage-shift check (H5) is in
+Section~\ref{sec:res-robustness}.
 
 \paragraph{Class geometry (diagnostic).}
 Before designing prototype modules we checked whether defaulters form compact regions in
@@ -251,8 +253,11 @@ most 0.0004 AUROC, which the audit attributes to random column subsampling rathe
 external data (pre-audit numbers, quoted only to document the failure). The constant columns
 are currently still present in the feature matrices of all stages (tree models cannot split on
 them, so they are inert); removing them from the default feature set is \planned{}. The legacy
-features are evaluated in the controlled external ablation, whose post-fix result is
-\resultpending{Internal only vs.\ +A/+B/+C/+All AUROC with DeLong $p$-values on the fixed folds; produced by the external-ablation run R3 approved at Checkpoint~C.}
+features are evaluated in the full-data external comparison R3 \evaluated{}. R3 has four arms
+on the fixed folds: internal features only, internal plus the legacy columns, internal plus the
+rebuilt columns, and the rebuilt columns without the regional scenario column. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms I, L, R, Ro
+Its results are in Table~\ref{tab:res-ext-r3}. A per-source ablation (internal only vs.\ +A, +B,
++C and +All) was designed but never run; R3 compares whole source sets only.
 
 \begin{table}[htbp]
   \centering
@@ -300,11 +305,17 @@ The rebuilt sources and their status are:
         U.S.\ BLS OEWS wages \cite{meth-bls-oews} (as a single-currency cross-check) will be
         joined through it, with missing occupation split into ``pensioner / not in the labour
         force'' and ``not reported''. The candidate feature is an income-plausibility ratio
-        $\mathrm{AMT\_INCOME\_TOTAL}/\text{benchmark wage}$. Download, feature build and
-        validation are \planned{}.
+        $\mathrm{AMT\_INCOME\_TOTAL}/\text{benchmark wage}$. Six occupation-joined columns
+        (Czech and U.S.\ relative wages, the log change of the Czech relative wage, the Czech employment share, the % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.Ro.ext2_features (6 names)
+        missing-occupation kind and the log income-to-wage gap) were built and tested in R3
+        \evaluated{} (Table~\ref{tab:res-ext-r3}). A descriptive per-feature validation table
+        exists in \texttt{reports/external\_data\_audit.md} (\S7) but is not yet in this report.
   \item \textbf{OECD regional indicators (proxy/scenario only).} Because no region key exists,
-        any regional feature will be labelled as a proxy or scenario variable and kept apart
-        from genuine joins \planned{}.
+        the one regional column (\texttt{ext2\_scn\_region\_disp\_income\_rel}) is a labelled % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.R.ext2_features (7th name, absent from arm Ro)
+        scenario variable, kept apart from genuine joins. It maps the three levels of
+        \texttt{REGION\_RATING\_CLIENT} to quantiles of Czech regional disposable income, so it % SRC: reports/external_data_audit.md: §6 Regional proxy (assignment rule, "information-equivalent to REGION_RATING_CLIENT")
+        carries no information beyond that rating. R3 tests it as the difference between its
+        arms R and Ro.
   \item \textbf{Czech macro series, 2014--2018 (scenario only).} CPI and household lending % SRC: reports/external_data_audit.md: §1.4 Time bullet
         rate series were downloaded as monthly series from FRED \cite{meth-fred}, the ECB MIR
         statistics \cite{meth-ecb-mir} and the Czech Statistical Office \cite{meth-czso-cpi},
@@ -313,7 +324,7 @@ The rebuilt sources and their status are:
         the script is designed to write is not yet on disk \planned{}. They will be used only as clearly labelled stress-scenario overlays
         on predicted PD, not as per-applicant features \planned{}.
 \end{itemize}
-\resultpending{Validity table (coverage, unique values, MI, AUROC, $\Delta$ vs.\ internal base) for the rebuilt occupation-benchmark features, and the legacy-vs-rebuilt external ablation; produced by the Track~A validation step and the external-ablation run.}
+\resultpending{Validity table for the rebuilt features in the format of Table~\ref{tab:methods-legacy-external}, copied from reports/external\_data\_audit.md, \S7. (The legacy-vs-rebuilt comparison is done: run R3, Table~\ref{tab:res-ext-r3}.)}
 
 % -----------------------------------------------------------------------------
 \subsection{Data Modeling}
@@ -421,7 +432,7 @@ weights $1/n_y$. Choosing $\lambda_y$ by inner-fold validation is also \planned{
 
 \subsubsection{Dual-manifold prototype classifier (C1, C3)}
 \label{sec:methods-dual}
-Status: \implemented{}.
+Status: \evaluated{} (full data, run R6; Section~\ref{sec:res-all_metrics}).
 The class-geometry diagnostic suggests that defaulters are better described as departures
 from the non-default population than as compact clusters. \texttt{DualManifoldPrototypeClassifier}
 therefore combines two views:
@@ -439,7 +450,7 @@ predict-time score distributions match.
 
 \subsubsection{Hybrid prototype--GBDT model with a cross-fitted calibrated stacker (C1, C2, C3)}
 \label{sec:methods-hybrid}
-Status: \implemented{}.
+Status: \evaluated{} (full data, run R6; Section~\ref{sec:res-all_metrics}).
 \texttt{HybridPrototypeGBDTClassifier} (\texttt{src/traditional\_models.py}) uses the
 prototype geometry as meta-features next to strong tree models
 \cite{meth-ke2017lightgbm,meth-chen2016xgboost,meth-prokhorenkova2018catboost}:
@@ -473,12 +484,58 @@ and the same transform path is used for validation and Kaggle test rows. A parit
 this path (\texttt{tests/test\_inference\_parity.py}, commit \texttt{478757c}) asserts exact
 agreement (to $10^{-6}$) between inference-path and training-loop validation AUROC for % SRC: tests/test_inference_parity.py: test_inference_auroc_matches_training_loop
 LightGBM, and agreement at the noise level (absolute score tolerance $10^{-4}$) for the % SRC: tests/test_inference_parity.py: assert_allclose(..., atol=1e-4)
-non-bit-deterministic dual-manifold prototype route \implemented{}; it has not yet been run on
-full data.
+non-bit-deterministic dual-manifold prototype route \implemented{}. On full data, the Hybrid
+and Dual-Manifold models were run through this path in R6 \evaluated{}
+(Section~\ref{sec:res-all_metrics}).
+
+\subsubsection{Tuned LightGBM (U1), its 3-seed bag and the selection rule}
+\label{sec:methods-u1}
+Status: \evaluated{}.
+
+\paragraph{Class weights in the baselines.}
+Logistic regression and the default LightGBM (300 trees, learning rate 0.05, 31 leaves) are % SRC: src/traditional_models.py: lightgbm() n_estimators=300, learning_rate=0.05, num_leaves=31
+trained with \texttt{class\_weight="balanced"}, which up-weights defaulters by the inverse % SRC: src/traditional_models.py: logistic() and lightgbm() class_weight="balanced"
+class frequency. The same LightGBM factory is used in the ablation ladder and inside the Hybrid. % SRC: src/ablation_experiments.py: _base_models (lightgbm(seed)); src/traditional_models.py: HybridPrototypeGBDTClassifier._new_base_models
+XGBoost, CatBoost and U1 use no class weights. % SRC: src/traditional_models.py: xgboost(), catboost() (no class weight argument); TunedLightGBMClassifier._booster comment "No class_weight (U1 protocol)"
+Balanced weights shift every predicted probability upward. This matters for Brier score, ECE
+and any rule that reads the score as a probability (Sections~\ref{sec:res-all_metrics}
+and~\ref{sec:res-imbalance}).
+
+\paragraph{U1 tuned LightGBM.}
+\texttt{TunedLightGBMClassifier} (\texttt{src/traditional\_models.py}) is a more regularised
+LightGBM with a lower learning rate: learning rate 0.02, 16 leaves, column subsample 0.2, row subsample 0.8 % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__ learning_rate=0.02, num_leaves=16, colsample_bytree=0.2, subsample=0.8
+at every iteration, at least 70 rows per leaf and an L2 penalty of 5. % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__ subsample_freq=1, min_child_samples=70, reg_lambda=5.0
+This configuration was chosen in the U1 pilot on an inner holdout of the outer-training rows,
+not on outer validation rows (Section~\ref{sec:methods-pilot}). In each outer fold U1 uses only
+the outer-training rows:
+\begin{enumerate}[nosep]
+  \item Split off a stratified 10\,\% inner holdout, with seed \texttt{random\_state} $+$ fold number. % SRC: src/traditional_models.py: TunedLightGBMClassifier inner_holdout=0.10; train_test_split(random_state=random_state + fold)
+  \item Fit up to 5,000 trees on the other 90\,\%, and stop early after 200 rounds without % SRC: src/traditional_models.py: TunedLightGBMClassifier max_estimators=5000, patience=200
+        a gain in inner-holdout AUROC. AUROC is the only metric that can stop training. % SRC: src/traditional_models.py: TunedLightGBMClassifier.fit (metric="auc", first_metric_only=True)
+  \item Refit on all outer-training rows with $\operatorname{round}(b/0.9)$ trees, where $b$ is % SRC: src/traditional_models.py: refit_n_estimators_ = round(best / (1 - inner_holdout))
+        the best iteration on the inner holdout.
+\end{enumerate}
+In the final run the refit used between 1,649 and 3,604 trees over the 15 seed--fold fits. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/fit_info.csv: refit_n_estimators min 1649 (u1_seed2 fold 3), max 3604 (u1_seed2 fold 2)
+The single-seed U1 in run R1 uses \texttt{random\_state}~42. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/run_meta.json: seed 42; src/run_experiments.py: tuned_lightgbm(random_state)
+
+\paragraph{3-seed bag.}
+The bag repeats the U1 protocol with \texttt{random\_state} 42, 1 and 2 and averages the three % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]
+predicted probabilities of each applicant. % SRC: src/predict_kaggle_u1.py: run (np.mean(valid_by_seed, axis=0))
+The seed sets LightGBM's row and column subsampling, and the seed plus the fold number sets the
+inner holdout split. Every seed sees only the outer-training rows. For the Kaggle test set, the
+five fold models of each seed are averaged before the seeds are averaged. % SRC: src/predict_kaggle_u1.py: run (test_by_fold mean over folds; bag = mean over seeds)
+The bag is run through the same Kaggle inference path as R6; its seed-42 member reproduces the
+R1 U1 out-of-fold predictions to a maximum absolute difference of $5.9\times10^{-8}$. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: parity_vs_r1.max_abs_diff 5.927e-08
+
+\paragraph{Selection rule.}
+The final model was picked by one pre-registered rule: the highest pooled out-of-fold AUROC on % SRC: README.md: "Final CV pick (pre-registered rule: highest full OOF AUROC)"
+the full training data (Section~\ref{sec:exp-protocol}). The Kaggle leaderboard plays no part in
+the choice. Under this rule the pick is the U1 3-seed bag, with pooled OOF AUROC 0.79056 % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+(Section~\ref{sec:res-all_metrics}).
 
 \subsubsection{Ablation ladder E0--E9 and geometry add-ons G1--G3}
 \label{sec:methods-ablation}
-Status: \implemented{}.
+Status: \evaluated{} (full data, run R4).
 \texttt{src/ablation\_experiments.py} isolates each module on the fixed folds
 (\cref{tab:methods-ablation}). All stages use internal plus legacy external sources and the
 same LightGBM settings. Every derived block that is supervised or memorises training rows
@@ -488,8 +545,9 @@ while validation and test rows use one generator fitted on all outer-training ro
 stacker is cross-fitted on the outer folds: for fold $f$ it is fitted only on the E8 OOF
 predictions of the other folds. This replaces the in-sample E9 stacker flagged in the audit
 (row P0-03-14). Each stage is compared with its predecessor by $\Delta$AUROC and a DeLong
-test on OOF predictions. The rewritten runner is committed (commit \texttt{23ab5e2}) but
-has not been run on full data.
+test on OOF predictions. The rewritten runner (commit \texttt{23ab5e2}) was run on full data
+as run R4 \evaluated{} (\texttt{results/runs/20261205T065127Z\_ablation\_e0\_e9/};
+Section~\ref{sec:res-ablation}).
 
 \begin{table}[htbp]
   \centering
@@ -526,7 +584,11 @@ part. Planned but not yet in the runner: the matched-$K$ variant of E4 (fixed $K
 number of medoids FL-Median selects, so that ``adaptive beats fixed'' is not just ``more
 prototypes beat fewer''), leave-one-out ablations from the full model, and behavioural
 prototypes in E6 \planned{}.
-\resultpending{AUROC, PR-AUC, Brier, KS (mean $\pm$ SD over 5 folds) and $\Delta$AUROC with DeLong $p$ for E0--E9 and G1--G3; produced by the full ablation run R4 after approval at Checkpoint~C.}
+The full-data results of E0--E9 and G1--G3 are in Table~\ref{tab:res-ablation}.
+A second ladder reuses the same per-fold feature blocks but swaps the 300-tree LightGBM for U1
+(\cref{sec:methods-u1}), to test whether the prototype and LDA blocks (E4, E5, G1) still help
+the tuned model (\texttt{src/ablation\_u1.py}).
+\resultpending{E3/E4/E5/G1 with U1 as learner, $\Delta$AUROC vs.\ E3 with DeLong $p$; run results/runs/20261206T064739Z\_ablation\_u1 (running).}
 
 \subsubsection{Pilot protocol}
 \label{sec:methods-pilot}
@@ -593,7 +655,12 @@ standardised, cross-fitted, isotonic-calibrated stacker (\cref{eq:methods-stacke
 imputation can silently turn sparse columns into unscaled ones. Tree models do not notice,
 because they are invariant to monotone per-feature maps, but every distance-based model
 downstream fails.
-\resultpending{The same probes after the fix (distance range, share of zero similarities, prototype / dual / hybrid AUROC on the same 5\,\% fold), from a re-run of scripts/diagnose\_prototypes.py on the fixed code; and the post-fix full-data CV and Kaggle scores of the dual and hybrid models from runs R2 and R6.}
+After the fix, on full data (run R6), the pooled OOF AUROC is 0.6919 for the dual-manifold % SRC: tables/main_metrics_full.csv: Dual-manifold prototype (R6) AUROC 0.691883
+model and 0.7614 for the hybrid (Section~\ref{sec:res-all_metrics}); the pre-fix values above % SRC: tables/main_metrics_full.csv: Hybrid prototype-GBDT (R6) AUROC 0.761360
+are 5\,\% diagnostics and are not directly comparable.
+Their post-fix Kaggle private scores are 0.69862 and 0.75709 (descriptive only). % SRC: tables/kaggle_submissions.csv: post-fix Dual-Manifold prototype private_lb 0.69862, Hybrid prototype-GBDT private_lb 0.75709
+Both are still below the plain GBDTs.
+\resultpending{The same probes after the fix (distance range, share of zero similarities, prototype / dual / hybrid AUROC on the same 5\,\% fold), from a re-run of scripts/diagnose\_prototypes.py on the fixed code; and the standalone prototype family on full data (run R2, running).}
 
 % -----------------------------------------------------------------------------
 \subsection{Module-to-Challenge Map}
@@ -601,7 +668,7 @@ downstream fails.
 
 \begin{table}[htbp]
   \centering
-  \caption{Methods modules, the challenge each addresses, and their status on 2026-12-05.}
+  \caption{Methods modules, the challenge each addresses, and their status on 2026-12-06.}
   \label{tab:methods-challenge-map}
   \small
   \begin{tabular}{@{}p{0.40\linewidth}p{0.12\linewidth}p{0.38\linewidth}@{}}
@@ -618,20 +685,21 @@ downstream fails.
     Legacy external sources A/B/C & -- & \evaluated{} (negative result) \\
     Zero-fill fix for internal \texttt{ext\_source\_*} columns & C3 & \implemented{} \\
     Occupation--ISCO-08/SOC mapping tables & C3 & \implemented{} (draft) \\
-    ILOSTAT CZE / BLS OEWS occupation benchmarks & C3 & \planned{} \\
+    ILOSTAT CZE / BLS OEWS occupation benchmarks & C3 & \evaluated{} (R3, no gain); validity table pending \\
     Czech macro 2014--2018 downloads / stress scenarios & -- & \implemented{} / \planned{} \\ % SRC: reports/external_data_audit.md: §1.4 Time bullet
-    OECD regional proxy / scenario features & -- & \planned{} \\
+    OECD regional proxy / scenario features & -- & \evaluated{} (R3, one scenario column) \\
     Missing-aware overlap and Gower-style distances (\texttt{distances.py}) & C3 & \implemented{} \\
     Balanced class-conditional prototypes, log-sum-exp support & C1, C3 & \implemented{} \\
     Cross-fitted prototype calibrators & C1 & \implemented{} (commit \texttt{2ec38a0}) \\
     Adaptive FL-Median medoids & C1, C3 & \implemented{} (E5 uses greedy \texttt{FLMedianKMedoids}); full Gower/swap solver in E5 and $\lambda_y$ by inner fold \planned{} \\
-    Dual-manifold prototype classifier & C1, C3 & \implemented{} \\
-    Hybrid prototype--GBDT with calibrated stacker & C1, C2, C3 & \implemented{} \\
-    Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \implemented{} (commit \texttt{23ab5e2}) \\
+    Dual-manifold prototype classifier & C1, C3 & \evaluated{} (R6) \\
+    Hybrid prototype--GBDT with calibrated stacker & C1, C2, C3 & \evaluated{} (R6) \\
+    U1 tuned LightGBM and 3-seed bag (\texttt{TunedLightGBMClassifier}) & C1 & \evaluated{} (R1; bag: final pick) \\
+    Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \evaluated{} (R4) \\
     Matched-$K$ E4, leave-one-out ablations, behavioural prototypes & C1, C2 & \planned{} \\
     \bottomrule
   \end{tabular}
 \end{table}
-No module is tagged \evaluated{} for predictive performance yet, because all post-fix
-full-data runs await approval at Checkpoint~C.
-\resultpending{Update the status column to Evaluated for each module once its full-data run (R1--R6) has finished and been logged to results/results\_master.csv.}
+Modules tagged \evaluated{} have full-data results in Section~\ref{sec:results}. The
+standalone prototype family (balanced prototypes, FL-Median) is still running in R2.
+\resultpending{Update the status of the prototype and FL-Median rows once run R2 has finished.}

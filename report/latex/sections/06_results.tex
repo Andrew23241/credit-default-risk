@@ -2,11 +2,12 @@
 % Section 6 -- 實驗結果 Experimental Results
 % Number rule: every number is copied from a repository file and carries a
 % trailing "% SRC: <path>[: field]" comment on the same line.
-% Status of this draft (2026-12-05): Checkpoint C approved; the official
-% full-data ablation R4 (results/runs/20261205T065127Z_ablation_e0_e9/) is in;
-% R6, R3, R1 running; then F2/F4, R2, F3. R5 dropped (team member's Stage 1-4
-% suite used instead). Everything in results/ (top level) is PRE-AUDIT output
-% and is cited only as such.
+% Status of this draft (2026-12-06): Checkpoint C approved; R1, R3, R4, R6,
+% F2/F4 and the full-data findings are in; final CV pick = U1 3-seed bag
+% (results/runs/20261205T174713Z_predict_kaggle_u1/). R2 and the overnight
+% runs are still pending. R5 dropped (team member's Stage 1-4 suite used
+% instead). Everything in results/ (top level) is PRE-AUDIT output and is
+% cited only as such.
 % =====================================================================
 \section{實驗結果 Experimental Results}
 \label{sec:results}
@@ -15,7 +16,7 @@
 \noindent\textbf{Status of this section.}
 Phase~1 of the project audit showed that the pre-audit pipeline had three defects that invalidate its reported numbers: a scaling collapse in the prototype models (P0-01), stackers scored in-sample (P0-03), and a zero-fill bug on internal \texttt{ext\_source\_*} columns (P0-02-F).
 All results produced before the audit are therefore treated as \emph{pre-audit} and are quoted only where we explain what went wrong.
-The post-fix full-data runs were approved at Checkpoint~C. The official full-data ablation (run R4, Section~\ref{sec:res-ablation}) is complete; the other runs are in progress, and every place they will fill is marked as pending.
+The post-fix full-data runs were approved at Checkpoint~C. The main full-data runs are complete: the ablation (R4, Section~\ref{sec:res-ablation}), the external-data comparison (R3), the baselines with the tuned LightGBM (R1), the prototype and stacking models with their Kaggle predictions (R6), and the full-data findings in Sections~\ref{sec:res-beyond}--\ref{sec:res-features_cost}. Runs still in progress are marked as pending where their numbers will go.
 Further valid evidence comes from the external-data validity audit (full data, Section~\ref{sec:res-external}), the class-geometry diagnostic (20\,\% sample, fold~1, Section~\ref{sec:res-geometry}) and a team member's Stage~1--4 imbalance-method suite (Section~\ref{sec:res-lit}). % SRC: results/smoke/20261205T003541Z_class_geometry/run_meta.json: sample_frac=0.2, args.fold=1, args.top_k=40
 Pilot studies on 5\,\% and 20\,\% samples, which decided which methods were promoted to full-data runs and which were deprioritised, are reported with their pilot numbers in Section~\ref{sec:res-pilots}.
 
@@ -23,21 +24,10 @@ Pilot studies on 5\,\% and 20\,\% samples, which decided which methods were prom
 \subsection{Main comparison}
 \label{sec:res-main}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Main comparison on the five fixed folds (OOF, fold mean $\pm$ SD). $\Delta$ and $p$ are DeLong tests against LightGBM on the same rows.}
-  \label{tab:res-main}
-  \small
-  \begin{tabular}{lcccccc}
-    \toprule
-    Model & AUROC & Gini & PR-AUC & Brier & KS & $\Delta$AUROC ($p$) \\
-    \midrule
-    \multicolumn{7}{p{0.9\linewidth}}{\resultpending{LR, LightGBM, XGBoost, CatBoost, $k$-NN, Dual-Manifold, Hybrid prototype-GBDT, FL-Median hybrid, stacked L2: \texttt{results/results\_master.csv} from the approved full run (Checkpoint C)}} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-The full-data comparison of the nine final models on every criterion, including the threshold metrics (F1, sensitivity, specificity, MCC, sensitivity at 80\,\% approval) and the CV-based pick, is in Section~\ref{sec:res-all_metrics} (Table~\ref{tab:res-all-metrics}); it supersedes the placeholder above.
+The main comparison is reported in Section~\ref{sec:res-all_metrics} (Table~\ref{tab:res-all-metrics}). It covers the nine final models on full data (pooled OOF predictions of all 307{,}511 applicants, five fixed folds) and every criterion: AUROC, Gini, PR-AUC, KS, Brier, ECE and the threshold metrics (F1, sensitivity, specificity, MCC, sensitivity at 80\,\% approval). % SRC: tables/main_metrics_full.csv: n 307511, columns AUROC..approve80_Sensitivity
+It replaces the placeholder table of earlier drafts, which was planned as fold mean $\pm$ SD; the fold means and SDs of AUROC are kept in \texttt{tables/main\_metrics\_full.csv}.
+By the pre-registered rule (highest pooled OOF AUROC), the CV pick is the tuned LightGBM U1 as a 3-seed bag (seeds 42, 1, 2), with OOF AUROC 0.79056. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2], oof_auroc_u1_bag3 0.790563
+The standalone prototype and $k$-NN models planned for this comparison come from run R2, which is still running (\resultpending{R2 standalone prototype and $k$-NN family, \texttt{run\_experiments --suites prototypes,knn}}).
 
 % ---------------------------------------------------------------------
 \subsection{Ablation study}
@@ -45,7 +35,7 @@ The full-data comparison of the nine final models on every criterion, including 
 
 \textbf{All numbers in this subsection are official full-data numbers} (run R4, \texttt{results/runs/20261205T065127Z\_ablation\_e0\_e9/}): all 307{,}511 training rows, the five fixed folds of \texttt{folds.csv}, seed 42. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: sample_frac 1.0, official true, args.max_folds 5, seed 42; ablation_timings.json: n_train_rows
 Every model stage uses the 300-tree LightGBM baseline configuration of the ablation runner (\texttt{src/ablation\_experiments.py}); E8 uses the same tree count for LightGBM, XGBoost and CatBoost. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300
-The tuned LightGBM (U1) is \emph{not} part of this ladder; it is evaluated in run R1 (\resultpending{R1: tuned LightGBM vs.\ default LightGBM, five folds}).
+The tuned LightGBM (U1) is \emph{not} part of this ladder; it is evaluated in run R1 (U1 paragraph in Section~\ref{sec:res-pilots}, and Table~\ref{tab:res-all-metrics}). Whether the prototype blocks help on top of U1 is tested by a separate ablation that is still running (Section~\ref{sec:res-features_cost}).
 AUROC and PR-AUC are computed on the pooled out-of-fold predictions; $\Delta$AUROC, its 95\,\% CI and $p$ come from a paired DeLong test on the same 307{,}511 rows against the stage in the ``vs.'' column (the previous E stage; E3 for G1--G3). % SRC: src/ablation_experiments.py: _summary_row (calculate_metrics on pooled OOF), delong_test against PREVIOUS stage map
 G1--G3 add single scores motivated by the class-geometry diagnostic (Section~\ref{sec:res-geometry}), where LDA and IsolationForest on non-defaulters were the two global views with the most separation.
 The fold SD of AUROC lies between 0.0036 and 0.0045 for all stages. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: AUROC_fold_std (min E1 0.003585, max E0 0.004485)
@@ -186,7 +176,8 @@ Rebuilt minus legacy is $-0.00029$ $[-0.00080, 0.00023]$, $p=0.28$. % SRC: summa
 R3 uses a single seed with \texttt{colsample\_bytree}$=0.8$, so differences of this size are of the same order as the column-subsampling spread described above (0.0004). % SRC: run_meta.json seed 42; src/traditional_models.py lightgbm() colsample_bytree=0.8; audit/external_data_validity.md §6 (span 0.0004)
 
 \paragraph{Per-source external ablation.}
-\resultpending{Internal Only vs.\ +A (Macro) vs.\ +B (Occupation) vs.\ +C (Cost-of-living) vs.\ +All~3 on the E9 configuration, same folds and hyperparameters, $\geq 3$ seeds or \texttt{colsample\_bytree}$=1.0$, DeLong $\Delta$AUROC with 95\,\% CI; produced by the external-ablation run approved at Checkpoint C. Expected: null result for A and C.}
+A per-source ablation (internal only vs.\ +A macro, +B occupation, +C cost-of-living, +all three) was planned but not run. Run R3 (Table~\ref{tab:res-ext-r3}) compared internal-only, legacy, rebuilt and rebuilt-without-regional-scenario features instead. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms I, L, R, Ro
+Source A and the OECD benchmark of source C are constants (Table~\ref{tab:res-ext-validity}), so they cannot change a tree model's ranking on their own.
 \resultpending{Validity table for the rebuilt occupation-benchmark features (Section~\ref{sec:methods-external}) in the format of Table~\ref{tab:res-ext-validity}; produced by the Track~A validation step (\texttt{reports/external\_data\_audit.md}).}
 \todo{Table~\ref{tab:res-ext-validity} repeats Table~\ref{tab:methods-legacy-external} in Section 4; keep the full table in one place and reference it from the other.}
 
@@ -284,9 +275,14 @@ We do not draw a conclusion from this yet, for three reasons: (i) it is not conf
 Before the audit, three models were submitted as Kaggle late submissions (Table~\ref{tab:res-kaggle}).
 LightGBM scored close to its own OOF AUROC, while the two prototype-based models were near random.
 
+\paragraph{Post-fix uploads.}
+After the fix, ten post-fix prediction files (six R6 models, three U1 seeds and the U1 bag) were uploaded as late submissions and every score was recorded (user-approved ``submit all and record''; Table~\ref{tab:res-kaggle}). % SRC: tables/kaggle_submissions.csv: 10 post-fix rows, source column
+The leaderboard is descriptive only. The CV pick, the U1 3-seed bag, was fixed by its OOF AUROC before upload (Section~\ref{sec:res-all_metrics}); it scores 0.79078 on the private leaderboard. % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, 3-seed bag, private_lb 0.79078
+The two prototype models are no longer near random: the Dual-Manifold model scores 0.69862 and the Hybrid 0.75709 on the private leaderboard, close to their OOF AUROC (0.6919 and 0.7614). % SRC: tables/kaggle_submissions.csv: Dual-Manifold prototype,post-fix (0.691880, private 0.69862); Hybrid prototype-GBDT,post-fix (0.761360, private 0.75709)
+
 \begin{table}[htbp]
   \centering
-  \caption{Kaggle late submissions (AUROC). Pre-audit scores are user-reported; the exact uploaded files were not retained.}
+  \caption{Kaggle late submissions (AUROC; descriptive only, never used for model selection). Pre-audit scores are user-reported; the exact uploaded files were not retained. Post-fix rows: CV OOF AUROC pooled over all 307{,}511 training rows; scores read back from Kaggle.} % SRC: tables/kaggle_submissions.csv: post-fix rows (source, notes)
   \label{tab:res-kaggle}
   \small
   \resizebox{\linewidth}{!}{%
@@ -298,10 +294,16 @@ LightGBM scored close to its own OOF AUROC, while the two prototype-based models
     Dual-Manifold prototype & pre-audit & n/a & 0.55559 & 0.55194 \\ % SRC: tables/kaggle_submissions.csv: Dual-Manifold prototype,pre-audit
     Hybrid (calibrated rank/Ridge ensemble blend)$^{a}$ & pre-audit & n/a & 0.51700 & 0.50912 \\ % SRC: tables/kaggle_submissions.csv: Hybrid prototype-GBDT,pre-audit (notes: uploaded file sub_calibrated_hybrid_ensemble.csv)
     \midrule
-    LightGBM & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
-    Dual-Manifold prototype & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
-    Hybrid prototype-GBDT & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
-    Stacked L2 (logit OOF, cross-fitted) & post-fix & \pendcell{} & \pendcell{} & \pendcell{} \\
+    LightGBM (default) & post-fix & 0.7844 & 0.78685 & 0.78314 \\ % SRC: tables/kaggle_submissions.csv: LightGBM,post-fix (cv_auroc_oof 0.784356, public_lb 0.78685, private_lb 0.78314)
+    XGBoost & post-fix & 0.7846 & 0.78973 & 0.78567 \\ % SRC: tables/kaggle_submissions.csv: XGBoost,post-fix (0.784560, 0.78973, 0.78567)
+    CatBoost & post-fix & 0.7793 & 0.77982 & 0.77683 \\ % SRC: tables/kaggle_submissions.csv: CatBoost,post-fix (0.779290, 0.77982, 0.77683)
+    Dual-Manifold prototype & post-fix & 0.6919 & 0.70829 & 0.69862 \\ % SRC: tables/kaggle_submissions.csv: Dual-Manifold prototype,post-fix (0.691880, 0.70829, 0.69862)
+    Hybrid prototype-GBDT & post-fix & 0.7614 & 0.76050 & 0.75709 \\ % SRC: tables/kaggle_submissions.csv: Hybrid prototype-GBDT,post-fix (0.761360, 0.76050, 0.75709)
+    Stacked L2 (logit OOF, cross-fitted) & post-fix & 0.7856 & 0.78867 & 0.78512 \\ % SRC: tables/kaggle_submissions.csv: Stacked L2 logit,post-fix (0.785597, 0.78867, 0.78512)
+    Tuned LightGBM U1, seed 42 & post-fix & 0.7899 & 0.79537 & 0.79071 \\ % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, seed 42 (0.78988, 0.79537, 0.79071)
+    Tuned LightGBM U1, seed 1 & post-fix & 0.7901 & 0.79456 & 0.79066 \\ % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, seed 1 (0.79010, 0.79456, 0.79066)
+    Tuned LightGBM U1, seed 2 & post-fix & 0.7897 & 0.79409 & 0.79049 \\ % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, seed 2 (0.78966, 0.79409, 0.79049)
+    \textbf{Tuned LightGBM U1, 3-seed bag (CV pick)} & post-fix & 0.7906 & 0.79481 & 0.79078 \\ % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, 3-seed bag (0.79056, 0.79481, 0.79078)
     \midrule
     Kaggle top-10 range (Table~\ref{tab:kaggle-top10}) & -- & -- & -- & 0.80354--0.80570 \\ % SRC: tables/kaggle_top10_private_lb.csv: rank 10, rank 1
     \bottomrule
@@ -321,7 +323,8 @@ The Dual-Manifold stacker then learned coefficients $[0,0]$ and produced a const
 The fix (commits \texttt{c6c1e98} and \texttt{2c04cfd}) scales on observed values with a fallback when the IQR is 0, computes similarities with a numerically stable log-sum-exp, and standardises the stacker inputs and calibrates the stackers with an internal 3-fold \texttt{CalibratedClassifierCV}; full cross-fitting of the stackers is part of the Phase~2 work still in progress.
 
 Post-fix CV AUROC against the private leaderboard for the post-fix late submissions is shown in Section~\ref{sec:res-all_metrics} (Figure~\ref{fig:res-all_metrics-cvlb}; descriptive only).
-\resultpending{Post-fix CV AUROC and one post-fix late submission per finalist model (rows above), from \texttt{src/predict\_kaggle.py} after the approved full run; plus the inference-parity check (validation fold scored through the inference path equals the training-loop AUROC to $10^{-6}$).}
+\paragraph{Parity check.}
+The U1 Kaggle run refits seed~42 through its own training and scoring path. Its OOF predictions match those of run R1 to a maximum absolute difference of $5.9\times10^{-8}$, and the AUROC is 0.789878 in both. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: parity_vs_r1 (max_abs_diff 5.93e-8, auroc_new 0.7898778848, auroc_r1 0.7898778844)
 
 % ---------------------------------------------------------------------
 \subsection{Class geometry: are defaulters outliers, clusters or neither?}
@@ -400,13 +403,19 @@ The LDA direction is dominated by large coefficients of opposite sign on correla
 \subsection{Calibration, confusion matrix, class-wise, error and subgroup analysis}
 \label{sec:res-diagnostics}
 
-\resultpending{Reliability curve and ECE of the selected model (and of the prototype models after the cross-fitted calibrators of Phase 2), from the post-fix OOF predictions.}
+\paragraph{Calibration.} ECE, mean PD, Brier score and its reliability term for the final pick and the other full-data models, including the two prototype models, are in Table~\ref{tab:res-imbalance-calib} (Section~\ref{sec:res-imbalance}).
 
-\resultpending{Pooled confusion matrix at the per-fold inner-holdout thresholds (summed TP/FP/TN/FN), with class-wise precision, recall and F1 for default and non-default.}
+\paragraph{Confusion matrix and class-wise metrics (full data).}
+For the final pick (U1 3-seed bag), with the per-fold F1 threshold chosen on the other four folds, the pooled confusion matrix over all 307{,}511 applicants is TP 10{,}723, FP 27{,}433, TN 255{,}253, FN 14{,}102. % SRC: results/runs/20261206T014254Z_posthoc_full/confusion_matrix.csv: u1_bag3,pooled (TP 10723, FP 27433, TN 255253, FN 14102, threshold_source crossfit_other_folds)
+For the default class, precision is 0.281, recall 0.432 and F1 0.341; for the repaid class they are 0.948, 0.903 and 0.925. % SRC: results/runs/20261206T014254Z_posthoc_full/classwise_metrics.csv: u1_bag3 class 1 (0.281031, 0.431944, 0.340515), class 0 (0.947645, 0.902956, 0.924761)
+Sensitivity, specificity and MCC of all nine models at a per-fold F1 threshold are in Table~\ref{tab:res-all-metrics}; Section~\ref{sec:res-all_metrics} explains how each model's threshold is chosen.
 
 \resultpending{Error cases: representative false positives and false negatives with their nearest medoids and top SHAP contributions.}
 
-\resultpending{Subgroup analysis by \texttt{CODE\_GENDER}, age band, contract type (Cash vs.\ Revolving) and thin-file status ($\geq 2$ \texttt{EXT\_SOURCE} missing): AUROC, default rate and approval rate per group. The pre-audit \texttt{subgroup\_fairness\_audit.csv} is superseded and not used.}
+\paragraph{Subgroups (full data).}
+AUROC, default rate and approval rate by gender and age band are in Table~\ref{tab:res-robustness-groups} (Section~\ref{sec:res-robustness}).
+By contract type, with the same 80\,\% approval cut-off, U1 seed~42 has AUROC 0.789 on Cash loans ($n=278{,}232$) and 0.781 on Revolving loans ($n=29{,}279$, 1{,}604 defaults), and approves 79.1\,\% and 88.9\,\% of them. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: NAME_CONTRACT_TYPE Cash loans (n 278232, auroc 0.78939, approval_rate 0.79063), Revolving loans (n 29279, n_default 1604, auroc 0.78124, approval_rate 0.88903)
+For thin-file applicants ($\geq 2$ \texttt{EXT\_SOURCE} missing), F2 reports the AUROC loss without the bureau scores (Figure~\ref{fig:res-robustness-ext}). The pre-audit \texttt{subgroup\_fairness\_audit.csv} is superseded and not used.
 
 % ---------------------------------------------------------------------
 \subsection{Representative borrower medoids}
@@ -426,7 +435,7 @@ We report the deprioritised ones anyway: we tried them, and a negative result is
 
 \textbf{All numbers in this subsection are pilot numbers.} Unless stated otherwise they come from a 20\,\% stratified sample, outer fold~1 of \texttt{folds.csv} (49,152 training and 12,350 validation rows, 1,005 defaults), with a default LightGBM baseline of AUROC 0.7639 on the same rows. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: rows.outer_train=49152, rows.outer_valid=12350; baseline.valid_metrics.AUROC=0.76394; results/smoke/20261205T055823Z_pilot_u3_knn_missing/summary.json: rows.valid_pos=1005
 $\Delta$ is variant minus baseline AUROC on the same validation rows, with a paired DeLong 95\,\% CI and $p$. The CI is within-fold only and ignores training variance.
-These numbers are single-fold or sampled, hence noisy; for promoted methods they will be replaced by the full five-fold runs.
+These numbers are single-fold or sampled, hence noisy. For promoted methods whose full five-fold run is done, the pilot paragraph points to the full-data result, which supersedes it.
 
 \begin{table}[htbp]
   \centering
@@ -461,7 +470,10 @@ Learning rate 0.02, subsample 0.8, \texttt{min\_child\_samples} 70, L2 penalty 5
 Two configurations were compared, and the one with the higher inner-holdout AUROC (16 leaves, column subsample 0.2; inner AUROC 0.7694 vs.\ 0.7683) was selected without looking at the outer validation fold. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: variants.cfgB_nl16_cs0.2.inner_auc 0.76939, variants.cfgA_nl32_cs0.3.inner_auc 0.76832; selection_note
 On the validation fold it reached AUROC 0.7728 against 0.7639 for the default LightGBM. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: variants.cfgB_nl16_cs0.2.refit_valid.metrics.AUROC 0.77280; baseline.valid_metrics.AUROC 0.76394
 Brier fell from 0.138 to 0.068, but most of that is because the default configuration trains with balanced class weights; only AUROC is comparable. % SRC: results/smoke/20261205T055643Z_pilot_u1_tuned_lgbm/summary.json: baseline.valid_metrics.Brier 0.13770, cfgB refit_valid.metrics.Brier 0.06779; class_weight note: results/smoke/20261205T055536Z_pilot_f4_interpretability_cost/summary.json: notes[1]
-\resultpending{Five-fold full-data AUROC of the tuned LightGBM and DeLong $\Delta$ against the default LightGBM (run R1).}
+This pilot is superseded by the full-data run R1 (307{,}511 rows, five fixed folds): U1 reaches pooled OOF AUROC 0.7899 against 0.7844 for the default LightGBM. % SRC: tables/main_metrics_full.csv: U1 tuned LightGBM, seed 42 AUROC 0.789878; LightGBM (default) AUROC 0.784356
+The paired DeLong difference is $+0.0055$ $[0.0048, 0.0062]$, $p\approx 8\times10^{-53}$. % SRC: audit/checkpoint_c.md: "R1 (all-features part) done" (DeLong U1 - LightGBM +0.0055 [0.0048, 0.0062], p=8e-53)
+U1 has no class weights, unlike the default LightGBM, so its ECE is 0.0016 against 0.2952 (Section~\ref{sec:res-imbalance}). % SRC: tables/main_metrics_full.csv: ECE U1 seed 42 0.001585, LightGBM (default) 0.295240; src/traditional_models.py: lightgbm() class_weight="balanced", line 203 "No class_weight (U1 protocol)"
+A bag of three U1 fits (seeds 42, 1, 2) adds $+0.00069$ $[0.00045, 0.00092]$ over seed~42 alone (AUROC 0.7906); this bag is the final CV pick (Section~\ref{sec:res-all_metrics}). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42,1,2], oof_auroc_u1_bag3 0.790563, delong_bag_vs_first_seed (delta 0.000685, ci 0.000449..0.000922)
 
 \paragraph{U2 Train/test shift (weighting tried, deprioritised).}
 The Cash/Revolving split is 90.48\,\%/9.52\,\% in train but 99.10\,\%/0.90\,\% in test. % SRC: audit/01_audit_report.md R3.3-6
@@ -469,7 +481,8 @@ An adversarial classifier separates training from test applicants with AUROC 0.9
 The leading feature is \texttt{bureau\_balance\_months}, with 45.8\,\% of the adversarial gain, which points to a difference in bureau-balance history coverage between the two sets. % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: adversarial.top15_by_gain[0] bureau_balance_months gain_share 0.45776
 We tried label-free importance weights from this classifier. They were extreme (effective sample size 14.9\,\% of the training rows) and lowered validation AUROC by 0.024 overall and by 0.023 on Cash loans only (Table~\ref{tab:res-pilots}; Cash: $[-0.0338, -0.0112]$, $p<10^{-4}$). % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: importance_weights.ess_fraction 0.14948; weighted_vs_baseline_cash_valid (delta -0.022541, ci -0.033837..-0.011245, p 9.2e-5)
 The weighting is therefore deprioritised. Instead we report AUROC by contract type, which costs nothing: in the pilot the baseline scored 0.7615 on Cash loans ($n=11{,}202$) and 0.7833 on Revolving loans ($n=1{,}148$, only 68 defaults). % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: cash_only_cv_report (baseline_auc_cash_valid 0.76154, baseline_auc_revolving_valid 0.78332, n_cash_valid 11202, n_revolving_valid 1148, pos_revolving_valid 68)
-\resultpending{Cash / Revolving subgroup AUROC from the full-data OOF predictions (runs R1/R6).}
+On full data (run R1, U1 seed~42, pooled OOF) the AUROC is 0.789 on Cash loans and 0.781 on Revolving loans ($n=29{,}279$, 1{,}604 defaults); the default LightGBM gives 0.784 and 0.775. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/subgroup_metrics.csv: LightGBM tuned (U1)_All Features, NAME_CONTRACT_TYPE Cash loans AUROC 0.789386, Revolving loans (n 29279, n_default 1604) AUROC 0.781238; LightGBM_All Features Cash 0.783821, Revolving 0.775307
+This supersedes the pilot numbers, whose order (Revolving above Cash) rested on 68 Revolving defaults (see also Section~\ref{sec:res-diagnostics}).
 
 \paragraph{U3 Neighbourhood and missing-count features (tried, deprioritised).}
 Motivated by the local homophily in Section~\ref{sec:res-geometry}, we added out-of-fold $k$NN target means at three scales on two feature sets, and a count of missing building-information columns (47 columns). % SRC: results/smoke/20261205T055823Z_pilot_u3_knn_missing/summary.json: knn_feature_diagnostics keys (S1/S2 x k50/k200/k1000); building_missing.n_building_cols 47
@@ -502,10 +515,19 @@ The wrapper does not change the scores, so AUROC is unchanged by construction. %
   \label{fig:res-f3-conformal}
 \end{figure}
 
-\paragraph{F4 Cost of interpretability (promoted).}
+\paragraph{F4 Cost of interpretability (promoted; pilot, 20\,\% sample, fold~1).}
 Monotone constraints on 22 features, with signs fixed from domain logic before any fit, cost $0.0012$ AUROC, which is not significant. % SRC: results/smoke/20261205T055536Z_pilot_f4_interpretability_cost/summary.json: monotone_constraints_applied (22 entries); notes[3]; metrics[monotone_lgbm].delta_variant_minus_free -0.001202, p 0.619
-The 30-variable WoE scorecard loses $0.0115$ (AUROC 0.7524), but a LightGBM restricted to the same 30 variables scores 0.7536, so the loss comes from using 30 variables, not from the scorecard form. % SRC: results/smoke/20261205T055536Z_pilot_f4_interpretability_cost/summary.json: metrics[woe_oof].AUROC 0.75240, delta -0.011537; metrics[lgbm_top30].AUROC 0.75364, n_features 30
-\resultpending{Five-fold full-data AUROC ladder (free LightGBM, monotone LightGBM, OOF-WoE scorecard) and $\Delta$ to the unconstrained LightGBM.}
+The 30-variable WoE scorecard loses $0.0115$ (AUROC 0.7524), but a LightGBM restricted to the same 30 variables scores 0.7536, so in the pilot the loss seemed to come from using 30 variables, not from the scorecard form. % SRC: results/smoke/20261205T055536Z_pilot_f4_interpretability_cost/summary.json: metrics[woe_oof].AUROC 0.75240, delta -0.011537; metrics[lgbm_top30].AUROC 0.75364, n_features 30
+The full-data run below supersedes this pilot and does not support that reading.
+
+\paragraph{F4 on full data (supersedes the pilot).}
+All 307{,}511 rows, the five fixed folds, seed 42; AUROC on pooled OOF predictions, $\Delta$ with paired DeLong 95\,\% CI against the free LightGBM (696 features). % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/summary.json: official true, sample_frac 1.0, folds 1-5, seed 42, n_oof 307511; metrics.csv: free_lgbm n_features 696
+The free LightGBM reaches 0.7851. Monotone constraints cost $0.0012$ $[0.0007, 0.0018]$ (AUROC 0.7839, $p=4.3\times10^{-6}$): significant at full scale, but small. % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: free_lgbm AUROC 0.785121; monotone_lgbm AUROC 0.783873, delta -0.001248, ci -0.001781..-0.000716, p 4.32e-6
+The 30-variable OOF-WoE scorecard costs $0.0233$ $[0.0219, 0.0246]$ (AUROC 0.7619). % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: woe_oof AUROC 0.761850, delta -0.023271, ci -0.024614..-0.021929, p 4.0e-253
+A LightGBM on the same 30 variables costs only $0.0064$ $[0.0054, 0.0073]$ (AUROC 0.7788). % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: lgbm_top30 AUROC 0.778767, delta -0.006354, ci -0.007264..-0.005444, p 1.2e-42
+So on full data most of the scorecard's loss comes from its linear WoE form: it scores about 0.017 below a LightGBM on the same 30 variables (0.7619 vs.\ 0.7788; difference of pooled AUROCs, not a paired test). The restriction to 30 variables costs the other 0.006. % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: woe_oof AUROC 0.761850 - lgbm_top30 AUROC 0.778767 = -0.016917; lgbm_top30 delta -0.006354
+The scorecard is, however, much better calibrated than the free LightGBM (ECE 0.0013 vs.\ 0.2939), because the free LightGBM uses balanced class weights (Section~\ref{sec:res-imbalance}). % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: ECE woe_oof 0.001278, free_lgbm 0.293930; scripts/pilots/f4_interpretability_cost.py: note "free/monotone LightGBM use class_weight='balanced'"
+The Explainable Boosting Machine rung of this ladder (S4) is still running (Section~\ref{sec:res-beyond}).
 
 \paragraph{Shuffled-label sanity check (passed).}
 Running the real fold pipeline on permuted labels (5\,\% sample, 5 folds, 3 permutation seeds) gives pooled AUROC 0.485, 0.496 and 0.519 (mean 0.500), against 0.733 with the true labels. % SRC: results/smoke/20261205T055503Z_pilot_sanity_shuffled_labels/summary.json: runs.perm42/43/44.pooled.auc; perm_pooled_auc_mean 0.50008; runs.true_labels.pooled.auc 0.73277
@@ -529,7 +551,7 @@ S1 reject inference with refused previous applications; S2 table-level leave-one
 \label{sec:res-findings}
 
 We tried five further analyses (H1--H3, H5, H7) on samples, under the pilot protocol of Section~\ref{sec:methods-pilot}.
-\textbf{All numbers in this subsection are pilot numbers}; the sample and fold are stated for each, and full-data confirmation is pending unless noted.
+\textbf{All numbers in this subsection are pilot numbers}; the sample and fold are stated for each. Full-data versions of H2, H5 and H7 are in Sections~\ref{sec:res-imbalance} and~\ref{sec:res-robustness} and supersede the pilots; each pilot paragraph says so.
 
 \paragraph{H1 Seed noise vs.\ reported gains (20\,\% sample, fold~1, 7 seeds).}
 We refit the default and the tuned LightGBM (U1) with seven seeds on the same rows (Table~\ref{tab:res-h1}). % SRC: results/smoke/20261205T114426Z_pilot_h1_seed_noise/h1_summary.md: title (20% sample, fold 1, 7 seeds)
@@ -705,8 +727,10 @@ Each insight is tied to the table or figure that supports it. Insights that depe
   \item \textbf{The signal is in the relational data; prototype features do not add to a GBDT at full scale.} In the full-data ablation the six-table aggregates add $+0.0160$ AUROC, the temporal windows $+0.0012$ and the three-GBDT average $+0.0011$ (all significant), while the prototype, one-class and geometry blocks (E4--E7, G1--G3) are not significant (Table~\ref{tab:res-ablation}). The team member's application-only vs.\ multi-table comparison points the same way (Table~\ref{tab:res-lit}). This qualifies insight~2: prototypes may still serve as an interpretable view, but they do not improve the ranking of a GBDT that already has relational features. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 delta 0.015954, E2 delta 0.001151, E8 delta 0.001056; E4..E7, G1..G3 delong_p >= 0.0915; tables/teammate_stage1_4/summary_key_columns.csv: rows 4, 6
   \item \textbf{Adaptive vs.\ fixed prototype count makes no difference here.} With similar prototype counts (12 vs.\ 13.8--14.0 per class), adaptive FL-Median and fixed-$K$ medoids give the same AUROC within 0.0001 ($p=0.89$), and neither adds to E3; an exactly matched-$K$ run is still pending. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0 13.8, n_prototypes_c1 14.0; E5 delta_AUROC -0.0000358, delong_p 0.8910
   \item \textbf{Small-sample gains can vanish at full scale.} The LDA score (G1) went from $+0.0080$ ($p=0.019$; 5\,\% smoke, 24 trees) to $+0.0007$ ($p=0.092$; full data, 300 trees), so pilot gains are treated only as reasons to run a method on full data (Section~\ref{sec:res-ablation}). % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.008033 p 0.0189; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.000732 p 0.0915
-  \item \textbf{Correcting the train/test shift by reweighting hurts; the model leans on the bureau scores.} In the pilots, adversarial importance weighting lowered AUROC by 0.024, and removing the EXT\_SOURCE-derived columns cost 0.029 (Section~\ref{sec:res-pilots}; pilot numbers, 20\,\% sample, fold~1). % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: weighted_vs_baseline_all_valid.delta -0.02443; results/smoke/20261205T055018Z_pilot_f2_ext_source_dependence/summary.json: delong_overall.delta 0.02882
-  \resultpending{Confirm the EXT\_SOURCE dependence on full data (F2) and report Cash / Revolving AUROC.}
+  \item \textbf{Correcting the train/test shift by reweighting hurts; the model leans on the bureau scores.} In the U2 pilot (20\,\% sample, fold~1), adversarial importance weighting lowered AUROC by 0.024 (Section~\ref{sec:res-pilots}). % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: weighted_vs_baseline_all_valid.delta -0.02443
+  On full data, removing the 52 EXT\_SOURCE-derived columns costs 0.0271 $[0.0252, 0.0291]$ AUROC, confirming the pilot's 0.029 (Section~\ref{sec:res-features_cost}). % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/metrics.csv: baseline delta_vs_reference 0.027130, ci95 0.025195..0.029066; results/smoke/20261205T055018Z_pilot_f2_ext_source_dependence/summary.json: delong_overall.delta 0.02882
+  Thin-file applicants lose less (0.0144) than the others (0.0291), so the model leans on the scores where they exist (Figure~\ref{fig:res-robustness-ext}). % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/subgroups.csv: thin_file delta 0.014384, not_thin delta 0.029052
+  By contract type, full-data AUROC is 0.789 on Cash and 0.781 on Revolving loans (U1 seed~42; Section~\ref{sec:res-diagnostics}). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: NAME_CONTRACT_TYPE Cash loans auroc 0.78939, Revolving loans auroc 0.78124
 \end{enumerate}
 
 % ---------------------------------------------------------------------

@@ -17,7 +17,12 @@
 %           results/findings/c6_data_quality_full/ (C6),
 %           results/runs/20261205T105017Z_external_legacy_vs_rebuilt/ (R3),
 %           results/runs/20261205T164039Z_posthoc_full/shap_global.csv (SHAP, R6 LightGBM),
-%           audit/checkpoint_c.md, reports/external_data_audit.md.
+%           results/findings/o9_psi_drift_full/ (O9 PSI, U1 bag),
+%           results/runs/20261205T125721Z_findings_f2_ext_source_dependence/ (F2),
+%           results/smoke/20261205T163047Z_pilot_s1_reject_inference/ (S1 pilot),
+%           results/smoke/20261205T054910Z_pilot_f1_same_borrower/ (F1),
+%           reports/external_data_audit.md.
+%  Citations: res_mitchell2019modelcards, res_gebru2021datasheets (bib/results.bib).
 %  Every number carries a % SRC comment (file: column/key). Do not invent numbers.
 %  Markdown twin: docs/MODEL_CARD.md (keep the two in sync).
 %  Wired into main.tex after \inputsection{appendix/progress_log}.
@@ -26,8 +31,7 @@
 \section{Model Card and Dataset Datasheet}
 \label{sec:app-model-card}
 
-This appendix documents the final model in the model-card format of Mitchell et al.\ (2019) and the Home Credit data in the datasheet format of Gebru et al.\ (2021).
-\todo{add bib entries for Mitchell et al.\ 2019 (Model Cards for Model Reporting, FAT* 2019) and Gebru et al.\ 2021 (Datasheets for Datasets, Commun.\ ACM 64(12)) and replace these textual references with \texttt{\textbackslash cite}}
+This appendix documents the final model in the model-card format of Mitchell et al.~\cite{res_mitchell2019modelcards} and the Home Credit data in the datasheet format of Gebru et al.~\cite{res_gebru2021datasheets}.
 All numbers are out-of-fold (OOF) results on the full training set unless a row is marked \emph{pilot}.
 
 % -----------------------------------------------------------------------------
@@ -36,7 +40,7 @@ All numbers are out-of-fold (OOF) results on the full training set unless a row 
 
 \paragraph{Model details.}
 \begin{itemize}
-  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC''. % SRC: audit/checkpoint_c.md: "Final CV pick (pre-registered rule) = U1 3-seed bag"
+  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC''. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563 (highest; seeds 0.789878 / 0.790096 / 0.789662); tables/kaggle_submissions.csv: notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
   \item \textbf{Type.} Gradient-boosted decision trees (LightGBM~\cite{res_ke2017lightgbm}), binary classifier that outputs a probability of default (PD).
     The bag is the mean of three PDs from seeds 42, 1 and 2. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2], columns u1_seed42/u1_seed1/u1_seed2/u1_bag3
   \item \textbf{Hyperparameters (cfgB).} Learning rate 0.02, 16 leaves, \texttt{colsample\_bytree} 0.2, \texttt{subsample} 0.8, \texttt{min\_child\_samples} 70, $\lambda_2 = 5$, no class weighting. % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__ defaults (lines 182-185) and _booster comment "No class_weight"
@@ -161,7 +165,9 @@ H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the b
 \begin{itemize}
   \item \textbf{Coverage shift (H5).} Only 30.0\% of training applicants have \texttt{bureau\_balance} history, against 86.8\% of test applicants. % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv: bureau_balance train_all 0.29993, test 0.86802
     Reweighting the OOF rows to the test coverage pattern lowers U1 (seed 42) AUROC from 0.7899 to 0.7859 ($-0.0040$), and the drop appears in all five folds; \texttt{bureau\_balance} alone accounts for $-0.0032$. % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/summary.json: overall_auroc 0.78988, joint_reweighted_auroc 0.78592, joint_gap_vs_overall -0.003955, per_fold (all 5 lower), single_table_reweighting.bureau_balance.gap_vs_overall -0.003188
-  \item \textbf{Population Stability Index.} \resultpending{PSI of every feature and of the U1 bag score, train vs test, from \texttt{results/findings/o9\_psi\_drift\_full/} (task O9, analysis only; not yet run at the time of writing).}
+  \item \textbf{Population Stability Index (O9).} The bag's score is stable between train (OOF) and test: PSI 0.009. % SRC: results/findings/o9_psi_drift_full/psi_score.csv: all psi 0.00934 (score u1_bag3)
+    Within revolving loans it is moderate (0.120), on only 439 test loans. % SRC: results/findings/o9_psi_drift_full/psi_score.csv: Revolving loans psi 0.12040, n_test 439
+    Of 120 raw application columns, 116 are stable, 2 moderate and 2 major; the \texttt{bureau\_balance} coverage flag has PSI 1.55, the same shift as H5. Details are in Section~\ref{sec:res-robustness}. % SRC: results/findings/o9_psi_drift_full/summary.json: n_features 120, band_counts (stable 116, moderate 2, major 2), flag_psi.has_bureau_balance 1.55083
   \item \textbf{Time.} The data have no calendar dates, so drift over time cannot be measured, and we did not derive dates from the \texttt{DAYS\_*} offsets.
 \end{itemize}
 
@@ -174,12 +180,12 @@ H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the b
     \todo{decide whether to report a gender-blind U1 variant (needs a full-data training run)}
   \item \textbf{Proxy risk.} Removing the attributes would not remove the information: occupation, organisation type, income type, education and the \texttt{DAYS\_EMPLOYED} pensioner placeholder (which matches \texttt{NAME\_INCOME\_TYPE} $\in$ \{Pensioner, Unemployed\} on all 55{,}374 flagged rows) are strong age and gender proxies. % SRC: results/findings/c6_data_quality_full/summary.json: sentinel_proxies[NAME_INCOME_TYPE in {Pensioner, Unemployed}] n_both 55374, n_sentinel_not_proxy 0
   \item \textbf{Fairness criteria conflict.} With different base rates by group, calibration within groups and equal error rates cannot both hold. The D2 analysis of group-specific thresholds uses the protected attribute at decision time, which may itself be prohibited; we report it as analysis, not as a recommendation. % SRC: results/findings/d2_fair_thresholds/20261206T013914Z/summary.json: disclaimer
-  \item \textbf{Label meaning.} \texttt{TARGET}=1 means ``payment difficulties'' as defined by Home Credit, not legal default; rejected applicants are not in the data, so the model learns only from previously approved loans (selection bias; the reject-inference pilot S1 gave no gain). % SRC: audit/checkpoint_c.md: Pilots, S1 reject inference "no significant gain"
+  \item \textbf{Label meaning.} \texttt{TARGET}=1 means ``payment difficulties'' as defined by Home Credit, not legal default; rejected applicants are not in the data, so the model learns only from previously approved loans (selection bias; the reject-inference pilot S1, on a 20\% sample and fold 1 only, gave no significant gain: fuzzy augmentation $+0.0026$ AUROC, $p=0.43$). % SRC: results/smoke/20261205T163047Z_pilot_s1_reject_inference/summary.json: sample_frac 0.2, fold 1, variants[ri_fuzzy] delta_vs_baseline 0.002571, p 0.4348
 \end{itemize}
 
 \paragraph{Caveats and recommendations.}
 \begin{itemize}
-  \item The model leans heavily on the bureau-type \texttt{EXT\_SOURCE} scores: removing all 52 EXT-derived columns costs 0.0271 AUROC (default LightGBM, full data). % SRC: audit/checkpoint_c.md: F2 done "costs 0.0271 [0.0252, 0.0291] (0.7851 -> 0.7580)"; results/runs/20261205T125721Z_findings_f2_ext_source_dependence/
+  \item The model leans heavily on the bureau-type \texttt{EXT\_SOURCE} scores: removing all 52 EXT-derived columns costs 0.0271 AUROC (default LightGBM, full data). % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/metrics.csv: baseline delta_vs_reference 0.027130 (ci95 0.025195..0.029066), AUROC 0.78512 vs no_ext 0.75799; summary.json n_features_by_fold 696 vs 644
     Their provenance is undocumented by Home Credit.
   \item Performance is lower for pensioners and unemployed applicants flagged by the \texttt{DAYS\_EMPLOYED} placeholder (U1 seed 42: AUROC 0.762 vs 0.790 for the rest). % SRC: results/findings/c6_data_quality_full/oof_auroc_by_artefact.csv: lightgbm_tuned_u1_all_features.csv days_employed_sentinel in 0.761649, out 0.790413
   \item The private-leaderboard gap to the top-10 (about 0.013--0.015 AUROC) shows that the feature set is not competition-grade. % SRC: tables/kaggle_submissions.csv: U1 bag private_lb 0.79078; results/findings/u9_cv_vs_kaggle_gap_full/summary.json: top10_private_range [0.80354, 0.8057] (0.80354-0.79078 = 0.0128; 0.80570-0.79078 = 0.0149)
@@ -203,7 +209,8 @@ The data creator's funding and internal purpose beyond the competition are not d
   \item Coverage of the auxiliary tables differs between train and test (\texttt{bureau\_balance} 30.0\% vs 86.8\%, credit cards 28.3\% vs 34.2\%). % SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv: bureau_balance 0.29993/0.86802, credit_card 0.28261/0.34164
   \item Sensitive fields: gender (\texttt{CODE\_GENDER}), age in days (\texttt{DAYS\_BIRTH}), family status, number of children, education, occupation, housing and region ratings. There are no names or addresses; \texttt{SK\_ID\_CURR} is a pseudonymous key.
   \item No country, currency or calendar date is given; all time fields are day offsets relative to the application.
-  \item Repeat borrowers: an exact-key check finds 588 likely same-borrower pairs (0.38\% of rows) with 96\% label agreement; group-aware CV changes AUROC by $+0.0022$ ($p=0.15$). % SRC: audit/checkpoint_c.md: section 1, row F1
+  \item Repeat borrowers (F1): an exact-key check on the full training set finds 588 likely same-borrower pairs (0.38\% of rows) with 96\% label agreement. % SRC: results/smoke/20261205T054910Z_pilot_f1_same_borrower/summary.json: part_a_full_train.main pairs 588, dup_row_share 0.003824, pair_label_agreement 0.95918
+    In a pilot on a 20\% sample, group-aware CV changes AUROC by $+0.0022$ ($p=0.15$; official folds minus group folds). % SRC: results/smoke/20261205T054910Z_pilot_f1_same_borrower/summary.json: part_b_sample20_cv.delong_official_minus_group delta 0.002155, p 0.1506
 \end{itemize}
 
 \paragraph{Collection process.}

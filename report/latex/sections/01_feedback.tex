@@ -88,45 +88,53 @@ R1 Robust scaling fix (P0-01), \emph{pre-emptive} \implemented{} (commit \texttt
   The audit traced the prototype collapse to a model defect (this row), not to target leakage or an inference mismatch. The blend weight of the hybrid-ensemble submission was additionally chosen on test-prediction statistics (audit P0-03-16, R3.2-5; see R6), so that score reflects both defects.
 & \textbf{Before:} \texttt{RobustScaler} was fitted after median imputation, so sparse columns had a zero IQR and raw monetary values reached the prototype distances unscaled (audit \S1, finding 1).
   \textbf{After:} \texttt{ObservedRobustScaler} computes median and IQR on observed values only, falls back to the observed standard deviation when the IQR is zero, and clips scaled values before imputing the centre (\texttt{src/preprocessing.py}).
-& \resultpending{Post-fix 5-fold CV AUROC of the Dual-Manifold and Hybrid models and their post-fix Kaggle public/private LB; produced by the approved full-data runs (Checkpoint C) and \texttt{src/predict\_kaggle.py}.}
-& \todo{\cref{sec:methods} Data Preparation; \cref{sec:results} Kaggle results} \\
+& Post-fix pooled 5-fold OOF AUROC (full data, run R6): Dual-Manifold 0.6919, Hybrid 0.7614, against 0.7844 for default LightGBM. % SRC: tables/main_metrics_full.csv: AUROC Dual-manifold prototype (R6) 0.691883, Hybrid prototype-GBDT (R6) 0.761360, LightGBM (default) 0.784356
+  The collapse is repaired, but both stay below a plain GBDT.
+  Post-fix late submissions (descriptive only, not used for selection): private LB 0.69862 (Dual-Manifold) and 0.75709 (Hybrid). % SRC: tables/kaggle_submissions.csv: post-fix rows Dual-Manifold prototype private_lb 0.69862, Hybrid prototype-GBDT private_lb 0.75709
+& \cref{sec:methods-scaling}; \cref{sec:res-kaggle}; \cref{tab:res-all-metrics} \\
 % --- R2 ---------------------------------------------------------------------
 R2 Stable prototype similarities and scaled stackers (P0-01), \emph{pre-emptive} \implemented{} (commit \texttt{2c04cfd})
 & With unscaled distances the RBF prototype similarity overflowed and the Dual-Manifold model output a constant; the Hybrid's logistic-regression stacker received unscaled meta-features and ended with coefficients near zero (audit \S1, finding 1).
 & \textbf{Before:} raw RBF similarity ratio; the stacker was fitted on all rows, while its isotonic calibration was fitted on \texttt{cross\_val\_predict} outputs.
   \textbf{After:} log-sum-exp stabilised similarity; stacker = \texttt{StandardScaler} + class-balanced logistic regression inside an isotonic \texttt{CalibratedClassifierCV} (\texttt{src/prototype\_model.py}).
-& \resultpending{Post-fix 5-fold CV AUROC, PR-AUC and Brier score of the Dual-Manifold and Hybrid models; produced by the approved full-data runs (Checkpoint C).}
-& \todo{\cref{sec:methods} Data Modeling} \\
+& The models no longer output a constant. Post-fix pooled OOF (full data, run R6): Dual-Manifold AUROC 0.6919, PR-AUC 0.155, Brier 0.0717; % SRC: tables/main_metrics_full.csv: Dual-manifold prototype (R6) AUROC 0.691883, PR-AUC 0.155443, Brier 0.071694
+  Hybrid AUROC 0.7614, PR-AUC 0.236, Brier 0.0679. % SRC: tables/main_metrics_full.csv: Hybrid prototype-GBDT (R6) AUROC 0.761360, PR-AUC 0.235740, Brier 0.067938
+& \cref{sec:methods-dual}; \cref{sec:methods-hybrid}; \cref{tab:res-all-metrics} \\
 % --- R3 ---------------------------------------------------------------------
 R3 Zero-fill bug in the external merge (P0-02-F), \emph{pre-emptive} \implemented{} (commit \texttt{b9f1e10})
 & The external-data merge filled NaN with 0 in every column whose name starts with \texttt{ext\_}. This also hit 11 \emph{internal} \texttt{ext\_source\_*} summary features (up to 197,769 missing rows each), % SRC: audit/01_audit_report.md: section 1, finding 2 (Side bug P0-02-F)
   in every configuration including Internal Only.
 & \textbf{Before:} structural missingness of internal bureau-score summaries was overwritten by a fake value 0.
   \textbf{After:} only columns created by the merge are checked; NaN is preserved for fold-local imputation and missingness masks (\texttt{src/external\_data.py}). A regression test fails on the old code and passes on the new.
-& The features of every model change, so all pre-fix numbers are superseded. \resultpending{Post-fix 5-fold CV metrics of all models (main comparison table); produced by the approved full-data runs (Checkpoint C).}
-& \todo{\cref{sec:methods} Data Preparation (external data)} \\
+& The features of every model change, so all pre-fix numbers are superseded. The post-fix metrics of all final models are in \cref{tab:res-all-metrics}; the final pick, the tuned LightGBM U1 3-seed bag, reaches pooled OOF AUROC 0.7906. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+& \cref{sec:methods-external}; \cref{sec:res-all_metrics} \\
 % --- R4 ---------------------------------------------------------------------
 R4 Fixed outer CV split \texttt{folds.csv}, \emph{pre-emptive} \implemented{} (commit \texttt{9ea4277}, \texttt{src/folds.py})
 & The audit found no persisted fold assignment, so different scripts could not be guaranteed to compare models on identical folds (audit \S1, finding 5).
 & \textbf{Before:} each module created its own split.
   \textbf{After:} one stratified 5-fold split with shuffle and seed 42 on the full \texttt{application\_train}, % SRC: src/folds.py: N_SPLITS, RANDOM_STATE
   stored as \texttt{data/processed/folds.csv} with a SHA-256 check and reused by every experiment and sample run.
-& Enables paired comparisons of models on the same out-of-fold rows (e.g.\ DeLong tests). \resultpending{Paired $\Delta$AUROC with 95\% CI and DeLong $p$-values; produced by the significance step of the full-data runs.}
-& \todo{\cref{sec:experimental-setting} Evaluation Strategy} \\
+& Enables paired comparisons of models on the same out-of-fold rows (DeLong tests). Example: the U1 3-seed bag beats U1 seed~42 by $+0.00069$ $[0.00045, 0.00092]$, $p=1.4\times10^{-8}$; % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: delong_bag_vs_first_seed (delta 0.000685, ci 0.000449..0.000922, p 1.38e-8)
+  every ablation step is tested the same way (\cref{tab:res-ablation}).
+& \cref{sec:methods-folds}; \cref{sec:exp-protocol}; \cref{sec:res-all_metrics} \\
 % --- R5 ---------------------------------------------------------------------
 R5 Threshold-dependent metrics from an inner holdout, \emph{pre-emptive} \implemented{} (commit \texttt{058a546})
 & The metrics module lacked F1, sensitivity and specificity at a threshold chosen without the validation fold (audit \S1, finding 5).
 & \textbf{Before:} no threshold-dependent metrics with a leakage-free threshold.
   \textbf{After:} the decision threshold is chosen on an inner stratified 20\% holdout of the outer-training fold; % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2)
   the outer validation fold is never used for the choice. Gini is reported alongside AUROC, PR-AUC, Brier score, KS and ECE.
-& \resultpending{F1 / sensitivity / specificity at the inner-holdout threshold for every model; produced by the full-data runs (Checkpoint C).}
-& \todo{\cref{sec:problem} Evaluation Metrics; \cref{sec:results}} \\
+& At the inner-holdout threshold U1 seed~42 (run R1) reaches F1 0.340, sensitivity 0.447 and specificity 0.896 (full data, pooled OOF); % SRC: tables/main_metrics_full.csv: U1 tuned LightGBM, seed 42: f1_threshold_source inner_holdout_R1, f1_F1 0.339788, f1_Sensitivity 0.447412, f1_Specificity 0.895842
+  all models are in \cref{tab:res-all-metrics}. The R6 models and the U1 bag have no inner holdout; their threshold is cross-fitted on the other four folds. % SRC: tables/main_metrics_full.csv: f1_threshold_source crossfit_other_folds (U1 bag, Stacked L2, Hybrid, Dual)
+& \cref{sec:problem-metrics}; \cref{sec:res-all_metrics} \\
 % --- R6 ---------------------------------------------------------------------
-R6 Cross-fitted stackers and calibrators (P0-03), \emph{pre-emptive} \planned{} % NOTE: cross-fitting code exists uncommitted in the working tree (Phase 2); switch to \implemented{} with commit hashes once committed
+R6 Cross-fitted stackers and calibrators (P0-03), \emph{pre-emptive} \implemented{} (commits \texttt{2ec38a0}, \texttt{478757c}, \texttt{23ab5e2})
 & The audit found no target leakage in the main CV path, but found in-sample scoring in the stacking and reporting code: the ablation E9 stacker, the Kaggle ridge out-of-fold step with a blend weight chosen from test-prediction statistics, in-sample calibrators inside the prototype models, and the OC-SVM boundary model (audit \S1, finding 3).
-& \todo{Describe before vs.\ after from the Phase 2 fix commits (ablation rewrite, \texttt{predict\_kaggle.py} parity, calibrator cross-fitting) once they are committed.}
-& \resultpending{CV metrics of the cross-fitted E9 stacker and Hybrid model, and the inference-parity test result (validation AUROC through the inference path equals the training-loop AUROC); produced by the Phase 2 tests and the full-data runs.}
-& \todo{\cref{sec:methods}; \cref{sec:results} ablations} \\
+& \textbf{Before:} these stackers and calibrators were fitted and scored on the same rows, and the Kaggle blend weight was chosen from test-prediction statistics.
+  \textbf{After:} prototype calibrators are fitted on inner out-of-fold scores; the OC-SVM boundary model is fitted on rows not used to fit the detector; train-row features of the ablation are cross-fitted; one shared fold pipeline scores validation and test rows; the test-statistic blend is removed and replaced by a cross-fitted logit stacker over per-model OOF predictions (commit messages of \texttt{2ec38a0}, \texttt{478757c}, \texttt{23ab5e2}).
+& The cross-fitted E9 stacker adds $+0.0001$ $[-0.0001, 0.0004]$ AUROC over E8, $p=0.27$ (full data). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, ci -0.000115..0.000413, delong_p 0.2690
+  Post-fix pooled OOF AUROC: stacked L2 0.7856, Hybrid 0.7614. % SRC: tables/main_metrics_full.csv: Stacked L2 (R6) AUROC 0.785597; Hybrid prototype-GBDT (R6) AUROC 0.761360
+  Inference parity: U1 seed~42 scored through the Kaggle inference path reproduces the training-loop OOF AUROC to within $10^{-9}$. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: parity_vs_r1.delta 3.56e-10
+& \cref{sec:methods-hybrid}; \cref{sec:res-ablation}; \cref{sec:res-kaggle} \\
 % --- template row -----------------------------------------------------------
 R7 \todo{item} & \todo{reason} & \todo{before vs.\ after} & \todo{impact with numbers + \% SRC} & \todo{location} \\
 \end{xltabular}
