@@ -31,6 +31,25 @@ Each step writes `=== START step N` / `=== END step N ... exit=0` lines to its l
 4. Upload `sub_lightgbm_tuned_u1_*.csv` (user approved "submit all and record"). Record the scores in `tables/kaggle_submissions.csv` as descriptive only. The CV pick stays whichever has the highest full OOF AUROC, chosen before the scores are read.
 5. Fill R2, S2, N3, H2 and U1/U5 into `audit/checkpoint_c.md` and the report.
 
+## Overnight run 2 (prepared 2026-12-06 afternoon; runs alongside R2)
+
+R2 (`run_experiments --suites prototypes,knn`) is left running on purpose. At 15:00 on 12-06 it had finished 1 of its 3 prototype-metric configs after about 12 h (tqdm: 43,051 s per config), and the kNN suite comes after that.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\overnight2.ps1
+```
+
+| Lane | Steps (in order) | Est. time | Threads / peak RAM |
+|---|---|---|---|
+| H (heavy) | A `src.ablation_u1 --stages E3,E4,E5,G1 --seeds 42` → B learning curve (`--reuse-full`) → FE5 leaky vs honest target encoding → M2 imputation 20% | ~8.5 + 3 + 2–2.5 + 0.75 h ≈ 15 h | 6, then 4 / ~13 GB |
+| L (light) | 5-fold confirmations S4 → C7 → N1 → N2 → C1, each pooled with `pool_folds.py` | ~8–12 h | 2 / ~5 GB |
+
+With R2 that adds up to 12 of 20 threads. Free RAM was 12.9 GB with R2 at 7.8 GB (peak 10.3 GB), so the script warns when fewer than 20 GB are free. Closing other large python programs gives more headroom.
+
+**After R2 finishes:** run `powershell -ExecutionPolicy Bypass -File scriptsfter_r2.ps1`. It applies `patches\dedupe_missing_flags.patch` (an opt-in flag, OFF by default; it passed 8 tests in a throwaway worktree), tests it, and runs U1 seed 42 with `--dedupe-missing` (~3–4 h). It is deferred because the patch edits `src/preprocessing.py`, which R2's loky workers re-import. The script refuses to run while R2 is alive.
+
+Estimates come from the 20% pilot `total_seconds` and from the U1 `fit_info.csv`. They are not measured at full scale. A failed step does not block the next one in its lane.
+
 ## Not included on purpose
 
 - `run_experiments` without `--suites`: the `export` suite would overwrite `data/processed`.
