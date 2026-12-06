@@ -81,17 +81,18 @@ All supervised comparisons use stratified five-fold CV and report fold mean and 
 
 OOF files are validation predictions for rows in `application_train.csv`; they are not Kaggle submissions. The experiment runner also fits fold-specific train-only preprocessing/model pipelines, averages predictions over five folds on `application_test.csv`, and writes validated files to `results/submissions/`. The submission validator checks the official row count, exact column order and applicant IDs, finite probabilities, and the `[0, 1]` range.
 
-Stage 1 full-data diagnostics found the largest target-conditioned missingness gaps in building and entrance fields (about 7.5 percentage points); `OCCUPATION_TYPE` is less often missing among defaults. `EXT_SOURCE` features have stronger association with the target than the pooled macro and earnings proxies. In the pre-fix paper-baseline run (superseded; re-run pending), OC-SVM and k-NN had weak AUROC (about 0.56 and 0.60); RU-BMA-LGB and class-weighted LightGBM had Brier scores around 0.19 versus an 8.1% default prevalence. Those probability outputs should not be used as calibrated risk estimates without a calibration layer. Paper-level OOF files and their thin-file audit are written to `results/paper_oof_predictions/` and `results/paper_thin_file_audit.csv`.
+Stage 1 full-data diagnostics found the largest target-conditioned missingness gaps in building and entrance fields (about 7.5 percentage points); `OCCUPATION_TYPE` is less often missing among defaults. `EXT_SOURCE` features have stronger association with the target than the pooled macro and earnings proxies. In the pre-fix paper-baseline run (superseded; not re-run: R5 was dropped because the teammate's Stage 1–4 run in `tables/teammate_stage1_4/` covers these methods), OC-SVM and k-NN had weak AUROC (about 0.56 and 0.60); RU-BMA-LGB and class-weighted LightGBM had Brier scores around 0.19 versus an 8.1% default prevalence. Those probability outputs should not be used as calibrated risk estimates without a calibration layer. Paper-level OOF files and their thin-file audit are written to `results/paper_oof_predictions/` and `results/paper_thin_file_audit.csv`.
 
-## Project State (2026-12-05, branch `final-upgrade`)
+## Project State (2026-12-06, branch `final-upgrade`)
 
-Source of truth: `audit/STATUS.md`, `audit/01_audit_report.md`, `docs/CLAUDE_CODE_FINAL_PLAN.md`.
+Source of truth: `audit/checkpoint_c.md` (every full-data result with its run directory), `audit/STATUS.md`, `audit/01_audit_report.md`, `docs/CLAUDE_CODE_FINAL_PLAN.md`.
 
 - **Phase 0 (reconnaissance)**: repository map in `audit/00_repo_map.md`.
 - **Phase 1 (audit)**: `audit/01_audit_report.md` and `audit/external_data_validity.md`. Root cause of the degenerate prototype/Kaggle scores (P0-01): scaling after imputation blew up distances. The external data adds no signal as implemented (P0-02). The main CV path has no target leakage, but several in-sample fits were found (P0-03).
-- **Phase 2 (fixes; in progress)**: P0 code is done. That covers observed-value scaling, the prototype similarity and stacker, a shared `FoldPipeline` for validation and Kaggle inference, cross-fitted stackers, ablation features and calibrators, and a zero-fill scope fix. It also adds fixed folds, extended metrics (Gini, exact KS, F1/sensitivity/specificity at an inner-OOF threshold, DeLong) and run-isolated logging. Pilots for the approved upgrades (U1–U3, F1–F4, G1–G3) run on 20% samples before any full-data run.
-- **External data**: decision option (c), with fallback (a). The legacy coarse merge is reported as a negative result, and a fine-grained rebuild with a before/after ablation is under way. Macro and regional series enter only as labelled scenario/proxy features. There is no regional join and no calendar date derived from `DAYS_*` columns.
-- The full-data results table below is still pending. Kaggle leaderboard scores are reported for reference only and are never used for model selection.
+- **Phase 2 (fixes)**: P0 code is done. That covers observed-value scaling, the prototype similarity and stacker, a shared `FoldPipeline` for validation and Kaggle inference, cross-fitted stackers, ablation features and calibrators, and a zero-fill scope fix. It also adds fixed folds, extended metrics (Gini, exact KS, F1/sensitivity/specificity at an inner-OOF threshold, DeLong) and run-isolated logging.
+- **Full-data runs (Checkpoint C)**: R1, R3, R4, R6, F2, F4 and the U1 Kaggle refit are done on all 307,511 rows; R2 (prototype and kNN suites) is still running. **Final CV pick (pre-registered rule: highest full OOF AUROC) = U1 tuned LightGBM, 3-seed bag, pooled OOF AUROC 0.79056** (`results/runs/20261205T174713Z_predict_kaggle_u1/summary.json`, `oof_auroc_u1_bag3`).
+- **External data**: decision option (c), with fallback (a). The full-data rebuild (R3) adds no detectable signal: rebuilt − internal-only +0.00005 AUROC (DeLong p=0.86), legacy − internal-only +0.00033 (p=0.21) (`results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json`). It is reported as a negative result. Macro and regional series enter only as labelled scenario/proxy features. There is no regional join and no calendar date derived from `DAYS_*` columns.
+- Kaggle leaderboard scores are reported for reference only and are never used for model selection.
 
 ### Method status
 
@@ -101,15 +102,26 @@ Source of truth: `audit/STATUS.md`, `audit/01_audit_report.md`, `docs/CLAUDE_COD
 | Fixed folds `data/processed/folds.csv` (StratifiedKFold 5, shuffle, seed 42) shared by all modules | Implemented |
 | Metrics: AUROC, Gini, PR-AUC, Brier, exact KS, F1/Sens/Spec at inner-OOF threshold, DeLong | Implemented |
 | Run isolation + `results_master.csv` provenance | Implemented |
-| Shared `FoldPipeline` inference for Kaggle submissions, cross-fitted L2 stacker | Implemented (smoke-tested; full run pending) |
-| GBDT baselines (LightGBM / XGBoost / CatBoost) | Evaluated on the pre-fix pipeline; must be re-run after P0 fixes |
-| Dual-Manifold / Hybrid prototype models | Implemented (P0-01 fixed); full-data evaluation pending |
-| Ablation ladder E0–E9 and geometry stages G0–G3 | Implemented (5% smoke run of all 14 stages); full run pending |
-| Literature baselines (Song, Weng, Monje, Zhang, Kang approximations) | Evaluated on the pre-fix pipeline; re-run pending |
-| Train vs Kaggle-test shift EDA (`src/eda_shift.py`) | Implemented (see below) |
-| Automated leakage tests (`tests/test_leakage.py`) | Implemented |
-| U1 tuned LightGBM, U2 shift weights, U3 kNN/missing-count features, F1–F4, S1–S5 | Planned (pilots in `scripts/pilots/`) |
-| Rebuilt fine-grained external integration | Planned (in progress) |
+| Automated leakage tests (`tests/test_leakage.py`); shuffled-label sanity check (pooled AUROC 0.5001, 5% pilot) | Implemented; passed |
+| Shared `FoldPipeline` inference for Kaggle submissions, cross-fitted L2 stacker | Done, full data (R6, `results/runs/20261205T065127Z_predict_kaggle/`) |
+| GBDT and LR baselines, all features and top-20/40/80 tiers | Done, full data (R1, `results/runs/20261205T113854Z_run_experiments_baselines/`) |
+| **U1 tuned LightGBM** (lr 0.02, inner-holdout AUC early stopping, refit) | Done, full data; best config at every feature tier (R1). 3-seed bag through the Kaggle path is the **final CV pick** (`results/runs/20261205T174713Z_predict_kaggle_u1/`) |
+| U4 cross-fitted OOF blend + recalibration | Done, full data; deprioritised: 0.78990 vs U1 alone 0.78988, p=0.61 (`results/runs/20261205T163217Z_u4_blend_calibrate/`) |
+| Dual-Manifold / Hybrid prototype models | Done, full data (R6); below plain GBDTs (pooled OOF AUROC 0.69188 / 0.76136) |
+| Prototype family standalone + kNN suites (R2) | Running (`results/runs/20261205T182126Z_run_experiments_prototypes_knn/`, partial) |
+| Ablation ladder E0–E9 and geometry stages G1–G3 (R4) | Done, full data (`results/runs/20261205T065127Z_ablation_e0_e9/`) |
+| Rebuilt fine-grained external integration (R3) | Done, full data; negative result (no detectable gain, see above) |
+| Literature baselines (Song, Weng, Monje, Zhang, Kang approximations) | Not re-run after P0 (R5 dropped); the teammate's Stage 1–4 results in `tables/teammate_stage1_4/` are used instead |
+| F1 same-borrower check | Done (finding; group-aware CV changes AUROC by +0.0022, p=0.15) |
+| F2 EXT_SOURCE dependence | Done, full data: removing all 52 EXT-derived columns costs 0.0271 [0.0252, 0.0291] (`results/runs/20261205T125721Z_findings_f2_ext_source_dependence/`) |
+| F3 conformal reject option | Pilot only (20%, fold 1); the full-OOF post-hoc run is still to do |
+| F4 interpretability cost | Done, full data: monotone LightGBM −0.0012 (p=4e-6); OOF-WoE scorecard −0.0233 vs free LightGBM (`results/runs/20261205T125722Z_findings_f4_interpretability_cost/`) |
+| U2 importance weighting for train/test shift | Deprioritised (negative: −0.024 AUROC in the pilot, p<1e-4). The coverage-shift finding is kept (H5) |
+| U3 multi-scale kNN target mean + building-missing count | Deprioritised (negative/null in the pilot: −0.0052, p=0.09) |
+| H2 imbalance tricks (full data, folds 1–5) | Done: SMOTE −0.0155 AUROC and RUS −0.0032 vs no reweighting (negative in 5/5 folds); class weights +0.0009 but ECE 0.294 vs 0.0025 (`results/findings/h2_full_pooled/`) |
+| H5 / H7 / U8 / C2–C4 / C6 full-data analyses of saved OOF files | Done; numbers and paths in `audit/checkpoint_c.md` |
+| N1–N3, S1–S5, U7, C1, C5, C7 | Pilots (20%, fold 1; N3 is full-data OOF analysis). S1, S3, U7 negative or null; S5 within seed noise |
+| C8 TabPFN | Not run (model weights need a Prior Labs account and `TABPFN_TOKEN`) |
 | Primal–dual audit, hierarchical prototypes, demo on saved pipeline | Planned (P2) |
 
 ## Quickstart
@@ -143,7 +155,7 @@ Each run directory contains `run_meta.json`, which records the arguments, enviro
 
 ```bash
 export PYTHONIOENCODING=utf-8
-python -m src.run_experiments --sample-frac 0.05 --smoke
+python -m src.run_experiments --sample-frac 0.05 --smoke --suites baselines
 python -m src.ablation_experiments --sample-frac 0.05 --smoke --stages E0,E3,G1 --max-folds 1
 python -m src.predict_kaggle --sample-frac 0.05 --smoke --models lightgbm,dual
 python -m src.eda --sample-frac 0.05 --smoke
@@ -157,16 +169,77 @@ python -m src.eda_shift --smoke          # raw columns only; runs in seconds on 
 ```bash
 python -m src.eda --sample-frac 1.0
 python -m src.reproduce_papers --sample-frac 1.0
-python -m src.run_experiments --sample-frac 1.0
+python -m src.run_experiments --sample-frac 1.0 --suites baselines,prototypes,knn,proposed,external,kaggle
 python -m src.ablation_experiments --sample-frac 1.0
 python -m src.predict_kaggle --sample-frac 1.0
+python -m src.predict_kaggle_u1 --sample-frac 1.0 --seeds 42 1 2 --n-jobs 4 --r1-oof results/runs/<R1 stamp>_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv
 python -m src.posthoc_analysis
 python -m src.visualize
 python -m src.generate_diagrams
 streamlit run app/demo_app.py
 ```
 
+**Always pass `--suites` to `run_experiments`.** Valid suites are `baselines`, `prototypes`, `knn`, `proposed`, `external`, `export` and `kaggle` (comma list). Without the flag it defaults to `all`, which includes `export`, and a full `export` run overwrites `data/processed/`. Run `export` only on purpose. A run with a subset of suites writes to its own `results/runs/<stamp>_run_experiments_<suites>/` directory, so parallel runs with different suites do not overwrite each other.
+
 Real sampled application runs still aggregate the six real relational tables. Synthetic smoke data is used only when `data/raw/` has no CSV inputs.
+
+### Checkpoint C upgrades and findings
+
+The results, run directories and review notes for everything below are in `audit/checkpoint_c.md`. Findings scripts are pilots by default (20% stratified sample, fixed outer fold 1, written to `results/smoke/`) unless their docstring says they are analysis-only on saved full-data OOF files. Kaggle leaderboard scores are descriptive only and never select a model, weight or threshold.
+
+Main modules:
+
+- `src/predict_kaggle_u1.py`: refits U1 tuned LightGBM through the shared `FoldPipeline` Kaggle path on the fixed folds, optionally seed-bagged (`--seeds 42 1 2`). It writes `sub_lightgbm_tuned_u1_*.csv`. With `--r1-oof`, it also checks OOF parity against R1's U1 run.
+- `src/posthoc_full.py`: full post-hoc analysis of saved OOF files (`--oof`). It covers class-wise metrics at a threshold not tuned on the evaluated fold, calibration with a Brier decomposition, subgroup metrics with CIs, and error cases. With `--pipelines-dir`, it adds TreeSHAP global and waterfall plots and medoid borrower profiles.
+- `scripts/findings_full.py`: multi-fold runner for F2 and F4 (`--findings f2 f4 --folds ...`).
+
+`scripts/findings/`, one line each:
+
+- **H (hypotheses)**
+  - `h1_seed_noise.py`: method gains compared with seed-to-seed noise.
+  - `h2_imbalance_calibration.py`: imbalance tricks vs ranking and calibration (`--fold k` runs one outer fold).
+  - `h3_gain_shrinkage.py`: whether ablation gains shrink as training data grows (analysis of saved ablation runs only).
+  - `h5_shift_coverage.py`: relational-table coverage shift between train and Kaggle test, and coverage-reweighted AUROC.
+  - `h7_fairness.py`: subgroup fairness on OOF predictions, with an optional pilot that drops `CODE_GENDER`.
+- **U (upgrades)**
+  - `u4_blend_calibrate.py`: cross-fitted OOF blend plus cross-fitted recalibration.
+  - `u5_seed_bag.py`: seed-bagged U1 tuned LightGBM.
+  - `u6_noise_ceiling.py`: rough AUROC ceiling from label noise among same-borrower pairs (assumption-laden estimate).
+  - `u7_small_data_curve.py`: small-data learning curve, plain LightGBM vs prototype features.
+  - `u8_profit_curve.py`: expected profit vs approval rate on saved OOF files, under stated loan-economics assumptions.
+  - `u8_profit_curve_full.py`: wrapper that runs U8 on full-data OOF files into an official run directory.
+  - `u9_cv_vs_kaggle_gap.py`: descriptive CV-vs-Kaggle gap table, read from `tables/kaggle_submissions.csv`.
+- **N (new questions)**
+  - `n1_missingness_only.py`: how much risk is predicted only by which fields are empty.
+  - `n2_topk_curve.py`: AUROC against the number of top-k encoded features.
+  - `n3_hard_defaults.py`: profile of defaults the model ranks as low risk (analysis of saved OOF files only).
+- **S (stretch ideas)**
+  - `s1_reject_inference.py`: reject inference from refused previous applications.
+  - `s2_table_loo.py`: leave-one-table-out and grouped permutation importance per relational table family.
+  - `s3_label_propagation.py`: cross-fitted kNN-graph label propagation as a LightGBM feature.
+  - `s4_ebm.py`: Explainable Boosting Machine on the top-K features (needs `interpret-core`).
+  - `s5_collinearity.py`: dropping redundant and near-duplicate columns.
+- **C (out-of-box batch)**
+  - `c1_feature_corrclust.py`: correlation clustering of features.
+  - `c2_defaulter_archetypes.py`: graph clustering of defaulters and per-archetype model coverage. `--method auto` uses `networkx` when it is installed; the reported runs used the built-in Louvain, so reproduce them with `--method builtin`.
+  - `c3_rashomon.py`: model multiplicity in approve/reject decisions.
+  - `c4_confident_learning.py`: likely label errors by confident learning (cross-checked with `cleanlab` only if it is installed).
+  - `c5_recourse.py`: how much smaller a rejected applicant's loan would have to be for approval.
+  - `c6_data_quality.py`: data-quality audit of application train/test and how much the model relies on each artefact.
+  - `c7_perturbation_stability.py`: decision flips under small changes to declared inputs.
+- **F (findings F1–F4)**: pilots are in `scripts/pilots/` (`f1_same_borrower.py`, `f2_ext_source_dependence.py`, `f3_conformal_reject.py`, `f4_interpretability_cost.py`). Full-data F2 and F4 run through `scripts/findings_full.py`.
+
+C8 (TabPFN) has no script yet. Its model weights need a Prior Labs account and a `TABPFN_TOKEN`.
+
+### Overnight runs
+
+`scripts/overnight.ps1` starts three independent background lanes:
+
+- Lane A runs U1 Kaggle predictions with a 3-seed bag.
+- Lane B runs the R2 prototype and kNN suites.
+- Lane C runs S2, N3, and H2 one fold at a time.
+
+Each lane logs to `logs/overnight_<lane>.log`. Start it from the repo root with `powershell -ExecutionPolicy Bypass -File scripts\overnight.ps1`. Add `-DryRun` to write only the `.bat` files. `audit/OVERNIGHT_RUNS.md` has the lane table, how to check progress, and the morning follow-up steps. The launcher always passes `--suites` to `run_experiments` and never uploads to Kaggle.
 
 ### Tests
 
@@ -209,7 +282,7 @@ data/processed/      folds.csv (+ sha256), portable CSV/Parquet export, dataset 
 docs/                Plan, diagrams, course material
 notebooks/           Executable analysis and results notebook
 report/latex/        XeLaTeX final report source
-scripts/             Audit, geometry, external-data and pilot scripts
+scripts/             Audit, geometry, external-data, pilot (pilots/) and findings (findings/) scripts; overnight.ps1
 src/                 Loaders, preprocessing, models, evaluation, EDA, plotting
 tests/               pytest suite (leakage, parity, folds, metrics, scaling, logging)
 results/             Full-run artifacts; results/runs/ (official) and results/smoke/ (sampled)
@@ -217,8 +290,22 @@ results/             Full-run artifacts; results/runs/ (official) and results/sm
 
 ## Full-Data Results
 
-This table will be filled from `results/results_master.csv` after the post-fix full-data run. Pre-fix numbers in `results/all_comparisons.csv` are superseded. Pre-audit Kaggle leaderboard scores (public/private), for reference only: LightGBM 0.76905/0.76712, Dual-Manifold 0.55559/0.55194, Hybrid 0.51700/0.50912. The degenerate prototype scores are explained by P0-01.
+All rows are post-fix full-data runs on 307,511 training rows with the fixed folds. AUROC is the pooled out-of-fold AUROC; PR-AUC, Brier, KS and ECE are fold means; Fit s and Inference s are mean model-fit and validation-inference seconds per fold. Pre-fix numbers in `results/all_comparisons.csv` are superseded.
 
-| Model | AUROC | PR-AUC | Brier | KS | Fit s | Inference s |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full run pending | — | — | — | — | — | — |
+| Model | AUROC (pooled OOF) | PR-AUC | Brier | KS | ECE | Fit s | Inference s | Source |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| **U1 tuned LightGBM, 3-seed bag (final CV pick)** | **0.79056** | 0.2838 | 0.0657 | 0.4400 | 0.0027 | 3,628 (3 seeds) | — | U1 Kaggle run, `u1_bag3` |
+| U1 tuned LightGBM, seed 42 | 0.78988 | 0.2829 | 0.0657 | 0.4381 | 0.0025 | 1,239 | 9.82 | R1 |
+| XGBoost | 0.78476 | 0.2763 | 0.0661 | 0.4288 | 0.0028 | 121 | 0.20 | R1 |
+| LightGBM (default, `class_weight=balanced`) | 0.78436 | 0.2735 | 0.1748 | 0.4300 | 0.2952 | 82 | 0.50 | R1 |
+| CatBoost | 0.77929 | 0.2711 | 0.0664 | 0.4227 | 0.0042 | 41 | 0.11 | R1 |
+| Logistic Regression | 0.77672 | 0.2622 | 0.1908 | 0.4185 | 0.3203 | 60 | 0.03 | R1 |
+| Stacked L2 logit (LightGBM, XGBoost, CatBoost, Dual, Hybrid) | 0.78560 | 0.2746 | 0.0660 | 0.4305 | 0.0021 | — | — | R6 |
+| Hybrid prototype-GBDT | 0.76136 | 0.2364 | 0.0679 | 0.3935 | 0.0020 | 2,692 | 99.10 | R6 |
+| Dual-Manifold prototype | 0.69188 | 0.1567 | 0.0717 | 0.2943 | 0.0051 | 3,371 | 6.67 | R6 |
+
+Sources: U1 Kaggle run = `results/runs/20261205T174713Z_predict_kaggle_u1/` (`summary.json`, `kaggle_fold_metrics.csv`, `fit_info.csv` `fit_seconds` summed over the three seeds; inference time not recorded). R1 = `results/runs/20261205T113854Z_run_experiments_baselines/` (`oof/*_all_features.csv`, `fold_metrics.csv` "All Features" rows, `Fit_seconds`, `Inference_seconds`). R6 = `results/runs/20261205T065127Z_predict_kaggle/` (`kaggle_oof_predictions.csv`, `kaggle_fold_metrics.csv`, `kaggle_fold_timings.csv` `model_fit_s`, `valid_inference_s`; the stacker has no timing row). R1 and R6 fit the same LightGBM/XGBoost/CatBoost configurations; R6's pooled AUROCs for those three are 0.78436, 0.78456 and 0.77929.
+
+The 3-seed bag beats U1 seed 42 by +0.00069 [0.00045, 0.00092] (DeLong p=1.4e-8, `summary.json` `delong_bag_vs_first_seed`). U1 seed 42 beats default LightGBM by +0.0055 [0.0048, 0.0062] (p=8e-53, `audit/checkpoint_c.md`). The U1 refit through the Kaggle path reproduces R1's OOF predictions (max |diff| 5.9e-8, `summary.json` `parity_vs_r1`).
+
+Kaggle late-submission private leaderboard scores (descriptive only, never used for selection; `tables/kaggle_submissions.csv`): U1 3-seed bag 0.79078, U1 seed 42 0.79071, XGBoost 0.78567, stacked 0.78512, LightGBM 0.78314, CatBoost 0.77683, Hybrid 0.75709, Dual-Manifold 0.69862. Pre-audit scores (public/private): LightGBM 0.76905/0.76712, Dual-Manifold 0.55559/0.55194, Hybrid 0.51700/0.50912; the degenerate prototype scores are explained by P0-01.

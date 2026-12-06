@@ -1,7 +1,7 @@
 # Pinned from the project venv (.venv, Python 3.14.0, Windows 11) with `python -m pip freeze`
-# on 2026-12-05. Only packages imported by src/, scripts/, tests/ and app/ are listed
-# (plus pyarrow, the pandas parquet engine used by run_experiments). Transitive
-# dependencies are resolved by pip. Previously listed but not imported: shap, nbformat.
+# on 2026-12-05 (re-checked 2026-12-06). Only packages imported by src/, scripts/, tests/ and
+# app/ are listed (plus pyarrow, the pandas parquet engine used by run_experiments).
+# Transitive dependencies are resolved by pip. Not imported, so not listed: nbformat.
 numpy==2.5.5
 pandas==2.3.3
 scipy==1.18.1
@@ -20,3 +20,19 @@ PyYAML==6.0.4
 pyarrow==23.0.1
 requests==2.34.2
 pytest==9.2.0
+
+# Imported by the Checkpoint C findings / post-hoc code. Each import is optional (guarded);
+# the versions below are the ones recorded by the reported runs.
+shap==0.54.1           # src/posthoc_full.py (TreeSHAP; falls back to LightGBM pred_contrib). posthoc_full summary.json records "shap.TreeExplainer 0.54.1"
+interpret-core==0.7.8  # scripts/findings/s4_ebm.py (ExplainableBoostingClassifier; without it S4 writes status "not available"). S4 summary.json records interpret_version 0.7.8
+
+# --- Optional, not required (uncomment to use) ---
+# networkx==3.7        # scripts/findings/c2_defaulter_archetypes.py --method auto/networkx. Installed in .venv on 2026-12-06 01:00,
+#                       # AFTER the reported C2 runs, which used the built-in Louvain (summary.json louvain_backend "builtin").
+#                       # With networkx installed, the default --method auto switches backend; reproduce C2 with --method builtin.
+# cleanlab              # scripts/findings/c4_confident_learning.py cross-check; not installed in .venv, skipped when absent
+# tabpfn==10.3.0        # C8 TabPFN (not run: model weights need a Prior Labs account + TABPFN_TOKEN)
+# torch==2.15.0         # required by tabpfn
+
+# --- Tooling (not imported by the code) ---
+# kaggle==2.2.5         # Kaggle CLI, used by hand to download data and upload submissions
