@@ -199,7 +199,13 @@ class FoldCategoricalEncoder:
 
     def __init__(self, categorical_features=None, cohort_columns=None,
                  n_splits: int = 5, smoothing: float = 20.0,
-                 random_state: int = 42):
+                 random_state: int = 42, dedupe_missing_flags: bool = False):
+        # dedupe_missing_flags (opt-in, default OFF so every reported result is unchanged):
+        # data_loader.load_application already adds is_missing_<col> for a fixed list of raw
+        # columns; _engineer_numeric then appends a second, identically named and (for
+        # finite inputs) identical is_missing_<col>. When True, the second copy is skipped
+        # for every column whose existing flag equals isna() on the fit rows.
+        self.dedupe_missing_flags = dedupe_missing_flags
         self.categorical_features = categorical_features or (
             "ORGANIZATION_TYPE", "OCCUPATION_TYPE",
             "previous_most_recent_product_combination",
@@ -294,7 +300,20 @@ class FoldCategoricalEncoder:
                 mean = float(np.nanmean(values)) if np.isfinite(values).any() else 0.0
                 std = float(np.nanstd(values)) if np.isfinite(values).any() else 1.0
                 self.ext_standardization_[column] = (mean, std if std > 1e-8 else 1.0)
+            # Decided once on the fit rows so the schema is identical for every later call.
+            # getattr: encoders pickled before this option existed load as OFF.
+            self.deduped_missing_flags_ = []
+            if getattr(self, "dedupe_missing_flags", False):
+                existing = set(self.numeric_feature_names_)
+                for column in self.numeric_feature_names_:
+                    flag = f"is_missing_{column}"
+                    if flag in existing and np.array_equal(
+                        numeric[column].isna().to_numpy(),
+                        numeric[flag].to_numpy(dtype=np.float64) == 1.0,
+                    ):
+                        self.deduped_missing_flags_.append(column)
         numeric = numeric.reindex(columns=self.numeric_feature_names_)
+        skip_flags = set(getattr(self, "deduped_missing_flags_", ()))
         blocks = [numeric]
         for column in self.numeric_feature_names_:
             values = numeric[column]
@@ -310,7 +329,8 @@ class FoldCategoricalEncoder:
             if column in getattr(self, "ext_standardization_", {}):
                 mean, std = self.ext_standardization_[column]
                 blocks.append(((values - mean) / std).rename(f"{column}__standardized"))
-            blocks.append(values.isna().astype(np.float32).rename(f"is_missing_{column}"))
+            if column not in skip_flags:
+                blocks.append(values.isna().astype(np.float32).rename(f"is_missing_{column}"))
         ordinal_maps = {
             "NAME_EDUCATION_TYPE": {
                 "Lower secondary": 0, "Secondary / secondary special": 1,

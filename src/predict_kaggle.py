@@ -80,8 +80,9 @@ class FoldFeatures:
 
     def __init__(self, random_state=42, scaling="robust",
                  feature_selection="importance_weighted", top_k=40,
-                 winsor_limits=(0.01, 0.99)):
+                 winsor_limits=(0.01, 0.99), dedupe_missing_flags=False):
         self.random_state = random_state
+        self.dedupe_missing_flags = bool(dedupe_missing_flags)
         self.scaling = scaling
         self.feature_selection = feature_selection
         self.top_k = top_k
@@ -90,9 +91,10 @@ class FoldFeatures:
     def fit(self, X_train_frame, y):
         """Fit the encoder and the preprocessor on the outer-train rows ``X_train_frame``."""
         start = time.perf_counter()
-        self.encoder_ = FoldCategoricalEncoder(random_state=self.random_state).fit(
-            X_train_frame, y
-        )
+        self.encoder_ = FoldCategoricalEncoder(
+            random_state=self.random_state,
+            dedupe_missing_flags=getattr(self, "dedupe_missing_flags", False),
+        ).fit(X_train_frame, y)
         self.encoder_seconds_ = time.perf_counter() - start
         start = time.perf_counter()
         self.preprocessor_ = LeakFreePreprocessor(

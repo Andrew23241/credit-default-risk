@@ -13,6 +13,9 @@ writes validated submission files. Nothing is uploaded.
 * ``--r1-oof`` (optional) prints a parity check between the seed-42 OOF and R1's U1 OOF.
   It is a diagnostic; it never changes what is written.
 * No statistic of the test predictions influences any choice.
+* ``--dedupe-missing`` (opt-in, default OFF) drops the preprocessing copy of each
+  ``is_missing_<col>`` flag that ``data_loader`` already created. Output names gain a
+  ``_dedupe`` suffix so these runs never overwrite or alias the reported U1 rows.
 """
 
 from __future__ import annotations
@@ -36,22 +39,26 @@ from .results_log import RunContext, metrics_to_master
 from .traditional_models import TunedLightGBMClassifier
 
 
-def _feature_params(config):
+def _feature_params(config, dedupe_missing=False):
     preprocessing = config.get("preprocessing", {})
-    return dict(
+    params = dict(
         random_state=int(config.get("random_state", 42)),
         scaling=str(preprocessing.get("scaling", "robust")),
         feature_selection=str(preprocessing.get("feature_selection", "importance_weighted")),
         top_k=int(config.get("weighting", {}).get("top_k", 40)),
         winsor_limits=tuple(preprocessing.get("winsor_limits", (0.01, 0.99))),
     )
+    if dedupe_missing:
+        # Only passed when ON, so default runs build exactly the pre-patch FoldFeatures.
+        params["dedupe_missing_flags"] = True
+    return params
 
 
-def column_names(seeds):
+def column_names(seeds, suffix=""):
     """OOF/test column per seed, plus the bag column when more than one seed is used."""
-    names = [f"u1_seed{seed}" for seed in seeds]
+    names = [f"u1_seed{seed}{suffix}" for seed in seeds]
     if len(seeds) > 1:
-        names.append(f"u1_bag{len(seeds)}")
+        names.append(f"u1_bag{len(seeds)}{suffix}")
     return names
 
 
@@ -80,17 +87,20 @@ def parity_report(oof_frame, r1_path, column="u1_seed42"):
 
 
 def run(seeds=(42,), sample_frac=1.0, config_path="config.yaml", smoke=False,
-        n_jobs=-1, r1_oof=None, persist=True, train_frame=None, run_ctx=None):
+        n_jobs=-1, r1_oof=None, persist=True, train_frame=None, run_ctx=None,
+        dedupe_missing=False):
     config = yaml.safe_load(Path(config_path).read_text()) if Path(config_path).exists() else {}
     random_state = int(config.get("random_state", 42))
     check_split_config(int(config.get("n_splits", 5)), random_state)
     seeds = [int(seed) for seed in seeds]
     if len(set(seeds)) != len(seeds) or not seeds:
         raise ValueError(f"--seeds must be distinct and non-empty; got {seeds}")
+    suffix = "_dedupe" if dedupe_missing else ""
     ctx = run_ctx or RunContext(
-        "predict_kaggle_u1", sample_frac=sample_frac, smoke=smoke,
+        "predict_kaggle_u1" + suffix, sample_frac=sample_frac, smoke=smoke,
         args={"seeds": seeds, "sample_frac": sample_frac, "config": config_path,
-              "smoke": smoke, "n_jobs": n_jobs, "r1_oof": r1_oof, "persist": persist},
+              "smoke": smoke, "n_jobs": n_jobs, "r1_oof": r1_oof, "persist": persist,
+              "dedupe_missing": bool(dedupe_missing)},
         seed=random_state, folds_sha256=ensure_folds_sha256())
     print(f"U1 Kaggle run directory: {ctx.run_dir} (official={ctx.official})")
 
@@ -99,9 +109,9 @@ def run(seeds=(42,), sample_frac=1.0, config_path="config.yaml", smoke=False,
     X_train, X_test = _aligned_features(train_frame, test_frame)
     y = train_frame["TARGET"].to_numpy(dtype=np.int32)
     folds = get_folds(train_frame, y)
-    feature_params = _feature_params(config)
+    feature_params = _feature_params(config, dedupe_missing=dedupe_missing)
 
-    columns = column_names(seeds)
+    columns = column_names(seeds, suffix)
     oof = {name: np.full(len(y), np.nan, dtype=np.float64) for name in columns}
     test_by_fold = {name: np.zeros((len(folds), len(test_ids)), dtype=np.float64)
                     for name in columns}
@@ -137,7 +147,7 @@ def run(seeds=(42,), sample_frac=1.0, config_path="config.yaml", smoke=False,
                     raise AssertionError("FoldPipeline raw-frame and cached-matrix scores differ")
             if not (np.isfinite(p_valid).all() and np.isfinite(p_test).all()):
                 raise ValueError(f"seed {seed} fold {fold_number}: non-finite probabilities")
-            name = f"u1_seed{seed}"
+            name = f"u1_seed{seed}{suffix}"
             oof[name][valid] = p_valid
             test_by_fold[name][fold_number - 1] = p_test
             valid_by_seed.append(p_valid)
@@ -160,7 +170,7 @@ def run(seeds=(42,), sample_frac=1.0, config_path="config.yaml", smoke=False,
                                 **calculate_metrics(y[valid], oof[name][valid])})
 
     summary = {"seeds": seeds, "columns": columns, "n_train": int(len(y)),
-               "n_test": int(len(test_ids))}
+               "n_test": int(len(test_ids)), "dedupe_missing": bool(dedupe_missing)}
     oof_frame = pd.DataFrame({"SK_ID_CURR": train_frame["SK_ID_CURR"].to_numpy(),
                               "TARGET": y, "fold": fold_column, **oof})
     test_frame_out = pd.DataFrame({"SK_ID_CURR": test_ids})
@@ -175,7 +185,7 @@ def run(seeds=(42,), sample_frac=1.0, config_path="config.yaml", smoke=False,
         test_frame_out[f"{name}__oof_ecdf"] = oof_ecdf(oof[name], test_mean)
         ctx.log([ctx.master_row(
             exp_id=f"kaggle_{name}", model=f"kaggle_{name}", feature_set="kaggle_pipeline",
-            external_sources="A,B,C", ablation_tag="kaggle_u1", fold="all", n_rows=len(y),
+            external_sources="A,B,C", ablation_tag="kaggle_u1" + suffix, fold="all", n_rows=len(y),
             **metrics_to_master(pooled))])
     if len(seeds) > 1:
         bag, single = columns[-1], columns[0]
@@ -222,6 +232,8 @@ def parse_args(argv=None):
     parser.add_argument("--r1-oof", default=None,
                         help="R1 oof/lightgbm_tuned_u1_all_features.csv for a parity check")
     parser.add_argument("--no-persist", action="store_true", help="do not joblib-dump pipelines")
+    parser.add_argument("--dedupe-missing", action="store_true",
+                        help="skip preprocessing is_missing_X flags that data_loader already made")
     return parser.parse_args(argv)
 
 
@@ -229,7 +241,7 @@ def main(argv=None):
     args = parse_args(argv)
     return run(seeds=args.seeds, sample_frac=args.sample_frac, config_path=args.config,
                smoke=args.smoke, n_jobs=args.n_jobs, r1_oof=args.r1_oof,
-               persist=not args.no_persist)
+               persist=not args.no_persist, dedupe_missing=args.dedupe_missing)
 
 
 if __name__ == "__main__":
