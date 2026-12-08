@@ -169,7 +169,7 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
     S1 & Reject inference from refused previous applications, with an effect-on-CV ablation & \planned{} \\
     S2 & Table-level leave-one-out and grouped permutation importance & \planned{} \\
     S3 & Cross-fitted label propagation on the $k$NN graph as a GBDT feature & \planned{} \\
-    S4 & Explainable boosting machine in the F4 interpretability ladder & \planned{} \\
+    S4 & Explainable boosting machine in the F4 interpretability ladder & \evaluated{} (full data, 2026-12-08) \\
     S5 & Collinearity cleanup with an AUROC-unchanged check & \planned{} \\
     \midrule
     G1--G3 & Ablation stages: cross-fitted shrinkage-LDA score, IsolationForest-on-$y{=}0$ score, and both & \implemented{} (\texttt{23ab5e2}); 5\% smoke; promoted (R4) \\
@@ -178,4 +178,4 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
 \end{table}
 
 The stretch tier S1--S5 runs only after the promoted full-data runs.
-The pilot results are in \cref{tab:res-pilots}; \resultpending{full-data results of the promoted items, logged in \texttt{results/results\_master.csv}}.
+The pilot results are in \cref{tab:res-pilots}. The full-data results of the promoted items are in Section~\ref{sec:results}; the overnight runs (U1 prototype ablation, learning curve, R2, five-fold S4/C7/N1/N2/C1, FE5, M2 on a 20\% sample, U1 with deduplicated missing flags) finished by 2026-12-08 (\cref{sec:res-features_cost,sec:res-missing,sec:res-beyond}, Table~\ref{tab:res-r2}). Only the FE4 rerun is still pending.

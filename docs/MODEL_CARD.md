@@ -104,7 +104,7 @@ H7 ran on the seed-42 member (R1 OOF), not on the bag. D2 repeated the check on 
 ### Dataset shift and drift
 
 - **Coverage shift (H5).** 30.0% of training applicants have `bureau_balance` history, against 86.8% of test applicants. Reweighting the training rows to the test coverage lowers U1 (seed 42) AUROC from 0.7899 to 0.7859 (−0.0040). The drop appears in all five folds, and `bureau_balance` alone accounts for −0.0032. <!-- SRC: results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv, summary.json -->
-- **PSI.** *Result pending:* the PSI of every feature and of the U1-bag score (train vs test) will come from `results/findings/o9_psi_drift_full/` (task O9), which has not been run yet.
+- **PSI (O9).** The bag's score is stable between train (OOF) and test: PSI 0.009. Of 120 raw application columns, 116 are stable, 2 moderate and 2 major; the `bureau_balance` coverage flag has PSI 1.55, the same shift as H5. <!-- SRC: results/findings/o9_psi_drift_full/psi_score.csv: all psi 0.00934; summary.json: n_features 120, band_counts (stable 116, moderate 2, major 2), flag_psi.has_bureau_balance 1.55083 -->
 - **Time.** The data have no calendar dates, so drift over time cannot be measured. We did not derive dates from the `DAYS_*` columns.
 
 ### Ethical considerations

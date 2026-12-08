@@ -318,9 +318,11 @@ the other items name their run.
   \item \textbf{Prototype features with a tuned GBDT and at exactly
         matched $K$ (C1, C3).} The full-data ablation (V6) used a 300-tree
         baseline LightGBM and similar, but not exactly matched, prototype
-        counts. The tuned model U1 itself is evaluated (V7). Still open:
-        \resultpending{prototype blocks (stages E3, E4, E5, G1) on top of U1, full data, five folds, seed~42 (run \texttt{20261206T064739Z\_ablation\_u1}, still running)}. % SRC: results/runs/20261206T064739Z_ablation_u1/run_meta.json: args.stages [E3, E4, E5, G1], folds 1-5, seeds [42], sample_frac 1.0
-        An exactly matched-$K$ E4 is not in the run list
+        counts. The tuned model U1 itself is evaluated (V7). With U1 as the
+        learner (full data, five folds, seed~42), the prototype blocks are a % SRC: results/runs/20261206T064739Z_ablation_u1/run_meta.json: args.stages [E3, E4, E5, G1], folds 1-5, seeds [42], sample_frac 1.0
+        null result: E4, E5 and G1 change AUROC against E3 by less than
+        0.0004 in absolute value, and none is significant ($p\geq0.13$). % SRC: results/runs/20261206T064739Z_ablation_u1/ablation_u1_summary.csv: delta_AUROC E4 9.25e-5, E5 -3.62e-4, G1 4.73e-5; delong_p min 0.1255 (E5)
+        \evaluated{} An exactly matched-$K$ E4 is not in the run list
         (Section~\ref{sec:res-ablation}).
   \item \textbf{Benchmarking.} A team member's suite of literature-inspired
         imbalance methods on Home Credit (Section~\ref{sec:res-lit}).
@@ -337,4 +339,3 @@ the other items name their run.
         \resultpending{F3 post-hoc on the full-data OOF predictions}
 \end{enumerate}
 
-\todo{After the overnight runs, move each E-item that is supported by a full-data result into the verified list, and rewrite any E-item that shows no gain as an honest negative finding.}

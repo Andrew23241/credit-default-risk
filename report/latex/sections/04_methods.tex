@@ -588,7 +588,7 @@ The full-data results of E0--E9 and G1--G3 are in Table~\ref{tab:res-ablation}.
 A second ladder reuses the same per-fold feature blocks but swaps the 300-tree LightGBM for U1
 (\cref{sec:methods-u1}), to test whether the prototype and LDA blocks (E4, E5, G1) still help
 the tuned model (\texttt{src/ablation\_u1.py}).
-\resultpending{E3/E4/E5/G1 with U1 as learner, $\Delta$AUROC vs.\ E3 with DeLong $p$; run results/runs/20261206T064739Z\_ablation\_u1 (running).}
+On full data (five folds, seed~42) they do not: every $\Delta$AUROC against E3 is below 0.0004 in absolute value and none is significant ($p\geq0.13$; Section~\ref{sec:res-ablation}). % SRC: results/runs/20261206T064739Z_ablation_u1/ablation_u1_summary.csv: delta_AUROC E4 9.25e-5, E5 -3.62e-4, G1 4.73e-5; delong_p 0.690, 0.1255, 0.851
 
 \subsubsection{Pilot protocol}
 \label{sec:methods-pilot}
@@ -660,7 +660,8 @@ model and 0.7614 for the hybrid (Section~\ref{sec:res-all_metrics}); the pre-fix
 are 5\,\% diagnostics and are not directly comparable.
 Their post-fix Kaggle private scores are 0.69862 and 0.75709 (descriptive only). % SRC: tables/kaggle_submissions.csv: post-fix Dual-Manifold prototype private_lb 0.69862, Hybrid prototype-GBDT private_lb 0.75709
 Both are still below the plain GBDTs.
-\resultpending{The same probes after the fix (distance range, share of zero similarities, prototype / dual / hybrid AUROC on the same 5\,\% fold), from a re-run of scripts/diagnose\_prototypes.py on the fixed code; and the standalone prototype family on full data (run R2, running).}
+\resultpending{The same probes after the fix (distance range, share of zero similarities, prototype / dual / hybrid AUROC on the same 5\,\% fold), from a re-run of scripts/diagnose\_prototypes.py on the fixed code.}
+The standalone balanced-prototype classifiers on full data (run R2) also stay below the GBDTs, with a best mean fold AUROC of 0.7403 (Table~\ref{tab:res-r2}). % SRC: results/runs/20261205T182126Z_run_experiments_prototypes_knn/all_comparisons.csv: "Balanced Prototype overlap_l2 Top-40 Features" AUROC_mean 0.740272
 
 % -----------------------------------------------------------------------------
 \subsection{Module-to-Challenge Map}
@@ -689,17 +690,18 @@ Both are still below the plain GBDTs.
     Czech macro 2014--2018 downloads / stress scenarios & -- & \implemented{} / \planned{} \\ % SRC: reports/external_data_audit.md: §1.4 Time bullet
     OECD regional proxy / scenario features & -- & \evaluated{} (R3, one scenario column) \\
     Missing-aware overlap and Gower-style distances (\texttt{distances.py}) & C3 & \implemented{} \\
-    Balanced class-conditional prototypes, log-sum-exp support & C1, C3 & \implemented{} \\
+    Balanced class-conditional prototypes, log-sum-exp support & C1, C3 & \evaluated{} (R2) \\
     Cross-fitted prototype calibrators & C1 & \implemented{} (commit \texttt{2ec38a0}) \\
     Adaptive FL-Median medoids & C1, C3 & \implemented{} (E5 uses greedy \texttt{FLMedianKMedoids}); full Gower/swap solver in E5 and $\lambda_y$ by inner fold \planned{} \\
     Dual-manifold prototype classifier & C1, C3 & \evaluated{} (R6) \\
     Hybrid prototype--GBDT with calibrated stacker & C1, C2, C3 & \evaluated{} (R6) \\
     U1 tuned LightGBM and 3-seed bag (\texttt{TunedLightGBMClassifier}) & C1 & \evaluated{} (R1; bag: final pick) \\
-    Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \evaluated{} (R4) \\
+    Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \evaluated{} (R4; E3--E5, G1 also with U1) \\
     Matched-$K$ E4, leave-one-out ablations, behavioural prototypes & C1, C2 & \planned{} \\
     \bottomrule
   \end{tabular}
 \end{table}
 Modules tagged \evaluated{} have full-data results in Section~\ref{sec:results}. The
-standalone prototype family (balanced prototypes, FL-Median) is still running in R2.
-\resultpending{Update the status of the prototype and FL-Median rows once run R2 has finished.}
+standalone balanced prototypes and the missing-aware $k$-NN were evaluated on full data in run R2
+(Table~\ref{tab:res-r2}); R2 did not include a standalone FL-Median classifier, whose evaluation
+is through the E5 ablation stages (R4 and the U1 ablation).
