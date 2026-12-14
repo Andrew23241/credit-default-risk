@@ -270,9 +270,9 @@ the other items name their run.
         hierarchical FL-Median and the one-class score (E4--E7) each change
         AUROC by less than 0.0004 with $p\geq 0.39$ when added to a 300-tree % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4..E7 delta_AUROC (-0.000190, -0.0000358, -0.000227, -0.000118), delong_p (0.5270, 0.8910, 0.3916, 0.6551)
         LightGBM, and the LDA / IsolationForest geometry scores (G1--G3)
-        are not significant either ($p\geq 0.092$). Adaptive FL-Median does % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delong_p 0.0915, G2 0.1540, G3 0.5709
-        not beat fixed-$K$ at a similar prototype count (12 vs.\ 13.8--14.0 per % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0 13.8, n_prototypes_c1 14.0
-        class; $p=0.89$). The only significant gain after the temporal % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 delong_p 0.8910
+        are not significant either ($p\geq 0.092$). Adding adaptive FL-Median % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delong_p 0.0915, G2 0.1540, G3 0.5709
+        medoids (about two per class) to the 12 fixed-$K$ medoids per class changes % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0/c1 13.8/14.0, cumulative over blocks (FL-Median 1.8/2.0)
+        nothing ($p=0.89$). The only significant gain after the temporal % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 delong_p 0.8910
         stage comes from averaging LightGBM, XGBoost and CatBoost (E8, % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E8 delta_AUROC 0.001056, delong_p 3.70e-18
         $+0.0011$); cross-fitted stacking adds nothing further ($p=0.27$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, delong_p 0.2690
         \evaluated{} (Section~\ref{sec:res-ablation}).

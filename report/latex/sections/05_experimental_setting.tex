@@ -84,9 +84,11 @@ Table~\ref{tab:dataset-checklist} checks the main dataset against the course req
 \label{sec:exp-baselines}
 
 \paragraph{Traditional baselines.}
-All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression (Top-20/40/80 feature tiers), LightGBM~\cite{res_ke2017lightgbm}, XGBoost and CatBoost (all features and Top-$K$ tiers), and missing-aware $k$-NN.
+All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression, LightGBM~\cite{res_ke2017lightgbm}, XGBoost and CatBoost (each on all features and on the same Top-20/40/80 feature tiers; the headline result of every model, including LR, uses all features), and missing-aware $k$-NN. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv: "Logistic Regression (All Features)", "(Top-20/40/80 Features)" rows for every model
 Logistic regression and the default LightGBM use \texttt{class\_weight="balanced"}; XGBoost, CatBoost and the tuned LightGBM U1 use no class weights (Section~\ref{sec:methods-u1}). % SRC: src/traditional_models.py: logistic(), lightgbm() class_weight="balanced"; xgboost(), catboost(), TunedLightGBMClassifier without class weights
 The full-data results of LR, LightGBM, XGBoost, CatBoost and U1 (all features and Top-20/40/80 tiers) come from run R1 (\texttt{results/runs/20261205T113854Z\_run\_experiments\_baselines/}); the all-feature models are in Table~\ref{tab:res-all-metrics}. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv: model names (LR, LightGBM, XGBoost, CatBoost, LightGBM tuned (U1); All / Top-20 / Top-40 / Top-80)
+The stacked L2 model of run R6 is a standardised L2 logistic stacker with isotonic calibration (\texttt{make\_calibrated\_stacker}, Equation~\eqref{eq:methods-stacker}) on the logit OOF scores of five models: LightGBM, XGBoost, CatBoost, Dual-Manifold and Hybrid. It is cross-fitted over the five outer folds. The final stacker puts almost all its weight on LightGBM (coefficient 0.565) and XGBoost (0.585); CatBoost, Dual-Manifold and Hybrid get $|\beta|\le 0.011$. % SRC: results/runs/20261205T065127Z_predict_kaggle/run_meta.json: args.models "lightgbm,xgboost,catboost,dual,hybrid"; kaggle_submission_diagnostics.csv: stacker "make_calibrated_stacker(L2 LR, isotonic cv=3) on logit OOF; cross-fitted over folds.csv", stacker_coef_lightgbm 0.564515, stacker_coef_xgboost 0.584605, stacker_coef_catboost -0.010699, stacker_coef_dual -0.006188, stacker_coef_hybrid -0.000370
+This is a different model from the ablation stacker E9, which stacks only the three GBDTs of E8 (Section~\ref{sec:res-ablation}).
 The $k$-NN results (eight configurations: $k\in\{15,51\}$, uniform or inverse-distance weights, L2 or cosine overlap) and the standalone balanced prototypes come from run R2 (\texttt{results/runs/20261205T182126Z\_run\_experiments\_prototypes\_knn/}, five folds, full data; Table~\ref{tab:res-r2}). The best $k$-NN reaches a mean fold AUROC of 0.7202. % SRC: results/runs/20261205T182126Z_run_experiments_prototypes_knn/all_comparisons.csv: 8 "Missing-Aware k-NN" rows; "k51 inverse_distance overlap_cosine" AUROC_mean 0.720152
 
 \paragraph{Ablation baseline.}
@@ -202,11 +204,12 @@ The scores are descriptive only and are not used for any decision.
 
 All logged runs so far used a single local workstation, and every run writes its environment and git commit to a \texttt{run\_meta.json} file.
 The global seed is 42. The U1 bag adds seeds 1 and 2, and U1 seeds its inner early-stopping split with the seed plus the fold number (Section~\ref{sec:methods-u1}). % SRC: config.yaml: random_state 42; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]; fit_info.csv: inner_split_seed (seed + fold)
-Table~\ref{tab:env} lists the environment recorded by the most recent logged run.
+Table~\ref{tab:env} lists the environment. All 20 run directories under \texttt{results/runs/} record the same CPU, RAM, OS, Python and package versions. % SRC: results/runs/*/run_meta.json: env (20 files, one distinct env tuple: python 3.14.0, Windows-11-10.0.26300-SP0, i7-12700, 39.65 GB, numpy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, scipy 1.18.1, lightgbm 4.7.0, xgboost 3.4.1, catboost 1.2.10)
+Wall-clock fit times of the main models are in Section~\ref{sec:res-features_cost}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Computing environment (as logged by the run \texttt{20261205T003541Z\_class\_geometry}).}
+  \caption{Computing environment (identical in the \texttt{run\_meta.json} of every full-data run).}
   \label{tab:env}
   \small
   \begin{tabular}{ll}
@@ -225,4 +228,3 @@ Table~\ref{tab:env} lists the environment recorded by the most recent logged run
   \end{tabular}
 \end{table}
 
-\todo{Replace with the environment block of the final full-data runs if it differs; add wall-clock time per experiment from results/results\_master.csv after Checkpoint C.}

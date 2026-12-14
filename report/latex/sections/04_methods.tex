@@ -428,7 +428,9 @@ The E5 stage instead uses the lighter greedy solver \texttt{FLMedianKMedoids}
 candidate pool of $\max(256, 20\,M)$ rows, where $M$ is the medoid cap, and performs no swap % SRC: src/prototype_model.py: FLMedianKMedoids.fit (candidate_limit)
 refinement. The ablation sets $M=12$ medoids, a fixed opening cost $\lambda=0.30$ and class % SRC: config.yaml: ablation.fl_max_medoids
 weights $1/n_y$. Choosing $\lambda_y$ by inner-fold validation is also \planned{}. % SRC: config.yaml: ablation.fl_lambda
-\resultpending{Number of selected medoids per class and fold (\texttt{FLMedianKMedoids} solver), and representative medoid profiles; produced by the E5 stage of the full ablation run (R4).}
+Each class is fitted on a random subsample of at most 4{,}000 outer-training rows, so the candidate pool is 256 rows per class. % SRC: config.yaml: ablation.fl_fit_rows 4000; src/ablation_experiments.py: FLMedianClassFeatures.fit (fit_rows cap per class); src/prototype_model.py: FLMedianKMedoids.fit candidate_limit = min(n, max(256, min(n, 20*12)))
+In the full-data run R4 this opens on average 1.8 non-default and 2.0 default medoids per fold (Section~\ref{sec:res-ablation}). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 n_prototypes_c0/c1 13.8/14.0 minus E4 12.0/12.0 (counts are summed over blocks)
+\resultpending{Representative real-borrower medoid profiles from the E5 stage; R4 saved only the fold-mean medoid counts.}
 
 \subsubsection{Dual-manifold prototype classifier (C1, C3)}
 \label{sec:methods-dual}
