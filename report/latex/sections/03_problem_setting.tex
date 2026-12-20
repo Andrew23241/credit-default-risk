@@ -104,6 +104,72 @@ drawn with dashed borders.
 
 \todo{At the experiment freeze, redraw the dashed boxes (rebuilt external sources, medoid explanations) as solid only if audit/STATUS.md marks them implemented and evaluated.}
 
+Fig.~\ref{fig:ipo-final} narrows the same view to the \emph{final version}: the path that produced the submitted predictions of the final model U1 (run \texttt{20261205T174713Z\_predict\_kaggle\_u1}). Prototype, stacking and external-source branches are left out because the final model does not use them; the legacy external columns are still in the feature matrix, but they had no measurable effect (\cref{sec:res-external}). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json; src/predict_kaggle.py: _load_frames (add_external_features on train and test)
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      font=\footnotesize,
+      node distance=3mm and 9mm,
+      ipobox/.style={draw, rounded corners=2pt, align=left, inner sep=3pt,
+                  text width=#1, fill=white},
+      ipobox/.default=4.2cm,
+      ipogrp/.style={draw, rounded corners=4pt, inner sep=5pt},
+      ipohead/.style={font=\small\bfseries, anchor=south},
+      ipoflow/.style={-{Stealth[length=2.2mm]}, thick},
+    ]
+    % ---------------- Input ----------------
+    \node[ipobox] (fapp) {\textbf{Applications}\\
+        \texttt{application\_train}: 307{,}511 applicants,\\ 8.07\,\% defaults (labelled)\\ % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_train 307511; results/findings/qa_thin_file/20261214T000000Z/groups.csv: all default rate 8.07 %
+        \texttt{application\_test}: 48{,}744 (Kaggle)}; % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_test 48744
+    \node[ipobox, below=of fapp] (frel) {\textbf{Six relational tables}\\
+        bureau, bureau balance, previous\\ applications, POS cash, instalments,\\ credit card};
+    \node[ipobox, below=of frel] (ffold) {\textbf{Fixed split}\\
+        \texttt{folds.csv}: 5 stratified folds\\ (SHA-256 checked before every run)}; % SRC: config.yaml: n_splits 5; src/folds.py: ensure_folds_sha256
+    \node[ipogrp, fit=(fapp)(frel)(ffold)] (fgin) {};
+    \node[ipohead] at (fgin.north) {Input};
+
+    % ---------------- Process ----------------
+    \node[ipobox=5.2cm, right=of fapp] (ffeat) {\textbf{1. Features} (per applicant)\\
+        application fields; six-table aggregates\\ with recency windows; EXT\_SOURCE mean}; % SRC: src/data_loader.py: _aggregate_* and _windowed_means; src/external_data.py: ext_source_mean
+    \node[ipobox=5.2cm, below=of ffeat] (fenc) {\textbf{2. Fold-local encoding} (outer-train rows only)\\
+        OOF target / frequency encoding,\\ OOF neighbour target mean (500),\\ OOF EXT\_SOURCE imputation, winsorising}; % SRC: src/predict_kaggle.py: FoldFeatures (FoldCategoricalEncoder -> LeakFreePreprocessor, winsor_limits 0.01..0.99); src/preprocessing.py: neighbors_target_mean_500, *_oof_imputed
+    \node[ipobox=5.2cm, below=of fenc] (fu1) {\textbf{3. U1 tuned LightGBM} (no class weights)\\
+        lr 0.02, 16 leaves, colsample 0.2,\\ subsample 0.8, min 70 rows/leaf, L2 5;\\
+        early stop on a 10\,\% inner holdout,\\ refit with $\operatorname{round}(b/0.9)$ trees (1{,}649--3{,}604)}; % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__; results/runs/20261205T174713Z_predict_kaggle_u1/fit_info.csv: refit_n_estimators min 1649, max 3604
+    \node[ipobox=5.2cm, below=of fu1] (fbag) {\textbf{4. Seed bag}\\
+        seeds 42, 1, 2: mean of probabilities;\\ test: 5 fold models $\times$ 3 seeds averaged}; % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]; src/predict_kaggle_u1.py: run (fold mean, then seed mean)
+    \node[ipogrp, fit=(ffeat)(fenc)(fu1)(fbag)] (fgproc) {};
+    \node[ipohead] at (fgproc.north) {Process};
+
+    % ---------------- Output ----------------
+    \node[ipobox=4.4cm, right=of ffeat] (fprob) {\textbf{Default probability} $\hat p(\mathbf{x})$\\
+        OOF AUROC 0.7906, ECE 0.0020}; % SRC: tables/main_metrics_full.csv: U1 bag AUROC 0.790563, ECE 0.0020 (tables/main_metrics.tex)
+    \node[ipobox=4.4cm, below=of fprob] (fdec) {\textbf{Decision at 80\,\% approval}\\
+        cut-off from the other four folds;\\ rejects 57.4\,\% of defaulters}; % SRC: tables/main_metrics_full.csv: U1 bag approve80_Sensitivity 0.574 (tables/main_metrics.tex Sens.@80%)
+    \node[ipobox=4.4cm, below=of fdec] (fsub) {\textbf{Kaggle submission}\\
+        private AUROC 0.79078\\ (descriptive, not used for selection)}; % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, 3-seed bag, private_lb 0.79078
+    \node[ipobox=4.4cm, below=of fsub] (fexpl) {\textbf{Explanation}\\
+        SHAP attributions (FE6), feature-\\ family importance (FE4)}; % SRC: report sections sec:res-features_cost (FE4, FE6 on U1)
+    \node[ipogrp, fit=(fprob)(fdec)(fsub)(fexpl)] (fgout) {};
+    \node[ipohead] at (fgout.north) {Output};
+
+    % ---------------- Flows ----------------
+    \draw[ipoflow] (fgin.east |- ffeat) -- (ffeat.west);
+    \draw[ipoflow] (fgin.east |- fenc) -- (fenc.west);
+    \draw[ipoflow] (ffeat) -- (fenc);
+    \draw[ipoflow] (fenc) -- (fu1);
+    \draw[ipoflow] (fu1) -- (fbag);
+    \draw[ipoflow] (fgproc.east |- fprob) -- (fprob.west);
+    \draw[ipoflow] (fprob) -- (fdec);
+    \draw[ipoflow] (fgproc.east |- fsub) -- (fsub.west);
+    \draw[ipoflow] (fgproc.east |- fexpl) -- (fexpl.west);
+  \end{tikzpicture}}
+  \caption{IPO view of the \textbf{final version} (U1 tuned LightGBM, 3-seed bag). Steps 2--4 are fitted separately in each outer fold on the outer-training rows only. Out-of-fold predictions give the evaluation numbers; the Kaggle test predictions average the 15 fold--seed models.}
+  \label{fig:ipo-final}
+\end{figure*}
+
 % ---------------------------------------------------------------------
 \subsection{Problem Statement}
 \label{sec:problem-statement}

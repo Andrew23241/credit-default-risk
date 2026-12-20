@@ -74,6 +74,50 @@ Larger neighbourhoods help the $k$-NN ($k=51$ vs.\ $k=15$: 0.699--0.720 vs.\ 0.6
   \footnotesize $^{a}$ U1 and default LightGBM: ECE on pooled OOF predictions (\texttt{tables/main\_metrics\_full.csv}); R2 rows: mean of the five per-fold ECEs (\texttt{all\_comparisons.csv}). The two are close but not identical definitions. The top-$k$ feature rows use the $L_2$ overlap distance; their run labels give no $K$. The duplicate ``All Features'' row is omitted.
 \end{table}
 
+\paragraph{Final model against the related-paper baselines.}
+Table~\ref{tab:res-papers} places the final model next to the methods of the five related papers (P1--P5, Table~\ref{tab:lit-baselines}) as run on Home Credit by a team member (Stage~1--4 suite, \cref{sec:res-lit}). For each paper, it shows the team member's configuration that implements the paper's method. % SRC: tables/teammate_stage1_4/SOURCE.md: Literature alignment; summary_key_columns.csv
+The paper rows are \textbf{not paired} with ours. The team member used their own features (1{,}941 model features) and folds that are not yet confirmed to equal \texttt{folds.csv}, so the differences are descriptive and must be read against fold SDs of about 0.004--0.005. % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 n_model_features_mean 1941.0, roc_auc_fold_std 0.004133..0.005469 (rows used below); tables/main_metrics_full.csv: AUROC_fold_sd 0.003763..0.004431 (rows used below)
+Three points stand out.
+First, every paper's imbalance method scores below or level with a plain GBDT on the same features. The class-weighted LightGBM of P4 (0.7890) is the closest; undersampling-based P2 loses about 0.004 against the team member's plain LightGBM (0.7897). % SRC: summary_key_columns.csv: row 8 (0.788959), row 13 (0.785259), row 4 (0.789722)
+Second, the SMOTE-based P3/P5 configurations are the weakest (0.7542), partly because SMOTENC was trained on a 40{,}000-row subset. % SRC: summary_key_columns.csv: row 18 (0.754241); SOURCE.md: smotenc 40,000-row subset
+Third, U1 (0.7906) and the team member's best row (0.7911, multi-RUS with gain-based selection) are 0.0005 apart, a tenth of a fold SD. No method in this table is clearly better than U1, and U1 is not clearly better than the best team-member row. % SRC: tables/main_metrics_full.csv: U1 bag AUROC 0.790563; summary_key_columns.csv: row 35 (0.791072, sd 0.004876)
+P1 (One-Class SVM + NSGA-II) was not implemented by the team member. Our closest evidence is the one-class detectors fitted on non-defaulters, which reach AUROC 0.555--0.616 (diagnostic, \cref{sec:res-geometry}). % SRC: tables/teammate_stage1_4/SOURCE.md: "Song et al.'s OC-SVM + NSGA-II ensemble is not reproduced"; results/smoke/20261205T003541Z_class_geometry (one-class AUROC 0.555-0.616, see tab:res-geometry)
+
+\begin{table}[htbp]
+  \centering
+  \caption{Final model and our baselines (full data, \texttt{folds.csv}) against the related-paper methods as run on Home Credit by a team member (five folds, own features; \textbf{not paired} with our rows). AUROC: pooled OOF. SD: over folds. PR-AUC: pooled for our rows, fold-mean average precision for the team member's rows (different definitions). All paper labels are \emph{Re-implemented} (Table~\ref{tab:lit-baselines}).}
+  \label{tab:res-papers}
+  \scriptsize
+  \begin{tabular}{@{}p{0.17\linewidth}p{0.43\linewidth}rrr@{}}
+    \toprule
+    Source & Model & AUROC & SD & PR-AUC / AP \\
+    \midrule
+    Ours (final) & U1 tuned LightGBM, 3-seed bag & \textbf{0.7906} & 0.0042 & 0.283 \\ % SRC: tables/main_metrics_full.csv: U1 tuned LightGBM, 3-seed bag (final) (AUROC 0.790563, AUROC_fold_sd 0.004238, PR-AUC 0.283412)
+    Ours & LightGBM (default, class weights) & 0.7844 & 0.0038 & 0.273 \\ % SRC: tables/main_metrics_full.csv: LightGBM (default) (0.784356, 0.003763, 0.273175)
+    Ours & XGBoost & 0.7848 & 0.0041 & 0.276 \\ % SRC: tables/main_metrics_full.csv: XGBoost (0.784760, 0.004093, 0.276022)
+    Ours & Logistic regression & 0.7767 & 0.0044 & 0.262 \\ % SRC: tables/main_metrics_full.csv: Logistic regression (0.776717, 0.004431, 0.261862)
+    \midrule
+    P1 Song et al. & One-Class SVM + NSGA-II ensemble & \multicolumn{3}{c}{not implemented} \\ % SRC: tables/teammate_stage1_4/SOURCE.md: Literature alignment
+    P2 Weng et al. & BMA-RUS LightGBM$^{a}$ & 0.7853 & 0.0055 & 0.274 \\ % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 13 (oof_roc_auc 0.785259, roc_auc_fold_std 0.005469, average_precision_fold_mean 0.273905)
+     & BMA-RUS XGBoost$^{a}$ & 0.7841 & 0.0051 & 0.274 \\ % SRC: summary_key_columns.csv: row 19 (0.784109, 0.005109, 0.274062)
+     & RUS 1:1 LightGBM & 0.7856 & 0.0050 & 0.274 \\ % SRC: summary_key_columns.csv: row 9 (0.785648, 0.005037, 0.274222)
+    P3 Monje et al. & SMOTENC + XGBoost$^{b}$ & 0.7542 & 0.0041 & 0.230 \\ % SRC: summary_key_columns.csv: row 18 (0.754241, 0.004133, 0.229514)
+    P4 Zhang et al. & Class-weighted LightGBM & 0.7890 & 0.0048 & 0.285 \\ % SRC: summary_key_columns.csv: row 8 (0.788959, 0.004833, 0.284638)
+    P5 Kang et al. & SMOTENC + XGBoost$^{b}$ (as P3) & 0.7542 & 0.0041 & 0.230 \\ % SRC: summary_key_columns.csv: row 18
+     & Random forest, no SMOTE$^{c}$ & 0.7395 & 0.0036 & 0.214 \\ % SRC: summary_key_columns.csv: row 3 (0.739513, 0.003598, 0.213840)
+     & Decision tree, no SMOTE$^{c}$ & 0.7046 & 0.0037 & 0.179 \\ % SRC: summary_key_columns.csv: row 2 (0.704574, 0.003680, 0.179229)
+    \midrule
+    Team member & Plain LightGBM (reference for P2--P5) & 0.7897 & 0.0051 & 0.283 \\ % SRC: summary_key_columns.csv: row 4 (0.789722, 0.005098, 0.283335)
+     & Best row: multi-RUS LightGBM + gain $>0$ selection & 0.7911 & 0.0049 & 0.285 \\ % SRC: summary_key_columns.csv: row 35 (0.791072, 0.004876, 0.285305)
+    \midrule
+    Kaggle & U1 private leaderboard / top-10 range (descriptive) & \multicolumn{3}{l}{0.79078 / 0.80354--0.80570} \\ % SRC: tables/kaggle_submissions.csv: LightGBM tuned U1, 3-seed bag private_lb 0.79078; tables/kaggle_top10_private_lb.csv: rank 10 0.80354, rank 1 0.80570
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  \parbox{\linewidth}{\footnotesize $^{a}$BIC-inspired pseudo-model-averaging adaptation, not an exact reproduction. $^{b}$SMOTENC (adaptation of SMOTE) on a stratified 40{,}000-row training subset per fold. $^{c}$Trained on at most 100{,}000 rows per fold; the team member did not run SMOTE with RF or DT.} % SRC: tables/teammate_stage1_4/SOURCE.md: Stage 1 row caps, Stage 2 smotenc and bma_rus notes
+\end{table}
+
 % ---------------------------------------------------------------------
 \subsection{Ablation study}
 \label{sec:res-ablation}
@@ -134,7 +178,7 @@ This is why we treat pilot gains as reasons to run a method on full data, not as
 The stages are cumulative: E5 adds the FL-Median distance block on top of the E4 fixed-$K$ block (12 medoids per class). E5 vs.\ E4 therefore tests whether FL-Median distances add anything to fixed-$K$ distances; it is not a count-matched comparison of the two methods. % SRC: src/ablation_experiments.py: STAGES E4 blocks ("proto_fixed",), E5 blocks ("proto_fixed", "proto_fl")
 The columns \texttt{n\_prototypes\_c0/c1} of the run add up both blocks (13.8 and 14.0 in E5). Subtracting the 12 fixed-$K$ medoids, FL-Median with opening cost $\lambda=0.30$ opens only 1.8 (non-default) and 2.0 (default) medoids per class on average over the folds. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0/12.0; E5 n_prototypes_c0/c1 13.8/14.0; src/ablation_experiments.py: n_prototypes_c0/c1 summed over the stage's blocks; config.yaml: ablation fl_lambda 0.30
 The FL-Median block adds nothing over fixed $K$ ($-0.00004$, $p=0.89$), and neither block improves on E3 (Table~\ref{tab:res-ablation}). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 delta_AUROC -0.0000358, delong_p 0.8910
-\resultpending{Standalone fixed-$K$ vs.\ FL-Median comparison at a matched medoid count (about two per class); not in the R4 run list.}
+A standalone pilot comparison, with $\lambda$ tuned on an inner holdout, is in \cref{sec:res-cluster}: tuning helps FL-Median ($+0.023$), but it stays 0.040 below fixed-$K$ $k$-medians with $K=30$ (pilot, 20\,\% sample). A count-matched full-data comparison was not run. % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/delong.csv: fl_tuned vs fl_lambda_0.3 (0.022689), fl_tuned vs kmedians_K30 (-0.039944)
 
 \paragraph{Leave-one-out from the full model.}
 \planned{} Five runs remove one block from the full model: Full $-$ External, Full $-$ Temporal, Full $-$ Prototype features, Full $-$ One-class manifold, Full $-$ Stacking.
@@ -779,6 +823,7 @@ The other overnight runs (U1 prototype-block ablation, learning curve, N1, N2, C
 \inputsection{sections/results/r_robustness_fairness}
 \inputsection{sections/results/r_features_cost}
 \inputsection{sections/results/r_qa_followups}
+\inputsection{sections/results/r_cluster_prototypes}
 
 % ---------------------------------------------------------------------
 \subsection{Insights}
@@ -792,7 +837,7 @@ Each insight is tied to the table or figure that supports it. Insights that depe
   \item \textbf{``Default looks unusual'' is only weakly true.} Detectors fitted on non-defaulters alone reach AUROC 0.555--0.616, and the IsolationForest top decile has a default rate of 0.154 against a base rate of 0.0814 (Table~\ref{tab:res-geometry}). On full data the one-class score adds nothing measurable to the GBDT as a feature: E7 $-0.0001$ ($p=0.66$), G2 $-0.0004$ ($p=0.15$) (Table~\ref{tab:res-ablation}). % SRC: results/smoke/20261205T003541Z_class_geometry/class_geometry_summary.csv: D_outlier,auroc_lof (0.5545), auroc_isolation_forest (0.6161); default_rate_top_decile_isolation_forest 0.154 vs base 0.0814; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E7 delta_AUROC -0.000118 delong_p 0.6551, G2 delta_AUROC -0.000369 delong_p 0.1540
   \item \textbf{A near-random model in CV will be near random on the leaderboard.} The pre-audit prototype submissions failed because of a numerical defect visible in CV, not because of a train/test mismatch (Section~\ref{sec:res-kaggle}). Leaderboard collapse should first be checked against the model's own OOF score.
   \item \textbf{The signal is in the relational data; prototype features do not add to a GBDT at full scale.} In the full-data ablation the six-table aggregates add $+0.0160$ AUROC, the temporal windows $+0.0012$ and the three-GBDT average $+0.0011$ (all significant), while the prototype, one-class and geometry blocks (E4--E7, G1--G3) are not significant (Table~\ref{tab:res-ablation}). The team member's application-only vs.\ multi-table comparison points the same way (Table~\ref{tab:res-lit}). This qualifies insight~2: prototypes may still serve as an interpretable view, but they do not improve the ranking of a GBDT that already has relational features. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 delta 0.015954, E2 delta 0.001151, E8 delta 0.001056; E4..E7, G1..G3 delong_p >= 0.0915; tables/teammate_stage1_4/summary_key_columns.csv: rows 4, 6
-  \item \textbf{Adaptive FL-Median medoids add nothing to fixed-$K$ ones here.} With opening cost $\lambda=0.30$, FL-Median opens only about two medoids per class (1.8 and 2.0 on average), and adding its distance block to the 12 fixed-$K$ medoids per class changes AUROC by $-0.00004$ ($p=0.89$); neither block adds to E3. A standalone, count-matched comparison was not run. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0/c1 13.8/14.0 (cumulative over blocks, so FL-Median 1.8/2.0); E5 delta_AUROC -0.0000358, delong_p 0.8910
+  \item \textbf{Adaptive FL-Median medoids add nothing to fixed-$K$ ones here.} With opening cost $\lambda=0.30$, FL-Median opens only about two medoids per class (1.8 and 2.0 on average), and adding its distance block to the 12 fixed-$K$ medoids per class changes AUROC by $-0.00004$ ($p=0.89$); neither block adds to E3. A standalone pilot with tuned $\lambda$ (\cref{sec:res-cluster}) does not change this: tuning helps FL-Median, but it stays below fixed-$K$ $k$-medians, and no clustering objective, outlier rule or feature space makes prototypes add to a GBDT. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4 n_prototypes_c0/c1 12.0; E5 n_prototypes_c0/c1 13.8/14.0 (cumulative over blocks, so FL-Median 1.8/2.0); E5 delta_AUROC -0.0000358, delong_p 0.8910
   \item \textbf{Small-sample gains can vanish at full scale.} The LDA score (G1) went from $+0.0080$ ($p=0.019$; 5\,\% smoke, 24 trees) to $+0.0007$ ($p=0.092$; full data, 300 trees), so pilot gains are treated only as reasons to run a method on full data (Section~\ref{sec:res-ablation}). % SRC: results/smoke/20261205T010136Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.008033 p 0.0189; results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: G1 delta 0.000732 p 0.0915
   \item \textbf{Correcting the train/test shift by reweighting hurts; the model leans on the bureau scores.} In the U2 pilot (20\,\% sample, fold~1), adversarial importance weighting lowered AUROC by 0.024 (Section~\ref{sec:res-pilots}). % SRC: results/smoke/20261205T054723Z_pilot_u2_train_test_shift/summary.json: weighted_vs_baseline_all_valid.delta -0.02443
   On full data, removing the 52 EXT\_SOURCE-derived columns costs 0.0271 $[0.0252, 0.0291]$ AUROC, confirming the pilot's 0.029 (Section~\ref{sec:res-features_cost}). % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/metrics.csv: baseline delta_vs_reference 0.027130, ci95 0.025195..0.029066; results/smoke/20261205T055018Z_pilot_f2_ext_source_dependence/summary.json: delong_overall.delta 0.02882

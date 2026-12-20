@@ -1,0 +1,141 @@
+% ---------------------------------------------------------------------
+% Snippet: clustering prototypes revisited (pilot P1 + P2, 2026-12-20).
+% To be \input from 06_results.tex. All numbers are PILOT numbers (20 % sample).
+% Runs: P1 = results/smoke/20261220T082656Z_p1_lp_prototypes/
+%       P2 = results/smoke/20261220T091024Z_p2_cluster_methods/
+% Code: src/lp_prototypes.py, src/cluster_methods.py,
+%       scripts/findings/p1_lp_prototypes.py, scripts/findings/p2_cluster_methods.py
+% ---------------------------------------------------------------------
+\subsection{Clustering prototypes revisited: objective, outlier rule and feature space (pilot)}
+\label{sec:res-cluster}
+
+\textbf{All numbers in this subsection are pilot numbers}: the 20\,\% stratified sample (61{,}502 applicants, 4{,}965 defaults), all five folds of \texttt{folds.csv}, pooled out-of-fold predictions, the top-40 importance-weighted features with missing values kept, seed~42. % SRC: results/smoke/20261220T091024Z_p2_cluster_methods/summary.json: sample_frac 0.2, folds [1..5], n_scored 61502, folds_sha256 3c08cd83...b96f14; oof_predictions.csv.gz: TARGET sum 4965; run_meta.json: seed 42
+Both runs score the same rows on the same folds, so all comparisons are paired DeLong tests. They were run after the final model had been fixed; they were not used to choose it, and the Kaggle leaderboard was not used. % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/summary.json: n_scored 61502, same folds_sha256; P2 delong.csv references p1 OOF merged on SK_ID_CURR (all rows covered)
+\textbf{Every choice} (opening cost, $K$, outlier rule, feature space, clustering objective, logistic weights, calibration) \textbf{is made on an inner 25\,\% holdout of the outer-training rows}. The scored fold is only transformed and scored. % SRC: src/lp_prototypes.py: TunedFLMedianClassifier.fit, OutlierLPClassifier.fit (holdout 0.25); scripts/findings/p2_cluster_methods.py: run_fold (train_test_split test_size 0.25)
+The reference is the R2 balanced-prototype model ($k$-medians, $K=30$ per class, supervised, overlap-$L_2$), refitted on this sample (AUROC 0.7321). % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/pooled_metrics.csv: kmedians_K30 AUROC 0.732122
+
+\paragraph{Why.}
+The ablation used FL-Median with one fixed opening cost ($\lambda=0.30$), which opened only about two medoids per class (\cref{sec:res-ablation}), and every prototype model stayed far below the GBDTs (\cref{sec:res-main}). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 n_prototypes 13.8/14.0 minus 12 fixed-K
+We asked five questions:
+(i)~does tuning $\lambda$ help;
+(ii)~can an LP relaxation of $k$-median with outliers turn the fractional outlier mass of an applicant into a default probability;
+(iii)~do other clustering objectives (\emph{$k$-center}, \emph{min-sum-of-radii}) or other outlier rules (a fixed share, or a cost per outlier) do better;
+(iv)~does it help to give the two classes different $K$ and outlier costs;
+(v)~does the feature space or a learned projection matter?
+
+\paragraph{Methods (P1).}
+\emph{Tuned FL-Median.} The greedy FL-Median gains are non-increasing, so one greedy run per class gives the medoid set for every $\lambda$: $K(\lambda)$ is the number of gains above $\lambda$. % SRC: src/lp_prototypes.py: greedy_fl_path, k_for_lambda; tests/test_lp_prototypes.py (gains non-increasing)
+$\lambda$ is chosen from $\{0.3, 0.1, \dots, 10^{-4}\}$ (8 values) on the inner holdout, with at most 4{,}000 fit rows and 600 candidate medoids per class. The score is the normalised nearest-medoid margin, Platt-calibrated on the holdout. % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/run_meta.json: args.lambdas (8 values), fl_fit_rows 4000, fl_candidates 600
+\emph{LP relaxation.} On non-defaulters we solve
+$\min \tfrac{1}{n}\sum_{ij} d_{ij}x_{ij}$ subject to $\sum_j y_j=K$, $x_{ij}\le y_j$, $\sum_j x_{ij}+z_i=1$ and $\sum_i z_i\le\rho n$,
+with $K\in\{10,30,60\}$ and $\rho\in\{0.05,0.1,0.2\}$, using HiGHS on 1{,}500 rows and 150 candidates; one LP takes 2--35\,s. % SRC: src/lp_prototypes.py: solve_kmedian_outlier_lp (scipy linprog highs); P1 run_meta.json: lp_ks, lp_rhos, lp_fit_rows 1500, lp_candidates 150; lp_grid.csv: lp_seconds min 1.97, max 34.5
+A new applicant gets the LP-optimal ``fill'' at the dual price of the outlier budget. Its outlier mass $z$ is the proposed probability, and its fill cost is a continuous score. % SRC: src/lp_prototypes.py: lp_fill, price = n * dual of the budget row
+For the training rows the fill reproduces the LP's own $z$ (mean absolute error at most 0.0013). % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/lp_grid.csv: z_fill_vs_lp_mae max 0.001333
+We also fit a per-class fractional $k$-median LP ($\rho=0$), whose cost difference gives an LP margin, and a ``dual LP'' logistic on the margin and the outlier score.
+
+\paragraph{Methods (P2).}
+Each class is clustered separately with one of three objectives:
+\emph{$k$-median} (greedy seeding on the trimmed or capped objective, then trimmed medoid updates);
+\emph{$k$-center with outliers} (Charikar et al.\ greedy: cover the most rows within $r$, remove rows within $3r$);
+\emph{min-sum-of-radii} (MSR: greedy centres, then per-ball radius growth by cost per newly covered row; a heuristic, since MSR is NP-hard). % SRC: src/cluster_methods.py: kmedian_trim, kcenter_outliers, msr_greedy (module docstring)
+Each objective is combined with one of six outlier rules: none; a fixed outlier share of 5, 10 or 20\,\% (the cut line); or a cost per outlier set as a multiple of the per-row cost of the no-outlier solution (two multiples per objective).
+$K$ ranges over $\{3,10,30,60\}$, giving 24 settings per class. % SRC: scripts/findings/p2_cluster_methods.py: PENALTIES, rules_for, --ks default [3,10,30,60], --counts default [0.05,0.1,0.2]
+There are five feature spaces, each fitted on the inner-training rows only:
+the R2 overlap-$L_2$ space;
+PCA to 10 dimensions;
+NCA to 10 dimensions (a projection learned so that same-class neighbours are close);
+and the leaf indices of a 100-tree LightGBM (16 leaves) on the top-40 or on all features, with Hamming distance. % SRC: src/cluster_methods.py: FeatureSpace (n_components 10, n_trees 100, num_leaves 16)
+For every applicant and class we compute the nearest-centre distance, an outlier flag and a soft RBF support (log-sum-exp). A logistic regression on these six numbers gives the probability. % SRC: src/cluster_methods.py: class_score, pair_features
+For each space and objective, all $24\times24=576$ (non-default, default) setting pairs are fitted on the inner holdout, and the best is kept, so the two classes may use different $K$ and outlier rules. % SRC: results/smoke/20261220T091024Z_p2_cluster_methods/pair_grid_diagnostic.csv.gz: 43200 rows = 5 folds x 5 spaces x 3 objectives x 576 pairs
+As a control for the leaf spaces, we also score the leaf-defining LightGBM on its own, the same LightGBM refitted on all outer-training rows, and a logistic regression on the LightGBM logit plus the chosen cluster features.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Clustering prototypes revisited (\textbf{pilot}: 20\,\% sample, 61{,}502 OOF rows, 5 folds). $\Delta$: paired DeLong difference to the R2 $k$-medians reference, with 95\,\% CI. Every setting is chosen on an inner holdout of the outer-training rows. The LightGBM rows are 100-tree models for this comparison, not U1.}
+  \label{tab:res-cluster}
+  \scriptsize
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Group & Model & AUROC & PR-AUC & $\Delta$ vs.\ R2 [95\,\% CI] \\
+    \midrule
+    Reference & R2 $k$-medians, $K=30$, overlap-$L_2$ & 0.7321 & 0.1981 & -- \\ % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/pooled_metrics.csv: kmedians_K30 (0.732122, 0.198073)
+     & Dual-Manifold, $K=10$, same features & 0.7330 & 0.2054 & $+0.0008$ $[-0.0015, 0.0031]$ \\ % SRC: P1 pooled_metrics.csv: dual_manifold (0.732955, 0.205378); delong.csv: dual_manifold vs kmedians_K30 (0.000833, -0.001458..0.003124, p 0.476)
+    \midrule
+    P1 & FL-Median, $\lambda=0.30$ (ablation value) & 0.6695 & 0.1412 & $-0.0626$ $[-0.0690, -0.0563]$ \\ % SRC: P1 pooled_metrics.csv: fl_lambda_0.3 (0.669489, 0.141236); delong.csv: (-0.062633, -0.068950..-0.056316)
+     & FL-Median, $\lambda$ tuned & 0.6922 & 0.1620 & $-0.0399$ $[-0.0452, -0.0347]$ \\ % SRC: P1 pooled_metrics.csv: fl_tuned (0.692178, 0.162048); delong.csv: (-0.039944, -0.045203..-0.034685)
+     & LP outlier mass $z$ (raw) & 0.5820 & 0.1111 & $-0.1502$ $[-0.1579, -0.1424]$ \\ % SRC: P1 pooled_metrics.csv: lp_outlier_raw_z (0.581962, 0.111075); delong.csv: (-0.150160, -0.157888..-0.142431)
+     & LP outlier score (best of $z$ / fill cost) & 0.6551 & 0.1455 & $-0.0771$ $[-0.0842, -0.0699]$ \\ % SRC: P1 pooled_metrics.csv: lp_outlier (0.655054, 0.145543); delong.csv: (-0.077068, -0.084199..-0.069938)
+     & LP per-class margin & 0.6166 & 0.1266 & $-0.1155$ $[-0.1235, -0.1075]$ \\ % SRC: P1 pooled_metrics.csv: lp_margin (0.616635, 0.126562); delong.csv: (-0.115487, -0.123508..-0.107465)
+     & Dual LP (margin + outlier score) & 0.6590 & 0.1538 & $-0.0731$ $[-0.0801, -0.0661]$ \\ % SRC: P1 pooled_metrics.csv: dual_lp (0.659026, 0.153838); delong.csv: (-0.073096, -0.080066..-0.066125)
+    \midrule
+    P2, $k$-median & overlap-$L_2$ space & 0.7177 & 0.1840 & $-0.0145$ $[-0.0185, -0.0104]$ \\ % SRC: results/smoke/20261220T091024Z_p2_cluster_methods/pooled_metrics.csv: overlap|kmedian (0.717671, 0.184042); delong.csv: vs kmedians_K30 (-0.014451, -0.018506..-0.010397)
+     & PCA-10 & 0.7348 & 0.1999 & $+0.0026$ $[-0.0010, 0.0063]$ \\ % SRC: P2 pooled_metrics.csv: pca|kmedian (0.734750, 0.199878); delong.csv: (0.002628, -0.001036..0.006292, p 0.160)
+     & NCA-10 (learned projection) & 0.7376 & 0.2055 & $+0.0055$ $[0.0018, 0.0092]$ \\ % SRC: P2 pooled_metrics.csv: nca|kmedian (0.737640, 0.205474); delong.csv: (0.005518, 0.001813..0.009224, p 0.0035)
+     & LightGBM leaves, top-40 & 0.7504 & 0.2217 & $+0.0182$ $[0.0147, 0.0218]$ \\ % SRC: P2 pooled_metrics.csv: leaf_top|kmedian (0.750367, 0.221691); delong.csv: (0.018245, 0.014662..0.021829)
+     & LightGBM leaves, all features & 0.7511 & 0.2213 & $+0.0190$ $[0.0151, 0.0229]$ \\ % SRC: P2 pooled_metrics.csv: leaf_all|kmedian (0.751097, 0.221329); delong.csv: (0.018975, 0.015074..0.022877)
+    P2, selected & best space, objective and class pair & 0.7534 & 0.2212 & $+0.0213$ $[0.0177, 0.0249]$ \\ % SRC: P2 pooled_metrics.csv: cluster_selected (0.753416, 0.221191); delong.csv: (0.021294, 0.017702..0.024886)
+     & same, both classes share $K$ and rule & 0.7526 & 0.2224 & $+0.0205$ $[0.0169, 0.0241]$ \\ % SRC: P2 pooled_metrics.csv: cluster_selected_symmetric (0.752644, 0.222416); delong.csv: (0.020522, 0.016949..0.024094)
+     & non-defaulters only (one-class) & 0.7380 & 0.2066 & $+0.0058$ $[0.0016, 0.0101]$ \\ % SRC: P2 pooled_metrics.csv: cluster_oneclass_selected (0.737965, 0.206624); delong.csv: (0.005843, 0.001590..0.010096)
+    \midrule
+    Control & leaf-defining LightGBM, top-40, recalibrated & 0.7575 & 0.2359 & $+0.0254$ $[0.0219, 0.0290]$ \\ % SRC: P2 pooled_metrics.csv: lgbm_top_A_recal (0.757524, 0.235886); delong.csv: (0.025402, 0.021851..0.028954)
+     & \quad + cluster features (leaves, top-40) & 0.7574 & 0.2343 & $+0.0253$ $[0.0217, 0.0289]$ \\ % SRC: P2 pooled_metrics.csv: leaf_top|kmedian+gbm (0.757418, 0.234289); delong.csv: (0.025296, 0.021730..0.028863)
+     & leaf-defining LightGBM, all features, recalibrated & 0.7614 & 0.2403 & $+0.0293$ $[0.0257, 0.0329]$ \\ % SRC: P2 pooled_metrics.csv: lgbm_all_A_recal (0.761433, 0.240335); delong.csv: (0.029311, 0.025710..0.032912)
+     & \quad + cluster features (leaves, all) & 0.7608 & 0.2384 & $+0.0287$ $[0.0250, 0.0323]$ \\ % SRC: P2 pooled_metrics.csv: leaf_all|kmedian+gbm (0.760790, 0.238423); delong.csv: (0.028668, 0.025039..0.032296)
+     & same LightGBM on all outer-training rows, all features & 0.7631 & 0.2426 & $+0.0310$ $[0.0275, 0.0346]$ \\ % SRC: P2 pooled_metrics.csv: lgbm_all_AB (0.763138, 0.242577); delong.csv: (0.031016, 0.027465..0.034567)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{P2 (\textbf{pilot}, same rows): pooled OOF AUROC by feature space and clustering objective, with the best class pair of each cell chosen on the inner holdout.}
+  \label{tab:res-cluster-grid}
+  \scriptsize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Objective & overlap-$L_2$ & PCA-10 & NCA-10 & Leaves (top-40) & Leaves (all) \\
+    \midrule
+    $k$-median & 0.7177 & 0.7348 & 0.7376 & 0.7504 & 0.7511 \\ % SRC: results/smoke/20261220T091024Z_p2_cluster_methods/pooled_metrics.csv: overlap|kmedian 0.717671, pca|kmedian 0.734750, nca|kmedian 0.737640, leaf_top|kmedian 0.750367, leaf_all|kmedian 0.751097
+    $k$-center with outliers & 0.7069 & 0.7255 & 0.7321 & 0.7415 & 0.7450 \\ % SRC: P2 pooled_metrics.csv: overlap|kcenter 0.706857, pca|kcenter 0.725520, nca|kcenter 0.732109, leaf_top|kcenter 0.741465, leaf_all|kcenter 0.744958
+    Min-sum-of-radii & 0.7099 & 0.7039 & 0.7170 & 0.7247 & 0.7447 \\ % SRC: P2 pooled_metrics.csv: overlap|msr 0.709852, pca|msr 0.703918, nca|msr 0.717032, leaf_top|msr 0.724677, leaf_all|msr 0.744733
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{(i) Tuning $\lambda$ helps FL-Median, but the scoring rule is what limits it.}
+Tuning $\lambda$ adds $+0.0227$ $[0.0197, 0.0257]$ over the ablation value $\lambda=0.30$. % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/delong.csv: fl_tuned vs fl_lambda_0.3 (0.022689, 0.019671..0.025706, p 3.7e-49)
+The tuned model is still $0.040$ below R2 (Table~\ref{tab:res-cluster}).
+The inner holdout picks the \emph{largest} values ($\lambda=0.3$ in three folds and $0.1$ in two), i.e.\ one or two medoids per class.
+In the diagnostic sweep, validation AUROC falls steadily as medoids are added: from 0.665 with one medoid per class to 0.613 with 200. % SRC: P1 fl_lambda_sweep.csv: chosen rows (folds 1-3 lambda 0.3, folds 4-5 lambda 0.1; k 1-2); mean valid_auc_diagnostic by lambda (0.3: 0.6646, k 1/1; 0.0001: 0.6134, k 200/200)
+A nearest-medoid margin behaves like a 1-nearest-neighbour rule, so more medoids add noise. R2 instead takes a similarity-weighted vote over all prototypes of both classes. % SRC: src/prototype_model.py: _support_scores (softmax_rbf)
+The same holds in P2: in the R2 space, our nearest-centre $k$-median model is 0.0145 below R2 (Table~\ref{tab:res-cluster}).
+
+\paragraph{(ii) The LP relaxation is almost integral, so the fractional outlier mass is close to a 0/1 flag.}
+Over all LP grid cells, on average 0.9\,\% of the candidate opening variables $y_j$ are fractional (at most 9.3\,\% in one cell). Only 0.28\,\% of scored applicants receive a strictly fractional $z$ (at most 4.3\,\%). % SRC: results/smoke/20261220T082656Z_p1_lp_prototypes/lp_grid.csv: outlier rows share_y_fractional mean 0.00889, max 0.0933; share_valid_z_strictly_fractional mean 0.00284, max 0.0425
+Used directly as a probability, $z$ reaches AUROC 0.582; the continuous fill cost does better (0.655); the per-class LP margin reaches 0.617 (Table~\ref{tab:res-cluster}).
+All LP variants stay at least 0.07 below R2.
+
+\paragraph{(iii) $k$-median is the best objective in every space; min-sum-of-radii collapses to one ball.}
+In each feature space, $k$-center is 0.006--0.011 below $k$-median and min-sum-of-radii 0.006--0.031 below (Table~\ref{tab:res-cluster-grid}; differences of pooled AUROC). % SRC: P2 pooled_metrics.csv: kcenter minus kmedian per space (overlap -0.0108, pca -0.0093, nca -0.0055, leaf_top -0.0089, leaf_all -0.0061); msr minus kmedian (overlap -0.0078, pca -0.0308, nca -0.0206, leaf_top -0.0257, leaf_all -0.0064)
+Min-sum-of-radii opens a single ball in 84.6\,\% of its 1{,}200 fits (median 1 for every space and $K$). This is the known behaviour of the sum-of-radii objective when distances are similar across all pairs: one large ball is cheaper than several smaller ones. % SRC: results/smoke/20261220T091024Z_p2_cluster_methods/solutions.csv: alg msr, share n_centres == 1 0.8458 of 1200; median n_centres 1 in every (space, K)
+In P2 no fold selected $k$-center or min-sum-of-radii as the overall best model. % SRC: P2 selected.csv: cluster_selected alg kmedian in all 5 folds
+
+\paragraph{(iv) The outlier rule and class-specific settings barely matter.}
+Over the 75 (space, objective, fold) cells, the 150 selected class settings use a fixed outlier share 85 times (5\,\%: 25, 10\,\%: 15, 20\,\%: 45), a cost per outlier 41 times and no outliers 24 times. Neither rule dominates. % SRC: P2 selected.csv: rows with space|alg models, rule0+rule1 counts (count 85: 0.2 45, 0.05 25, 0.1 15; penalty 41; none 24)
+In 82.7\,\% of these cells the two classes got different $K$ or rules. Yet the best class-specific model beats the best shared one by only $+0.0008$ $[0.0000, 0.0015]$ ($p=0.047$). % SRC: P2 selected.csv: share asymmetric 0.8267 of 75; delong.csv: cluster_selected vs cluster_selected_symmetric (0.000773, 0.000009..0.001536, p 0.0473)
+DeLong does not include training variance (\cref{sec:res-findings}, H1), so we do not count this as a gain.
+Clustering the non-defaulters alone and treating defaulters as outliers gives 0.7380, which is $0.0147$ below the two-class model ($p<10^{-21}$). This agrees with the class-geometry finding that defaulters are not unusual enough to be found as outliers (\cref{sec:res-geometry}). % SRC: P2 delong.csv: cluster_oneclass_selected vs cluster_selected_symmetric (-0.014679, p 2.6e-22)
+
+\paragraph{(v) The feature space is the only lever that matters, and the best spaces take their gain from LightGBM.}
+With the same objective ($k$-median), changing the space from overlap-$L_2$ to PCA, NCA or LightGBM leaves (top-40) adds $+0.017$, $+0.020$ and $+0.033$. % SRC: P2 delong.csv: reference overlap|kmedian: pca|kmedian 0.017079, nca|kmedian 0.019970, leaf_top|kmedian 0.032697 (all p < 1e-13)
+NCA is the only space not derived from LightGBM that beats R2: $+0.0055$ $[0.0018, 0.0092]$ ($p=0.0035$), and $+0.0047$ over Dual-Manifold ($p=0.014$). % SRC: P2 delong.csv: nca|kmedian vs kmedians_K30 (0.005518, 0.001813..0.009224, p 0.0035); vs dual_manifold (0.004686, p 0.0144)
+The leaf spaces gain more, but the control shows where the gain comes from.
+$k$-median on the leaves stays below the 100-tree LightGBM that defines them: $-0.0072$ $[-0.0094, -0.0050]$ (top-40) and $-0.0103$ $[-0.0128, -0.0079]$ (all features). % SRC: P2 delong.csv: leaf_top|kmedian vs lgbm_top_A_recal (-0.007157, -0.009359..-0.004955, p 1.9e-10); leaf_all|kmedian vs lgbm_all_A_recal (-0.010335, -0.012760..-0.007911, p 6.5e-17)
+Adding the chosen cluster features to that LightGBM's logit changes AUROC by $-0.0001$ $[-0.0009, 0.0007]$ ($p=0.79$) and $-0.0006$ $[-0.0013, 0.0001]$ ($p=0.069$). % SRC: P2 delong.csv: leaf_top|kmedian+gbm vs lgbm_top_A_recal (-0.000106, -0.000875..0.000663, p 0.787); leaf_all|kmedian+gbm vs lgbm_all_A_recal (-0.000643, -0.001337..0.000051, p 0.0693)
+So the best clustering model is a coarser copy of the GBDT whose geometry it borrows, and it adds no information to it.
+This repeats on a standalone model what the full-data ablation found for prototype features inside a GBDT (E4--E7, and the U1 prototype ablation). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E4-E7 not significant; report/latex/sections/07_conclusion.tex: U1 ablation item
+
+\paragraph{Consequence.}
+None of the five levers makes clustering prototypes competitive with, or complementary to, gradient-boosted trees on this data. We therefore do not run these models on full data.
+The prototypes remain useful for interpretation (medoid profiles, \cref{sec:res-medoids}), not for ranking.
+The result also says where further AUROC could come from: not from re-describing the same features with a different geometry, but from information the current features do not yet contain. The candidate methods are listed in \texttt{docs/plan\_beyond\_u1.md}. % SRC: docs/plan_beyond_u1.md
