@@ -210,3 +210,15 @@ inner-split gain (+0.0030) was selection noise, as the multiple-testing caveat a
 
 XGBoost member: folds 1-3 finished (0.79992 / 0.80748 / 0.79748); fold 4 failed at 17:45 with an
 out-of-memory error during the disk-full episode (page file could not grow); folds 4-5 rerun.
+
+### Stack st1 (LightGBM + XGBoost + SEQ-MIL; `results/push/stack/st1_lgb_xgb_nn`)
+
+XGBoost five-fold (seed 42, same matrix): 0.79992 / 0.80748 / 0.79748 / 0.80375 / 0.79685.
+Member Spearman: LightGBM-XGBoost 0.980, LightGBM-nn 0.717. Cross-fitted c_lr 0.80340 vs best
+single 0.80298 (+0.00042, p = 7.7e-6) -> chosen by the fixed rule; rank averaging hurts (-0.0069)
+because the weak history-only member gets equal weight. Kaggle (ref 60223051): public 0.80264,
+private 0.80086 (best private so far).
+
+Scheduling note (2026-12-21 22:30): the user keeps another application running (about 23 GB of
+committed memory), so the remaining members run strictly one at a time; CPU-cheap additions
+(binned scorecard logistic, GBDT "views" on history-only and no-EXT_SOURCE inputs) go first.
