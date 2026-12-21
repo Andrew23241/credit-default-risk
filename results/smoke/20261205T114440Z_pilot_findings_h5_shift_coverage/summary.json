@@ -1,0 +1,66 @@
+{
+  "n_oof": 15375,
+  "overall_auroc": 0.7401405016358334,
+  "default_rate": 0.08071544715447154,
+  "joint_reweighted_auroc": 0.7309175649313717,
+  "joint_gap_vs_overall": -0.009222936704461726,
+  "joint_reweighted_default_rate": 0.07535799724340927,
+  "joint_effective_sample_size": 5665.434236274026,
+  "test_mass_in_unseen_patterns": 0.0001846381093057607,
+  "single_table_reweighting": {
+    "bureau": {
+      "reweighted_auroc": 0.7404811209591893,
+      "gap_vs_overall": 0.00034061932335582856
+    },
+    "previous_application": {
+      "reweighted_auroc": 0.7395916044159283,
+      "gap_vs_overall": -0.0005488972199051423
+    },
+    "installments": {
+      "reweighted_auroc": 0.739900835135094,
+      "gap_vs_overall": -0.00023966650073947715
+    },
+    "pos_cash": {
+      "reweighted_auroc": 0.7399272597197806,
+      "gap_vs_overall": -0.00021324191605287535
+    },
+    "credit_card": {
+      "reweighted_auroc": 0.73896204918768,
+      "gap_vs_overall": -0.0011784524481533998
+    },
+    "bureau_balance": {
+      "reweighted_auroc": 0.7352679405035185,
+      "gap_vs_overall": -0.004872561132314934
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "auroc": 0.7310188521608263,
+      "joint_reweighted_auroc": 0.7295142553157717
+    },
+    {
+      "fold": 2,
+      "auroc": 0.7406075901516418,
+      "joint_reweighted_auroc": 0.7560922297154078
+    },
+    {
+      "fold": 3,
+      "auroc": 0.7257368047612996,
+      "joint_reweighted_auroc": 0.7075493463038055
+    },
+    {
+      "fold": 4,
+      "auroc": 0.7593403113531365,
+      "joint_reweighted_auroc": 0.7697507237638412
+    },
+    {
+      "fold": 5,
+      "auroc": 0.7486749885647677,
+      "joint_reweighted_auroc": 0.6956374868671578
+    }
+  ],
+  "oof_file": "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv",
+  "prediction_column": "lightgbm",
+  "note": "reweighted AUROC is an importance-weighted ESTIMATE of test AUROC under covariate shift in coverage patterns only; not a test-set score."
+}

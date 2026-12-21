@@ -1,0 +1,46 @@
+{
+  "exp_name": "posthoc_full",
+  "run_id": "20261205T161420Z_posthoc_full",
+  "created_utc": "2026-12-05T16:14:20+00:00",
+  "sample_frac": 1.0,
+  "smoke": false,
+  "official": true,
+  "seed": 42,
+  "args": {
+    "oof": [
+      "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+      "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_all_features.csv"
+    ],
+    "model_column": null,
+    "pipelines_dir": null,
+    "sample_frac": 1.0,
+    "feature_sample_frac": null,
+    "threshold_rule": "f1",
+    "n_shap": 2000,
+    "medoid_folds": [
+      1
+    ]
+  },
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "env": {
+    "python": "3.14.0",
+    "python_full": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "n_cores_logical": 20,
+    "n_cores_physical": 12,
+    "ram_total_gb": 39.65,
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "catboost": "1.2.10",
+      "scipy": "1.18.1"
+    },
+    "git_commit": "221e6d44d905933dba8418af9d36c0438c33abc0",
+    "git_dirty": false
+  }
+}

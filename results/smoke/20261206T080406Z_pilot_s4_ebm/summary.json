@@ -1,0 +1,231 @@
+{
+  "idea": "S4 Explainable Boosting Machine on top-K features",
+  "protocol": "sample_frac=1.0, outer fold 4 only, seed 42, n_jobs=2; top-K by free_lgbm gain on outer-train rows",
+  "interpret_version": "0.7.8",
+  "n_train": 246009,
+  "n_valid": 61502,
+  "n_valid_pos": 4965,
+  "params": {
+    "top_k": 50,
+    "interactions": 10,
+    "outer_bags": 8
+  },
+  "metrics": [
+    {
+      "variant": "free_lgbm",
+      "n_features": 696,
+      "fit_seconds": 64.03980249998858,
+      "AUROC": 0.7884854771913574,
+      "Gini": 0.5769709543827148,
+      "PR-AUC": 0.2827656441883429,
+      "Brier": 0.17238189849949123,
+      "KS": 0.4347911582503137,
+      "KS_grid": 0.43444425462557906,
+      "ECE": 0.29231770465825374
+    },
+    {
+      "variant": "lgbm_top50",
+      "n_features": 50,
+      "fit_seconds": 15.019300300016766,
+      "AUROC": 0.7846426978698244,
+      "Gini": 0.5692853957396489,
+      "PR-AUC": 0.27824180862137066,
+      "Brier": 0.17604561119899614,
+      "KS": 0.4308131485729003,
+      "KS_grid": 0.42981579263629033,
+      "ECE": 0.29702525039823263
+    },
+    {
+      "variant": "ebm_top50",
+      "n_features": 50,
+      "fit_seconds": 261.06784570001764,
+      "AUROC": 0.7849158802884317,
+      "Gini": 0.5698317605768635,
+      "PR-AUC": 0.27815972086427887,
+      "Brier": 0.06601757933413303,
+      "KS": 0.42885271453119467,
+      "KS_grid": 0.4281651807447577,
+      "ECE": 0.002138795794882851
+    },
+    {
+      "variant": "gam_top50",
+      "n_features": 50,
+      "fit_seconds": 281.3934295999934,
+      "AUROC": 0.784208325569433,
+      "Gini": 0.568416651138866,
+      "PR-AUC": 0.2762050116869743,
+      "Brier": 0.06611461026248293,
+      "KS": 0.42788902012337066,
+      "KS_grid": 0.4264979856786564,
+      "ECE": 0.00238461602013044
+    }
+  ],
+  "delong": [
+    {
+      "arm": "lgbm_top50",
+      "vs": "free_lgbm",
+      "auroc_arm": 0.7846426978698244,
+      "auroc_vs": 0.7884854771913574,
+      "delta": -0.0038427793215329853,
+      "se": 0.0008429727393422907,
+      "ci95_low": -0.0054949755305929455,
+      "ci95_high": -0.002190583112473025,
+      "z": -4.558604498327219,
+      "p": 5.149464087441792e-06
+    },
+    {
+      "arm": "ebm_top50",
+      "vs": "free_lgbm",
+      "auroc_arm": 0.7849158802884318,
+      "auroc_vs": 0.7884854771913574,
+      "delta": -0.003569596902925576,
+      "se": 0.0011310986757412116,
+      "ci95_low": -0.005786509570339299,
+      "ci95_high": -0.0013526842355118525,
+      "z": -3.155866927866758,
+      "p": 0.0016002184975548533
+    },
+    {
+      "arm": "gam_top50",
+      "vs": "free_lgbm",
+      "auroc_arm": 0.784208325569433,
+      "auroc_vs": 0.7884854771913574,
+      "delta": -0.004277151621924435,
+      "se": 0.0011380926269604352,
+      "ci95_low": -0.006507772181837467,
+      "ci95_high": -0.0020465310620114033,
+      "z": -3.7581753194796215,
+      "p": 0.00017115694486636259
+    },
+    {
+      "arm": "ebm_top50",
+      "vs": "lgbm_top50",
+      "auroc_arm": 0.7849158802884318,
+      "auroc_vs": 0.7846426978698244,
+      "delta": 0.00027318241860740944,
+      "se": 0.0009780834563661938,
+      "ci95_low": -0.0016438259297447838,
+      "ci95_high": 0.0021901907669596024,
+      "z": 0.27930379235974945,
+      "p": 0.7800116961735803
+    },
+    {
+      "arm": "ebm_top50",
+      "vs": "gam_top50",
+      "auroc_arm": 0.7849158802884318,
+      "auroc_vs": 0.784208325569433,
+      "delta": 0.0007075547189988596,
+      "se": 0.00032570986003596896,
+      "ci95_low": 6.917512391877855e-05,
+      "ci95_high": 0.0013459343140789406,
+      "z": 2.1723466367297646,
+      "p": 0.029829526815683204
+    }
+  ],
+  "ebm_n_interaction_terms": 10,
+  "ebm_top10_terms": [
+    {
+      "term": "AMT_GOODS_PRICE",
+      "importance_mean_abs": 0.17821990222342815,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "ext_source_2_3_product",
+      "importance_mean_abs": 0.16223827126148874,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "AMT_ANNUITY",
+      "importance_mean_abs": 0.14559213314822134,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "_gender_education_income_cohort__target_mean",
+      "importance_mean_abs": 0.1409690739406594,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "ext_source_mean",
+      "importance_mean_abs": 0.1329676158573904,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "downpayment_gap",
+      "importance_mean_abs": 0.13220773978501404,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "OWN_CAR_AGE",
+      "importance_mean_abs": 0.11951508584215356,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "EXT_SOURCE_1_oof_residual",
+      "importance_mean_abs": 0.11719194204912163,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "ext_source_max",
+      "importance_mean_abs": 0.11069829409996736,
+      "n_features": 1,
+      "is_interaction": false
+    },
+    {
+      "term": "previous_days_decision_mean",
+      "importance_mean_abs": 0.10500357934109145,
+      "n_features": 1,
+      "is_interaction": false
+    }
+  ],
+  "ladder_source_f4": null,
+  "ladder_note": "no matching F4 pilot found",
+  "ladder": [
+    {
+      "source": "S4 this run",
+      "variant": "free_lgbm",
+      "n_features": 696,
+      "AUROC": 0.7884854771913574,
+      "PR-AUC": 0.2827656441883429,
+      "Brier": 0.17238189849949123
+    },
+    {
+      "source": "S4 this run",
+      "variant": "lgbm_top50",
+      "n_features": 50,
+      "AUROC": 0.7846426978698244,
+      "PR-AUC": 0.27824180862137066,
+      "Brier": 0.17604561119899614
+    },
+    {
+      "source": "S4 this run",
+      "variant": "ebm_top50",
+      "n_features": 50,
+      "AUROC": 0.7849158802884317,
+      "PR-AUC": 0.27815972086427887,
+      "Brier": 0.06601757933413303
+    },
+    {
+      "source": "S4 this run",
+      "variant": "gam_top50",
+      "n_features": 50,
+      "AUROC": 0.784208325569433,
+      "PR-AUC": 0.2762050116869743,
+      "Brier": 0.06611461026248293
+    }
+  ],
+  "delong_vs_f4": [],
+  "caveats": [
+    "pilot: one fold of a sample; not a final result",
+    "features are the pilot E2 encoder matrices, not run_experiments preprocessing",
+    "F4 ladder rows copied from its summary.json (same protocol string)"
+  ],
+  "total_seconds": 1085.3472006999946
+}

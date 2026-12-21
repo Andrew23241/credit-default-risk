@@ -1,0 +1,52 @@
+C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\lightgbm\sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[f5_v2lllpd_lr02] fold 1 seed 42: AUROC 0.80148 features 1519 trees 2107 663s
+C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\lightgbm\sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[f5_v2lllpd_lr02] fold 2 seed 42: AUROC 0.81043 features 1519 trees 2189 511s
+C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\lightgbm\sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[f5_v2lllpd_lr02] fold 3 seed 42: AUROC 0.79774 features 1519 trees 1289 653s
+C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\lightgbm\sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[f5_v2lllpd_lr02] fold 4 seed 42: AUROC 0.80586 features 1519 trees 2574 2485s
+C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\lightgbm\sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+[f5_v2lllpd_lr02] fold 5 seed 42: AUROC 0.79959 features 1519 trees 2236 2327s
+{
+ "tag": "f5_v2lllpd_lr02",
+ "folds_seeds": {
+  "1": [
+   42
+  ],
+  "2": [
+   42
+  ],
+  "3": [
+   42
+  ],
+  "4": [
+   42
+  ],
+  "5": [
+   42
+  ]
+ },
+ "rows": 307511,
+ "AUROC": 0.8029847300175039,
+ "PR_AUC": 0.30178659775626954,
+ "ECE": 0.0014269634265663266,
+ "n_test_preds": 5,
+ "vs_u1": {
+  "auc1": 0.8029847300175038,
+  "auc2": 0.7905631666773291,
+  "delta": 0.012421563340174746,
+  "se": 0.000578755649105061,
+  "z": 21.462534939196544,
+  "p": 3.4876112189967214e-102,
+  "ci_low": 0.011287223112079725,
+  "ci_high": 0.013555903568269767
+ },
+ "u1_AUROC_same_rows": 0.7905631666773291
+}
+wrote C:\Users\andrew\Desktop\credit-default-risk\results\push\runs\f5_v2lllpd_lr02\submission_f5_v2lllpd_lr02.csv (48744, 2) test preds averaged: 5

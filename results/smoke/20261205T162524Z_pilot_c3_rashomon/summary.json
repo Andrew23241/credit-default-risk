@@ -1,0 +1,97 @@
+{
+  "part": "pilot",
+  "sample_frac": 0.02,
+  "fold": 1,
+  "seeds": [
+    42,
+    1
+  ],
+  "approve": 0.8,
+  "n_valid": 1212,
+  "threshold": "cross-fitted over 5 random parts of the validation rows (quantile of the other parts' scores, label-free)",
+  "sets": [
+    {
+      "set": "baseline_lgbm",
+      "models": [
+        "baseline_lgbm__seed42",
+        "baseline_lgbm__seed1"
+      ],
+      "n": 1212,
+      "n_models": 2,
+      "ambiguity": 0.07673267326732673,
+      "n_ambiguous": 93,
+      "discrepancy": 0.07673267326732673,
+      "mean_pairwise_disagreement": 0.07673267326732673,
+      "always_approved": 0.7599009900990099,
+      "always_rejected": 0.16336633663366337,
+      "approval_rate_mean": 0.7982673267326733,
+      "rank_sd_mean": 0.05493211275711264,
+      "rank_sd_median": 0.03967265769033436,
+      "rank_sd_p90": 0.12543560887385125,
+      "rank_sd_max": 0.282375975325321,
+      "score_sd_mean": 0.015855401125401427,
+      "default_rate_ambiguous": 0.15053763440860216,
+      "default_rate_unambiguous": 0.07327971403038427,
+      "auroc_mean": 0.7513767547789725,
+      "auroc_sd": 0.0010494136257528461,
+      "auroc_range": 0.0014840949820787985
+    },
+    {
+      "set": "u1_tuned_lgbm",
+      "models": [
+        "u1_tuned_lgbm__seed42",
+        "u1_tuned_lgbm__seed1"
+      ],
+      "n": 1212,
+      "n_models": 2,
+      "ambiguity": 0.036303630363036306,
+      "n_ambiguous": 44,
+      "discrepancy": 0.036303630363036306,
+      "mean_pairwise_disagreement": 0.036303630363036306,
+      "always_approved": 0.7797029702970297,
+      "always_rejected": 0.183993399339934,
+      "approval_rate_mean": 0.7978547854785478,
+      "rank_sd_mean": 0.03265715932619471,
+      "rank_sd_median": 0.023920278901525118,
+      "rank_sd_p90": 0.07409452245106564,
+      "rank_sd_max": 0.17035905949378868,
+      "score_sd_mean": 0.007176166328877893,
+      "default_rate_ambiguous": 0.20454545454545456,
+      "default_rate_unambiguous": 0.07448630136986302,
+      "auroc_mean": 0.7727141203703703,
+      "auroc_sd": 0.003135040705865493,
+      "auroc_range": 0.004433617084826702
+    },
+    {
+      "set": "both_families",
+      "models": [
+        "baseline_lgbm__seed42",
+        "u1_tuned_lgbm__seed42",
+        "baseline_lgbm__seed1",
+        "u1_tuned_lgbm__seed1"
+      ],
+      "n": 1212,
+      "n_models": 4,
+      "ambiguity": 0.15841584158415842,
+      "n_ambiguous": 192,
+      "discrepancy": 0.11468646864686469,
+      "mean_pairwise_disagreement": 0.08979647964796479,
+      "always_approved": 0.7128712871287128,
+      "always_rejected": 0.12871287128712872,
+      "approval_rate_mean": 0.7980610561056105,
+      "rank_sd_mean": 0.08415581214089721,
+      "rank_sd_median": 0.07397625897590623,
+      "rank_sd_p90": 0.15917628659432478,
+      "rank_sd_max": 0.3666953410615228,
+      "score_sd_mean": 0.0280837338629392,
+      "default_rate_ambiguous": 0.140625,
+      "default_rate_unambiguous": 0.06764705882352941,
+      "auroc_mean": 0.7620454375746715,
+      "auroc_sd": 0.01246612636395547,
+      "auroc_range": 0.024296221624850567
+    }
+  ],
+  "total_seconds": 96.83340619999217,
+  "run_dir": "results\\smoke\\20261205T162524Z_pilot_c3_rashomon",
+  "caveat": "pilot (20% sample, fold 1, app+external features only), not a final result"
+}

@@ -1,0 +1,44 @@
+{
+  "oof": [
+    "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+    "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_all_features.csv",
+    "results/runs/20261205T113854Z_run_experiments_baselines/oof/xgboost_all_features.csv",
+    "results/runs/20261205T113854Z_run_experiments_baselines/oof/catboost_all_features.csv",
+    "results/runs/20261205T113854Z_run_experiments_baselines/oof/logistic_regression_all_features.csv"
+  ],
+  "models": [
+    "lightgbm_tuned_u1_all_features",
+    "lightgbm_all_features",
+    "xgboost_all_features",
+    "catboost_all_features",
+    "logistic_regression_all_features"
+  ],
+  "reference": "lightgbm_all_features",
+  "n_rows": 307511,
+  "assumptions": "Illustrative loan economics, NOT facts: profit = margin*AMT_CREDIT for approved non-defaulters, -LGD*AMT_CREDIT for approved defaulters; single period, no funding cost, no recoveries timing, no rejected-applicant value.",
+  "scenarios": [
+    [
+      0.05,
+      0.45
+    ],
+    [
+      0.05,
+      0.75
+    ],
+    [
+      0.15,
+      0.45
+    ],
+    [
+      0.15,
+      0.75
+    ]
+  ],
+  "n_boot": 1000,
+  "caveats": [
+    "in-sample max profit/optimal rate are optimistic (oracle cut-off)",
+    "bootstrap CI holds the cross-fitted cut-offs fixed",
+    "inputs are full-data OOF predictions (all application_train rows, 5 outer folds)"
+  ],
+  "sample_frac": 1.0
+}

@@ -1,0 +1,133 @@
+{
+  "arms": {
+    "I": {
+      "metrics": {
+        "AUROC": 0.7508120519713262,
+        "Gini": 0.5016241039426523,
+        "PR-AUC": 0.20972941757007457,
+        "Brier": 0.07351121602498882,
+        "KS": 0.43581989247311825,
+        "KS_grid": 0.43167562724014336,
+        "ECE": 0.047838008726944346
+      },
+      "n_features": 676,
+      "ext2_features": [],
+      "legacy_ext_features": [],
+      "seconds": 10.6
+    },
+    "L": {
+      "metrics": {
+        "AUROC": 0.7521188022700119,
+        "Gini": 0.5042376045400239,
+        "PR-AUC": 0.21027616493162124,
+        "Brier": 0.07295165296906615,
+        "KS": 0.3957213261648746,
+        "KS_grid": 0.3882168458781362,
+        "ECE": 0.04766268521246515
+      },
+      "n_features": 696,
+      "ext2_features": [],
+      "legacy_ext_features": [
+        "ext_cpi_mean",
+        "ext_cpi_volatility",
+        "ext_macro_stress_index",
+        "ext_occ_wage_index",
+        "ext_occ_wage_volatility",
+        "ext_oecd_annual_wage_benchmark"
+      ],
+      "seconds": 12.4
+    },
+    "R": {
+      "metrics": {
+        "AUROC": 0.7512040770609318,
+        "Gini": 0.5024081541218637,
+        "PR-AUC": 0.20386154599673326,
+        "Brier": 0.07532825673560362,
+        "KS": 0.4248431899641577,
+        "KS_grid": 0.40512992831541217,
+        "ECE": 0.04685564411017399
+      },
+      "n_features": 690,
+      "ext2_features": [
+        "ext2_occ_wage_rel_cze",
+        "ext2_occ_wage_rel_logchange_cze",
+        "ext2_occ_emp_share_cze",
+        "ext2_occ_wage_rel_us",
+        "ext2_occ_missing_kind",
+        "ext2_log_income_minus_log_occ_wage_rel_cze",
+        "ext2_scn_region_disp_income_rel"
+      ],
+      "legacy_ext_features": [],
+      "seconds": 11.1
+    },
+    "Ro": {
+      "metrics": {
+        "AUROC": 0.7576071535244924,
+        "Gini": 0.5152143070489847,
+        "PR-AUC": 0.20860767967018098,
+        "Brier": 0.07384749652866324,
+        "KS": 0.43145161290322576,
+        "KS_grid": 0.42002688172043007,
+        "ECE": 0.04689546068247355
+      },
+      "n_features": 688,
+      "ext2_features": [
+        "ext2_occ_wage_rel_cze",
+        "ext2_occ_wage_rel_logchange_cze",
+        "ext2_occ_emp_share_cze",
+        "ext2_occ_wage_rel_us",
+        "ext2_occ_missing_kind",
+        "ext2_log_income_minus_log_occ_wage_rel_cze"
+      ],
+      "legacy_ext_features": [],
+      "seconds": 10.1
+    }
+  },
+  "pairs": {
+    "R-I": {
+      "auc1": 0.7512040770609318,
+      "auc2": 0.7508120519713262,
+      "delta": 0.0003920250896056743,
+      "se": 0.009108636376032387,
+      "z": 0.043038834071498604,
+      "p": 0.9656705774072896,
+      "ci_low": -0.017460574155689242,
+      "ci_high": 0.01824462433490059
+    },
+    "Ro-I": {
+      "auc1": 0.7576071535244921,
+      "auc2": 0.7508120519713262,
+      "delta": 0.006795101553165983,
+      "se": 0.009976990433404087,
+      "z": 0.6810772846303649,
+      "p": 0.4958225894760976,
+      "ci_low": -0.012759440370406692,
+      "ci_high": 0.026349643476738658
+    },
+    "L-I": {
+      "auc1": 0.7521188022700119,
+      "auc2": 0.7508120519713262,
+      "delta": 0.001306750298685766,
+      "se": 0.011022355671984983,
+      "z": 0.11855453929935081,
+      "p": 0.9056282836330343,
+      "ci_low": -0.020296669843195586,
+      "ci_high": 0.022910170440567118
+    },
+    "R-L": {
+      "auc1": 0.7512040770609318,
+      "auc2": 0.7521188022700119,
+      "delta": -0.0009147252090800917,
+      "se": 0.009133510546524356,
+      "z": -0.10015045194513723,
+      "p": 0.9202248817791313,
+      "ci_low": -0.018816076932684576,
+      "ci_high": 0.016986626514524393
+    }
+  },
+  "folds": [
+    1
+  ],
+  "sample_frac": 0.02,
+  "n_rows_evaluated": 1212
+}

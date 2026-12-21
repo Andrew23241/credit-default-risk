@@ -1,0 +1,6 @@
+model,class,class_name,precision,recall,f1,support
+lightgbm_all_features,1,default,0.15595283377710156,0.660757453666398,0.25234651484843823,1241
+lightgbm_all_features,0,repaid,0.9583868735791242,0.6860053771048535,0.7996371283658406,14134
+lightgbm_all_features,macro_avg,macro_avg,0.5571698536781129,0.6733814153856258,0.5259918216071394,15375
+lightgbm_all_features,weighted_avg,weighted_avg,0.893618051244535,0.6839674796747968,0.7554623217723384,15375
+lightgbm_all_features,balanced_accuracy,balanced_accuracy,,0.6733814153856258,,15375

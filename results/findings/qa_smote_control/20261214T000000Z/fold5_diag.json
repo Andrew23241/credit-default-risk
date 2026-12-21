@@ -1,0 +1,134 @@
+{
+  "fold": 5,
+  "n_train": 246009,
+  "n_valid": 61502,
+  "missing_structure_train": {
+    "n_columns": 696,
+    "share_cells_nan": 0.13026723557399053,
+    "share_rows_any_nan": 1.0,
+    "share_columns_any_nan": 0.39655172413793105,
+    "share_columns_nan_ge_50pct": 0.1336206896551724,
+    "share_columns_nan_ge_60pct": 0.07902298850574713
+  },
+  "arms": {
+    "none_full": {
+      "treatment": "none",
+      "cap": null,
+      "median_imputed": false,
+      "n_out": 246009,
+      "pos_out": 19860,
+      "seconds": 38.46938030002639
+    },
+    "none_cap40k_nan": {
+      "treatment": "none",
+      "cap": 40000,
+      "median_imputed": false,
+      "n_out": 40000,
+      "pos_out": 3229,
+      "seconds": 9.992658199975267
+    },
+    "none_cap40k": {
+      "treatment": "none",
+      "cap": 40000,
+      "median_imputed": true,
+      "n_out": 40000,
+      "pos_out": 3229,
+      "seconds": 13.04387300007511
+    },
+    "class_weight_cap40k": {
+      "treatment": "class_weight",
+      "cap": 40000,
+      "median_imputed": true,
+      "n_out": 40000,
+      "pos_out": 3229,
+      "seconds": 8.633891799952835
+    },
+    "smote_cap40k": {
+      "treatment": "smote",
+      "cap": 40000,
+      "median_imputed": true,
+      "n_in": 246009,
+      "pos_in": 19860,
+      "capped_to": 40000,
+      "n_out": 73542,
+      "pos_out": 36771,
+      "diagnostics": {
+        "originals_first_and_identical": true,
+        "n_real": 40000,
+        "n_real_pos": 3229,
+        "n_synthetic": 33542,
+        "synthetic_all_label_1": true,
+        "insample_mean_pd_real_rows": 0.08431981400278155,
+        "insample_mean_pd_real_pos": 0.33878828552517304,
+        "insample_mean_pd_real_neg": 0.06197397911806799,
+        "insample_mean_pd_synthetic": 0.9957912674138077,
+        "insample_real_rows_observed_rate": 0.080725,
+        "adversarial_auroc_synthetic_vs_real_pos_3fold": 0.9999982918943517,
+        "n_binary_columns": 377,
+        "n_integer_columns": 39,
+        "share_synthetic_rows_offgrid_binary": 0.999910559895057,
+        "median_offgrid_binary_cols_per_synthetic_row": 69.0,
+        "share_synthetic_rows_offgrid_integer": 1.0,
+        "share_synthetic_rows_offgrid_any": 1.0,
+        "share_sq_distance_top1_column": 0.6964490111743071,
+        "share_sq_distance_top5_columns": 0.8808768788587201,
+        "top5_variance_columns": [
+          "bureau_debt",
+          "AMT_CREDIT",
+          "AMT_CREDIT__group_diff",
+          "AMT_GOODS_PRICE",
+          "previous_last_1_amt_credit_mean"
+        ]
+      },
+      "seconds": 51.57837670005392
+    },
+    "none_cap120k": {
+      "treatment": "none",
+      "cap": 120000,
+      "median_imputed": true,
+      "n_out": 120000,
+      "pos_out": 9687,
+      "seconds": 9.190013999934308
+    },
+    "smote_cap120k": {
+      "treatment": "smote",
+      "cap": 120000,
+      "median_imputed": true,
+      "n_in": 246009,
+      "pos_in": 19860,
+      "capped_to": 120000,
+      "n_out": 220626,
+      "pos_out": 110313,
+      "diagnostics": {
+        "originals_first_and_identical": true,
+        "n_real": 120000,
+        "n_real_pos": 9687,
+        "n_synthetic": 100626,
+        "synthetic_all_label_1": true,
+        "insample_mean_pd_real_rows": 0.08348816621529163,
+        "insample_mean_pd_real_pos": 0.23196752454164446,
+        "insample_mean_pd_real_neg": 0.07044963454533995,
+        "insample_mean_pd_synthetic": 0.9967577706386743,
+        "insample_real_rows_observed_rate": 0.080725,
+        "adversarial_auroc_synthetic_vs_real_pos_3fold": 0.9999999230583041,
+        "n_binary_columns": 377,
+        "n_integer_columns": 39,
+        "share_synthetic_rows_offgrid_binary": 0.9999801244211237,
+        "median_offgrid_binary_cols_per_synthetic_row": 67.0,
+        "share_synthetic_rows_offgrid_integer": 1.0,
+        "share_synthetic_rows_offgrid_any": 1.0,
+        "share_sq_distance_top1_column": 0.6766624423027874,
+        "share_sq_distance_top5_columns": 0.8756042428629474,
+        "top5_variance_columns": [
+          "bureau_debt",
+          "AMT_CREDIT",
+          "AMT_CREDIT__group_diff",
+          "AMT_GOODS_PRICE",
+          "previous_last_1_amt_credit_mean"
+        ]
+      },
+      "seconds": 131.03101130004507
+    }
+  },
+  "seconds": 269.4503024999285
+}

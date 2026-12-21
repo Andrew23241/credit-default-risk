@@ -1,0 +1,51 @@
+{
+  "pilot": "timing_proto_full_f5",
+  "sample_frac": 0.05,
+  "fold": 1,
+  "smoke_model_settings": false,
+  "n_jobs_cap": 4,
+  "n_train": 12305,
+  "n_valid": 3070,
+  "n_test": 48744,
+  "timings_seconds": {
+    "load_seconds": 110.93184869999823,
+    "foldfeatures_fit_seconds": 26.73825200000283,
+    "dual_fit_seconds": 31.96230199999991,
+    "dual_valid_inference_seconds": 0.2766957999992883,
+    "dual_test_inference_seconds": 4.1162117999992915,
+    "hybrid_fit_seconds": 57.99124569999549,
+    "hybrid_valid_inference_seconds": 4.021359299993492,
+    "hybrid_test_inference_seconds": 63.356725199999346
+  },
+  "auroc_fold1_valid": {
+    "lightgbm_baseline_auroc": 0.7406385859980275,
+    "dual": {
+      "auroc": 0.728250991436369,
+      "delong_vs_lgbm": {
+        "auc1": 0.728250991436369,
+        "auc2": 0.7406385859980276,
+        "delta": -0.01238759456165861,
+        "se": 0.01488160943772518,
+        "z": -0.8324096001508956,
+        "p": 0.4051777850711412,
+        "ci_low": -0.04155501309159133,
+        "ci_high": 0.016779823968274106
+      }
+    },
+    "hybrid": {
+      "auroc": 0.7358186905985413,
+      "delong_vs_lgbm": {
+        "auc1": 0.7358186905985412,
+        "auc2": 0.7406385859980276,
+        "delta": -0.004819895399486351,
+        "se": 0.012365192851287048,
+        "z": -0.3897954085677415,
+        "p": 0.6966878391956303,
+        "ci_low": -0.029055228049901106,
+        "ci_high": 0.019415437250928404
+      }
+    }
+  },
+  "note": "single fold; AUROC/DeLong are noisy sanity checks, timing is the deliverable",
+  "run_dir": "results\\smoke\\20261205T061638Z_pilot_timing_proto_full_f5"
+}

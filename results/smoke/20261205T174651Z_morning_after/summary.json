@@ -1,0 +1,9 @@
+{
+  "u1_run": "results/smoke/20261205T173047Z_predict_kaggle_u1",
+  "bag_column": "u1_bag2",
+  "parity_vs_r1": null,
+  "steps": {},
+  "failed_steps": [],
+  "smoke": true,
+  "note": "Kaggle LB columns are descriptive only (copied from tables/kaggle_submissions.csv); they are never used to sort or pick."
+}

@@ -1,0 +1,36 @@
+Depth-3 decision-tree benchmark on iconic demographic and financial features.
+Descriptive fit on the loaded application sample; rates are in-sample, not CV estimates.
+
+Tree structure:
+|--- ext_source_mean <= 0.47
+|   |--- ext_source_mean <= 0.33
+|   |   |--- ext_source_mean <= 0.24
+|   |   |   |--- class: 1
+|   |   |--- ext_source_mean >  0.24
+|   |   |   |--- class: 1
+|   |--- ext_source_mean >  0.33
+|   |   |--- ext_source_mean <= 0.41
+|   |   |   |--- class: 1
+|   |   |--- ext_source_mean >  0.41
+|   |   |   |--- class: 1
+|--- ext_source_mean >  0.47
+|   |--- ext_source_mean <= 0.57
+|   |   |--- employment_years <= 4.48
+|   |   |   |--- class: 0
+|   |   |--- employment_years >  4.48
+|   |   |   |--- class: 0
+|   |--- ext_source_mean >  0.57
+|   |   |--- ext_source_mean <= 0.67
+|   |   |   |--- class: 0
+|   |   |--- ext_source_mean >  0.67
+|   |   |   |--- class: 0
+
+Observed leaf segments:
+ext_source_mean <= 0.4731 AND ext_source_mean <= 0.3322 AND ext_source_mean <= 0.2422 -> 26.4% default rate (4376/16598)
+ext_source_mean <= 0.4731 AND ext_source_mean <= 0.3322 AND ext_source_mean > 0.2422 -> 18.2% default rate (4226/23251)
+ext_source_mean <= 0.4731 AND ext_source_mean > 0.3322 AND ext_source_mean <= 0.4122 -> 12.7% default rate (4620/36346)
+ext_source_mean <= 0.4731 AND ext_source_mean > 0.3322 AND ext_source_mean > 0.4122 -> 8.9% default rate (3474/39060)
+ext_source_mean > 0.4731 AND ext_source_mean <= 0.5673 AND employment_years <= 4.475 -> 7.1% default rate (2079/29101)
+ext_source_mean > 0.4731 AND ext_source_mean <= 0.5673 AND employment_years > 4.475 -> 5.2% default rate (2237/43087)
+ext_source_mean > 0.4731 AND ext_source_mean > 0.5673 AND ext_source_mean <= 0.6661 -> 3.8% default rate (2779/73593)
+ext_source_mean > 0.4731 AND ext_source_mean > 0.5673 AND ext_source_mean > 0.6661 -> 2.2% default rate (1034/46475)

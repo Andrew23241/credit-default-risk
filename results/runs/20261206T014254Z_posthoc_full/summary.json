@@ -1,0 +1,84 @@
+{
+  "run_dir": "results/runs/20261206T014254Z_posthoc_full",
+  "threshold_rule": "f1",
+  "sample_frac": 1.0,
+  "smoke": false,
+  "models": {
+    "u1_seed42": {
+      "source": "results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv:u1_seed42",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.7898778847844151,
+      "auroc_ci_delong": [
+        0.7869949784969806,
+        0.7927607910718496
+      ],
+      "pr_auc": 0.28247839674241015,
+      "brier": 0.06574154869318995,
+      "ece_uniform10": 0.001585257920390356,
+      "ks": 0.43619340933323697,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.1596272472922155,
+        "2": 0.1596405294130282,
+        "3": 0.1580744362410429,
+        "4": 0.1596272472922155,
+        "5": 0.1657194949196638
+      },
+      "TP": 11251,
+      "FP": 29926,
+      "TN": 252760,
+      "FN": 13574,
+      "brier_decomposition": {
+        "brier": 0.06574154869318995,
+        "reliability": 7.764891436757726e-06,
+        "resolution": 0.00747260405994872,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.0010052893042639538,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "u1_bag3": {
+      "source": "results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv:u1_bag3",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.7905631666773291,
+      "auroc_ci_delong": [
+        0.7876874027007313,
+        0.7934389306539268
+      ],
+      "pr_auc": 0.2834116495919672,
+      "brier": 0.0656941757925555,
+      "ece_uniform10": 0.0019711621965657457,
+      "ks": 0.4383583962104171,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.1548837397582968,
+        "2": 0.170141544998296,
+        "3": 0.1777315079367233,
+        "4": 0.1645391003191707,
+        "5": 0.1777315079367233
+      },
+      "TP": 10723,
+      "FP": 27433,
+      "TN": 255253,
+      "FN": 14102,
+      "brier_decomposition": {
+        "brier": 0.0656941757925555,
+        "reliability": 7.921195926793618e-06,
+        "resolution": 0.007515873554028538,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.001009549015308614,
+        "decomposition_bins": "quantile_10"
+      }
+    }
+  },
+  "notes": [
+    "Thresholds are never tuned on the labels of the fold they are applied to.",
+    "Age bands use AGE_YEARS = -DAYS_BIRTH/365.25; income bands are quintiles of AMT_INCOME_TOTAL over the evaluated rows (label-free).",
+    "AUROC CIs: DeLong; rate CIs: Wilson 95%."
+  ],
+  "elapsed_seconds": 18.7
+}

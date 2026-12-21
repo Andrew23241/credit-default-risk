@@ -1,0 +1,40 @@
+{
+  "oof": [
+    "results/smoke/20261205T173047Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+    "results/runs/20261205T065127Z_predict_kaggle/kaggle_oof_predictions.csv"
+  ],
+  "models": [
+    "predict_kaggle_u1:u1_bag2",
+    "predict_kaggle_u1:u1_seed42",
+    "predict_kaggle:lightgbm",
+    "predict_kaggle:xgboost",
+    "predict_kaggle:stacked"
+  ],
+  "reference": "predict_kaggle:lightgbm",
+  "n_rows": 15375,
+  "assumptions": "Illustrative loan economics, NOT facts: profit = margin*AMT_CREDIT for approved non-defaulters, -LGD*AMT_CREDIT for approved defaulters; single period, no funding cost, no recoveries timing, no rejected-applicant value.",
+  "scenarios": [
+    [
+      0.05,
+      0.45
+    ],
+    [
+      0.05,
+      0.75
+    ],
+    [
+      0.15,
+      0.45
+    ],
+    [
+      0.15,
+      0.75
+    ]
+  ],
+  "n_boot": 200,
+  "caveats": [
+    "in-sample max profit/optimal rate are optimistic (oracle cut-off)",
+    "bootstrap CI holds the cross-fitted cut-offs fixed",
+    "OOF rows are a smoke sample when pilot inputs are used"
+  ]
+}

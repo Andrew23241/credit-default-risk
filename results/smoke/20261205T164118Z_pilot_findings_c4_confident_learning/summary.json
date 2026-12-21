@@ -1,0 +1,128 @@
+{
+  "finding": "C4 confident learning: likely label errors (pilot, outer-train only)",
+  "sample_frac": 0.2,
+  "fold": 1,
+  "inner_folds": 5,
+  "n_outer_train": 49152,
+  "n_valid": 12350,
+  "inner_oof_auroc": 0.7588843046324458,
+  "flagging": {
+    "method": "confident_joint",
+    "thresholds": {
+      "t0_mean_p0_given_y0": 0.7287530249480553,
+      "t1_mean_p1_given_y1": 0.4847096599962854
+    },
+    "confident_joint": [
+      [
+        26967,
+        7717
+      ],
+      [
+        866,
+        2054
+      ]
+    ],
+    "calibrated_joint": [
+      [
+        35137.03,
+        10054.97
+      ],
+      [
+        1174.44,
+        2785.56
+      ]
+    ],
+    "rows_no_confident_class": 11548,
+    "n_rows": 49152,
+    "n_flagged": 8583,
+    "share_flagged": 0.17462158203125,
+    "n_y0": 45192,
+    "n_flagged_y0": 7717,
+    "share_flagged_within_y0": 0.17076031155956806,
+    "n_y1": 3960,
+    "n_flagged_y1": 866,
+    "share_flagged_within_y1": 0.21868686868686868
+  },
+  "alt_method": {
+    "method": "prune_by_noise_rate",
+    "n_rows": 49152,
+    "n_flagged": 11229,
+    "share_flagged": 0.22845458984375,
+    "n_y0": 45192,
+    "n_flagged_y0": 10055,
+    "share_flagged_within_y0": 0.222495131881749,
+    "n_y1": 3960,
+    "n_flagged_y1": 1174,
+    "share_flagged_within_y1": 0.2964646464646465,
+    "overlap_with_main": 8583
+  },
+  "cleanlab": {
+    "cleanlab_installed": false
+  },
+  "variants_file": "c4_variants.csv",
+  "profiles_file": "c4_profiles.csv",
+  "variants": [
+    {
+      "variant": "baseline_all_rows",
+      "n_train_rows": 49152,
+      "train_pos_rate": 0.08056640625,
+      "valid_auroc": 0.7639365096070989,
+      "fit_seconds": 12.659538199994131,
+      "delta_vs_baseline": NaN,
+      "delong_se": NaN,
+      "delong_p": NaN,
+      "delta_ci95_low": NaN,
+      "delta_ci95_high": NaN
+    },
+    {
+      "variant": "drop_flagged",
+      "n_train_rows": 40569,
+      "train_pos_rate": 0.07626512854642707,
+      "valid_auroc": 0.7682904121964,
+      "fit_seconds": 11.734495300013805,
+      "delta_vs_baseline": 0.0043539025893012395,
+      "delong_se": 0.002756189283235892,
+      "delong_p": 0.11417971065834222,
+      "delta_ci95_low": -0.0010481291404163748,
+      "delta_ci95_high": 0.009755934319018854
+    },
+    {
+      "variant": "relabel_flagged",
+      "n_train_rows": 49152,
+      "train_pos_rate": 0.21995035807291666,
+      "valid_auroc": 0.7654385630244547,
+      "fit_seconds": 14.236882900004275,
+      "delta_vs_baseline": 0.0015020534173557643,
+      "delong_se": 0.002862819492213324,
+      "delong_p": 0.5998082649413485,
+      "delta_ci95_low": -0.0041089696816215965,
+      "delta_ci95_high": 0.007113076516333125
+    },
+    {
+      "variant": "downweight_flagged_w0.5",
+      "n_train_rows": 49152,
+      "train_pos_rate": 0.08056640625,
+      "valid_auroc": 0.7649754752022173,
+      "fit_seconds": 13.484196100005647,
+      "delta_vs_baseline": 0.0010389655951182908,
+      "delong_se": 0.0024037206874298516,
+      "delong_p": 0.6655726240447386,
+      "delta_ci95_low": -0.003672240381138079,
+      "delta_ci95_high": 0.00575017157137466
+    },
+    {
+      "variant": "random_drop_control",
+      "n_train_rows": 40569,
+      "train_pos_rate": 0.07626512854642707,
+      "valid_auroc": 0.7559640317583524,
+      "fit_seconds": 10.183799899998121,
+      "delta_vs_baseline": -0.00797247784874655,
+      "delong_se": 0.0033787135352233632,
+      "delong_p": 0.01829369508257841,
+      "delta_ci95_low": -0.014594634691862347,
+      "delta_ci95_high": -0.0013503210056307552
+    }
+  ],
+  "seconds_total": 219.86256660000072,
+  "note": "validation fold untouched by flagging; scored with real labels; DeLong is paired vs baseline_all_rows"
+}

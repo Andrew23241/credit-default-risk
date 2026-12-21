@@ -1,0 +1,77 @@
+                arm  n_train_rows_mean  auroc_mean  auroc_sd  pooled_oof_auroc  brier_mean  ece10_mean  mean_pred_mean
+          none_full           246008.8    0.784204  0.004026          0.784166    0.066112    0.002548        0.080342
+    none_cap40k_nan            40000.0    0.767240  0.005166          0.767104    0.067549    0.011204        0.073313
+        none_cap40k            40000.0    0.765875  0.006279          0.765769    0.067581    0.010611        0.073826
+class_weight_cap40k            40000.0    0.762830  0.006384          0.762743    0.131756    0.209142        0.289871
+       smote_cap40k            73542.0    0.768703  0.004847          0.768578    0.067396    0.004553        0.081304
+       none_cap120k           120000.0    0.778157  0.004856          0.778085    0.066603    0.003363        0.079400
+      smote_cap120k           220626.0    0.777993  0.004166          0.777941    0.066620    0.003613        0.083410
+                       comparison  delta_mean  approx_fixed_effect_delta  approx_fixed_effect_ci_low  approx_fixed_effect_ci_high  approx_fixed_effect_p  n_folds_sig_neg  pooled_oof_delta
+         h2_smote40k_vs_none_full   -0.015501                  -0.015489                   -0.016794                    -0.014184          9.824124e-120                5         -0.015589
+        size_only_nan_40k_vs_full   -0.016964                  -0.016859                   -0.018189                    -0.015529          2.536295e-136                5         -0.017063
+           imputation_only_at_40k   -0.001365                  -0.001326                   -0.002379                    -0.000272           1.365214e-02                1         -0.001335
+ size_plus_imputation_40k_vs_full   -0.018329                  -0.018207                   -0.019554                    -0.016859          1.479954e-154                5         -0.018398
+              smote_itself_at_40k    0.002828                   0.002803                    0.001566                     0.004041           8.984415e-06                0          0.002809
+              class_weight_at_40k   -0.003045                  -0.003027                   -0.004303                    -0.001751           3.304521e-06                2         -0.003026
+             smote_itself_at_120k   -0.000164                  -0.000164                   -0.001102                     0.000773           7.314538e-01                0         -0.000144
+size_plus_imputation_120k_vs_full   -0.006047                  -0.006054                   -0.006980                    -0.005127           1.471992e-37                5         -0.006082
+          smote_120k_vs_none_full   -0.006211                  -0.006169                   -0.007151                    -0.005188           7.141196e-35                5         -0.006225
+{
+  "smote_cap40k": {
+    "originals_first_and_identical": 1.0,
+    "n_real": 40000.0,
+    "n_real_pos": 3229.0,
+    "n_synthetic": 33542.0,
+    "synthetic_all_label_1": 1.0,
+    "insample_mean_pd_real_rows": 0.0844879782535585,
+    "insample_mean_pd_real_pos": 0.3334001467721993,
+    "insample_mean_pd_real_neg": 0.06263006326221501,
+    "insample_mean_pd_synthetic": 0.9955914018824512,
+    "insample_real_rows_observed_rate": 0.080725,
+    "adversarial_auroc_synthetic_vs_real_pos_3fold": 0.9999996583788704,
+    "n_binary_columns": 377.0,
+    "n_integer_columns": 38.6,
+    "share_synthetic_rows_offgrid_binary": 0.99995826128436,
+    "median_offgrid_binary_cols_per_synthetic_row": 69.0,
+    "share_synthetic_rows_offgrid_integer": 1.0,
+    "share_synthetic_rows_offgrid_any": 1.0,
+    "share_sq_distance_top1_column": 0.6511913779081044,
+    "share_sq_distance_top5_columns": 0.9038845954119932,
+    "top5_variance_columns_fold1": [
+      "bureau_debt",
+      "AMT_CREDIT",
+      "AMT_CREDIT__group_diff",
+      "AMT_GOODS_PRICE",
+      "previous_last_1_amt_credit_mean"
+    ]
+  },
+  "smote_cap120k": {
+    "originals_first_and_identical": 1.0,
+    "n_real": 120000.0,
+    "n_real_pos": 9687.0,
+    "n_synthetic": 100626.0,
+    "synthetic_all_label_1": 1.0,
+    "insample_mean_pd_real_rows": 0.0836266465881644,
+    "insample_mean_pd_real_pos": 0.23190200707853498,
+    "insample_mean_pd_real_neg": 0.07060602873650394,
+    "insample_mean_pd_synthetic": 0.9965890401284321,
+    "insample_real_rows_observed_rate": 0.080725,
+    "adversarial_auroc_synthetic_vs_real_pos_3fold": 0.9999999807132817,
+    "n_binary_columns": 377.0,
+    "n_integer_columns": 38.4,
+    "share_synthetic_rows_offgrid_binary": 0.9998588833899789,
+    "median_offgrid_binary_cols_per_synthetic_row": 67.0,
+    "share_synthetic_rows_offgrid_integer": 1.0,
+    "share_synthetic_rows_offgrid_any": 1.0,
+    "share_sq_distance_top1_column": 0.5407895279506644,
+    "share_sq_distance_top5_columns": 0.894101713260911,
+    "top5_variance_columns_fold1": [
+      "bureau_debt",
+      "AMT_INCOME_TOTAL",
+      "net_disposable_income_after_col",
+      "AMT_CREDIT",
+      "AMT_CREDIT__group_diff"
+    ]
+  }
+}
+total 19s

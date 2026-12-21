@@ -1,0 +1,212 @@
+{
+  "finding": "O10 compute cost vs performance (Pareto)",
+  "hardware": "12th Gen Intel Core i7-12700, 20 logical / 12 physical cores, 39.65 GB RAM (run_meta.json env), Windows 11, Python 3.14. Shared machine: several full-data jobs ran concurrently, so wall-clock timings are noisy (see timing_noise_checks).",
+  "inputs": {
+    "r1": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines",
+    "r6": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T065127Z_predict_kaggle",
+    "u1": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1",
+    "r4": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T065127Z_ablation_e0_e9",
+    "f2": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T125721Z_findings_f2_ext_source_dependence",
+    "f4": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T125722Z_findings_f4_interpretability_cost",
+    "r2": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T182126Z_run_experiments_prototypes_knn",
+    "h2": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\findings\\h2_full_pooled",
+    "labels": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv"
+  },
+  "skipped_sources": {},
+  "n_rows": 55,
+  "n_pooled_rows": 50,
+  "pareto_front_auroc": [
+    {
+      "model": "Logistic Regression (Top-20 Features)",
+      "fit_seconds_total": 2.851375800004462,
+      "auroc_pooled_oof": 0.7577177879136537,
+      "brier_pooled_oof": 0.1988830626722123
+    },
+    {
+      "model": "Logistic Regression (Top-40 Features)",
+      "fit_seconds_total": 9.009061099975952,
+      "auroc_pooled_oof": 0.761692616019059,
+      "brier_pooled_oof": 0.19714457559071824
+    },
+    {
+      "model": "LightGBM (Top-20 Features)",
+      "fit_seconds_total": 11.647365100012394,
+      "auroc_pooled_oof": 0.7662168008958573,
+      "brier_pooled_oof": 0.1870292151439989
+    },
+    {
+      "model": "XGBoost (Top-20 Features)",
+      "fit_seconds_total": 19.342363899966585,
+      "auroc_pooled_oof": 0.7666564397112468,
+      "brier_pooled_oof": 0.06743290916717959
+    },
+    {
+      "model": "LightGBM (Top-80 Features)",
+      "fit_seconds_total": 19.94019940000726,
+      "auroc_pooled_oof": 0.7772113587910204,
+      "brier_pooled_oof": 0.1802163900807232
+    },
+    {
+      "model": "XGBoost (Top-80 Features)",
+      "fit_seconds_total": 52.44255550001981,
+      "auroc_pooled_oof": 0.778323751071036,
+      "brier_pooled_oof": 0.06657811909664711
+    },
+    {
+      "model": "LightGBM tuned (U1) (Top-40 Features)",
+      "fit_seconds_total": 111.96868510000058,
+      "auroc_pooled_oof": 0.7792058735878943,
+      "brier_pooled_oof": 0.06655070143365567
+    },
+    {
+      "model": "R6 lightgbm",
+      "fit_seconds_total": 192.72907309999573,
+      "auroc_pooled_oof": 0.7843556948618041,
+      "brier_pooled_oof": 0.1748305501803501
+    },
+    {
+      "model": "R4 G3 E3 + LDA + IsolationForest",
+      "fit_seconds_total": 234.990698900001,
+      "auroc_pooled_oof": 0.7847585886272855,
+      "brier_pooled_oof": 0.17580638441183347
+    },
+    {
+      "model": "R4 G1 E3 + shrinkage-LDA score",
+      "fit_seconds_total": 338.5988109000027,
+      "auroc_pooled_oof": 0.785246076660991,
+      "brier_pooled_oof": 0.1758105953851563
+    },
+    {
+      "model": "U1 u1_seed42",
+      "fit_seconds_total": 5450.778100600015,
+      "auroc_pooled_oof": 0.7898778847844151,
+      "brier_pooled_oof": 0.06574154869318995
+    },
+    {
+      "model": "U1 u1_seed1",
+      "fit_seconds_total": 6601.144477799986,
+      "auroc_pooled_oof": 0.7900960889503089,
+      "brier_pooled_oof": 0.06574932382805787
+    },
+    {
+      "model": "U1 u1_bag3 (3-seed bag)",
+      "fit_seconds_total": 18142.093719700002,
+      "auroc_pooled_oof": 0.790563166677329,
+      "brier_pooled_oof": 0.0656941757925555
+    }
+  ],
+  "pareto_front_brier": [
+    {
+      "model": "Logistic Regression (Top-20 Features)",
+      "fit_seconds_total": 2.851375800004462,
+      "brier_pooled_oof": 0.1988830626722123
+    },
+    {
+      "model": "Logistic Regression (Top-40 Features)",
+      "fit_seconds_total": 9.009061099975952,
+      "brier_pooled_oof": 0.19714457559071824
+    },
+    {
+      "model": "LightGBM (Top-20 Features)",
+      "fit_seconds_total": 11.647365100012394,
+      "brier_pooled_oof": 0.1870292151439989
+    },
+    {
+      "model": "XGBoost (Top-20 Features)",
+      "fit_seconds_total": 19.342363899966585,
+      "brier_pooled_oof": 0.06743290916717959
+    },
+    {
+      "model": "XGBoost (Top-40 Features)",
+      "fit_seconds_total": 29.768144299989217,
+      "brier_pooled_oof": 0.06678921480808483
+    },
+    {
+      "model": "XGBoost (Top-80 Features)",
+      "fit_seconds_total": 52.44255550001981,
+      "brier_pooled_oof": 0.06657811909664711
+    },
+    {
+      "model": "LightGBM tuned (U1) (Top-40 Features)",
+      "fit_seconds_total": 111.96868510000058,
+      "brier_pooled_oof": 0.06655070143365567
+    },
+    {
+      "model": "CatBoost (All Features)",
+      "fit_seconds_total": 206.29157909999049,
+      "brier_pooled_oof": 0.06638934446214363
+    },
+    {
+      "model": "LightGBM tuned (U1) (Top-80 Features)",
+      "fit_seconds_total": 262.2119231999968,
+      "brier_pooled_oof": 0.06630448325676781
+    },
+    {
+      "model": "R6 xgboost",
+      "fit_seconds_total": 273.9937687000056,
+      "brier_pooled_oof": 0.0661060553907565
+    },
+    {
+      "model": "R4 E9 +L2 stacking (cross-fitted)",
+      "fit_seconds_total": 1480.0248731999964,
+      "brier_pooled_oof": 0.06605688329767753
+    },
+    {
+      "model": "U1 u1_seed42",
+      "fit_seconds_total": 5450.778100600015,
+      "brier_pooled_oof": 0.06574154869318995
+    },
+    {
+      "model": "U1 u1_bag3 (3-seed bag)",
+      "fit_seconds_total": 18142.093719700002,
+      "brier_pooled_oof": 0.0656941757925555
+    }
+  ],
+  "best_auroc": {
+    "model": "U1 u1_bag3 (3-seed bag)",
+    "auroc": 0.790563166677329,
+    "fit_seconds_total": 18142.093719700002
+  },
+  "timing_noise_checks": [
+    {
+      "a": "LightGBM tuned (U1) (All Features)",
+      "b": "U1 u1_seed42",
+      "why": "same U1 config/seed; R1 vs U1 Kaggle run",
+      "fit_seconds_a": 6193.543951999985,
+      "fit_seconds_b": 5450.778100600015,
+      "ratio_a_over_b": 1.1362678571190061,
+      "auroc_a": 0.7898778844281721,
+      "auroc_b": 0.7898778847844151
+    },
+    {
+      "a": "LightGBM (All Features)",
+      "b": "R6 lightgbm",
+      "why": "same default LightGBM; R1 vs R6",
+      "fit_seconds_a": 411.3516876999929,
+      "fit_seconds_b": 192.72907309999573,
+      "ratio_a_over_b": 2.1343520263108764,
+      "auroc_a": 0.7843556948618041,
+      "auroc_b": 0.7843556948618041
+    },
+    {
+      "a": "F2 baseline",
+      "b": "F4 free_lgbm",
+      "why": "identical model and OOF (F2/F4 share the baseline); separate timings",
+      "fit_seconds_a": 902.8517684999897,
+      "fit_seconds_b": 1143.1840948000026,
+      "ratio_a_over_b": 0.7897693578897644,
+      "auroc_a": 0.7851214747973795,
+      "auroc_b": 0.7851214747973795
+    }
+  ],
+  "caveats": [
+    "fit_seconds are wall-clock on a shared machine with up to 3-4 concurrent full-data jobs; the same model timed in two runs differs by up to the ratios in timing_noise_checks. Read the x axis to within a factor of ~2-3.",
+    "Time = model fit only; feature engineering (shared, ~1e3-1e4 s) is excluded and listed separately where logged (feature_seconds_total).",
+    "n_jobs differs by run (R1 6, R6 config.yaml 4, U1 4, R4 4, F2/F4 4), so the R1-vs-R6 and R1-vs-U1 timing_noise_checks mix concurrency noise with an n_jobs difference.",
+    "R1 rows are fitted on a prebuilt fold matrix (feature build not logged per model), while R6/U1 feature pipelines cost 2,274 s / 5,231 s over 5 folds; the cheap R1 top-k points therefore look cheaper end-to-end than they are.",
+    "Pooled OOF AUROC penalises models whose score scale drifts across folds (e.g. R2 balanced prototype: pooled vs fold-mean differ; see auroc_fold_mean).",
+    "Peak memory is logged only by R4 (rss_mb, process_peak_mb); other runs did not log memory.",
+    "H2 rows: fold-mean AUROC (no per-row OOF saved) and seconds cover two fits; tabled and plotted hollow, excluded from the Pareto front.",
+    "R2 is still running: only models with all 5 folds in fold_metrics.csv are included."
+  ]
+}

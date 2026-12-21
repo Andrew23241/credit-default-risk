@@ -1,0 +1,109 @@
+{
+  "n_rows": 307511,
+  "n_defaulters": 24825,
+  "features": [
+    "age_years",
+    "log_income",
+    "log_credit",
+    "log_annuity",
+    "credit_income",
+    "annuity_income",
+    "employed_years",
+    "employed_sentinel",
+    "ext_source_1",
+    "ext_source_2",
+    "ext_source_3",
+    "ext_missing_count",
+    "cash_loan",
+    "education",
+    "married",
+    "single",
+    "own_car",
+    "own_realty",
+    "region_rating",
+    "has_bureau",
+    "has_previous_application"
+  ],
+  "k": 15,
+  "resolution": 1.0,
+  "seed": 42,
+  "louvain_backend": "builtin",
+  "graph_edges": 265783,
+  "n_raw_communities": 20,
+  "modularity_raw": 0.8743439732413295,
+  "modularity_merged": 0.8725445568017524,
+  "min_size": 248,
+  "n_archetypes": 19,
+  "nearest_centroid_consistency_defaulters": 0.9483182275931521,
+  "approve": 0.8,
+  "threshold": 0.11936691,
+  "overall_auroc": 0.7898778844281721,
+  "overall_recall_at_threshold": 0.5732930513595166,
+  "miss_margin": 0.1,
+  "missed_archetypes": [
+    {
+      "archetype": 2,
+      "name": "pensioner/unemployed (365243), older, bureau history",
+      "n_defaulters": 2145,
+      "recall_at_threshold": 0.35291375291375293,
+      "auroc_mapped": 0.7580998260171171
+    },
+    {
+      "archetype": 8,
+      "name": "revolving loan, low annuity, low annuity/income",
+      "n_defaulters": 1155,
+      "recall_at_threshold": 0.36796536796536794,
+      "auroc_mapped": 0.7741986970363643
+    },
+    {
+      "archetype": 11,
+      "name": "higher educated, car owner, high income",
+      "n_defaulters": 1073,
+      "recall_at_threshold": 0.385834109972041,
+      "auroc_mapped": 0.781562015195742
+    },
+    {
+      "archetype": 16,
+      "name": "pensioner/unemployed (365243), no bureau history, older",
+      "n_defaulters": 513,
+      "recall_at_threshold": 0.38791423001949316,
+      "auroc_mapped": 0.7578509621126702
+    },
+    {
+      "archetype": 18,
+      "name": "revolving loan, single, low annuity",
+      "n_defaulters": 377,
+      "recall_at_threshold": 0.40318302387267907,
+      "auroc_mapped": 0.7502735764729083
+    },
+    {
+      "archetype": 12,
+      "name": "no prior apps, no realty",
+      "n_defaulters": 907,
+      "recall_at_threshold": 0.44432194046306506,
+      "auroc_mapped": 0.8004839131084184
+    },
+    {
+      "archetype": 7,
+      "name": "higher educated, no car, EXT scores present",
+      "n_defaulters": 1294,
+      "recall_at_threshold": 0.44899536321483774,
+      "auroc_mapped": 0.7876651009376455
+    }
+  ],
+  "correlation_clustering": {
+    "tau": 0.5,
+    "n_clusters": 134,
+    "n_clusters_ge_min_size": 31,
+    "share_in_clusters_ge_min_size": 0.832306143001007,
+    "n_singletons": 12,
+    "ari_vs_louvain": 0.21236758763668095,
+    "ari_vs_louvain_large_cc_only": 0.2679955389409967
+  },
+  "seconds_louvain": 39.59881720000703,
+  "seconds_cc": 0.048521300006541423,
+  "seconds_total": 40.41400980000617,
+  "note": "Archetypes are clusters of DEFAULTERS only (scaler fitted on defaulters); all applicants are mapped to the nearest centroid for AUROC. Recall = share of the archetype's defaulters with OOF PD above the global 80%-approval threshold.",
+  "oof_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\lightgbm_tuned_u1_all_features.csv",
+  "sample_frac": 1.0
+}

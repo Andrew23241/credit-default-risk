@@ -1,0 +1,28 @@
+{
+ "args": {
+  "tag": "s_x_sell",
+  "blocks": [
+   "base",
+   "v2",
+   "ll",
+   "sell"
+  ],
+  "folds": [
+   1
+  ],
+  "seeds": [
+   42
+  ],
+  "lr": 0.05,
+  "params": "",
+  "drop": [],
+  "test": false,
+  "importance": false,
+  "n_jobs": 6
+ },
+ "folds": {
+  "1": {
+   "n_features": 1543
+  }
+ }
+}

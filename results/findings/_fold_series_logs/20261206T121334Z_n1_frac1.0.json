@@ -1,0 +1,98 @@
+{
+  "finding": "n1",
+  "sample_frac": 1.0,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_jobs": 2,
+  "extra_args": [],
+  "started_utc": "20261206T121334Z",
+  "runs": [
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/n1_missingness_only.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "1",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 315.24544240001705,
+      "peak_tree_rss_mb": 3105.15234375,
+      "fold": 1
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/n1_missingness_only.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "2",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 430.6024416,
+      "peak_tree_rss_mb": 3780.22265625,
+      "fold": 2
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/n1_missingness_only.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "3",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 343.28645799998776,
+      "peak_tree_rss_mb": 3613.0390625,
+      "fold": 3
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/n1_missingness_only.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "4",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 369.71930200001225,
+      "peak_tree_rss_mb": 3298.1015625,
+      "fold": 4
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/n1_missingness_only.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "5",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 406.25797510001576,
+      "peak_tree_rss_mb": 3384.32421875,
+      "fold": 5
+    }
+  ],
+  "total_wall_seconds": 1865.1116191000328,
+  "max_peak_tree_rss_mb": 3780.22265625
+}

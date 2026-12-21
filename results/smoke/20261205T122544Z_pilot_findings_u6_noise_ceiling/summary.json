@@ -1,0 +1,126 @@
+{
+  "finding": "U6 AUROC ceiling from same-borrower label noise (assumption-laden)",
+  "base_rate_all": 0.08072881945686496,
+  "keys": {
+    "main": {
+      "m": 0.09013605442176871,
+      "E_p2": 0.06972789115646258,
+      "var_p": 0.06160338284973853,
+      "icc": 0.7511549991183212,
+      "beta_a": 0.02986055683365417,
+      "beta_b": 0.30142260200009396,
+      "auc_ceiling": 0.9916802990978038,
+      "key_cols": [
+        "DAYS_BIRTH",
+        "DAYS_ID_PUBLISH",
+        "DAYS_REGISTRATION",
+        "CODE_GENDER"
+      ],
+      "groups": 588,
+      "rows": 1176,
+      "pairs": 588,
+      "pair_label_agreement": 0.9591836734693877,
+      "chance_agreement_m": 0.8359769077699106,
+      "ci95": [
+        0.9831956442835895,
+        0.9963660745902595
+      ],
+      "boot_share_no_heterogeneity": 0.0
+    },
+    "strict": {
+      "m": 0.08935018050541517,
+      "E_p2": 0.06859205776173286,
+      "var_p": 0.06060860300538258,
+      "icc": 0.7448819212942106,
+      "beta_a": 0.03060195949305846,
+      "beta_b": 0.31189269826763616,
+      "auc_ceiling": 0.99131336455737,
+      "key_cols": [
+        "DAYS_BIRTH",
+        "DAYS_ID_PUBLISH",
+        "DAYS_REGISTRATION",
+        "CODE_GENDER",
+        "NAME_EDUCATION_TYPE",
+        "AMT_INCOME_TOTAL"
+      ],
+      "groups": 554,
+      "rows": 1108,
+      "pairs": 554,
+      "pair_label_agreement": 0.9584837545126353,
+      "chance_agreement_m": 0.8372665485018702,
+      "ci95": [
+        0.9827377582361306,
+        0.9966591460417186
+      ],
+      "boot_share_no_heterogeneity": 0.0
+    },
+    "loose": {
+      "m": 0.06695673193135122,
+      "E_p2": 0.01017293997965412,
+      "var_p": 0.005689736028727292,
+      "icc": 0.09107435121176649,
+      "beta_a": 0.6682308487703014,
+      "beta_b": 9.311808939542827,
+      "auc_ceiling": 0.7996082633197669,
+      "key_cols": [
+        "DAYS_BIRTH",
+        "CODE_GENDER",
+        "DAYS_ID_PUBLISH"
+      ],
+      "groups": 5991,
+      "rows": 12411,
+      "pairs": 6881,
+      "pair_label_agreement": 0.8870803662258393,
+      "chance_agreement_m": 0.8750529440391512,
+      "ci95": [
+        0.7491680052936579,
+        0.834948940208611
+      ],
+      "boot_share_no_heterogeneity": 0.0
+    }
+  },
+  "reference_oof_auroc": {
+    "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv::lightgbm": {
+      "auroc": 0.7401405016358334,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv::dual": {
+      "auroc": 0.6670569774942199,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv::hybrid": {
+      "auroc": 0.7398983164136245,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv::stacked": {
+      "auroc": 0.7431829819956268,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_all_features.csv::PREDICTION": {
+      "auroc": 0.7327747756109448,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_top_40_features.csv::PREDICTION": {
+      "auroc": 0.7292045960005002,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv::PREDICTION": {
+      "auroc": 0.7327790514799809,
+      "n_rows": 15375
+    },
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_tuned_u1_top_40_features.csv::PREDICTION": {
+      "auroc": 0.752984756127805,
+      "n_rows": 15375
+    },
+    "tables/teammate_stage1_4/summary_key_columns.csv::oof_roc_auc (max, row 35: LightGBM multi_rus + gain>0)": {
+      "auroc": 0.791072,
+      "n_rows": null
+    }
+  },
+  "caveats": [
+    "Repeat loans of one person differ in time/amount/circumstances: within-person label disagreement includes real change, so this is not a strict upper bound.",
+    "Repeat applicants are a selected subpopulation; ceiling applies to them, not all borrowers.",
+    "Beta shape for p is assumed; only first two moments are identified from pairs.",
+    "Small number of pairs -> wide CI; the exact-key match may include rare chance collisions (F1)."
+  ]
+}

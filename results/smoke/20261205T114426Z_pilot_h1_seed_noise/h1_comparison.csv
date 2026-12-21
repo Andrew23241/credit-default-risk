@@ -1,0 +1,3 @@
+seed_model,seed_sd,two_seed_sd,ablation_fold_sd_median,ablation_fold_sd_min,ablation_fold_sd_max,ablation_deltas_below_2sd,ablation_deltas_total,teammate_top10_gaps_below_2sd,teammate_top10_gaps_total
+baseline_lgbm,0.0013503809176475914,0.0027007618352951827,0.0041036414569642,0.003584614177607,0.0044849530532876,10,10,9,9
+u1_tuned_lgbm,0.0009024676249380294,0.0018049352498760588,0.0041036414569642,0.003584614177607,0.0044849530532876,10,10,9,9

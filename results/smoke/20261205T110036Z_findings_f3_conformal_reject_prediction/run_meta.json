@@ -1,0 +1,60 @@
+{
+  "exp_name": "findings_f3_conformal_reject_PREDICTION",
+  "run_id": "20261205T110036Z_findings_f3_conformal_reject_prediction",
+  "created_utc": "2026-12-05T11:00:36+00:00",
+  "sample_frac": 0.04999821144609461,
+  "smoke": true,
+  "official": false,
+  "seed": 42,
+  "args": {
+    "oof_csv": "results\\smoke\\20261205T070243Z_run_experiments_knn_external\\oof\\missing_aware_k_nn_k15_inverse_distance_overlap_l2.csv",
+    "score_column": "PREDICTION",
+    "alphas": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "n_repeats": 5,
+    "label_source": "oof_file",
+    "fold_source": "oof_file",
+    "folds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "n_rows": 15375,
+    "smoke_flag": false,
+    "argv": [
+      "--oof-csv",
+      "results/smoke/20261205T070243Z_run_experiments_knn_external/oof/missing_aware_k_nn_k15_inverse_distance_overlap_l2.csv",
+      "--score-column",
+      "PREDICTION",
+      "--n-repeats",
+      "5"
+    ]
+  },
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "env": {
+    "python": "3.14.0",
+    "python_full": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "n_cores_logical": 20,
+    "n_cores_physical": 12,
+    "ram_total_gb": 39.65,
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "catboost": "1.2.10",
+      "scipy": "1.18.1"
+    },
+    "git_commit": "34714d33fbb7d631900f9c58ce92d88d48101d22",
+    "git_dirty": true
+  }
+}

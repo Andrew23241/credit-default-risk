@@ -1,0 +1,1 @@
+WARNING: sub_dual_manifold_prototype.csv Spearman vs LightGBM = 0.6380 < 0.7 (diagnostic only; nothing was changed)

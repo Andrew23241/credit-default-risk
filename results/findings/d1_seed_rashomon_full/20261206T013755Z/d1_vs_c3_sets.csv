@@ -1,0 +1,22 @@
+set,n_models,ambiguity,mean_pairwise_disagreement,rank_sd_mean,source
+u1_3seeds,3,0.03750434943790629,0.025002899625270858,0.02290857512577462,d1_u1_seeds
+pair__u1_seed42__vs__u1_seed1,2,0.024499936587634264,0.024499936587634264,0.019753671132300248,d1_u1_seeds
+pair__u1_seed42__vs__u1_seed2,2,0.025286900306005312,0.025286900306005312,0.021233880821698116,d1_u1_seeds
+pair__u1_seed1__vs__u1_seed2,2,0.025221861982172994,0.025221861982172994,0.020867978683208988,d1_u1_seeds
+rashomon_eps,5,0.1152836809089756,0.0553957419409386,0.0541645694278537,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+rashomon_eps_tight,3,0.0638578782547616,0.0425719188365077,0.0381612571572733,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+gbm_only,4,0.0845270575686723,0.046269347546375,0.0449620714355081,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_tuned_u1_all_features__vs__lightgbm_all_features,2,0.0431399201979766,0.0431399201979766,0.0346574062404888,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_tuned_u1_all_features__vs__xgboost_all_features,2,0.0411952743153903,0.0411952743153903,0.033204163185486,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_tuned_u1_all_features__vs__catboost_all_features,2,0.0528631496109082,0.0528631496109082,0.0444185162625815,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_tuned_u1_all_features__vs__logistic_regression_all_features,2,0.0705438179447239,0.0705438179447239,0.0560988814527337,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_all_features__vs__xgboost_all_features,2,0.0433805619961562,0.0433805619961562,0.0351893213635138,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_all_features__vs__catboost_all_features,2,0.0453642308730419,0.0453642308730419,0.0418598955488018,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__lightgbm_all_features__vs__logistic_regression_all_features,2,0.0699519691978498,0.0699519691978498,0.0571045709123902,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__xgboost_all_features__vs__catboost_all_features,2,0.0516729482847768,0.0516729482847768,0.0437224897225768,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__xgboost_all_features__vs__logistic_regression_all_features,2,0.0720657147224001,0.0720657147224001,0.0576103312991272,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+pair__catboost_all_features__vs__logistic_regression_all_features,2,0.0637798322661628,0.0637798322661628,0.0522070658636513,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_sets.csv
+c3_gbm_lightgbm_tuned_u1+lightgbm+xgboost,3,0.06385787825476162,,,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_per_applicant.csv (recomputed)
+c3_gbm_lightgbm_tuned_u1+lightgbm+catboost,3,0.07068365034096341,,,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_per_applicant.csv (recomputed)
+c3_gbm_lightgbm_tuned_u1+xgboost+catboost,3,0.07286568610553769,,,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_per_applicant.csv (recomputed)
+c3_gbm_lightgbm+xgboost+catboost,3,0.07020887057698749,,,C:\Users\andrew\Desktop\credit-default-risk\results\findings\c3_rashomon_full\20261205T164228Z\c3_full_per_applicant.csv (recomputed)

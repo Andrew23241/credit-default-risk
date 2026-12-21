@@ -1,0 +1,5 @@
+fold 1: 12 loan-level features, 186s
+fold 2: 12 loan-level features, 181s
+fold 3: 12 loan-level features, 745s
+fold 4: 12 loan-level features, 1076s
+fold 5: 12 loan-level features, 375s

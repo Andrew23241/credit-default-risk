@@ -1,0 +1,167 @@
+{
+  "pilot": "U1 tuned LightGBM with inner early stopping",
+  "warning": "single outer fold, 20% sample: noisy; not a final result",
+  "rows": {
+    "outer_train": 49152,
+    "outer_valid": 12350,
+    "features": 696
+  },
+  "baseline": {
+    "fit_seconds": 6.38245150000148,
+    "valid_metrics": {
+      "AUROC": 0.7639365096070989,
+      "Gini": 0.5278730192141978,
+      "PR-AUC": 0.24571830639995454,
+      "Brier": 0.13769622226754039,
+      "KS": 0.3976222896096862,
+      "KS_grid": 0.39597473189363885,
+      "ECE": 0.2248137555209027
+    },
+    "inner_auc": 0.7576265978367748
+  },
+  "variants": {
+    "cfgA_nl32_cs0.3": {
+      "params": {
+        "learning_rate": 0.02,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "min_child_samples": 70,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.0,
+        "max_depth": -1,
+        "random_state": 42,
+        "verbosity": -1,
+        "n_jobs": 4,
+        "num_leaves": 32,
+        "colsample_bytree": 0.3
+      },
+      "es_fit_seconds": 10.461032100000011,
+      "best_iteration": 294,
+      "inner_auc": 0.7678818047733977,
+      "es_model_valid": {
+        "metrics": {
+          "AUROC": 0.7690339838927881,
+          "Gini": 0.5380679677855762,
+          "PR-AUC": 0.2522796486851927,
+          "Brier": 0.06796299552245161,
+          "KS": 0.41400226720079636,
+          "KS_grid": 0.4081066680699631,
+          "ECE": 0.0048053808947628755
+        },
+        "vs_baseline": {
+          "auc_variant": 0.7690339838927881,
+          "auc_baseline": 0.7639365096070989,
+          "delta": 0.005097474285689185,
+          "ci_low": -0.0011197147054655653,
+          "ci_high": 0.011314663276843936,
+          "p": 0.10805989706213427,
+          "se": 0.003172093487530967
+        }
+      },
+      "refit_n_estimators": 327,
+      "refit_fit_seconds": 8.151085499994224,
+      "refit_valid": {
+        "metrics": {
+          "AUROC": 0.7703172984789582,
+          "Gini": 0.5406345969579165,
+          "PR-AUC": 0.25271817950489084,
+          "Brier": 0.06786618897068071,
+          "KS": 0.41754164391791593,
+          "KS_grid": 0.41102727876702866,
+          "ECE": 0.003701812956530699
+        },
+        "vs_baseline": {
+          "auc_variant": 0.7703172984789582,
+          "auc_baseline": 0.7639365096070989,
+          "delta": 0.006380788871859333,
+          "ci_low": 0.00030031519081633127,
+          "ci_high": 0.012461262552902336,
+          "p": 0.03970866328776459,
+          "se": 0.0031023394965443256
+        },
+        "vs_es_model": {
+          "auc_variant": 0.7703172984789582,
+          "auc_baseline": 0.7690339838927881,
+          "delta": 0.0012833145861701478,
+          "ci_low": -0.0013694489549366325,
+          "ci_high": 0.003936078127276928,
+          "p": 0.3430468383803268,
+          "se": 0.0013534756567117768
+        }
+      }
+    },
+    "cfgB_nl16_cs0.2": {
+      "params": {
+        "learning_rate": 0.02,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "min_child_samples": 70,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.0,
+        "max_depth": -1,
+        "random_state": 42,
+        "verbosity": -1,
+        "n_jobs": 4,
+        "num_leaves": 16,
+        "colsample_bytree": 0.2
+      },
+      "es_fit_seconds": 17.7408895999979,
+      "best_iteration": 840,
+      "inner_auc": 0.7692751631357826,
+      "es_model_valid": {
+        "metrics": {
+          "AUROC": 0.7717793579480299,
+          "Gini": 0.5435587158960598,
+          "PR-AUC": 0.25647682870220834,
+          "Brier": 0.06775372073349281,
+          "KS": 0.415742793305399,
+          "KS_grid": 0.4108422190501876,
+          "ECE": 0.00603841303177928
+        },
+        "vs_baseline": {
+          "auc_variant": 0.7717793579480298,
+          "auc_baseline": 0.7639365096070989,
+          "delta": 0.007842848340930852,
+          "ci_low": 0.0018222593441799637,
+          "ci_high": 0.013863437337681741,
+          "p": 0.010674162396082149,
+          "se": 0.003071785524754805
+        }
+      },
+      "refit_n_estimators": 933,
+      "refit_fit_seconds": 23.32117499999731,
+      "refit_valid": {
+        "metrics": {
+          "AUROC": 0.7728458632356068,
+          "Gini": 0.5456917264712136,
+          "PR-AUC": 0.25500262880296154,
+          "Brier": 0.06778916270440352,
+          "KS": 0.41582260578991337,
+          "KS_grid": 0.4131054730753461,
+          "ECE": 0.005164892271493633
+        },
+        "vs_baseline": {
+          "auc_variant": 0.7728458632356069,
+          "auc_baseline": 0.7639365096070989,
+          "delta": 0.008909353628507977,
+          "ci_low": 0.003048049201887124,
+          "ci_high": 0.01477065805512883,
+          "p": 0.0028899980725489087,
+          "se": 0.002990516393594002
+        },
+        "vs_es_model": {
+          "auc_variant": 0.7728458632356069,
+          "auc_baseline": 0.7717793579480298,
+          "delta": 0.0010665052875771242,
+          "ci_low": -0.0018888237697326686,
+          "ci_high": 0.004021834344886917,
+          "p": 0.47937844449651656,
+          "se": 0.0015078486546799082
+        }
+      }
+    }
+  },
+  "inner_selected_config": "cfgB_nl16_cs0.2",
+  "selection_note": "inner_selected_config chosen by inner-holdout AUROC only; outer-valid not used for choice",
+  "total_seconds": 134.74864679999882
+}

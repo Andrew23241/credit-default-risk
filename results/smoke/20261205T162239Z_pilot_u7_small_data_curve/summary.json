@@ -1,0 +1,118 @@
+{
+  "auroc_by_fraction": [
+    {
+      "fraction": 0.01,
+      "arm": "E3",
+      "n_train": 2469.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7056638291517324,
+      "AUROC_sd": NaN,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E4",
+      "n_train": 2469.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7251717443249701,
+      "AUROC_sd": NaN,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E5",
+      "n_train": 2469.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7113201911589009,
+      "AUROC_sd": NaN,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 1.0,
+      "arm": "E3",
+      "n_train": 246900.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.784514290794923,
+      "AUROC_sd": NaN,
+      "source": "R4_5fold_oof"
+    },
+    {
+      "fraction": 1.0,
+      "arm": "E4",
+      "n_train": 246900.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7843238194412101,
+      "AUROC_sd": NaN,
+      "source": "R4_5fold_oof"
+    },
+    {
+      "fraction": 1.0,
+      "arm": "E5",
+      "n_train": 246900.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7842879944959589,
+      "AUROC_sd": NaN,
+      "source": "R4_5fold_oof"
+    }
+  ],
+  "delta_by_fraction": [
+    {
+      "fraction": 0.01,
+      "arm": "E4-E3",
+      "n_repeats": 1,
+      "delta_mean": 0.0195079151732378,
+      "delta_sd": NaN,
+      "n_p_lt_005": 0,
+      "min_p": 0.11495485823128865,
+      "max_p": 0.11495485823128865
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E5-E3",
+      "n_repeats": 1,
+      "delta_mean": 0.005656362007168458,
+      "delta_sd": NaN,
+      "n_p_lt_005": 0,
+      "min_p": 0.6795241370659949,
+      "max_p": 0.6795241370659949
+    }
+  ],
+  "full_data_R4_5fold_oof": {
+    "E3": 0.784514290794923,
+    "E4": 0.7843238194412101,
+    "E5": 0.7842879944959589,
+    "E4-E3": -0.00019047135371286217,
+    "E5-E3": -0.00022629629896409043,
+    "source": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T065127Z_ablation_e0_e9\\ablation_e0_e9.csv"
+  },
+  "n_full_train_fold": 246900.0,
+  "n_valid": 1212,
+  "peak_rss_mb": 1578.53515625,
+  "total_seconds": 190.2455775999988,
+  "settings": {
+    "n_inner": 3,
+    "n_jobs": 2,
+    "n_estimators": 300,
+    "fixed_k": 12,
+    "fl_lambda": 0.3,
+    "fl_max_medoids": 12,
+    "hier_max_medoids": 10,
+    "prototype_fit_rows": 20000,
+    "fl_fit_rows": 4000,
+    "top_m": 5,
+    "rate_prior_strength": 20.0,
+    "iforest_estimators": 100,
+    "iforest_max_fit_rows": 30000,
+    "stacker_max_iter": 1000,
+    "scaling": "robust",
+    "winsor_limits": [
+      0.01,
+      0.99
+    ],
+    "top_k": 40,
+    "hier_lambdas": [
+      0.08,
+      0.18
+    ]
+  }
+}

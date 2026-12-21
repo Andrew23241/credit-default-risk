@@ -1,0 +1,26 @@
+{
+ "args": {
+  "tag": "s_link_lr05",
+  "blocks": [
+   "base",
+   "link"
+  ],
+  "folds": [
+   1
+  ],
+  "seeds": [
+   42
+  ],
+  "lr": 0.05,
+  "params": "",
+  "drop": [],
+  "test": false,
+  "importance": false,
+  "n_jobs": 8
+ },
+ "folds": {
+  "1": {
+   "n_features": 706
+  }
+ }
+}

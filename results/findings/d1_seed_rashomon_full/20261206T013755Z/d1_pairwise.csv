@@ -1,0 +1,7 @@
+set,model_a,model_b,disagreement,n_disagree,a_approves_b_rejects,b_approves_a_rejects
+u1_3seeds,u1_seed42,u1_seed1,0.024499936587634264,7534,3772,3762
+u1_3seeds,u1_seed42,u1_seed2,0.025286900306005312,7776,3897,3879
+u1_3seeds,u1_seed1,u1_seed2,0.025221861982172994,7756,3882,3874
+pair__u1_seed42__vs__u1_seed1,u1_seed42,u1_seed1,0.024499936587634264,7534,3772,3762
+pair__u1_seed42__vs__u1_seed2,u1_seed42,u1_seed2,0.025286900306005312,7776,3897,3879
+pair__u1_seed1__vs__u1_seed2,u1_seed1,u1_seed2,0.025221861982172994,7756,3882,3874

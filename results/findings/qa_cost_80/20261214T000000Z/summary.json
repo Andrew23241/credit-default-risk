@@ -1,0 +1,65 @@
+{
+  "question": "Q7: at 80% approval, how many more defaulters does the final model catch than default LightGBM; asymmetric misclassification costs",
+  "inputs": {
+    "u1": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv:u1_bag3,u1_seed42",
+    "default_lightgbm": "results/runs/20261205T065127Z_predict_kaggle/kaggle_oof_predictions.csv:lightgbm",
+    "xgboost": "results/runs/20261205T113854Z_run_experiments_baselines/oof/xgboost_all_features.csv:PREDICTION",
+    "amt_credit": "data/raw/application_train.csv:AMT_CREDIT (read-only)",
+    "folds": "data/processed/folds.csv (read-only; fold column checked equal)"
+  },
+  "method": "QA Q7: defaulters caught at 80% approval, credit exposure, and asymmetric-cost thresholds.\n\nAnalysis only (no training). Inputs are saved pooled out-of-fold (OOF) predictions on all\n307,511 application_train rows (fixed 5 folds, data/processed/folds.csv):\n\n* U1 bag (final)    results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv:u1_bag3\n* U1 seed 42        same file:u1_seed42\n* Default LightGBM  results/runs/20261205T065127Z_predict_kaggle/kaggle_oof_predictions.csv:lightgbm\n                    (300 trees, lr 0.05, 31 leaves, class_weight=\"balanced\"; identical to\n                    R1 oof/lightgbm_all_features.csv, checked at run time)\n* XGBoost           results/runs/20261205T113854Z_run_experiments_baselines/oof/xgboost_all_features.csv\n                    (the \"XGBoost\" row of tables/main_metrics_full.csv)\nAMT_CREDIT is read (usecols, read-only) from data/raw/application_train.csv.\n\nPart A, 80% approval (each model at its own cut-off):\n  * crossfit80: the report's definition (scripts/make_metrics_table.py, imported read-only):\n    for fold k the cut-off is the 0.80 quantile of the other four folds' OOF scores; a row is\n    rejected if score >= cut-off (src.metrics.threshold_metrics convention).\n  * global80: reject the round(0.2 n) highest pooled OOF scores (simple version; uses the\n    scored rows' own score distribution, no labels).\n  Reported: defaulters rejected (\"caught\"), defaulters approved (\"missed\"), good applicants\n  rejected, AMT_CREDIT of approved defaulters (EXPOSURE, not loss), illustrative loss =\n  LGD x exposure and U8-style net profit (margin x credit of approved goods - LGD x exposure)\n  with U8's assumed margin {0.05, 0.15} x LGD {0.45, 0.75}.\nPart B, asymmetric costs: c = cost(approve a defaulter) / cost(reject a good applicant);\n  expected cost per applicant = (c * missed + rejected goods) / n, in units of \"one wrongly\n  rejected good applicant\". For c in {1,3,5,10,20}: at crossfit80; at a cross-fitted\n  cost-minimising approval rate (for fold k, the rate on the U8 grid 0.01..1.00 minimising\n  cost on the other four folds; that quantile of the other folds' scores applied to fold k,\n  approve if score <= cut-off, as in scripts/findings/u8_profit_curve.py); at the in-sample\n  oracle minimum (optimistic, descriptive); and with the Bayes rule approve if PD < 1/(1+c)\n  on raw scores and after cross-fitted Platt scaling (u8_profit_curve.platt_crossfit).\nUncertainty: paired bootstrap over rows (n_boot reps, seed 42). Decisions of crossfit80 and\ncross-fitted cost rules are held fixed (as in U8/D2); for global80 the top-20% cut is\nrecomputed inside each resample.\nThe Kaggle leaderboard is not used.\n",
+  "n": 307511,
+  "smoke_sample": null,
+  "defaulters": 24825,
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "checks": {
+    "max_abs_diff_r6_lightgbm_vs_r1_lightgbm_all_features": 0.0
+  },
+  "crossfit80_thresholds_by_fold": {
+    "u1_bag3": {
+      "1": 0.11912559607581415,
+      "2": 0.11918234194126576,
+      "3": 0.11903499719979799,
+      "4": 0.11947625261127712,
+      "5": 0.1192047238190508
+    },
+    "u1_seed42": {
+      "1": 0.1192866977602818,
+      "2": 0.11929767069244127,
+      "3": 0.1193309242382852,
+      "4": 0.11963103533286516,
+      "5": 0.11931609729932664
+    },
+    "lgb_default": {
+      "1": 0.594599132,
+      "2": 0.5940379000000002,
+      "3": 0.5932230860000002,
+      "4": 0.5943766600000001,
+      "5": 0.5938065200000001
+    },
+    "xgb": {
+      "1": 0.11825459600000002,
+      "2": 0.11822009600000001,
+      "3": 0.11800884600000004,
+      "4": 0.11848487199999999,
+      "5": 0.11804288000000007
+    }
+  },
+  "grid_comparison_u1bag_vs_default_lgbm_missed_defaulters": {
+    "grid_rates": 100,
+    "rates_u1_fewer_missed": 95,
+    "rates_equal": 1,
+    "rates_u1_more_missed": 4,
+    "rates_u1_more_missed_list": [
+      0.01,
+      0.02,
+      0.03,
+      0.06
+    ]
+  },
+  "n_boot": 2000,
+  "seed": 42,
+  "assumptions": "c is a free cost ratio (not estimated). Exposure = sum of AMT_CREDIT of approved defaulters, not a loss. Illustrative loss/profit use U8's assumed margin {0.05,0.15} and LGD {0.45,0.75} (scripts/findings/u8_profit_curve.py), not facts about Home Credit.",
+  "kaggle_leaderboard_used": false,
+  "seconds": 369.6
+}

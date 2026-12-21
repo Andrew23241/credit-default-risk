@@ -1,0 +1,13 @@
+lpd tables: pit (1669868, 38) cur (356255, 34) past (338857, 3) 57s rss 0.58 GB
+aff tables: running HC loans 152598 (applicants 135245), cards 61885, bureau 1716428, 42s rss 0.75 GB
+fold 1 lpd: 21 cols, fit 153s total 172s | T1 top1 0.986 vs majority 0.280 (cash 0.994 vs 0.226, iters 109) | T2 logloss 0.087 vs prior 1.284 | T3 AUROC 0.849 | valid coverage min 0.850 mean 0.906 | rss 0.81 GB
+fold 1 aff: 12 cols, 3s | global bureau rate 0.0287/month (51982 rows) | valid share with obligations 0.809, median DSR_in 0.367 | coverage min 0.375 mean 0.932
+fold 2 lpd: 21 cols, fit 135s total 152s | T1 top1 0.984 vs majority 0.278 (cash 0.994 vs 0.221, iters 48) | T2 logloss 0.082 vs prior 1.291 | T3 AUROC 0.844 | valid coverage min 0.849 mean 0.905 | rss 0.89 GB
+fold 2 aff: 12 cols, 3s | global bureau rate 0.0287/month (52075 rows) | valid share with obligations 0.810, median DSR_in 0.366 | coverage min 0.378 mean 0.932
+fold 3 lpd: 21 cols, fit 176s total 197s | T1 top1 0.988 vs majority 0.285 (cash 0.997 vs 0.223, iters 124) | T2 logloss 0.087 vs prior 1.288 | T3 AUROC 0.849 | valid coverage min 0.850 mean 0.906 | rss 0.9 GB
+fold 3 aff: 12 cols, 3s | global bureau rate 0.0289/month (52235 rows) | valid share with obligations 0.808, median DSR_in 0.365 | coverage min 0.380 mean 0.932
+fold 4 lpd: 21 cols, fit 138s total 153s | T1 top1 0.983 vs majority 0.279 (cash 0.993 vs 0.225, iters 47) | T2 logloss 0.086 vs prior 1.287 | T3 AUROC 0.842 | valid coverage min 0.847 mean 0.905 | rss 0.9 GB
+fold 4 aff: 12 cols, 3s | global bureau rate 0.0286/month (52075 rows) | valid share with obligations 0.808, median DSR_in 0.366 | coverage min 0.380 mean 0.932
+fold 5 lpd: 21 cols, fit 129s total 148s | T1 top1 0.985 vs majority 0.280 (cash 0.995 vs 0.225, iters 84) | T2 logloss 0.088 vs prior 1.288 | T3 AUROC 0.848 | valid coverage min 0.850 mean 0.907 | rss 0.94 GB
+fold 5 aff: 12 cols, 3s | global bureau rate 0.0289/month (52045 rows) | valid share with obligations 0.804, median DSR_in 0.367 | coverage min 0.375 mean 0.932
+done in 937s, rss 0.93 GB, out C:\Users\andrew\Desktop\credit-default-risk\results\push

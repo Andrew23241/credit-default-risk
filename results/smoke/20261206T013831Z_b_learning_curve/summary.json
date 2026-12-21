@@ -1,0 +1,478 @@
+{
+  "experiment": "B learning curve (default LightGBM vs U1), features refitted per subsample",
+  "official": false,
+  "sample_frac": 0.05,
+  "folds": [
+    1,
+    2
+  ],
+  "complete_5_folds": false,
+  "fractions": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "n_valid_pooled": 6129,
+  "n_train_mean_by_fraction": {
+    "0.05": 615.5,
+    "0.1": 1230.5,
+    "0.25": 3077.5,
+    "0.5": 6155.0,
+    "1.0": 12310.5
+  },
+  "n_ref": 12310.5,
+  "reuse_full": false,
+  "reuse_sources": null,
+  "pooled_metrics": [
+    {
+      "fraction": 0.05,
+      "model": "lgbm",
+      "n_valid": 6129,
+      "n_train_mean": 615.5,
+      "AUROC": 0.6881538281689523,
+      "PR-AUC": 0.14955054807309004,
+      "Brier": 0.08183807806272997,
+      "ECE": 0.07990400047477703,
+      "KS": 0.30429358428255165
+    },
+    {
+      "fraction": 0.05,
+      "model": "u1",
+      "n_valid": 6129,
+      "n_train_mean": 615.5,
+      "AUROC": 0.6209365661554648,
+      "PR-AUC": 0.1280506455497966,
+      "Brier": 0.07269823975551024,
+      "ECE": 0.0020112207959526035,
+      "KS": 0.21645100718215493
+    },
+    {
+      "fraction": 0.1,
+      "model": "lgbm",
+      "n_valid": 6129,
+      "n_train_mean": 1230.5,
+      "AUROC": 0.688906018251295,
+      "PR-AUC": 0.15785127193453632,
+      "Brier": 0.07954390892961319,
+      "ECE": 0.07678697325098773,
+      "KS": 0.2997340483827366
+    },
+    {
+      "fraction": 0.1,
+      "model": "u1",
+      "n_valid": 6129,
+      "n_train_mean": 1230.5,
+      "AUROC": 0.7007120050852288,
+      "PR-AUC": 0.16905395778983598,
+      "Brier": 0.07218319257487085,
+      "ECE": 0.0034246297812473192,
+      "KS": 0.3131825056441655
+    },
+    {
+      "fraction": 0.25,
+      "model": "lgbm",
+      "n_valid": 6129,
+      "n_train_mean": 3077.5,
+      "AUROC": 0.7026134860850315,
+      "PR-AUC": 0.18102458590370601,
+      "Brier": 0.07437445143876464,
+      "ECE": 0.0576414109906372,
+      "KS": 0.3188365347381034
+    },
+    {
+      "fraction": 0.25,
+      "model": "u1",
+      "n_valid": 6129,
+      "n_train_mean": 3077.5,
+      "AUROC": 0.738662351041522,
+      "PR-AUC": 0.2104609687074731,
+      "Brier": 0.06809819533914949,
+      "ECE": 0.011473485056116926,
+      "KS": 0.38565468666661795
+    },
+    {
+      "fraction": 0.5,
+      "model": "lgbm",
+      "n_valid": 6129,
+      "n_train_mean": 6155.0,
+      "AUROC": 0.7083676123535987,
+      "PR-AUC": 0.1922452502210833,
+      "Brier": 0.07632996532015694,
+      "ECE": 0.04772815465736714,
+      "KS": 0.32198996105708455
+    },
+    {
+      "fraction": 0.5,
+      "model": "u1",
+      "n_valid": 6129,
+      "n_train_mean": 6155.0,
+      "AUROC": 0.7396227724725464,
+      "PR-AUC": 0.21867967286685402,
+      "Brier": 0.06785003187409534,
+      "ECE": 0.00653725390507473,
+      "KS": 0.3777429913711851
+    },
+    {
+      "fraction": 1.0,
+      "model": "lgbm",
+      "n_valid": 6129,
+      "n_train_mean": 12310.5,
+      "AUROC": 0.7391807375042925,
+      "PR-AUC": 0.20790379832854528,
+      "Brier": 0.08882288932263276,
+      "ECE": 0.08972390099464395,
+      "KS": 0.3775501033850381
+    },
+    {
+      "fraction": 1.0,
+      "model": "u1",
+      "n_valid": 6129,
+      "n_train_mean": 12310.5,
+      "AUROC": 0.7549179130104408,
+      "PR-AUC": 0.23034653200424973,
+      "Brier": 0.06705569241370538,
+      "ECE": 0.00181018229088791,
+      "KS": 0.4048514251061249
+    }
+  ],
+  "delong_u1_vs_lgbm": [
+    {
+      "fraction": 0.05,
+      "n_train_mean": 615.5,
+      "auroc_u1": 0.6209365661554648,
+      "auroc_lgbm": 0.6881538281689523,
+      "delta_u1_minus_lgbm": -0.06721726201348754,
+      "se": 0.013045774241965246,
+      "ci_low": -0.09278650967817975,
+      "ci_high": -0.04164801434879534,
+      "p": 2.5715117334048423e-07
+    },
+    {
+      "fraction": 0.1,
+      "n_train_mean": 1230.5,
+      "auroc_u1": 0.7007120050852287,
+      "auroc_lgbm": 0.688906018251295,
+      "delta_u1_minus_lgbm": 0.011805986833933635,
+      "se": 0.0096945968816158,
+      "ci_low": -0.0071950738986676505,
+      "ci_high": 0.03080704756653492,
+      "p": 0.22330364042746975
+    },
+    {
+      "fraction": 0.25,
+      "n_train_mean": 3077.5,
+      "auroc_u1": 0.738662351041522,
+      "auroc_lgbm": 0.7026134860850315,
+      "delta_u1_minus_lgbm": 0.03604886495649051,
+      "se": 0.0075062918469209795,
+      "ci_low": 0.021336803279078748,
+      "ci_high": 0.050760926633902276,
+      "p": 1.5670741927972215e-06
+    },
+    {
+      "fraction": 0.5,
+      "n_train_mean": 6155.0,
+      "auroc_u1": 0.7396227724725464,
+      "auroc_lgbm": 0.7083676123535987,
+      "delta_u1_minus_lgbm": 0.03125516011894769,
+      "se": 0.007478430444385387,
+      "ci_low": 0.01659770578706446,
+      "ci_high": 0.04591261445083092,
+      "p": 2.923122151344116e-05
+    },
+    {
+      "fraction": 1.0,
+      "n_train_mean": 12310.5,
+      "auroc_u1": 0.7549179130104408,
+      "auroc_lgbm": 0.7391807375042925,
+      "delta_u1_minus_lgbm": 0.015737175506148282,
+      "se": 0.006560622384932916,
+      "ci_low": 0.002878591915512492,
+      "ci_high": 0.028595759096784072,
+      "p": 0.01645194640473851
+    }
+  ],
+  "power_law": [
+    {
+      "model": "lgbm",
+      "quantity": "a_asymptote",
+      "estimate": 0.9999999999999998,
+      "boot_ci_low": 0.9999999939080584,
+      "boot_ci_high": 0.9999999999999999,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "b",
+      "estimate": 0.27206149437963434,
+      "boot_ci_low": 0.2520081535864266,
+      "boot_ci_high": 0.2873209287719011,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "c",
+      "estimate": 0.05275973543470781,
+      "boot_ci_low": 0.03693978543711194,
+      "boot_ci_high": 0.07536736592702882,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "fit_at_bound",
+      "estimate": 1.0,
+      "boot_ci_low": 1.0,
+      "boot_ci_high": 1.0,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "auroc_at_2x",
+      "estimate": 0.7377081379188449,
+      "boot_ci_low": 0.7207683264801221,
+      "boot_ci_high": 0.7600459723624663,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "auroc_at_5x",
+      "estimate": 0.7500865633350026,
+      "boot_ci_low": 0.7311127271579974,
+      "boot_ci_high": 0.7755469580257361,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "auroc_at_10x",
+      "estimate": 0.7590608666932699,
+      "boot_ci_low": 0.7386821902802889,
+      "boot_ci_high": 0.7865957387992504,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "backtest_pred_last",
+      "estimate": 0.7143105596555095,
+      "boot_ci_low": 0.6922224839699552,
+      "boot_ci_high": 0.7387605265237761,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "backtest_obs_last",
+      "estimate": 0.7391807375042925,
+      "boot_ci_low": 0.7261459573892903,
+      "boot_ci_high": 0.7599728751269481,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "lgbm",
+      "quantity": "backtest_error",
+      "estimate": -0.02487017784878298,
+      "boot_ci_low": -0.04180969724086749,
+      "boot_ci_high": -0.01329792255452627,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "a_asymptote",
+      "estimate": 0.7526144718963637,
+      "boot_ci_low": 0.7334677167782865,
+      "boot_ci_high": 0.7783006636838363,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "b",
+      "estimate": 0.002477138743953136,
+      "boot_ci_low": 0.0006952831852543304,
+      "boot_ci_high": 0.008398283316546263,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "c",
+      "estimate": 1.3257998293890412,
+      "boot_ci_low": 0.9677023056734201,
+      "boot_ci_high": 1.7292229657225375,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "fit_at_bound",
+      "estimate": 0.0,
+      "boot_ci_low": 0.0,
+      "boot_ci_high": 0.0,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "auroc_at_2x",
+      "estimate": 0.7516262719747466,
+      "boot_ci_low": 0.7327603022375188,
+      "boot_ci_high": 0.7752864310360353,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "auroc_at_5x",
+      "estimate": 0.752321209742785,
+      "boot_ci_low": 0.7334204367759214,
+      "boot_ci_high": 0.7771202272417408,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "auroc_at_10x",
+      "estimate": 0.7524974814218143,
+      "boot_ci_low": 0.7334533502101986,
+      "boot_ci_high": 0.7777137361114169,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "backtest_pred_last",
+      "estimate": 0.7446134865929496,
+      "boot_ci_low": 0.7212291171100017,
+      "boot_ci_high": 0.7695734591953433,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "backtest_obs_last",
+      "estimate": 0.7549179130104408,
+      "boot_ci_low": 0.739346391021941,
+      "boot_ci_high": 0.7763724729116588,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1",
+      "quantity": "backtest_error",
+      "estimate": -0.010304426417491186,
+      "boot_ci_low": -0.02455773403378759,
+      "boot_ci_high": 0.001113451403963461,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1-lgbm",
+      "quantity": "auroc_at_2x",
+      "estimate": 0.013918134055901699,
+      "boot_ci_low": 0.0029125049637725667,
+      "boot_ci_high": 0.024349686812030296,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1-lgbm",
+      "quantity": "auroc_at_5x",
+      "estimate": 0.0022346464077824812,
+      "boot_ci_low": -0.012139701097343974,
+      "boot_ci_high": 0.0161403216365016,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    },
+    {
+      "model": "u1-lgbm",
+      "quantity": "auroc_at_10x",
+      "estimate": -0.006563385271455613,
+      "boot_ci_low": -0.02336605616133674,
+      "boot_ci_high": 0.009628303506809509,
+      "n_boot_ok": 20,
+      "label": "EXTRAPOLATION (power-law fit), not a measured result"
+    }
+  ],
+  "power_law_caveat": "AUROC(n) = a - b*(n/n_ref)^(-c) fitted by least squares to the pooled AUROC at 5 training sizes; values at k x n_ref and the asymptote a are EXTRAPOLATIONS, not measurements. backtest_* fits without the largest fraction and predicts it.",
+  "caveats": [
+    "default LightGBM uses class_weight=balanced, so its Brier/ECE are poor by construction (R1); compare models on AUROC/PR-AUC",
+    "one subsample seed per fold (nested); subsample noise is folded into the per-fraction estimate, not separately quantified"
+  ],
+  "timing_by_fraction_model_seconds": [
+    {
+      "fraction": 0.05,
+      "model": "lgbm",
+      "feature_seconds": 14.493715900011011,
+      "fit_seconds": 4.044420300007914
+    },
+    {
+      "fraction": 0.05,
+      "model": "u1",
+      "feature_seconds": 14.493715900011011,
+      "fit_seconds": 0.5593464999983553
+    },
+    {
+      "fraction": 0.1,
+      "model": "lgbm",
+      "feature_seconds": 19.65951589999895,
+      "fit_seconds": 6.026211100019282
+    },
+    {
+      "fraction": 0.1,
+      "model": "u1",
+      "feature_seconds": 19.65951589999895,
+      "fit_seconds": 1.1300698999984888
+    },
+    {
+      "fraction": 0.25,
+      "model": "lgbm",
+      "feature_seconds": 32.27722659999563,
+      "fit_seconds": 10.269204199998057
+    },
+    {
+      "fraction": 0.25,
+      "model": "u1",
+      "feature_seconds": 32.27722659999563,
+      "fit_seconds": 6.290527799996198
+    },
+    {
+      "fraction": 0.5,
+      "model": "lgbm",
+      "feature_seconds": 55.0637468000059,
+      "fit_seconds": 13.269968699998572
+    },
+    {
+      "fraction": 0.5,
+      "model": "u1",
+      "feature_seconds": 55.0637468000059,
+      "fit_seconds": 11.503790100003243
+    },
+    {
+      "fraction": 1.0,
+      "model": "lgbm",
+      "feature_seconds": 129.5592742000008,
+      "fit_seconds": 15.377674200004549
+    },
+    {
+      "fraction": 1.0,
+      "model": "u1",
+      "feature_seconds": 129.5592742000008,
+      "fit_seconds": 19.766379100008635
+    }
+  ],
+  "load_seconds": 45.99377299999469,
+  "total_seconds": 48.13398149999557,
+  "peak_mb": 1589.3828125,
+  "smoke": false,
+  "n_jobs": 2
+}

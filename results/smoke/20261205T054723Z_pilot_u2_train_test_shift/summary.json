@@ -1,0 +1,283 @@
+{
+  "pilot": "U2 train/test shift",
+  "fold": 1,
+  "sample_frac": 0.2,
+  "seed": 42,
+  "note": "single outer fold on a 20% sample; noisy pilot numbers, not final results",
+  "contract_type_shares": {
+    "cash_share_sample_all": 0.9050112191473448,
+    "cash_share_outer_train": 0.9045003255208334,
+    "cash_share_outer_valid": 0.9070445344129555,
+    "cash_share_test": 0.9909937633349746,
+    "default_rate_cash_sample": 0.08393819619116062,
+    "default_rate_revolving_sample": 0.05015405682985279,
+    "audit_reference": "train 90.48% cash vs test 99.10% cash (full data, audit R3.3-6)"
+  },
+  "encoder": {
+    "fit_rows": "outer-train only",
+    "dims": 696,
+    "encode_seconds": 56.95951520000381,
+    "matches_shared_pilot_cache": true
+  },
+  "adversarial": {
+    "pool_train_rows": 49152,
+    "pool_test_rows": 48744,
+    "auroc_5fold_cv": 0.9603826624147543,
+    "fold_auroc": [
+      0.9594183761159032,
+      0.9607947559550412,
+      0.9615356120204099,
+      0.9611739921260675,
+      0.9590463043552893
+    ],
+    "auroc_cash_rows_only_same_oof": 0.9569647982342097,
+    "auroc_without_contract_type_cols": 0.9603826624147543,
+    "fold_auroc_without_contract_type_cols": [
+      0.9594183761159032,
+      0.9607947559550412,
+      0.9615356120204099,
+      0.9611739921260675,
+      0.9590463043552893
+    ],
+    "top15_by_gain": [
+      {
+        "feature": "bureau_balance_months",
+        "gain": 359600.9485832214,
+        "gain_share": 0.45776437164411393
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+        "gain": 52517.11652622223,
+        "gain_share": 0.06685317416959821
+      },
+      {
+        "feature": "bureau_balance_closed",
+        "gain": 43188.329379749295,
+        "gain_share": 0.05497782622312696
+      },
+      {
+        "feature": "CREDIT_ANNUITY_RATIO",
+        "gain": 36174.45628576279,
+        "gain_share": 0.046049314709711846
+      },
+      {
+        "feature": "implicit_interest_rate_24m",
+        "gain": 24820.643892478944,
+        "gain_share": 0.03159615262420105
+      },
+      {
+        "feature": "downpayment_gap",
+        "gain": 21405.65930995941,
+        "gain_share": 0.0272489497657258
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+        "gain": 20704.29024887085,
+        "gain_share": 0.026356121844095543
+      },
+      {
+        "feature": "implicit_interest_rate_18m",
+        "gain": 18607.541517829894,
+        "gain_share": 0.02368700523263469
+      },
+      {
+        "feature": "implicit_interest_growth_6m",
+        "gain": 14090.624395656585,
+        "gain_share": 0.01793706565003182
+      },
+      {
+        "feature": "bureau_credit_count",
+        "gain": 13952.237623691559,
+        "gain_share": 0.017760902227877313
+      },
+      {
+        "feature": "bureau_closed_debt_to_credit",
+        "gain": 11411.700576019288,
+        "gain_share": 0.014526852512913484
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+        "gain": 10471.896537303925,
+        "gain_share": 0.013330501927782653
+      },
+      {
+        "feature": "AMT_GOODS_PRICE",
+        "gain": 9987.35001487732,
+        "gain_share": 0.012713684493777407
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_MON__log1p",
+        "gain": 9605.532937431335,
+        "gain_share": 0.012227639461836663
+      },
+      {
+        "feature": "implicit_interest_rate_12m",
+        "gain": 8346.78054676056,
+        "gain_share": 0.010625274397336333
+      }
+    ],
+    "top15_by_gain_without_contract_type_cols": [
+      {
+        "feature": "bureau_balance_months",
+        "gain": 359600.9485832214,
+        "gain_share": 0.45776437164411393
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+        "gain": 52517.11652622223,
+        "gain_share": 0.06685317416959821
+      },
+      {
+        "feature": "bureau_balance_closed",
+        "gain": 43188.329379749295,
+        "gain_share": 0.05497782622312696
+      },
+      {
+        "feature": "CREDIT_ANNUITY_RATIO",
+        "gain": 36174.45628576279,
+        "gain_share": 0.046049314709711846
+      },
+      {
+        "feature": "implicit_interest_rate_24m",
+        "gain": 24820.643892478944,
+        "gain_share": 0.03159615262420105
+      },
+      {
+        "feature": "downpayment_gap",
+        "gain": 21405.65930995941,
+        "gain_share": 0.0272489497657258
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+        "gain": 20704.29024887085,
+        "gain_share": 0.026356121844095543
+      },
+      {
+        "feature": "implicit_interest_rate_18m",
+        "gain": 18607.541517829894,
+        "gain_share": 0.02368700523263469
+      },
+      {
+        "feature": "implicit_interest_growth_6m",
+        "gain": 14090.624395656585,
+        "gain_share": 0.01793706565003182
+      },
+      {
+        "feature": "bureau_credit_count",
+        "gain": 13952.237623691559,
+        "gain_share": 0.017760902227877313
+      },
+      {
+        "feature": "bureau_closed_debt_to_credit",
+        "gain": 11411.700576019288,
+        "gain_share": 0.014526852512913484
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+        "gain": 10471.896537303925,
+        "gain_share": 0.013330501927782653
+      },
+      {
+        "feature": "AMT_GOODS_PRICE",
+        "gain": 9987.35001487732,
+        "gain_share": 0.012713684493777407
+      },
+      {
+        "feature": "AMT_REQ_CREDIT_BUREAU_MON__log1p",
+        "gain": 9605.532937431335,
+        "gain_share": 0.012227639461836663
+      },
+      {
+        "feature": "implicit_interest_rate_12m",
+        "gain": 8346.78054676056,
+        "gain_share": 0.010625274397336333
+      }
+    ],
+    "seconds": 171.30284659999597
+  },
+  "importance_weights": {
+    "raw_min": 6.527095155131212e-06,
+    "raw_max": 43.72730188231093,
+    "frac_clipped_low": 0.6803385416666666,
+    "frac_clipped_high": 0.013407389322916666,
+    "final_min": 0.13500995827677847,
+    "final_p50": 0.13500995827677847,
+    "final_p99": 13.500995827677846,
+    "final_max": 13.500995827677846,
+    "effective_sample_size": 7347.013141062161,
+    "ess_fraction": 0.14947536501184408,
+    "mean_weight_cash": 1.0818061365712999,
+    "mean_weight_revolving": 0.2251944568200161,
+    "weighted_cash_share": 0.9784940026791759
+  },
+  "weighted_vs_baseline_all_valid": {
+    "n": 12350,
+    "positives": 1005,
+    "auc_variant": 0.7395052064490242,
+    "auc_baseline": 0.7639365096070989,
+    "delta": -0.024431303158074735,
+    "ci_low": -0.03525693704254901,
+    "ci_high": -0.013605669273600463,
+    "p": 9.72275733643042e-06,
+    "variant_metrics": {
+      "AUROC": 0.7395052064490241,
+      "Gini": 0.47901041289804813,
+      "PR-AUC": 0.22730190568926295,
+      "Brier": 0.14778540653363803,
+      "KS": 0.35990825949582195,
+      "KS_grid": 0.35805722379727634,
+      "ECE": 0.2301328404326153
+    },
+    "baseline_metrics": {
+      "AUROC": 0.7639365096070989,
+      "Gini": 0.5278730192141978,
+      "PR-AUC": 0.24571830639995454,
+      "Brier": 0.13769622226754039,
+      "KS": 0.3976222896096862,
+      "KS_grid": 0.39597473189363885,
+      "ECE": 0.2248137555209027
+    }
+  },
+  "weighted_vs_baseline_cash_valid": {
+    "n": 11202,
+    "positives": 937,
+    "auc_variant": 0.7390024541746181,
+    "auc_baseline": 0.7615436399656696,
+    "delta": -0.022541185791051577,
+    "ci_low": -0.03383697007288417,
+    "ci_high": -0.011245401509218983,
+    "p": 9.184404011462672e-05,
+    "variant_metrics": {
+      "AUROC": 0.7390024541746181,
+      "Gini": 0.47800490834923615,
+      "PR-AUC": 0.23246628116823806,
+      "Brier": 0.14934437490740088,
+      "KS": 0.35921516317064184,
+      "KS_grid": 0.3572667949290442,
+      "ECE": 0.2289733776393626
+    },
+    "baseline_metrics": {
+      "AUROC": 0.7615436399656695,
+      "Gini": 0.5230872799313391,
+      "PR-AUC": 0.25043949704574464,
+      "Brier": 0.14127586633654177,
+      "KS": 0.394813535233079,
+      "KS_grid": 0.393440944116453,
+      "ECE": 0.22865890639877814
+    }
+  },
+  "cash_only_cv_report": {
+    "baseline_auc_all_valid": 0.7639365096070989,
+    "baseline_auc_cash_valid": 0.7615436399656695,
+    "baseline_auc_revolving_valid": 0.7833197167755992,
+    "n_cash_valid": 11202,
+    "n_revolving_valid": 1148,
+    "pos_cash_valid": 937,
+    "pos_revolving_valid": 68
+  },
+  "timing": {
+    "baseline_fit_seconds": 13.739209599996684,
+    "weighted_fit_seconds": 11.834147100002156,
+    "total_seconds": 476.5129187000057
+  }
+}

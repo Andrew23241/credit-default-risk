@@ -1,0 +1,98 @@
+{
+  "finding": "c7",
+  "sample_frac": 1.0,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_jobs": 2,
+  "extra_args": [],
+  "started_utc": "20261206T084405Z",
+  "runs": [
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/c7_perturbation_stability.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "1",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 2295.184496300004,
+      "peak_tree_rss_mb": 6162.3359375,
+      "fold": 1
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/c7_perturbation_stability.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "2",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 2454.194039299997,
+      "peak_tree_rss_mb": 6183.06640625,
+      "fold": 2
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/c7_perturbation_stability.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "3",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 2182.1205969000002,
+      "peak_tree_rss_mb": 6174.26953125,
+      "fold": 3
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/c7_perturbation_stability.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "4",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 2876.0445248000033,
+      "peak_tree_rss_mb": 6171.66015625,
+      "fold": 4
+    },
+    {
+      "cmd": [
+        "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+        "scripts/findings/c7_perturbation_stability.py",
+        "--sample-frac",
+        "1.0",
+        "--fold",
+        "5",
+        "--n-jobs",
+        "2"
+      ],
+      "returncode": 0,
+      "wall_seconds": 2759.148056899983,
+      "peak_tree_rss_mb": 6164.01953125,
+      "fold": 5
+    }
+  ],
+  "total_wall_seconds": 12566.691714199987,
+  "max_peak_tree_rss_mb": 6183.06640625
+}

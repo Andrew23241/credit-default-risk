@@ -1,0 +1,53 @@
+{
+  "load_seconds": 526.1736394999898,
+  "folds_this_session": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fold_seconds": {
+    "1": 4489.112088300011,
+    "2": 3740.3708384000056,
+    "3": 3856.8356713000103,
+    "4": 3791.4772042999975,
+    "5": 3078.4407314999844
+  },
+  "process_peak_mb_session": 11072.671875,
+  "process_peak_mb_by_fold": {
+    "1": 10536.9296875,
+    "2": 11072.671875,
+    "3": 11072.671875,
+    "4": 11072.671875,
+    "5": 11072.671875
+  },
+  "n_rows": 307511,
+  "official": true,
+  "settings": {
+    "n_inner": 3,
+    "n_jobs": 6,
+    "n_estimators": 300,
+    "fixed_k": 12,
+    "fl_lambda": 0.3,
+    "fl_max_medoids": 12,
+    "hier_max_medoids": 10,
+    "prototype_fit_rows": 20000,
+    "fl_fit_rows": 4000,
+    "top_m": 5,
+    "rate_prior_strength": 20.0,
+    "iforest_estimators": 100,
+    "iforest_max_fit_rows": 30000,
+    "stacker_max_iter": 1000,
+    "scaling": "robust",
+    "winsor_limits": [
+      0.01,
+      0.99
+    ],
+    "top_k": 40,
+    "hier_lambdas": [
+      0.08,
+      0.18
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "case": "True Negative Thin-File Save",
+    "SK_ID_CURR": 100006,
+    "TARGET": 0,
+    "PREDICTION": 0.07061295,
+    "AMT_CREDIT": 312682.5,
+    "AMT_INCOME_TOTAL": 135000.0,
+    "missing_ext_source_count": 2
+  },
+  {
+    "case": "False Negative Error Analysis",
+    "SK_ID_CURR": 100002,
+    "TARGET": 1,
+    "PREDICTION": 0.18834081,
+    "AMT_CREDIT": 406597.5,
+    "AMT_INCOME_TOTAL": 202500.0,
+    "missing_ext_source_count": 0
+  }
+]

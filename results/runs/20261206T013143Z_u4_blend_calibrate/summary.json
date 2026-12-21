@@ -1,0 +1,197 @@
+{
+  "inputs": [
+    "results/runs/20261205T065127Z_predict_kaggle/kaggle_oof_predictions.csv",
+    "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv"
+  ],
+  "space": "rank",
+  "n_rows": 307511,
+  "models": [
+    "lightgbm",
+    "xgboost",
+    "catboost",
+    "dual",
+    "hybrid",
+    "stacked",
+    "u1_seed42",
+    "u1_seed1",
+    "u1_seed2",
+    "u1_bag3"
+  ],
+  "best_single_model": "u1_bag3",
+  "single_models": {
+    "lightgbm": {
+      "auroc_pooled": 0.7843556948618041,
+      "auroc_fold_mean": 0.7843830537719738,
+      "auroc_fold_std": 0.003762607383551319,
+      "brier": 0.1748305501803501,
+      "ece10": 0.2952401419910735,
+      "mean_pred": 0.37596896144793845,
+      "default_rate": 0.08072881945686496
+    },
+    "xgboost": {
+      "auroc_pooled": 0.7845590701240229,
+      "auroc_fold_mean": 0.7845785374679899,
+      "auroc_fold_std": 0.00432906627913601,
+      "brier": 0.0661060553907565,
+      "ece10": 0.002059138025130804,
+      "mean_pred": 0.07969648765245471,
+      "default_rate": 0.08072881945686496
+    },
+    "catboost": {
+      "auroc_pooled": 0.7792862042675515,
+      "auroc_fold_mean": 0.7793111155879341,
+      "auroc_fold_std": 0.004408153607757248,
+      "brier": 0.06638934446214363,
+      "ece10": 0.003973122381694966,
+      "mean_pred": 0.08056729450106631,
+      "default_rate": 0.08072881945686496
+    },
+    "dual": {
+      "auroc_pooled": 0.691883218398981,
+      "auroc_fold_mean": 0.6930534839867508,
+      "auroc_fold_std": 0.009931095706821136,
+      "brier": 0.07169353550465117,
+      "ece10": 0.004933438682604856,
+      "mean_pred": 0.08312129424299781,
+      "default_rate": 0.08072881945686496
+    },
+    "hybrid": {
+      "auroc_pooled": 0.7613596782081804,
+      "auroc_fold_mean": 0.7614859798631157,
+      "auroc_fold_std": 0.0031176789521148293,
+      "brier": 0.0679382659532841,
+      "ece10": 0.001229567488249684,
+      "mean_pred": 0.08080108157841233,
+      "default_rate": 0.08072881945686496
+    },
+    "stacked": {
+      "auroc_pooled": 0.7855967921421096,
+      "auroc_fold_mean": 0.7858900266014983,
+      "auroc_fold_std": 0.004104435983653773,
+      "brier": 0.06603858094839603,
+      "ece10": 0.00033734329214031084,
+      "mean_pred": 0.08073669679404061,
+      "default_rate": 0.08072881945686496
+    },
+    "u1_seed42": {
+      "auroc_pooled": 0.7898778847844151,
+      "auroc_fold_mean": 0.7899003607478534,
+      "auroc_fold_std": 0.004139820139129177,
+      "brier": 0.06574154869318995,
+      "ece10": 0.001585257920390356,
+      "mean_pred": 0.08016156730903419,
+      "default_rate": 0.08072881945686496
+    },
+    "u1_seed1": {
+      "auroc_pooled": 0.7900960889503089,
+      "auroc_fold_mean": 0.7901117323406255,
+      "auroc_fold_std": 0.0040180445630548026,
+      "brier": 0.06574932382805787,
+      "ece10": 0.00212044880444642,
+      "mean_pred": 0.08006598688224495,
+      "default_rate": 0.08072881945686496
+    },
+    "u1_seed2": {
+      "auroc_pooled": 0.7896617962749924,
+      "auroc_fold_mean": 0.7896655319849761,
+      "auroc_fold_std": 0.004626210914933769,
+      "brier": 0.0657612074103195,
+      "ece10": 0.0014049591564484444,
+      "mean_pred": 0.08005098831201488,
+      "default_rate": 0.08072881945686496
+    },
+    "u1_bag3": {
+      "auroc_pooled": 0.790563166677329,
+      "auroc_fold_mean": 0.7905781404881672,
+      "auroc_fold_std": 0.004237640667131244,
+      "brier": 0.0656941757925555,
+      "ece10": 0.0019711621965657457,
+      "mean_pred": 0.080092847501098,
+      "default_rate": 0.08072881945686496
+    }
+  },
+  "blend_crossfit": {
+    "auroc_pooled": 0.7904917694344269,
+    "auroc_fold_mean": 0.7905044077873657,
+    "auroc_fold_std": 0.004220215308091577,
+    "brier": 0.2902631014298302,
+    "ece10": 0.4195370327229956,
+    "mean_pred": 0.5002658521798605,
+    "default_rate": 0.08072881945686496
+  },
+  "blend_equal": {
+    "auroc_pooled": 0.7865909200518614,
+    "auroc_fold_mean": 0.7866593964879289,
+    "auroc_fold_std": 0.004111208301993116,
+    "brier": 0.28472402128533214,
+    "ece10": 0.4192728065012309,
+    "mean_pred": 0.5000016259580958,
+    "default_rate": 0.08072881945686496
+  },
+  "delong_blend_vs_best": {
+    "auc1": 0.7904917694344268,
+    "auc2": 0.7905631666773291,
+    "delta": -7.139724290228244e-05,
+    "se": 2.0948856354489592e-05,
+    "z": -3.408169004270305,
+    "p": 0.0006540037521922262,
+    "ci_low": -0.00011245624687438509,
+    "ci_high": -3.0338238930179793e-05
+  },
+  "delong_equal_vs_best": {
+    "auc1": 0.7865909200518613,
+    "auc2": 0.7905631666773291,
+    "delta": -0.003972246625467801,
+    "se": 0.00024343431462332764,
+    "z": -16.317529562806968,
+    "p": 7.407312378576802e-60,
+    "ci_low": -0.004449369114730715,
+    "ci_high": -0.003495124136204887
+  },
+  "calibration": {
+    "best_single_raw": {
+      "auroc_pooled": 0.790563166677329,
+      "auroc_fold_mean": 0.7905781404881672,
+      "auroc_fold_std": 0.004237640667131244,
+      "brier": 0.0656941757925555,
+      "ece10": 0.0019711621965657457,
+      "mean_pred": 0.080092847501098,
+      "default_rate": 0.08072881945686496
+    },
+    "best_single_platt": {
+      "auroc_pooled": 0.7905468142644493,
+      "auroc_fold_mean": 0.7905781404881672,
+      "auroc_fold_std": 0.004237640667131244,
+      "brier": 0.06569977316372737,
+      "ece10": 0.0016770903708935572,
+      "mean_pred": 0.08072789878319564,
+      "default_rate": 0.08072881945686496
+    },
+    "blend_platt": {
+      "auroc_pooled": 0.7904771626126951,
+      "auroc_fold_mean": 0.7905044077873657,
+      "auroc_fold_std": 0.004220215308091577,
+      "brier": 0.0659108035100287,
+      "ece10": 0.006625918545785159,
+      "mean_pred": 0.0807346626221807,
+      "default_rate": 0.08072881945686496
+    },
+    "blend_isotonic": {
+      "auroc_pooled": 0.7898162622819526,
+      "auroc_fold_mean": 0.7903103768436297,
+      "auroc_fold_std": 0.004225916129132112,
+      "brier": 0.06572574264779825,
+      "ece10": 0.000388697563651901,
+      "mean_pred": 0.08073554734153748,
+      "default_rate": 0.08072881945686496
+    }
+  },
+  "notes": [
+    "Blend weights per fold fitted on other folds only; 'all' row = test weights.",
+    "Best single model chosen on pooled OOF (favours the single model).",
+    "Rank-space blend is not a probability; Brier/ECE of blend_crossfit raw is not meaningful, use the Platt/isotonic rows.",
+    "Pooled AUROC mixes per-fold weight vectors; auroc_fold_mean is the cleaner number.",
+    "Test TARGET = Platt fitted on all-fold OOF blend; rank space ranks test within itself. Not uploaded."
+  ],
+  "test_rows": 48744
+}

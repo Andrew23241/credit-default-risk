@@ -1,0 +1,71 @@
+{
+  "exp_name": "ablation_e0_e9",
+  "run_id": "20261205T055615Z_ablation_e0_e9",
+  "created_utc": "2026-12-05T05:56:15+00:00",
+  "sample_frac": 0.2,
+  "smoke": true,
+  "official": false,
+  "seed": 42,
+  "args": {
+    "sample_frac": 0.2,
+    "config": "config.yaml",
+    "smoke": false,
+    "stages": [
+      "E2",
+      "E3",
+      "E4",
+      "E7",
+      "G1",
+      "G2"
+    ],
+    "max_folds": 1,
+    "settings": {
+      "n_inner": 3,
+      "n_jobs": 4,
+      "n_estimators": 300,
+      "fixed_k": 12,
+      "fl_lambda": 0.3,
+      "fl_max_medoids": 12,
+      "hier_max_medoids": 10,
+      "prototype_fit_rows": 20000,
+      "fl_fit_rows": 4000,
+      "top_m": 5,
+      "rate_prior_strength": 20.0,
+      "iforest_estimators": 100,
+      "iforest_max_fit_rows": 30000,
+      "stacker_max_iter": 1000,
+      "scaling": "robust",
+      "winsor_limits": [
+        0.01,
+        0.99
+      ],
+      "top_k": 40,
+      "hier_lambdas": [
+        0.08,
+        0.18
+      ]
+    }
+  },
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "env": {
+    "python": "3.14.0",
+    "python_full": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "n_cores_logical": 20,
+    "n_cores_physical": 12,
+    "ram_total_gb": 39.65,
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "catboost": "1.2.10",
+      "scipy": "1.18.1"
+    },
+    "git_commit": "9e3336b5abec171b1b93f9ac72644c4408d8d23f",
+    "git_dirty": true
+  }
+}

@@ -1,0 +1,4 @@
+proxy,n_proxy,n_sentinel,n_both,n_sentinel_not_proxy,n_proxy_not_sentinel,row_agreement
+ORGANIZATION_TYPE == XNA,55374,55374,55374,0,0,1.0
+FLAG_EMP_PHONE == 0,55386,55374,55374,0,12,0.9999609770057006
+"NAME_INCOME_TYPE in {Pensioner, Unemployed}",55384,55374,55374,0,10,0.9999674808380838

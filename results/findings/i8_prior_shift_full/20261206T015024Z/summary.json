@@ -1,0 +1,30 @@
+{
+  "oof": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+  "model": "u1_bag3",
+  "n_rows": 307511,
+  "base_default_rate": 0.08072881945686496,
+  "target_rates": [
+    0.02,
+    0.04,
+    0.08072881945686496,
+    0.12,
+    0.16
+  ],
+  "folds_where_correction_lowers_ece": {
+    "0.02": 5,
+    "0.04": 5,
+    "0.08072881945686496": 1,
+    "0.12": 5,
+    "0.16": 5
+  },
+  "profit_assumptions": "U8 (scripts/findings/u8_profit_curve.py, read-only): approved non-defaulter +margin*AMT_CREDIT, approved defaulter -LGD*AMT_CREDIT, rejected 0; illustrative, NOT facts.",
+  "caveats": [
+    "pure prior shift assumed (P(x|y) fixed); real portfolio shifts also move P(x|y)",
+    "the correction uses the TRUE simulated rate; in practice pi' must be estimated",
+    "oracle threshold is in-sample (optimistic); crossfit chooses on 4 folds",
+    "base-rate row: correction is the identity",
+    "contract-type 'global->group correction' is counterfactual: the model already uses NAME_CONTRACT_TYPE as a feature"
+  ],
+  "runtime_s": 26.6,
+  "peak_mb": 234.09375
+}

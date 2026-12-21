@@ -1,0 +1,121 @@
+{
+  "finding": "C4 confident learning on official full OOF (descriptive only, no retraining)",
+  "oof_file": "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+  "oof_auroc": 0.7898778844281721,
+  "flagging": {
+    "method": "confident_joint",
+    "thresholds": {
+      "t0_mean_p0_given_y0": 0.9290747478577124,
+      "t1_mean_p1_given_y1": 0.18533687400435853
+    },
+    "confident_joint": [
+      [
+        193381,
+        23043
+      ],
+      [
+        6180,
+        9777
+      ]
+    ],
+    "calibrated_joint": [
+      [
+        252587.98,
+        30098.02
+      ],
+      [
+        9614.5,
+        15210.5
+      ]
+    ],
+    "rows_no_confident_class": 75130,
+    "n_rows": 307511,
+    "n_flagged": 29223,
+    "share_flagged": 0.09503074686759173,
+    "n_y0": 282686,
+    "n_flagged_y0": 23043,
+    "share_flagged_within_y0": 0.081514471887536,
+    "n_y1": 24825,
+    "n_flagged_y1": 6180,
+    "share_flagged_within_y1": 0.24894259818731118
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "n_rows": 61503,
+      "n_flagged": 5829,
+      "share_flagged": 0.09477586459197113,
+      "n_y0": 56538,
+      "n_flagged_y0": 4570,
+      "share_flagged_within_y0": 0.08083059181435495,
+      "n_y1": 4965,
+      "n_flagged_y1": 1259,
+      "share_flagged_within_y1": 0.25357502517623365
+    },
+    {
+      "fold": 2,
+      "n_rows": 61502,
+      "n_flagged": 5703,
+      "share_flagged": 0.0927286917498618,
+      "n_y0": 56537,
+      "n_flagged_y0": 4523,
+      "share_flagged_within_y0": 0.08000070750128234,
+      "n_y1": 4965,
+      "n_flagged_y1": 1180,
+      "share_flagged_within_y1": 0.23766364551863042
+    },
+    {
+      "fold": 3,
+      "n_rows": 61502,
+      "n_flagged": 5958,
+      "share_flagged": 0.09687489837728855,
+      "n_y0": 56537,
+      "n_flagged_y0": 4722,
+      "share_flagged_within_y0": 0.08352052638095407,
+      "n_y1": 4965,
+      "n_flagged_y1": 1236,
+      "share_flagged_within_y1": 0.24894259818731118
+    },
+    {
+      "fold": 4,
+      "n_rows": 61502,
+      "n_flagged": 5716,
+      "share_flagged": 0.09294006698969139,
+      "n_y0": 56537,
+      "n_flagged_y0": 4491,
+      "share_flagged_within_y0": 0.07943470647540549,
+      "n_y1": 4965,
+      "n_flagged_y1": 1225,
+      "share_flagged_within_y1": 0.24672708962739173
+    },
+    {
+      "fold": 5,
+      "n_rows": 61502,
+      "n_flagged": 6017,
+      "share_flagged": 0.09783421677343826,
+      "n_y0": 56537,
+      "n_flagged_y0": 4737,
+      "share_flagged_within_y0": 0.08378583936183384,
+      "n_y1": 4965,
+      "n_flagged_y1": 1280,
+      "share_flagged_within_y1": 0.2578046324269889
+    }
+  ],
+  "alt_method": {
+    "method": "prune_by_noise_rate",
+    "n_rows": 307511,
+    "n_flagged": 39712,
+    "share_flagged": 0.129140095801451,
+    "n_y0": 282686,
+    "n_flagged_y0": 30098,
+    "share_flagged_within_y0": 0.10647149133667744,
+    "n_y1": 24825,
+    "n_flagged_y1": 9614,
+    "share_flagged_within_y1": 0.3872708962739174,
+    "overlap_with_main": 29223
+  },
+  "cleanlab": {
+    "cleanlab_installed": false
+  },
+  "note": "pooled OOF across 5 outer folds; thresholds computed on the pooled file"
+}

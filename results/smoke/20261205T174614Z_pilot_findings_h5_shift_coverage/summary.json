@@ -1,0 +1,66 @@
+{
+  "n_oof": 15375,
+  "overall_auroc": 0.7515597515070157,
+  "default_rate": 0.08071544715447154,
+  "joint_reweighted_auroc": 0.7533478333413726,
+  "joint_gap_vs_overall": 0.0017880818343568583,
+  "joint_reweighted_default_rate": 0.07535799724340927,
+  "joint_effective_sample_size": 5665.434236274026,
+  "test_mass_in_unseen_patterns": 0.0001846381093057607,
+  "single_table_reweighting": {
+    "bureau": {
+      "reweighted_auroc": 0.7517299863173494,
+      "gap_vs_overall": 0.00017023481033373589
+    },
+    "previous_application": {
+      "reweighted_auroc": 0.7512836332112911,
+      "gap_vs_overall": -0.00027611829572460334
+    },
+    "installments": {
+      "reweighted_auroc": 0.7516376244636463,
+      "gap_vs_overall": 7.787295663064242e-05
+    },
+    "pos_cash": {
+      "reweighted_auroc": 0.7514256839434341,
+      "gap_vs_overall": -0.00013406756358158578
+    },
+    "credit_card": {
+      "reweighted_auroc": 0.7509359366697025,
+      "gap_vs_overall": -0.0006238148373132191
+    },
+    "bureau_balance": {
+      "reweighted_auroc": 0.7559370928760041,
+      "gap_vs_overall": 0.0043773413689883744
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "auroc": 0.7520586050590574,
+      "joint_reweighted_auroc": 0.7557601538266769
+    },
+    {
+      "fold": 2,
+      "auroc": 0.7686701741991856,
+      "joint_reweighted_auroc": 0.7900505446451371
+    },
+    {
+      "fold": 3,
+      "auroc": 0.7395793620536282,
+      "joint_reweighted_auroc": 0.7462191445630388
+    },
+    {
+      "fold": 4,
+      "auroc": 0.7854287184532999,
+      "joint_reweighted_auroc": 0.7953218365443119
+    },
+    {
+      "fold": 5,
+      "auroc": 0.7675770587106959,
+      "joint_reweighted_auroc": 0.7198979883160822
+    }
+  ],
+  "oof_file": "results/smoke/20261205T173047Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+  "prediction_column": "u1_bag2",
+  "note": "reweighted AUROC is an importance-weighted ESTIMATE of test AUROC under covariate shift in coverage patterns only; not a test-set score."
+}

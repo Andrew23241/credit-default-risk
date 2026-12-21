@@ -1,0 +1,132 @@
+{
+  "finding": "s4",
+  "sample_frac": 1.0,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "run_dirs": {
+    "1": "results\\smoke\\20261206T064739Z_pilot_s4_ebm",
+    "2": "results\\smoke\\20261206T071002Z_pilot_s4_ebm",
+    "3": "results\\smoke\\20261206T074339Z_pilot_s4_ebm",
+    "4": "results\\smoke\\20261206T080406Z_pilot_s4_ebm",
+    "5": "results\\smoke\\20261206T082222Z_pilot_s4_ebm"
+  },
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "per_fold_args": {
+    "sample_frac": 1.0,
+    "top_k": 50,
+    "interactions": 10,
+    "outer_bags": 8,
+    "no_gam": false
+  },
+  "created_utc": "2026-12-06T08:43:37+00:00",
+  "pooling": "per-row validation predictions concatenated into pooled OOF; pooled AUROC with DeLong CI and paired DeLong on pooled rows",
+  "reference_arm": "free_lgbm",
+  "n_rows": 307511,
+  "n_pos": 24825,
+  "caveats": [
+    "pooled OOF AUROC mixes five separately fitted models",
+    "DeLong CIs condition on the fitted models (no training variance)"
+  ],
+  "arms": [
+    {
+      "arm": "free_lgbm",
+      "pooled_auroc": 0.7851214747973795,
+      "pooled_ci_low": 0.7822101522122884,
+      "pooled_ci_high": 0.7880327973824706,
+      "fold_mean_auroc": 0.7851501829505229,
+      "fold_sd_auroc": 0.004218651773271666
+    },
+    {
+      "arm": "lgbm_top50",
+      "pooled_auroc": 0.781737440733529,
+      "pooled_ci_low": 0.7788034746881832,
+      "pooled_ci_high": 0.7846714067788748,
+      "fold_mean_auroc": 0.7817575414299085,
+      "fold_sd_auroc": 0.0038707004457011053
+    },
+    {
+      "arm": "ebm_top50",
+      "pooled_auroc": 0.7818312405369812,
+      "pooled_ci_low": 0.7788838565381679,
+      "pooled_ci_high": 0.7847786245357944,
+      "fold_mean_auroc": 0.7818545137319717,
+      "fold_sd_auroc": 0.004372429498747626
+    },
+    {
+      "arm": "gam_top50",
+      "pooled_auroc": 0.7810925030857242,
+      "pooled_ci_low": 0.7781390867374057,
+      "pooled_ci_high": 0.7840459194340427,
+      "fold_mean_auroc": 0.781111459463111,
+      "fold_sd_auroc": 0.0044218191439357605
+    }
+  ],
+  "pairs": [
+    {
+      "arm": "ebm_top50",
+      "vs": "free_lgbm",
+      "pooled_delta": -0.003290234260398317,
+      "pooled_ci_low": -0.004304964339519922,
+      "pooled_ci_high": -0.0022755041812767118,
+      "pooled_p": 2.0825165142091701e-10,
+      "fold_mean_delta": -0.003295669218551156,
+      "fold_sd_delta": 0.0012948338960060979,
+      "folds_sig_positive": 0,
+      "folds_sig_negative": 4
+    },
+    {
+      "arm": "ebm_top50",
+      "vs": "lgbm_top50",
+      "pooled_delta": 9.379980345214367e-05,
+      "pooled_ci_low": -0.0007856371222596492,
+      "pooled_ci_high": 0.0009732367291639365,
+      "pooled_p": 0.8344110286382831,
+      "fold_mean_delta": 9.697230206318075e-05,
+      "fold_sd_delta": 0.0006621427094056194,
+      "folds_sig_positive": 0,
+      "folds_sig_negative": 0
+    },
+    {
+      "arm": "lgbm_top50",
+      "vs": "free_lgbm",
+      "pooled_delta": -0.0033840340638504607,
+      "pooled_ci_low": -0.004148402440392121,
+      "pooled_ci_high": -0.0026196656873088003,
+      "pooled_p": 4.055959267517638e-18,
+      "fold_mean_delta": -0.003392641520614337,
+      "fold_sd_delta": 0.0014383015266675899,
+      "folds_sig_positive": 0,
+      "folds_sig_negative": 4
+    },
+    {
+      "arm": "gam_top50",
+      "vs": "free_lgbm",
+      "pooled_delta": -0.0040289717116552826,
+      "pooled_ci_low": -0.005057031283767043,
+      "pooled_ci_high": -0.003000912139543522,
+      "pooled_p": 1.5771503195634475e-14,
+      "fold_mean_delta": -0.004038723487411744,
+      "fold_sd_delta": 0.0015064569068596434,
+      "folds_sig_positive": 0,
+      "folds_sig_negative": 4
+    },
+    {
+      "arm": "ebm_top50",
+      "vs": "gam_top50",
+      "pooled_delta": 0.0007387374512569655,
+      "pooled_ci_low": 0.0004478203594393434,
+      "pooled_ci_high": 0.0010296545430745878,
+      "pooled_p": 6.45722406641248e-07,
+      "fold_mean_delta": 0.0007430542688605879,
+      "fold_sd_delta": 0.0002664117072150689,
+      "folds_sig_positive": 4,
+      "folds_sig_negative": 0
+    }
+  ],
+  "seconds": 27.8228311999992
+}

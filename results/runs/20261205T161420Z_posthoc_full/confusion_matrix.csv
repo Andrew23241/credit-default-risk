@@ -1,0 +1,13 @@
+model,scope,fold,TP,FP,TN,FN,threshold_rule,threshold_source,threshold
+lightgbm_tuned_u1_all_features,pooled,all,11107,29444,253242,13718,f1,inner_oof_from_run,
+lightgbm_tuned_u1_all_features,fold,1,2204,5864,50674,2761,f1,inner_oof_from_run,0.1621276542656897
+lightgbm_tuned_u1_all_features,fold,2,2441,6611,49926,2524,f1,inner_oof_from_run,0.1503737087153018
+lightgbm_tuned_u1_all_features,fold,3,2338,6609,49928,2627,f1,inner_oof_from_run,0.1527250134265997
+lightgbm_tuned_u1_all_features,fold,4,2128,5275,51262,2837,f1,inner_oof_from_run,0.1697573818663552
+lightgbm_tuned_u1_all_features,fold,5,1996,5085,51452,2969,f1,inner_oof_from_run,0.1781784103167238
+lightgbm_all_features,pooled,all,11241,31199,251487,13584,f1,inner_oof_from_run,
+lightgbm_all_features,fold,1,2314,6591,49947,2651,f1,inner_oof_from_run,0.6549641539437991
+lightgbm_all_features,fold,2,2231,5862,50675,2734,f1,inner_oof_from_run,0.6731444765830282
+lightgbm_all_features,fold,3,2151,6018,50519,2814,f1,inner_oof_from_run,0.6745052907785649
+lightgbm_all_features,fold,4,2279,6123,50414,2686,f1,inner_oof_from_run,0.6650549676011985
+lightgbm_all_features,fold,5,2266,6605,49932,2699,f1,inner_oof_from_run,0.6603314258875572

@@ -1,0 +1,48 @@
+section,metric,value,note
+data,n_train,12305,
+data,n_valid,3070,
+data,default_rate_train,0.07996749288906949,
+data,n_features,40,
+A_pca,cum_explained_var_1,0.2158776968717575,
+A_pca,cum_explained_var_2,0.40655893087387085,
+A_pca,cum_explained_var_5,0.5846433043479919,
+A_pca,cum_explained_var_10,0.742058277130127,
+A_pca,auroc_max_PC1,0.6298300967852148,
+A_pca,auroc_max_PC2,0.6631205036095615,
+A_pca,auroc_max_PC3,0.5504059114090915,
+A_pca,lr_auroc_first_1_PCs,0.6298300967852148,
+A_pca,lr_auroc_first_2_PCs,0.6994083887896799,
+A_pca,lr_auroc_first_3_PCs,0.7054185611273949,
+A_pca,lr_auroc_first_5_PCs,0.719356074700425,
+A_pca,lr_auroc_first_10_PCs,0.7339921238385982,
+A_pca,lr_auroc_first_20_PCs,0.7412741842003703,
+A_pca,lr_auroc_first_40_PCs,0.7397795947387131,
+B_lda,auroc_valid,0.7373699928486557,
+B_lda,fisher_ratio_valid,0.3801957070827484,(mu1-mu0)^2/(var0+var1) on LDA axis
+B_lda,overlap_share_defaulters_below_median0,0.17898832684824903,share of validation defaulters projected below the non-default median
+B_lda,top_coefficients,implicit_interest_rate_48m=-59.075; implicit_interest_rate_18m=+57.693; implicit_interest_rate_24m=+29.482; implicit_interest_growth_18m=-10.313; implicit_interest_growth_6m=-10.311; implicit_interest_growth_36m=-10.306; CREDIT_ANNUITY_RATIO=-5.699; implicit_interest_rate_max_60m=-2.896; ext_source_mean=+0.455; ext_source_max=-0.400,
+D_outlier,auroc_isolation_forest,0.5812189376449807,>0.5 means defaulters look MORE anomalous w.r.t. y=0
+D_outlier,default_rate_top_decile_isolation_forest,0.15960912052117263,base 0.0837
+D_outlier,auroc_lof,0.5654334171114932,>0.5 means defaulters look MORE anomalous w.r.t. y=0
+D_outlier,default_rate_top_decile_lof,0.13029315960912052,base 0.0837
+D_outlier,auroc_mahalanobis,0.5957291120575537,>0.5 means defaulters look MORE anomalous w.r.t. y=0
+D_outlier,default_rate_top_decile_mahalanobis,0.16286644951140064,base 0.0837
+E_knn,knn15_auroc,0.6493351462982457,
+E_knn,mean_default_share_around_defaulters,0.12140077821011672,
+E_knn,mean_default_share_around_nondefaulters,0.06683256309989336,
+E_knn,lift_defaulter_neighbourhood,1.5181266014994779,1.0 = no clustering of defaulters
+E_knn,share_defaulters_with_no_default_neighbour,0.25680933852140075,
+F_graph,defaulters_n_components,59,mutual 10-NN graph on 984 train defaulters
+F_graph,defaulters_largest_share,0.926829268292683,mutual 10-NN graph on 984 train defaulters
+F_graph,defaulters_singleton_share,0.049796747967479675,mutual 10-NN graph on 984 train defaulters
+F_graph,defaulters_components_per_1000,59.959349593495936,mutual 10-NN graph on 984 train defaulters
+F_graph,null_nondefaulters_n_components_mean,75.0,"5 random equal-size y=0 subsamples, sd 7.9750"
+F_graph,null_nondefaulters_largest_share_mean,0.8997967479674797,"5 random equal-size y=0 subsamples, sd 0.0103"
+F_graph,null_nondefaulters_singleton_share_mean,0.06422764227642278,"5 random equal-size y=0 subsamples, sd 0.0070"
+F_graph,null_nondefaulters_components_per_1000_mean,76.21951219512195,"5 random equal-size y=0 subsamples, sd 8.1046"
+F_graph,edge_share_default_to_default,0.14095528455284553,P(neighbour is default | node is default); random mixing = 0.0800
+F_graph,edge_share_both_default,0.011271840715156441,random mixing = 0.00639
+F_hdbscan,defaulters_n_clusters,0,
+F_hdbscan,defaulters_noise_share,1.0,
+F_hdbscan,nondefault_sample_n_clusters,0,
+F_hdbscan,nondefault_sample_noise_share,1.0,

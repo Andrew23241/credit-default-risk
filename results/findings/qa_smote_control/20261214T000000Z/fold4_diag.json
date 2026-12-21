@@ -1,0 +1,134 @@
+{
+  "fold": 4,
+  "n_train": 246009,
+  "n_valid": 61502,
+  "missing_structure_train": {
+    "n_columns": 696,
+    "share_cells_nan": 0.1302695191555229,
+    "share_rows_any_nan": 1.0,
+    "share_columns_any_nan": 0.40086206896551724,
+    "share_columns_nan_ge_50pct": 0.1336206896551724,
+    "share_columns_nan_ge_60pct": 0.07902298850574713
+  },
+  "arms": {
+    "none_full": {
+      "treatment": "none",
+      "cap": null,
+      "median_imputed": false,
+      "n_out": 246009,
+      "pos_out": 19860,
+      "seconds": 49.49787770002149
+    },
+    "none_cap40k_nan": {
+      "treatment": "none",
+      "cap": 40000,
+      "median_imputed": false,
+      "n_out": 40000,
+      "pos_out": 3229,
+      "seconds": 18.363071899977513
+    },
+    "none_cap40k": {
+      "treatment": "none",
+      "cap": 40000,
+      "median_imputed": true,
+      "n_out": 40000,
+      "pos_out": 3229,
+      "seconds": 15.865734099992551
+    },
+    "class_weight_cap40k": {
+      "treatment": "class_weight",
+      "cap": 40000,
+      "median_imputed": true,
+      "n_out": 40000,
+      "pos_out": 3229,
+      "seconds": 9.133062500040978
+    },
+    "smote_cap40k": {
+      "treatment": "smote",
+      "cap": 40000,
+      "median_imputed": true,
+      "n_in": 246009,
+      "pos_in": 19860,
+      "capped_to": 40000,
+      "n_out": 73542,
+      "pos_out": 36771,
+      "diagnostics": {
+        "originals_first_and_identical": true,
+        "n_real": 40000,
+        "n_real_pos": 3229,
+        "n_synthetic": 33542,
+        "synthetic_all_label_1": true,
+        "insample_mean_pd_real_rows": 0.08451374966863696,
+        "insample_mean_pd_real_pos": 0.33094899671093436,
+        "insample_mean_pd_real_neg": 0.06287334248091897,
+        "insample_mean_pd_synthetic": 0.9955575172005982,
+        "insample_real_rows_observed_rate": 0.080725,
+        "adversarial_auroc_synthetic_vs_real_pos_3fold": 1.0,
+        "n_binary_columns": 377,
+        "n_integer_columns": 39,
+        "share_synthetic_rows_offgrid_binary": 1.0,
+        "median_offgrid_binary_cols_per_synthetic_row": 69.0,
+        "share_synthetic_rows_offgrid_integer": 1.0,
+        "share_synthetic_rows_offgrid_any": 1.0,
+        "share_sq_distance_top1_column": 0.3829299108865244,
+        "share_sq_distance_top5_columns": 0.9590659153293966,
+        "top5_variance_columns": [
+          "AMT_INCOME_TOTAL",
+          "net_disposable_income_after_col",
+          "bureau_debt",
+          "AMT_CREDIT",
+          "AMT_CREDIT__group_diff"
+        ]
+      },
+      "seconds": 57.50167629995849
+    },
+    "none_cap120k": {
+      "treatment": "none",
+      "cap": 120000,
+      "median_imputed": true,
+      "n_out": 120000,
+      "pos_out": 9687,
+      "seconds": 18.81060670001898
+    },
+    "smote_cap120k": {
+      "treatment": "smote",
+      "cap": 120000,
+      "median_imputed": true,
+      "n_in": 246009,
+      "pos_in": 19860,
+      "capped_to": 120000,
+      "n_out": 220626,
+      "pos_out": 110313,
+      "diagnostics": {
+        "originals_first_and_identical": true,
+        "n_real": 120000,
+        "n_real_pos": 9687,
+        "n_synthetic": 100626,
+        "synthetic_all_label_1": true,
+        "insample_mean_pd_real_rows": 0.08355576327031215,
+        "insample_mean_pd_real_pos": 0.22904253945506742,
+        "insample_mean_pd_real_neg": 0.07078002150912603,
+        "insample_mean_pd_synthetic": 0.9966753041996355,
+        "insample_real_rows_observed_rate": 0.080725,
+        "adversarial_auroc_synthetic_vs_real_pos_3fold": 0.9999999805081037,
+        "n_binary_columns": 377,
+        "n_integer_columns": 38,
+        "share_synthetic_rows_offgrid_binary": 0.9997813686323614,
+        "median_offgrid_binary_cols_per_synthetic_row": 67.0,
+        "share_synthetic_rows_offgrid_integer": 1.0,
+        "share_synthetic_rows_offgrid_any": 1.0,
+        "share_sq_distance_top1_column": 0.3280158409652057,
+        "share_sq_distance_top5_columns": 0.9155454644272201,
+        "top5_variance_columns": [
+          "bureau_debt",
+          "AMT_INCOME_TOTAL",
+          "net_disposable_income_after_col",
+          "AMT_CREDIT",
+          "AMT_CREDIT__group_diff"
+        ]
+      },
+      "seconds": 128.78384699998423
+    }
+  },
+  "seconds": 306.08205190009903
+}

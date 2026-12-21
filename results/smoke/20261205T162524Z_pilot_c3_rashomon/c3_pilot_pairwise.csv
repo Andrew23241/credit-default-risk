@@ -1,0 +1,9 @@
+set,model_a,model_b,disagreement,n_disagree,a_approves_b_rejects,b_approves_a_rejects
+baseline_lgbm,baseline_lgbm__seed42,baseline_lgbm__seed1,0.07673267326732673,93,45,48
+u1_tuned_lgbm,u1_tuned_lgbm__seed42,u1_tuned_lgbm__seed1,0.036303630363036306,44,20,24
+both_families,baseline_lgbm__seed42,u1_tuned_lgbm__seed42,0.11468646864686469,139,70,69
+both_families,baseline_lgbm__seed42,baseline_lgbm__seed1,0.07673267326732673,93,45,48
+both_families,baseline_lgbm__seed42,u1_tuned_lgbm__seed1,0.10478547854785479,127,62,65
+both_families,u1_tuned_lgbm__seed42,baseline_lgbm__seed1,0.10231023102310231,124,60,64
+both_families,u1_tuned_lgbm__seed42,u1_tuned_lgbm__seed1,0.036303630363036306,44,20,24
+both_families,baseline_lgbm__seed1,u1_tuned_lgbm__seed1,0.10396039603960396,126,63,63

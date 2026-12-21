@@ -1,0 +1,199 @@
+{
+  "out_dir": "C:/Users/andrew/Desktop/credit-default-risk/results/findings/fe4_family_permutation_full/20261208T062511Z",
+  "u1_run": "C:/Users/andrew/Desktop/credit-default-risk/results/runs/20261205T174713Z_predict_kaggle_u1",
+  "seeds": [
+    42
+  ],
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "repeats": 3,
+  "sample_frac": 1.0,
+  "single_families": [
+    "ext_source",
+    "target_encoding",
+    "external"
+  ],
+  "permutation_seed": 42,
+  "family_map_identical_across_folds": true,
+  "n_features": 696,
+  "parity_max_abs_auroc_diff": 0.0,
+  "parity_max_abs_prob_diff": 9.974659986866641e-17,
+  "family_importance": [
+    {
+      "family": "ext_source",
+      "n_columns": 29,
+      "drop_mean": 0.07105670918550189,
+      "drop_sd": 0.0027622997924023037,
+      "drop_sd_of_fold_means": 0.0023748473098922683,
+      "drop_min": 0.06661437355829036,
+      "drop_max": 0.07548803205116172,
+      "n_cells": 15
+    },
+    {
+      "family": "app_derived",
+      "n_columns": 53,
+      "drop_mean": 0.02087244042094616,
+      "drop_sd": 0.001162278448666533,
+      "drop_sd_of_fold_means": 0.001136145863042541,
+      "drop_min": 0.019662931925569893,
+      "drop_max": 0.023996922333797466,
+      "n_cells": 15
+    },
+    {
+      "family": "previous",
+      "n_columns": 44,
+      "drop_mean": 0.011816867539056612,
+      "drop_sd": 0.0008003922168640448,
+      "drop_sd_of_fold_means": 0.0006159206826338761,
+      "drop_min": 0.009997901542646681,
+      "drop_max": 0.01296386246404091,
+      "n_cells": 15
+    },
+    {
+      "family": "installment",
+      "n_columns": 54,
+      "drop_mean": 0.011383751503011281,
+      "drop_sd": 0.0008664301660491998,
+      "drop_sd_of_fold_means": 0.0005862216594390905,
+      "drop_min": 0.009275024754084038,
+      "drop_max": 0.012851889041783249,
+      "n_cells": 15
+    },
+    {
+      "family": "app_raw",
+      "n_columns": 101,
+      "drop_mean": 0.007674310956593159,
+      "drop_sd": 0.001070307477768476,
+      "drop_sd_of_fold_means": 0.001025886297665066,
+      "drop_min": 0.006101649943933363,
+      "drop_max": 0.009830812254399635,
+      "n_cells": 15
+    },
+    {
+      "family": "bureau",
+      "n_columns": 17,
+      "drop_mean": 0.005799471994911916,
+      "drop_sd": 0.0005192186939084851,
+      "drop_sd_of_fold_means": 0.0003432099136781703,
+      "drop_min": 0.00478796764660272,
+      "drop_max": 0.006998872718185889,
+      "n_cells": 15
+    },
+    {
+      "family": "target_encoding",
+      "n_columns": 4,
+      "drop_mean": 0.005485531616872337,
+      "drop_sd": 0.0007669291761821003,
+      "drop_sd_of_fold_means": 0.0007112429132789153,
+      "drop_min": 0.004108851102881839,
+      "drop_max": 0.0070303864288691065,
+      "n_cells": 15
+    },
+    {
+      "family": "credit_card",
+      "n_columns": 20,
+      "drop_mean": 0.005175249605997859,
+      "drop_sd": 0.0005211742366717785,
+      "drop_sd_of_fold_means": 0.0003959531549870954,
+      "drop_min": 0.003916719808477964,
+      "drop_max": 0.005873678495991963,
+      "n_cells": 15
+    },
+    {
+      "family": "is_missing",
+      "n_columns": 337,
+      "drop_mean": 0.004447881468807191,
+      "drop_sd": 0.0005467545309156234,
+      "drop_sd_of_fold_means": 0.0003983142325781358,
+      "drop_min": 0.0035471748834337014,
+      "drop_max": 0.0052978333566134905,
+      "n_cells": 15
+    },
+    {
+      "family": "neighbors",
+      "n_columns": 1,
+      "drop_mean": 0.0017458157872332662,
+      "drop_sd": 0.0004628104111771156,
+      "drop_sd_of_fold_means": 0.00022366752198598545,
+      "drop_min": 0.0010532791749297,
+      "drop_max": 0.002532972151434998,
+      "n_cells": 15
+    },
+    {
+      "family": "pos",
+      "n_columns": 22,
+      "drop_mean": 0.0012545069289996583,
+      "drop_sd": 0.0002709787987773788,
+      "drop_sd_of_fold_means": 0.00015466664990393327,
+      "drop_min": 0.0008009156762316394,
+      "drop_max": 0.0019207982951429114,
+      "n_cells": 15
+    },
+    {
+      "family": "categorical_freq_ordinal",
+      "n_columns": 4,
+      "drop_mean": 0.00042780145457872455,
+      "drop_sd": 0.0001960632569644718,
+      "drop_sd_of_fold_means": 0.00016279094854085,
+      "drop_min": 0.000180843882663706,
+      "drop_max": 0.0007251567524132474,
+      "n_cells": 15
+    },
+    {
+      "family": "external",
+      "n_columns": 10,
+      "drop_mean": 0.0003272225039046746,
+      "drop_sd": 0.00016295882281968876,
+      "drop_sd_of_fold_means": 0.00011617738615028161,
+      "drop_min": 1.3836285887691702e-05,
+      "drop_max": 0.0006472354253800328,
+      "n_cells": 15
+    }
+  ],
+  "joint_vs_sum": [
+    {
+      "family": "ext_source",
+      "n_columns": 29,
+      "joint_drop_mean": 0.07105670918550187,
+      "sum_single_drops_mean": 0.008775427325770909,
+      "max_single_drop_mean": 0.0019489818848245598,
+      "gap_joint_minus_sum_mean": 0.06228128185973096,
+      "gap_joint_minus_sum_sd": 0.002045636092797982,
+      "n_folds": 5
+    },
+    {
+      "family": "external",
+      "n_columns": 10,
+      "joint_drop_mean": 0.00032722250390467467,
+      "sum_single_drops_mean": 0.0002492796498322199,
+      "max_single_drop_mean": 0.00011897987079895572,
+      "gap_joint_minus_sum_mean": 7.794285407245472e-05,
+      "gap_joint_minus_sum_sd": 0.00010063102087633214,
+      "n_folds": 5
+    },
+    {
+      "family": "target_encoding",
+      "n_columns": 4,
+      "joint_drop_mean": 0.005485531616872338,
+      "sum_single_drops_mean": 0.003207618956068381,
+      "max_single_drop_mean": 0.002097298632913029,
+      "gap_joint_minus_sum_mean": 0.0022779126608039563,
+      "gap_joint_minus_sum_sd": 0.0006150247637013674,
+      "n_folds": 5
+    }
+  ],
+  "figure": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\report\\latex\\figures\\fig_family_importance.png",
+  "seconds": 4192.560598700016,
+  "notes": [
+    "Inference only on saved U1 pipelines; no refit.",
+    "Drops: baseline fold AUROC minus AUROC with the family's columns permuted jointly (one row permutation, observed mask permuted alongside).",
+    "drop_sd is over all fold x repeat cells; drop_sd_of_fold_means over folds.",
+    "ext_source_* (EXT_SOURCE-derived) are in the EXT_SOURCE family; ext_source_mean_x_occ_wage_ratio follows src/run_experiments.py and is external.",
+    "annuity_to_max_installment (application annuity / installment max due) is counted as app_derived; implicit_interest_* are application-derived."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "oof": "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_all_features.csv",
+  "n": 15375,
+  "threshold": 0.29466786,
+  "overall_auroc": 0.7327747756109448,
+  "approval_rate": 0.8,
+  "default_rate_approved": 0.05154471544715447,
+  "gaps": [
+    {
+      "attribute": "CODE_GENDER",
+      "groups_used": 2,
+      "min_n": 100,
+      "auroc_gap": 0.005487591461111885,
+      "approval_rate_gap": 0.08348904034053373,
+      "default_rate_approved_gap": 0.017959342751356064,
+      "tpr_reject_defaulters_gap": 0.09791965566714483,
+      "fpr_reject_nondefaulters_gap": 0.07006862979672862
+    },
+    {
+      "attribute": "age_band",
+      "groups_used": 6,
+      "min_n": 100,
+      "auroc_gap": 0.1475484786305553,
+      "approval_rate_gap": 0.3015227021040974,
+      "default_rate_approved_gap": 0.04432150992515457,
+      "tpr_reject_defaulters_gap": 0.4389249304911955,
+      "fpr_reject_nondefaulters_gap": 0.2826551387278487
+    },
+    {
+      "attribute": "NAME_CONTRACT_TYPE",
+      "groups_used": 2,
+      "min_n": 100,
+      "auroc_gap": 0.00865059681578384,
+      "approval_rate_gap": 0.043715603404238856,
+      "default_rate_approved_gap": 0.01214661498866463,
+      "tpr_reject_defaulters_gap": 0.11100359989179515,
+      "fpr_reject_nondefaulters_gap": 0.030336242497549487
+    },
+    {
+      "attribute": "NAME_EDUCATION_TYPE",
+      "groups_used": 4,
+      "min_n": 100,
+      "auroc_gap": 0.06055090004278718,
+      "approval_rate_gap": 0.18912416091534423,
+      "default_rate_approved_gap": 0.016643929956207358,
+      "tpr_reject_defaulters_gap": 0.3473076923076923,
+      "fpr_reject_nondefaulters_gap": 0.1475954177918311
+    }
+  ],
+  "pilot_no_gender": {
+    "sample_frac": 0.2,
+    "fold": 1,
+    "n_valid": 12350,
+    "n_features_with": 696,
+    "n_features_without": 696,
+    "auc_with_gender": 0.7639365096070989,
+    "auc_without_gender": 0.7621808980658629,
+    "delta_with_minus_without": 0.0017556115412360462,
+    "delong_se": 0.002527368916840052,
+    "delong_p": 0.4872809388344096,
+    "delta_ci_low": -0.003197940511416463,
+    "delta_ci_high": 0.006709163593888555
+  }
+}

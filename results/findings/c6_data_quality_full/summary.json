@@ -1,0 +1,461 @@
+{
+  "n_train": 307511,
+  "n_test": 48744,
+  "sentinel_proxies": [
+    {
+      "proxy": "ORGANIZATION_TYPE == XNA",
+      "n_proxy": 55374,
+      "n_sentinel": 55374,
+      "n_both": 55374,
+      "n_sentinel_not_proxy": 0,
+      "n_proxy_not_sentinel": 0,
+      "row_agreement": 1.0
+    },
+    {
+      "proxy": "FLAG_EMP_PHONE == 0",
+      "n_proxy": 55386,
+      "n_sentinel": 55374,
+      "n_both": 55374,
+      "n_sentinel_not_proxy": 0,
+      "n_proxy_not_sentinel": 12,
+      "row_agreement": 0.9999609770057006
+    },
+    {
+      "proxy": "NAME_INCOME_TYPE in {Pensioner, Unemployed}",
+      "n_proxy": 55384,
+      "n_sentinel": 55374,
+      "n_both": 55374,
+      "n_sentinel_not_proxy": 0,
+      "n_proxy_not_sentinel": 10,
+      "row_agreement": 0.9999674808380838
+    }
+  ],
+  "note_redundant_artefacts": "organization_type_xna flags exactly the same train/test rows as days_employed_sentinel when n_both == n_sentinel == n_proxy in sentinel_proxies.csv; do not count them as two independent artefacts.",
+  "income_quantiles_train": {
+    "0.5": 147150.0,
+    "0.99": 472500.0,
+    "0.999": 900000.0,
+    "1.0": 117000000.0
+  },
+  "duplicates": {
+    "n_columns_compared": 120,
+    "train_rows_in_duplicate_groups": 0,
+    "test_rows_in_duplicate_groups": 0,
+    "test_rows_matching_a_train_row": 0,
+    "train_duplicate_groups_with_conflicting_target": 0
+  },
+  "audit": [
+    {
+      "artefact": "days_employed_sentinel",
+      "train_n": 55374,
+      "train_share": 0.18007160719453938,
+      "test_n": 9274,
+      "test_share": 0.1902593139668472,
+      "test_minus_train_share": 0.01018770677230782,
+      "train_default_rate_in": 0.05399646043269404,
+      "train_default_rate_out": 0.0865997453765215
+    },
+    {
+      "artefact": "days_positive_non_sentinel",
+      "train_n": 0,
+      "train_share": 0.0,
+      "test_n": 0,
+      "test_share": 0.0,
+      "test_minus_train_share": 0.0,
+      "train_default_rate_in": NaN,
+      "train_default_rate_out": 0.08072881945686496
+    },
+    {
+      "artefact": "code_gender_xna",
+      "train_n": 4,
+      "train_share": 1.3007664766463638e-05,
+      "test_n": 0,
+      "test_share": 0.0,
+      "test_minus_train_share": -1.3007664766463638e-05,
+      "train_default_rate_in": 0.0,
+      "train_default_rate_out": 0.08072986956394489
+    },
+    {
+      "artefact": "family_status_unknown",
+      "train_n": 2,
+      "train_share": 6.503832383231819e-06,
+      "test_n": 0,
+      "test_share": 0.0,
+      "test_minus_train_share": -6.503832383231819e-06,
+      "train_default_rate_in": 0.0,
+      "train_default_rate_out": 0.08072934450699004
+    },
+    {
+      "artefact": "organization_type_xna",
+      "train_n": 55374,
+      "train_share": 0.18007160719453938,
+      "test_n": 9274,
+      "test_share": 0.1902593139668472,
+      "test_minus_train_share": 0.01018770677230782,
+      "train_default_rate_in": 0.05399646043269404,
+      "train_default_rate_out": 0.0865997453765215
+    },
+    {
+      "artefact": "income_extreme",
+      "train_n": 3,
+      "train_share": 9.755748574847729e-06,
+      "test_n": 0,
+      "test_share": 0.0,
+      "test_minus_train_share": -9.755748574847729e-06,
+      "train_default_rate_in": 0.3333333333333333,
+      "train_default_rate_out": 0.08072635508669693
+    },
+    {
+      "artefact": "amt_nonpositive",
+      "train_n": 0,
+      "train_share": 0.0,
+      "test_n": 0,
+      "test_share": 0.0,
+      "test_minus_train_share": 0.0,
+      "train_default_rate_in": NaN,
+      "train_default_rate_out": 0.08072881945686496
+    },
+    {
+      "artefact": "phone_change_zero",
+      "train_n": 37672,
+      "train_share": 0.12250618677055455,
+      "test_n": 5801,
+      "test_share": 0.11900951912030198,
+      "test_minus_train_share": -0.003496667650252569,
+      "train_default_rate_in": 0.0966500318538968,
+      "train_default_rate_out": 0.0785060721393127
+    },
+    {
+      "artefact": "social_circle_extreme",
+      "train_n": 1,
+      "train_share": 3.2519161916159095e-06,
+      "test_n": 3,
+      "test_share": 6.154603643525357e-05,
+      "test_minus_train_share": 5.8294120243637666e-05,
+      "train_default_rate_in": 0.0,
+      "train_default_rate_out": 0.08072908198107379
+    },
+    {
+      "artefact": "social_def_gt_obs",
+      "train_n": 0,
+      "train_share": 0.0,
+      "test_n": 0,
+      "test_share": 0.0,
+      "test_minus_train_share": 0.0,
+      "train_default_rate_in": NaN,
+      "train_default_rate_out": 0.08072881945686496
+    },
+    {
+      "artefact": "children_ge_10",
+      "train_n": 10,
+      "train_share": 3.2519161916159095e-05,
+      "test_n": 3,
+      "test_share": 6.154603643525357e-05,
+      "test_minus_train_share": 2.902687451909448e-05,
+      "train_default_rate_in": 0.1,
+      "train_default_rate_out": 0.0807281927538447
+    },
+    {
+      "artefact": "any_artefact",
+      "train_n": 84281,
+      "train_share": 0.2740747485455805,
+      "test_n": 13738,
+      "test_share": 0.28183981618250453,
+      "test_minus_train_share": 0.007765067636924028,
+      "train_default_rate_in": 0.07208030279659709,
+      "train_default_rate_out": 0.08399408681628813
+    }
+  ],
+  "oof_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\lightgbm_tuned_u1_all_features.csv",
+  "oof_pooled_auroc": 0.7898778844281721,
+  "oof_by_artefact": [
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "days_employed_sentinel",
+      "group": "in",
+      "n": 55374,
+      "n_pos": 2990,
+      "auroc": 0.7616492110997154,
+      "auroc_ci_low": 0.7526985934121887,
+      "auroc_ci_high": 0.7705998287872421,
+      "default_rate": 0.05399646043269404,
+      "mean_prediction": 0.05236216878083577
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "days_employed_sentinel",
+      "group": "out",
+      "n": 252137,
+      "n_pos": 21835,
+      "auroc": 0.7904128317951755,
+      "auroc_ci_low": 0.7873636570918753,
+      "auroc_ci_high": 0.7934620064984758,
+      "default_rate": 0.0865997453765215,
+      "mean_prediction": 0.08626683505468416
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "days_positive_non_sentinel",
+      "group": "in",
+      "n": 0,
+      "n_pos": 0,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": NaN,
+      "mean_prediction": NaN
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "days_positive_non_sentinel",
+      "group": "out",
+      "n": 307511,
+      "n_pos": 24825,
+      "auroc": 0.789877884428172,
+      "auroc_ci_low": 0.7869949251711053,
+      "auroc_ci_high": 0.7927608436852387,
+      "default_rate": 0.08072881945686496,
+      "mean_prediction": 0.0801615673073578
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "code_gender_xna",
+      "group": "in",
+      "n": 4,
+      "n_pos": 0,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": 0.0,
+      "mean_prediction": 0.10788288875
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "code_gender_xna",
+      "group": "out",
+      "n": 307507,
+      "n_pos": 24825,
+      "auroc": 0.7898794484820064,
+      "auroc_ci_low": 0.7869964935185165,
+      "auroc_ci_high": 0.7927624034454963,
+      "default_rate": 0.08072986956394489,
+      "mean_prediction": 0.08016120671301108
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "family_status_unknown",
+      "group": "in",
+      "n": 2,
+      "n_pos": 0,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": 0.0,
+      "mean_prediction": 0.023136765
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "family_status_unknown",
+      "group": "out",
+      "n": 307509,
+      "n_pos": 24825,
+      "auroc": 0.7898766887876667,
+      "auroc_ci_low": 0.7869937192850847,
+      "auroc_ci_high": 0.7927596582902487,
+      "default_rate": 0.08072934450699004,
+      "mean_prediction": 0.08016193818952584
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "organization_type_xna",
+      "group": "in",
+      "n": 55374,
+      "n_pos": 2990,
+      "auroc": 0.7616492110997154,
+      "auroc_ci_low": 0.7526985934121887,
+      "auroc_ci_high": 0.7705998287872421,
+      "default_rate": 0.05399646043269404,
+      "mean_prediction": 0.05236216878083577
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "organization_type_xna",
+      "group": "out",
+      "n": 252137,
+      "n_pos": 21835,
+      "auroc": 0.7904128317951755,
+      "auroc_ci_low": 0.7873636570918753,
+      "auroc_ci_high": 0.7934620064984758,
+      "default_rate": 0.0865997453765215,
+      "mean_prediction": 0.08626683505468416
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "income_extreme",
+      "group": "in",
+      "n": 3,
+      "n_pos": 1,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": 0.3333333333333333,
+      "mean_prediction": 0.09387459943333332
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "income_extreme",
+      "group": "out",
+      "n": 307508,
+      "n_pos": 24824,
+      "auroc": 0.7898695045207805,
+      "auroc_ci_low": 0.7869864476395476,
+      "auroc_ci_high": 0.7927525614020134,
+      "default_rate": 0.08072635508669693,
+      "mean_prediction": 0.08016143352515903
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "amt_nonpositive",
+      "group": "in",
+      "n": 0,
+      "n_pos": 0,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": NaN,
+      "mean_prediction": NaN
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "amt_nonpositive",
+      "group": "out",
+      "n": 307511,
+      "n_pos": 24825,
+      "auroc": 0.789877884428172,
+      "auroc_ci_low": 0.7869949251711053,
+      "auroc_ci_high": 0.7927608436852387,
+      "default_rate": 0.08072881945686496,
+      "mean_prediction": 0.0801615673073578
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "phone_change_zero",
+      "group": "in",
+      "n": 37672,
+      "n_pos": 3641,
+      "auroc": 0.7716059991539936,
+      "auroc_ci_low": 0.7637351100951915,
+      "auroc_ci_high": 0.7794768882127958,
+      "default_rate": 0.0966500318538968,
+      "mean_prediction": 0.09529786611420152
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "phone_change_zero",
+      "group": "out",
+      "n": 269839,
+      "n_pos": 21184,
+      "auroc": 0.7919655811900957,
+      "auroc_ci_low": 0.7888592576868143,
+      "auroc_ci_high": 0.7950719046933772,
+      "default_rate": 0.0785060721393127,
+      "mean_prediction": 0.07804840112807526
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "social_circle_extreme",
+      "group": "in",
+      "n": 1,
+      "n_pos": 0,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": 0.0,
+      "mean_prediction": 0.039438706
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "social_circle_extreme",
+      "group": "out",
+      "n": 307510,
+      "n_pos": 24825,
+      "auroc": 0.7898775352685916,
+      "auroc_ci_low": 0.7869945762608274,
+      "auroc_ci_high": 0.7927604942763559,
+      "default_rate": 0.08072908198107379,
+      "mean_prediction": 0.08016169973512048
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "social_def_gt_obs",
+      "group": "in",
+      "n": 0,
+      "n_pos": 0,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": NaN,
+      "mean_prediction": NaN
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "social_def_gt_obs",
+      "group": "out",
+      "n": 307511,
+      "n_pos": 24825,
+      "auroc": 0.789877884428172,
+      "auroc_ci_low": 0.7869949251711053,
+      "auroc_ci_high": 0.7927608436852387,
+      "default_rate": 0.08072881945686496,
+      "mean_prediction": 0.0801615673073578
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "children_ge_10",
+      "group": "in",
+      "n": 10,
+      "n_pos": 1,
+      "auroc": NaN,
+      "auroc_ci_low": NaN,
+      "auroc_ci_high": NaN,
+      "default_rate": 0.1,
+      "mean_prediction": 0.10299961125999998
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "children_ge_10",
+      "group": "out",
+      "n": 307501,
+      "n_pos": 24824,
+      "auroc": 0.7898715963948567,
+      "auroc_ci_low": 0.7869885325004633,
+      "auroc_ci_high": 0.7927546602892501,
+      "default_rate": 0.0807281927538447,
+      "mean_prediction": 0.0801608246091567
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "any_artefact",
+      "group": "in",
+      "n": 84281,
+      "n_pos": 6075,
+      "auroc": 0.7804428843565937,
+      "auroc_ci_low": 0.7744127626238216,
+      "auroc_ci_high": 0.7864730060893658,
+      "default_rate": 0.07208030279659709,
+      "mean_prediction": 0.07066779535564481
+    },
+    {
+      "oof_file": "lightgbm_tuned_u1_all_features.csv",
+      "artefact": "any_artefact",
+      "group": "out",
+      "n": 223230,
+      "n_pos": 18750,
+      "auroc": 0.7923222923839333,
+      "auroc_ci_low": 0.7890419282368005,
+      "auroc_ci_high": 0.795602656531066,
+      "default_rate": 0.08399408681628813,
+      "mean_prediction": 0.08374596274642208
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "test_q80_all": 0.11198940468468994,
+  "test_q80_cash": 0.11250989158140039,
+  "train_cash_only_crossfit_q80": {
+    "1": 0.1237092076064423,
+    "2": 0.12385171995676973,
+    "3": 0.12358425944664164,
+    "4": 0.12404485055664848,
+    "5": 0.1237898166048413
+  },
+  "train_cash_approval_at_cash_only_crossfit": 0.7999583081744731,
+  "train_cash_bad_rate_approved_at_cash_only_crossfit": 0.044457124372118934,
+  "test_cash_approval_at_mean_cash_only_threshold": 0.8234551288686471
+}

@@ -1,0 +1,61 @@
+term,importance_mean_abs,n_features,is_interaction
+ext_source_2_3_product,0.12491221328211395,1,False
+EXT_SOURCE_1_oof_residual,0.10918645856507696,1,False
+ext_source_mean,0.09873208534901841,1,False
+ext_source_max,0.09769480912921595,1,False
+downpayment_gap,0.09531964711303442,1,False
+EXT_SOURCE_1_oof_imputed,0.09491387887872504,1,False
+ext_source_min,0.0905329430559937,1,False
+installment_dpd_last_5_mean,0.08936331066754451,1,False
+OWN_CAR_AGE,0.08710648265645726,1,False
+AMT_GOODS_PRICE,0.08504403003618849,1,False
+_gender_education_income_cohort__target_mean,0.08215750164026207,1,False
+installment_dpd_1000d_mean,0.07601544517439836,1,False
+neighbors_target_mean_500,0.07043125088293414,1,False
+previous_refused_to_approved_ratio,0.06884316087598555,1,False
+EXT_SOURCE_3,0.06634585637176506,1,False
+annuity_to_income,0.06318212589711099,1,False
+AMT_ANNUITY,0.0630569565922562,1,False
+previous_days_decision_mean,0.058876943525482735,1,False
+annuity_to_max_installment,0.05808014481387308,1,False
+EXT_SOURCE_2_oof_residual,0.0573392621652753,1,False
+previous_annuity_mean,0.05148180543476497,1,False
+DAYS_EMPLOYED,0.04882846796580632,1,False
+bureau_debt,0.04616328715904389,1,False
+days_employed_to_birth,0.04547912773427521,1,False
+bureau_active_debt_to_credit,0.043767348653244185,1,False
+OCCUPATION_TYPE__target_mean,0.04243550498254859,1,False
+card_drawings_mean,0.03907516341377117,1,False
+card_utilization_90d_mean,0.03742497169029355,1,False
+bureau_active_most_recent_days_credit,0.03737321654329946,1,False
+previous_first_2_effective_interest_rate_mean,0.03516549076882706,1,False
+DAYS_BIRTH,0.03444711293360834,1,False
+EXT_SOURCE_1__group_mean,0.03412599190893986,1,False
+DAYS_LAST_PHONE_CHANGE,0.033714907286040464,1,False
+AMT_CREDIT,0.03347027914721513,1,False
+installment_dbd_1000d_mean,0.03295986451597791,1,False
+ORGANIZATION_TYPE__target_mean,0.03219546595245471,1,False
+previous_yearly_effective_interest_mean,0.03181273806994008,1,False
+previous_first_2_amt_annuity_mean,0.029509802310672056,1,False
+previous_days_decision_mean & DAYS_LAST_PHONE_CHANGE,0.02943453649297603,2,True
+previous_most_recent_product_combination__target_mean,0.02878265550653281,1,False
+previous_last_1_amt_annuity_mean,0.0283639883772096,1,False
+DAYS_ID_PUBLISH,0.02700158244217234,1,False
+previous_last_3_effective_interest_rate_mean,0.02691823710013885,1,False
+credit_to_income,0.026244009273946645,1,False
+previous_last_1_effective_interest_rate_mean,0.02129187127234185,1,False
+DAYS_LAST_PHONE_CHANGE & installment_dbd_1000d_mean,0.02111939391053472,2,True
+OWN_CAR_AGE & DAYS_BIRTH,0.020675570766202644,2,True
+installment_dbd_last_5_mean & ORGANIZATION_TYPE__target_mean,0.01669037987768164,2,True
+installment_dbd_last_5_mean,0.01454724706203774,1,False
+DAYS_REGISTRATION,0.013891271368766714,1,False
+installment_dpd_last_5_mean & installment_dbd_1000d_mean,0.010827063562957795,2,True
+installment_dbd_last_5_mean & installment_dbd_1000d_mean,0.009755705322755437,2,True
+ext_source_std,0.008729704516164203,1,False
+previous_first_2_amt_credit_mean,0.00801498906370267,1,False
+annuity_to_max_installment & installment_dpd_last_5_mean,0.00792489931968835,2,True
+EXT_SOURCE_3__group_mean,0.007014642099427951,1,False
+annuity_to_income__group_mean,0.006775540988477918,1,False
+installment_dpd_1000d_mean & DAYS_LAST_PHONE_CHANGE,0.006762079823908006,2,True
+installment_dpd_1000d_mean & installment_dpd_last_5_mean,0.004939375717552162,2,True
+installment_dpd_1000d_mean & installment_dbd_last_5_mean,0.004522975787025076,2,True

@@ -1,0 +1,41 @@
+{
+ "finding": "P2 per-class clustering prototypes (objective x outlier rule x feature space x per-class K)",
+ "pilot": true,
+ "sample_frac": 0.03,
+ "folds": [
+  1
+ ],
+ "n_scored": 1825,
+ "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+ "selection": "all choices (space, objective, K per class, outlier rule per class, logistic) on an inner 25% holdout of outer-training rows",
+ "pooled_auroc": {
+  "overlap|kmedian": 0.7238180730101735,
+  "overlap|kcenter": 0.7155952963852426,
+  "overlap|msr": 0.6967209929507955,
+  "lgbm_top_A": 0.7365369519768084,
+  "lgbm_top_AB": 0.7337740057668245,
+  "leaf_top|kmedian": 0.7263750612045047,
+  "leaf_top|kmedian+gbm": 0.7363387659617462,
+  "lgbm_top_A_recal": 0.7365369519768084,
+  "leaf_top|kcenter": 0.707053867736094,
+  "leaf_top|msr": 0.6925027396302084,
+  "lgbm_all_A": 0.7503711130282046,
+  "lgbm_all_AB": 0.7527648892101315,
+  "leaf_all|kmedian": 0.7436988505211125,
+  "leaf_all|kmedian+gbm": 0.7535615192706755,
+  "lgbm_all_A_recal": 0.7503711130282046,
+  "leaf_all|kcenter": 0.7362066419517048,
+  "leaf_all|msr": 0.6799587306768635,
+  "cluster_selected": 0.7263750612045047,
+  "cluster_selected_symmetric": 0.7263750612045047,
+  "cluster_oneclass_selected": 0.6876860422641392
+ },
+ "space_seconds": {
+  "1": {
+   "overlap": 1.8514595999731682,
+   "leaf_top": 2.2873666000086814,
+   "leaf_all": 4.312843299994711
+  }
+ },
+ "seconds": 112.42194430000382
+}

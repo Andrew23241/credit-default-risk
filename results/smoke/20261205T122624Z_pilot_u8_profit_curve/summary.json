@@ -1,0 +1,46 @@
+{
+  "oof": [
+    "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv",
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_all_features.csv",
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_top_40_features.csv",
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+    "results/smoke/20261205T105936Z_run_experiments_baselines/oof/lightgbm_tuned_u1_top_40_features.csv"
+  ],
+  "models": [
+    "predict_kaggle:lightgbm",
+    "predict_kaggle:dual",
+    "predict_kaggle:hybrid",
+    "predict_kaggle:stacked",
+    "lightgbm_all_features",
+    "lightgbm_top_40_features",
+    "lightgbm_tuned_u1_all_features",
+    "lightgbm_tuned_u1_top_40_features"
+  ],
+  "reference": "lightgbm_all_features",
+  "n_rows": 15375,
+  "assumptions": "Illustrative loan economics, NOT facts: profit = margin*AMT_CREDIT for approved non-defaulters, -LGD*AMT_CREDIT for approved defaulters; single period, no funding cost, no recoveries timing, no rejected-applicant value.",
+  "scenarios": [
+    [
+      0.05,
+      0.45
+    ],
+    [
+      0.05,
+      0.75
+    ],
+    [
+      0.15,
+      0.45
+    ],
+    [
+      0.15,
+      0.75
+    ]
+  ],
+  "n_boot": 200,
+  "caveats": [
+    "in-sample max profit/optimal rate are optimistic (oracle cut-off)",
+    "bootstrap CI holds the cross-fitted cut-offs fixed",
+    "OOF rows are a smoke sample when pilot inputs are used"
+  ]
+}

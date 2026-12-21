@@ -1,0 +1,55 @@
+{
+  "exp_name": "p1_lp_prototypes",
+  "run_id": "20261220T082428Z_p1_lp_prototypes",
+  "created_utc": "2026-12-20T08:24:28+00:00",
+  "sample_frac": 0.03,
+  "smoke": true,
+  "official": false,
+  "seed": 42,
+  "args": {
+    "sample_frac": 0.03,
+    "folds": [
+      1
+    ],
+    "top_k": 40,
+    "with_dual": true,
+    "lambdas": [
+      0.3,
+      0.03,
+      0.003
+    ],
+    "fl_max_medoids": 200,
+    "fl_fit_rows": 1000,
+    "fl_candidates": 200,
+    "lp_ks": [
+      10
+    ],
+    "lp_rhos": [
+      0.1
+    ],
+    "lp_fit_rows": 600,
+    "lp_candidates": 80
+  },
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "env": {
+    "python": "3.11.7",
+    "python_full": "3.11.7 (tags/v3.11.7:fa7a6f2, Dec  4 2023, 19:24:49) [MSC v.1937 64 bit (AMD64)]",
+    "executable": "C:\\Users\\andrew\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "n_cores_logical": 20,
+    "n_cores_physical": 12,
+    "ram_total_gb": 39.65,
+    "packages": {
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.0",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.2.0",
+      "catboost": "1.2.10",
+      "scipy": "1.17.1"
+    },
+    "git_commit": "9b57410238eea40f1800750c1d4b3c007b947dae",
+    "git_dirty": false
+  }
+}

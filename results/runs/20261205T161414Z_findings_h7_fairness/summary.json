@@ -1,0 +1,50 @@
+{
+  "oof": "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+  "n": 307511,
+  "threshold": 0.11936691,
+  "overall_auroc": 0.7898778844281721,
+  "approval_rate": 0.8000006503832383,
+  "default_rate_approved": 0.043059400265843935,
+  "gaps": [
+    {
+      "attribute": "CODE_GENDER",
+      "groups_used": 2,
+      "min_n": 100,
+      "auroc_gap": 0.009668821310489628,
+      "approval_rate_gap": 0.10952422563699016,
+      "default_rate_approved_gap": 0.01005916119899692,
+      "tpr_reject_defaulters_gap": 0.11897125042265155,
+      "fpr_reject_nondefaulters_gap": 0.09493336319576934
+    },
+    {
+      "attribute": "age_band",
+      "groups_used": 6,
+      "min_n": 100,
+      "auroc_gap": 0.04913349232184683,
+      "approval_rate_gap": 0.34784858306281496,
+      "default_rate_approved_gap": 0.02839288172283346,
+      "tpr_reject_defaulters_gap": 0.552452718676123,
+      "fpr_reject_nondefaulters_gap": 0.3083390814867631
+    },
+    {
+      "attribute": "NAME_CONTRACT_TYPE",
+      "groups_used": 2,
+      "min_n": 100,
+      "auroc_gap": 0.00814798958310503,
+      "approval_rate_gap": 0.09840153611832747,
+      "default_rate_approved_gap": 0.005234460292849137,
+      "tpr_reject_defaulters_gap": 0.2096574538418176,
+      "fpr_reject_nondefaulters_gap": 0.07945888399727073
+    },
+    {
+      "attribute": "NAME_EDUCATION_TYPE",
+      "groups_used": 5,
+      "min_n": 100,
+      "auroc_gap": 0.08940221091479406,
+      "approval_rate_gap": 0.1954613579113389,
+      "default_rate_approved_gap": 0.04132545177466898,
+      "tpr_reject_defaulters_gap": 0.3117505995203837,
+      "fpr_reject_nondefaulters_gap": 0.1707976331424631
+    }
+  ]
+}

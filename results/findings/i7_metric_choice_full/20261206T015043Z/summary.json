@@ -1,0 +1,37 @@
+{
+  "n": 307511,
+  "n_pos": 24825,
+  "prevalence": 0.08072881945686496,
+  "sources": {
+    "u1_bag3": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv:u1_bag3",
+    "r1_logistic_regression": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\logistic_regression_all_features.csv:PREDICTION",
+    "r1_lightgbm": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\lightgbm_all_features.csv:PREDICTION",
+    "r1_xgboost": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\xgboost_all_features.csv:PREDICTION",
+    "r1_catboost": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\catboost_all_features.csv:PREDICTION",
+    "r1_lightgbm_tuned_u1": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\lightgbm_tuned_u1_all_features.csv:PREDICTION"
+  },
+  "seed_random": 0,
+  "u1_f1_thresholds_by_fold": {
+    "1": 0.1548837397582968,
+    "2": 0.170141544998296,
+    "3": 0.1777315079367233,
+    "4": 0.1645391003191707,
+    "5": 0.1777315079367233
+  },
+  "u1_accuracy_at_0.5": 0.9201719613282127,
+  "u1_accuracy_at_f1": 0.8649316609812332,
+  "u1_f1_at_0.5": 0.08245496000598042,
+  "u1_f1_at_f1": 0.3405153935313825,
+  "u1_sensitivity_at_0.5": 0.04443101711983887,
+  "u1_sensitivity_at_f1": 0.4319436052366566,
+  "all_negative_accuracy": 0.9192711805431351,
+  "all_negative_rank_accuracy": 5,
+  "n_rows_ranked": 16,
+  "caveats": [
+    "all_negative log loss depends on the 1e-15 probability clip (true value is infinite).",
+    "MCC is set to 0 when undefined (no predicted positives), as in sklearn.",
+    "Threshold-free metrics (AUROC, PR-AUC, Brier, log loss) are identical for a model's 0.5 and F1 rows; only hard-label metrics differ.",
+    "R1 baselines are the R1 run's OOF (same folds); their probabilities may be differently calibrated, which moves their 0.5-threshold accuracy."
+  ],
+  "runtime_s": 16.7
+}

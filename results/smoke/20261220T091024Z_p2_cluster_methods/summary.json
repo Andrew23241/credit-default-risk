@@ -1,0 +1,85 @@
+{
+ "finding": "P2 per-class clustering prototypes (objective x outlier rule x feature space x per-class K)",
+ "pilot": true,
+ "sample_frac": 0.2,
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "n_scored": 61502,
+ "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+ "selection": "all choices (space, objective, K per class, outlier rule per class, logistic) on an inner 25% holdout of outer-training rows",
+ "pooled_auroc": {
+  "overlap|kmedian": 0.7176705356406353,
+  "overlap|kcenter": 0.7068574757725786,
+  "overlap|msr": 0.7098522261023763,
+  "pca|kmedian": 0.7347499674971559,
+  "pca|kcenter": 0.7255201145268592,
+  "pca|msr": 0.7039181909071088,
+  "nca|kmedian": 0.7376403115135983,
+  "nca|kcenter": 0.7321088021549078,
+  "nca|msr": 0.7170317699247154,
+  "lgbm_top_A": 0.7580726225841712,
+  "lgbm_top_AB": 0.7592191166561495,
+  "leaf_top|kmedian": 0.7503673600660163,
+  "leaf_top|kmedian+gbm": 0.7574183299581853,
+  "lgbm_top_A_recal": 0.7575242734659179,
+  "leaf_top|kcenter": 0.7414648582492147,
+  "leaf_top|msr": 0.7246772083289003,
+  "lgbm_all_A": 0.7620914471769514,
+  "lgbm_all_AB": 0.7631378116490157,
+  "leaf_all|kmedian": 0.7510973831162727,
+  "leaf_all|kmedian+gbm": 0.7607898086898364,
+  "lgbm_all_A_recal": 0.7614328333069801,
+  "leaf_all|kcenter": 0.7449579659274008,
+  "leaf_all|msr": 0.7447333289265907,
+  "cluster_selected": 0.7534160546967603,
+  "cluster_selected_symmetric": 0.7526435352577974,
+  "cluster_oneclass_selected": 0.7379645829346737,
+  "kmedians_K30": 0.7321218959160523,
+  "dual_manifold": 0.7329547934289519,
+  "fl_tuned": 0.6921778554912956,
+  "lp_margin": 0.616635264617681
+ },
+ "space_seconds": {
+  "1": {
+   "overlap": 119.78145299997414,
+   "pca": 125.56706749997102,
+   "nca": 196.03247340000235,
+   "leaf_top": 129.75018949998775,
+   "leaf_all": 143.89956669998355
+  },
+  "2": {
+   "overlap": 120.36560249998001,
+   "pca": 122.28666810004506,
+   "nca": 187.3890720999916,
+   "leaf_top": 118.06619009998394,
+   "leaf_all": 136.28768750000745
+  },
+  "3": {
+   "overlap": 117.4699725000537,
+   "pca": 124.15130349999527,
+   "nca": 193.9102965000202,
+   "leaf_top": 120.70356009999523,
+   "leaf_all": 143.74107300001197
+  },
+  "4": {
+   "overlap": 101.67226980003761,
+   "pca": 110.1363427999895,
+   "nca": 172.26461720000952,
+   "leaf_top": 114.91446659999201,
+   "leaf_all": 124.80322940001497
+  },
+  "5": {
+   "overlap": 107.08527119999053,
+   "pca": 113.0957858999609,
+   "nca": 167.5485157999792,
+   "leaf_top": 110.82654809998348,
+   "leaf_all": 125.80261239997344
+  }
+ },
+ "seconds": 2050.194054999971
+}

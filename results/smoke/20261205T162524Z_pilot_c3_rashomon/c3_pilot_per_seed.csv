@@ -1,0 +1,5 @@
+model,family,seed,auroc,refit_n_estimators,fit_seconds
+baseline_lgbm__seed42,baseline_lgbm,42,0.7521188022700119,,13.287806499996805
+u1_tuned_lgbm__seed42,u1_tuned_lgbm,42,0.7749309289127837,271.0,5.185809100003098
+baseline_lgbm__seed1,baseline_lgbm,1,0.7506347072879331,,10.53137150000839
+u1_tuned_lgbm__seed1,u1_tuned_lgbm,1,0.770497311827957,306.0,4.997949399999925

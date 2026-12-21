@@ -1,0 +1,47 @@
+{
+  "run_dir": "results/smoke/20261205T114426Z_pilot_h1_seed_noise",
+  "seed_stats": [
+    {
+      "model": "baseline_lgbm",
+      "n_seeds": 7,
+      "mean": 0.7637974579661035,
+      "sd": 0.0013503809176475,
+      "min": 0.7617461392903268,
+      "max": 0.7650716010077423
+    },
+    {
+      "model": "u1_tuned_lgbm",
+      "n_seeds": 7,
+      "mean": 0.7726527095054225,
+      "sd": 0.000902467624938,
+      "min": 0.7708499371805583,
+      "max": 0.7737091536587665
+    }
+  ],
+  "comparison": [
+    {
+      "seed_model": "baseline_lgbm",
+      "seed_sd": 0.0013503809176475,
+      "two_seed_sd": 0.0027007618352951,
+      "ablation_fold_sd_median": 0.0041036414569642,
+      "ablation_fold_sd_min": 0.003584614177607,
+      "ablation_fold_sd_max": 0.0044849530532876,
+      "ablation_deltas_below_2sd": 10,
+      "ablation_deltas_total": 10,
+      "teammate_top10_gaps_below_2sd": 9,
+      "teammate_top10_gaps_total": 9
+    },
+    {
+      "seed_model": "u1_tuned_lgbm",
+      "seed_sd": 0.000902467624938,
+      "two_seed_sd": 0.001804935249876,
+      "ablation_fold_sd_median": 0.0041036414569642,
+      "ablation_fold_sd_min": 0.003584614177607,
+      "ablation_fold_sd_max": 0.0044849530532876,
+      "ablation_deltas_below_2sd": 10,
+      "ablation_deltas_total": 10,
+      "teammate_top10_gaps_below_2sd": 9,
+      "teammate_top10_gaps_total": 9
+    }
+  ]
+}

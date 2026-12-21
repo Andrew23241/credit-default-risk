@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "u1_oof": "results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+    "u1_test": "results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_test_predictions.csv",
+    "r6_oof": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:lightgbm",
+    "ablation_oof": [
+      "results\\runs\\20261205T065127Z_ablation_e0_e9\\oof\\ablation_e0.csv",
+      "results\\runs\\20261205T065127Z_ablation_e0_e9\\oof\\ablation_e1.csv",
+      "results\\runs\\20261205T065127Z_ablation_e0_e9\\oof\\ablation_e2.csv",
+      "results\\runs\\20261205T065127Z_ablation_e0_e9\\oof\\ablation_e3.csv"
+    ],
+    "raw": [
+      "application_train.csv",
+      "application_test.csv",
+      "bureau.csv",
+      "bureau_balance.csv",
+      "previous_application.csv",
+      "POS_CASH_balance.csv",
+      "installments_payments.csv",
+      "credit_card_balance.csv"
+    ]
+  },
+  "method": "No training. History groups from SK_ID_CURR presence/counts in the six relational tables. AUROC CI = DeLong variance (src.metrics._delong_components), normal 95%. Paired DeLong (src.metrics.delong_test) on identical rows. ECE = src.metrics.expected_calibration_error (10 equal-width bins). 80%-approval operating point = scripts/make_metrics_table.crossfit_approval_thresholds over all 307,511 OOF rows (per-fold cut-off from other four folds), then evaluated inside each group. Test: shares, EXT missingness and U1 bag test PD only (no labels). Univariate AUROC signs fixed a priori.",
+  "n_train": 307511,
+  "n_test": 48744,
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "approve80_thresholds_by_fold": {
+    "1": 0.11912559607581415,
+    "2": 0.11918234194126576,
+    "3": 0.11903499719979799,
+    "4": 0.11947625261127712,
+    "5": 0.1192047238190508
+  },
+  "overall_approval_rate": 0.7999908946346634,
+  "overall_default_rate_among_approved": 0.043003016186597076,
+  "group_overlaps_train": {
+    "all&full_history": 241783,
+    "all&thin_1_2": 30179,
+    "all&no_previous": 16454,
+    "all&no_bureau": 44020,
+    "all&no_bureau_no_prev": 2470,
+    "all&no_history": 2200,
+    "full_history&thin_1_2": 0,
+    "full_history&no_previous": 0,
+    "full_history&no_bureau": 0,
+    "full_history&no_bureau_no_prev": 0,
+    "full_history&no_history": 0,
+    "no_previous&thin_1_2": 5181,
+    "no_bureau&thin_1_2": 17274,
+    "no_bureau&no_previous": 2470,
+    "no_bureau&no_bureau_no_prev": 2470,
+    "no_bureau&no_history": 2200,
+    "no_bureau_no_prev&thin_1_2": 0,
+    "no_bureau_no_prev&no_previous": 2470,
+    "no_bureau_no_prev&no_history": 2200,
+    "no_history&thin_1_2": 0,
+    "no_history&no_previous": 2200
+  },
+  "seconds": 140.6
+}

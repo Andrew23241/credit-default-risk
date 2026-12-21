@@ -1,0 +1,40 @@
+{
+  "exp_name": "morning_after",
+  "run_id": "20261205T174636Z_morning_after",
+  "created_utc": "2026-12-05T17:46:36+00:00",
+  "sample_frac": 0.05,
+  "smoke": true,
+  "official": false,
+  "seed": 42,
+  "args": {
+    "u1_run": "results/smoke/20261205T173047Z_predict_kaggle_u1",
+    "r6_run": "results\\runs\\20261205T065127Z_predict_kaggle",
+    "smoke": true,
+    "dry_run": false,
+    "steps": "table",
+    "n_jobs": 2,
+    "steps_run": {}
+  },
+  "folds_sha256": null,
+  "env": {
+    "python": "3.14.0",
+    "python_full": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "n_cores_logical": 20,
+    "n_cores_physical": 12,
+    "ram_total_gb": 39.65,
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "catboost": "1.2.10",
+      "scipy": "1.18.1"
+    },
+    "git_commit": "18e1655c6c1a358e4cd29b6ee7476f9553cde7d9",
+    "git_dirty": true
+  }
+}

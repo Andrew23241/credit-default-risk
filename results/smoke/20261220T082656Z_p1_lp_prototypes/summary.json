@@ -1,0 +1,27 @@
+{
+ "finding": "P1 tuned-lambda FL-Median and LP-relaxation prototypes",
+ "sample_frac": 0.2,
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "n_scored": 61502,
+ "pilot": true,
+ "top_k": 40,
+ "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+ "selection": "lambda, K, rho, score type and Platt calibrators chosen on an inner 25% holdout of the outer-training rows; scored-fold grid AUROCs are diagnostics only",
+ "pooled_auroc": {
+  "kmedians_K30": 0.7321218959160523,
+  "dual_manifold": 0.7329547934289519,
+  "fl_tuned": 0.6921778554912956,
+  "fl_lambda_0.3": 0.6694890659791436,
+  "lp_outlier": 0.6550538221981947,
+  "lp_margin": 0.616635264617681,
+  "dual_lp": 0.6590261052476557,
+  "lp_outlier_raw_z": 0.5819623883982187
+ },
+ "seconds": 1231.4719879999757
+}

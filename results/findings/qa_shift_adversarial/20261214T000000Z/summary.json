@@ -1,0 +1,840 @@
+{
+ "question": "Q2 train/test shift and adversarial validation",
+ "sample_frac": 1.0,
+ "smoke": false,
+ "seed": 42,
+ "n_jobs": 4,
+ "inputs": {
+  "application_train": "data/raw/application_train.csv (TARGET dropped for Part A)",
+  "application_test": "data/raw/application_test.csv",
+  "coverage_flags": "results\\smoke\\_pilot_cache\\h5_coverage_flags.parquet",
+  "u1_oof": "results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+  "kaggle": "tables\\kaggle_submissions.csv",
+  "folds": "data/processed/folds.csv (only to verify the OOF fold column)"
+ },
+ "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+ "oof_fold_matches_folds_csv": true,
+ "partC_contract": {
+  "segments": [
+   {
+    "segment": "ALL",
+    "n": 307511,
+    "defaults": 24825,
+    "default_rate": 0.08072881945686496,
+    "mean_pd": 0.080092847501098,
+    "auroc": 0.790563166677329,
+    "auroc_boot_ci_low": 0.7881119586596663,
+    "auroc_boot_ci_high": 0.7936071269791756,
+    "ece10": 0.0019711621965657457,
+    "brier": 0.0656941757925555
+   },
+   {
+    "segment": "Cash loans",
+    "n": 278232,
+    "defaults": 23221,
+    "default_rate": 0.08345912763449208,
+    "mean_pd": 0.08261386235758851,
+    "auroc": 0.7900600182187162,
+    "auroc_boot_ci_low": 0.787123360876683,
+    "auroc_boot_ci_high": 0.7930173160746461,
+    "ece10": 0.0017634188982499914,
+    "brier": 0.06753444175039258
+   },
+   {
+    "segment": "Revolving loans",
+    "n": 29279,
+    "defaults": 1604,
+    "default_rate": 0.05478329177909082,
+    "mean_pd": 0.05613618895568758,
+    "auroc": 0.782119137567103,
+    "auroc_boot_ci_low": 0.7708709786485021,
+    "auroc_boot_ci_high": 0.7955853680763624,
+    "ece10": 0.003951010478623795,
+    "brier": 0.0482065266931692
+   }
+  ],
+  "contract_mix_reweighting": {
+   "train_cash_share": 0.9047871458256778,
+   "test_cash_share": 0.9909937633349746,
+   "weight_cash": 1.0952783402229125,
+   "weight_revolving": 0.09459055442804169,
+   "auroc_unweighted": 0.790563166677329,
+   "auroc_contract_mix_weighted": 0.7901153592401345,
+   "delta": -0.00044780743719441407,
+   "delta_boot_ci_low": -0.0013041001950622854,
+   "delta_boot_ci_high": 0.00023233687580129236,
+   "ece10_unweighted": 0.0019711621965657457,
+   "ece10_contract_mix_weighted": 0.0017830694520163917,
+   "default_rate_weighted": 0.08320086627021091,
+   "mean_pd_weighted": 0.08237539816459177,
+   "ess": 283089.98505488894,
+   "per_fold": [
+    {
+     "fold": 1,
+     "auroc": 0.787540392496672,
+     "auroc_contract_mix_weighted": 0.7870560235157469
+    },
+    {
+     "fold": 2,
+     "auroc": 0.796831680297199,
+     "auroc_contract_mix_weighted": 0.7956352860643988
+    },
+    {
+     "fold": 3,
+     "auroc": 0.7880455866659591,
+     "auroc_contract_mix_weighted": 0.7870224355226259
+    },
+    {
+     "fold": 4,
+     "auroc": 0.7931389760336791,
+     "auroc_contract_mix_weighted": 0.7930980881653465
+    },
+    {
+     "fold": 5,
+     "auroc": 0.7873340669473267,
+     "auroc_contract_mix_weighted": 0.7878470790906662
+    }
+   ],
+   "n_boot": 200
+  },
+  "n_test_cash": 48305,
+  "n_test_revolving": 439,
+  "seconds": 210.8538001999259
+ },
+ "partA_adversarial": {
+  "n_train": 307511,
+  "n_test": 48744,
+  "variants": {
+   "V1_app_raw": {
+    "n_features": 120,
+    "n_rows": 356255,
+    "n_test_rows": 48744,
+    "auroc": 0.8902799742955906,
+    "fold_auroc": [
+     0.8930399547283645,
+     0.888390849601776,
+     0.8889472729845486,
+     0.8928085332399635,
+     0.8882617899048565
+    ],
+    "fold_auroc_sd": 0.0024201541500640457,
+    "top15_gain": [
+     {
+      "feature": "AMT_CREDIT",
+      "gain": 150939.41017951965,
+      "gain_share": 0.18213976930244405
+     },
+     {
+      "feature": "AMT_ANNUITY",
+      "gain": 112482.33326911926,
+      "gain_share": 0.13573331317428108
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+      "gain": 106010.70146532058,
+      "gain_share": 0.12792394435302812
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+      "gain": 89417.26034975052,
+      "gain_share": 0.1079005089021474
+     },
+     {
+      "feature": "AMT_GOODS_PRICE",
+      "gain": 75342.90492486954,
+      "gain_share": 0.09091687389840962
+     },
+     {
+      "feature": "NAME_CONTRACT_TYPE",
+      "gain": 46896.91923294067,
+      "gain_share": 0.05659088000889888
+     },
+     {
+      "feature": "FLAG_EMAIL",
+      "gain": 41036.07315530777,
+      "gain_share": 0.04951855111065044
+     },
+     {
+      "feature": "EXT_SOURCE_1",
+      "gain": 26264.462404155733,
+      "gain_share": 0.03169353263972629
+     },
+     {
+      "feature": "DAYS_LAST_PHONE_CHANGE",
+      "gain": 21771.183504772187,
+      "gain_share": 0.026271457774242914
+     },
+     {
+      "feature": "ORGANIZATION_TYPE",
+      "gain": 17743.64261779785,
+      "gain_share": 0.02141139261871336
+     },
+     {
+      "feature": "DAYS_ID_PUBLISH",
+      "gain": 17342.86185464859,
+      "gain_share": 0.02092776733056599
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 15822.750028705597,
+      "gain_share": 0.01909343647580861
+     },
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 12145.047270011903,
+      "gain_share": 0.014655523731650279
+     },
+     {
+      "feature": "DAYS_BIRTH",
+      "gain": 11998.898379230499,
+      "gain_share": 0.014479164719652863
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 11183.503529930114,
+      "gain_share": 0.01349522136406842
+     }
+    ],
+    "note": "all raw application columns incl. NAME_CONTRACT_TYPE",
+    "seconds": 222.26936110004317
+   },
+   "V2_no_contract": {
+    "n_features": 119,
+    "n_rows": 356255,
+    "n_test_rows": 48744,
+    "auroc": 0.8879535900515101,
+    "fold_auroc": [
+     0.8901034922543587,
+     0.8873634839125307,
+     0.8868314674926789,
+     0.8905404302341475,
+     0.884974995571839
+    ],
+    "fold_auroc_sd": 0.002334138452631623,
+    "top15_gain": [
+     {
+      "feature": "AMT_CREDIT",
+      "gain": 141894.56719446182,
+      "gain_share": 0.1741595869211558
+     },
+     {
+      "feature": "AMT_ANNUITY",
+      "gain": 123356.855317688,
+      "gain_share": 0.15140663515734548
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+      "gain": 106827.04180965424,
+      "gain_share": 0.13111815231150428
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+      "gain": 89432.10350522996,
+      "gain_share": 0.10976782629468293
+     },
+     {
+      "feature": "AMT_GOODS_PRICE",
+      "gain": 85793.4374844551,
+      "gain_share": 0.10530177390344714
+     },
+     {
+      "feature": "FLAG_EMAIL",
+      "gain": 42187.01818084717,
+      "gain_share": 0.051779809509848514
+     },
+     {
+      "feature": "EXT_SOURCE_1",
+      "gain": 23949.933515930177,
+      "gain_share": 0.029395843761989667
+     },
+     {
+      "feature": "DAYS_LAST_PHONE_CHANGE",
+      "gain": 22633.222640228272,
+      "gain_share": 0.02777972958129264
+     },
+     {
+      "feature": "ORGANIZATION_TYPE",
+      "gain": 19035.84996700287,
+      "gain_share": 0.02336436011960092
+     },
+     {
+      "feature": "DAYS_ID_PUBLISH",
+      "gain": 17918.937448692323,
+      "gain_share": 0.021993475901395103
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 15051.966302776336,
+      "gain_share": 0.018474591983850097
+     },
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 13099.35321006775,
+      "gain_share": 0.016077979510471057
+     },
+     {
+      "feature": "DAYS_BIRTH",
+      "gain": 11306.817605113984,
+      "gain_share": 0.013877844109428043
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 10544.078842639923,
+      "gain_share": 0.012941668254159494
+     },
+     {
+      "feature": "FLAG_DOCUMENT_3",
+      "gain": 10298.205037879943,
+      "gain_share": 0.01263988587363293
+     }
+    ],
+    "note": "V1 minus NAME_CONTRACT_TYPE",
+    "seconds": 154.47505919996183
+   },
+   "V3_no_contract_proxy": {
+    "n_features": 117,
+    "n_rows": 356255,
+    "n_test_rows": 48744,
+    "auroc": 0.8581898305495108,
+    "fold_auroc": [
+     0.8617135890252284,
+     0.8567408811015017,
+     0.856553072240384,
+     0.8605434122066284,
+     0.8554546004655055
+    ],
+    "fold_auroc_sd": 0.002748431372894365,
+    "top15_gain": [
+     {
+      "feature": "AMT_CREDIT",
+      "gain": 150561.1695544243,
+      "gain_share": 0.21811639973973643
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+      "gain": 107672.85753622054,
+      "gain_share": 0.15598454837321532
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+      "gain": 89817.19003324509,
+      "gain_share": 0.1301172286504431
+     },
+     {
+      "feature": "FLAG_EMAIL",
+      "gain": 43498.73751049042,
+      "gain_share": 0.06301616842570013
+     },
+     {
+      "feature": "DAYS_LAST_PHONE_CHANGE",
+      "gain": 27592.17267808914,
+      "gain_share": 0.03997249346131341
+     },
+     {
+      "feature": "EXT_SOURCE_1",
+      "gain": 24694.038409996032,
+      "gain_share": 0.03577399650230616
+     },
+     {
+      "feature": "ORGANIZATION_TYPE",
+      "gain": 23104.136710262297,
+      "gain_share": 0.03347072245287965
+     },
+     {
+      "feature": "DAYS_ID_PUBLISH",
+      "gain": 20556.18524570465,
+      "gain_share": 0.029779531677691023
+     },
+     {
+      "feature": "AMT_INCOME_TOTAL",
+      "gain": 15682.336836719513,
+      "gain_share": 0.02271883820014197
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 15258.802542209625,
+      "gain_share": 0.0221052684745733
+     },
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 14860.752082633971,
+      "gain_share": 0.021528616915513745
+     },
+     {
+      "feature": "FLAG_DOCUMENT_3",
+      "gain": 14801.54763994217,
+      "gain_share": 0.02144284805541024
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 13655.113643169403,
+      "gain_share": 0.019782021052967735
+     },
+     {
+      "feature": "DAYS_BIRTH",
+      "gain": 12388.388302135467,
+      "gain_share": 0.017946929231729334
+     },
+     {
+      "feature": "FLAG_DOCUMENT_8",
+      "gain": 11174.990413665771,
+      "gain_share": 0.01618909233614691
+     }
+    ],
+    "note": "V2 minus AMT_ANNUITY, AMT_GOODS_PRICE",
+    "seconds": 157.00007740000729
+   },
+   "V4_drop_top5": {
+    "n_features": 114,
+    "n_rows": 356255,
+    "n_test_rows": 48744,
+    "auroc": 0.743125801755387,
+    "fold_auroc": [
+     0.7455599278158721,
+     0.7407901032577311,
+     0.7415293970693944,
+     0.7430232086067258,
+     0.7447209335312073
+    ],
+    "fold_auroc_sd": 0.0020300203134870393,
+    "top15_gain": [
+     {
+      "feature": "FLAG_EMAIL",
+      "gain": 47342.178146362305,
+      "gain_share": 0.13049508267359095
+     },
+     {
+      "feature": "DAYS_LAST_PHONE_CHANGE",
+      "gain": 31697.737974071504,
+      "gain_share": 0.08737238334713414
+     },
+     {
+      "feature": "ORGANIZATION_TYPE",
+      "gain": 28414.10453491211,
+      "gain_share": 0.07832129964354671
+     },
+     {
+      "feature": "DAYS_ID_PUBLISH",
+      "gain": 25296.270644283293,
+      "gain_share": 0.06972722967781164
+     },
+     {
+      "feature": "EXT_SOURCE_1",
+      "gain": 24664.174107837676,
+      "gain_share": 0.06798490406013198
+     },
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 16293.128609752655,
+      "gain_share": 0.04491075924660416
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 15886.975771903992,
+      "gain_share": 0.04379123010307135
+     },
+     {
+      "feature": "OWN_CAR_AGE",
+      "gain": 12089.600937557221,
+      "gain_share": 0.033324057650238784
+     },
+     {
+      "feature": "FLAG_DOCUMENT_3",
+      "gain": 10906.84983701706,
+      "gain_share": 0.030063894964649958
+     },
+     {
+      "feature": "DAYS_BIRTH",
+      "gain": 10526.401718330384,
+      "gain_share": 0.02901521890780392
+     },
+     {
+      "feature": "NAME_TYPE_SUITE",
+      "gain": 10162.722108650207,
+      "gain_share": 0.028012763959804014
+     },
+     {
+      "feature": "FLAG_DOCUMENT_6",
+      "gain": 9970.850475883484,
+      "gain_share": 0.02748388452161673
+     },
+     {
+      "feature": "EXT_SOURCE_2",
+      "gain": 9788.901172161102,
+      "gain_share": 0.02698235522234686
+     },
+     {
+      "feature": "FLAG_DOCUMENT_8",
+      "gain": 8738.712036895751,
+      "gain_share": 0.024087589425858272
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 7965.467821216584,
+      "gain_share": 0.021956201057119217
+     }
+    ],
+    "note": "V2 minus top-5 of V2: ['AMT_CREDIT', 'AMT_ANNUITY', 'AMT_REQ_CREDIT_BUREAU_QRT', 'AMT_REQ_CREDIT_BUREAU_MON', 'AMT_GOODS_PRICE']",
+    "seconds": 105.25164540007245
+   },
+   "V5_drop_top10": {
+    "n_features": 109,
+    "n_rows": 356255,
+    "n_test_rows": 48744,
+    "auroc": 0.6796300863860676,
+    "fold_auroc": [
+     0.6814177994700138,
+     0.67838985320928,
+     0.6760082863457045,
+     0.6772202736809425,
+     0.6852178086610787
+    ],
+    "fold_auroc_sd": 0.003704025623488936,
+    "top15_gain": [
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 15908.147052574157,
+      "gain_share": 0.06653750450144921
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 14760.726841878892,
+      "gain_share": 0.06173829833483058
+     },
+     {
+      "feature": "OWN_CAR_AGE",
+      "gain": 14418.917853450776,
+      "gain_share": 0.06030864615528956
+     },
+     {
+      "feature": "FLAG_DOCUMENT_6",
+      "gain": 13475.110019397736,
+      "gain_share": 0.056361070249732075
+     },
+     {
+      "feature": "EXT_SOURCE_2",
+      "gain": 13322.229202842713,
+      "gain_share": 0.05572163009456522
+     },
+     {
+      "feature": "FLAG_DOCUMENT_3",
+      "gain": 11806.939687299728,
+      "gain_share": 0.04938377172374223
+     },
+     {
+      "feature": "NAME_TYPE_SUITE",
+      "gain": 11249.3149166584,
+      "gain_share": 0.04705144725100214
+     },
+     {
+      "feature": "AMT_INCOME_TOTAL",
+      "gain": 9343.757458782196,
+      "gain_share": 0.03908125201002393
+     },
+     {
+      "feature": "EXT_SOURCE_3",
+      "gain": 9165.419906187057,
+      "gain_share": 0.038335336368852106
+     },
+     {
+      "feature": "FLAG_DOCUMENT_16",
+      "gain": 8109.418905305863,
+      "gain_share": 0.03391850069858479
+     },
+     {
+      "feature": "FLAG_DOCUMENT_8",
+      "gain": 7226.783501052856,
+      "gain_share": 0.03022678493875846
+     },
+     {
+      "feature": "REGION_POPULATION_RELATIVE",
+      "gain": 6955.57942533493,
+      "gain_share": 0.029092445260525922
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 6747.920451021195,
+      "gain_share": 0.028223889677496488
+     },
+     {
+      "feature": "DAYS_BIRTH",
+      "gain": 6413.797380399704,
+      "gain_share": 0.026826384660598994
+     },
+     {
+      "feature": "FLAG_DOCUMENT_18",
+      "gain": 6368.18258895874,
+      "gain_share": 0.026635595979754817
+     }
+    ],
+    "note": "V2 minus top-10 of V2: ['AMT_CREDIT', 'AMT_ANNUITY', 'AMT_REQ_CREDIT_BUREAU_QRT', 'AMT_REQ_CREDIT_BUREAU_MON', 'AMT_GOODS_PRICE', 'FLAG_EMAIL', 'EXT_SOURCE_1', 'DAYS_LAST_PHONE_CHANGE', 'ORGANIZATION_TYPE', 'DAYS_ID_PUBLISH']",
+    "seconds": 37.097936199977994
+   },
+   "V6_app_plus_coverage": {
+    "n_features": 126,
+    "n_rows": 356255,
+    "n_test_rows": 48744,
+    "auroc": 0.9337985056276802,
+    "fold_auroc": [
+     0.9359918796825876,
+     0.9344606149088972,
+     0.9322907435077069,
+     0.9343323074014184,
+     0.9319724522942526
+    ],
+    "fold_auroc_sd": 0.0016689386439479436,
+    "top15_gain": [
+     {
+      "feature": "has_bureau_balance",
+      "gain": 493239.3030086517,
+      "gain_share": 0.4310625698468817
+     },
+     {
+      "feature": "has_bureau",
+      "gain": 147369.27073020936,
+      "gain_share": 0.1287922032367129
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+      "gain": 111783.56290197372,
+      "gain_share": 0.09769235662536027
+     },
+     {
+      "feature": "AMT_CREDIT",
+      "gain": 74405.09596672058,
+      "gain_share": 0.06502574243674138
+     },
+     {
+      "feature": "AMT_ANNUITY",
+      "gain": 56734.724766921994,
+      "gain_share": 0.04958286192606177
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+      "gain": 39035.909644889834,
+      "gain_share": 0.03411512307554642
+     },
+     {
+      "feature": "AMT_GOODS_PRICE",
+      "gain": 36950.9328338623,
+      "gain_share": 0.03229297415766726
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 20223.446709346772,
+      "gain_share": 0.017674120566867256
+     },
+     {
+      "feature": "ORGANIZATION_TYPE",
+      "gain": 16789.44348421097,
+      "gain_share": 0.01467300073302556
+     },
+     {
+      "feature": "EXT_SOURCE_1",
+      "gain": 16148.693453598022,
+      "gain_share": 0.0141130223348308
+     },
+     {
+      "feature": "FLAG_EMAIL",
+      "gain": 15168.807194042205,
+      "gain_share": 0.01325665852394777
+     },
+     {
+      "feature": "DAYS_LAST_PHONE_CHANGE",
+      "gain": 12380.577333545685,
+      "gain_share": 0.010819907191160405
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 10299.597711658478,
+      "gain_share": 0.009001251584970895
+     },
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 10052.525293636321,
+      "gain_share": 0.008785324608346638
+     },
+     {
+      "feature": "DAYS_ID_PUBLISH",
+      "gain": 8809.344583320617,
+      "gain_share": 0.007698856704219866
+     }
+    ],
+    "note": "V1 + six has_<table> coverage flags (H5 cache)",
+    "seconds": 109.91464890004136
+   },
+   "V7_cash_only": {
+    "n_features": 119,
+    "n_rows": 326537,
+    "n_test_rows": 48305,
+    "auroc": 0.8844235911854491,
+    "fold_auroc": [
+     0.8834592772252158,
+     0.8836019245310521,
+     0.8857951839024638,
+     0.8845918732513797,
+     0.8847652878581841
+    ],
+    "fold_auroc_sd": 0.000952569162096653,
+    "top15_gain": [
+     {
+      "feature": "AMT_CREDIT",
+      "gain": 153088.44683294295,
+      "gain_share": 0.19736919822395815
+     },
+     {
+      "feature": "AMT_ANNUITY",
+      "gain": 116004.13338632583,
+      "gain_share": 0.14955826694165228
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+      "gain": 99815.26461935043,
+      "gain_share": 0.12868677653991384
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+      "gain": 89454.36143665314,
+      "gain_share": 0.11532898765153005
+     },
+     {
+      "feature": "AMT_GOODS_PRICE",
+      "gain": 75796.0696486473,
+      "gain_share": 0.09772004226684479
+     },
+     {
+      "feature": "FLAG_EMAIL",
+      "gain": 39283.5050652504,
+      "gain_share": 0.05064623790073513
+     },
+     {
+      "feature": "EXT_SOURCE_1",
+      "gain": 26334.84618721008,
+      "gain_share": 0.03395218636578675
+     },
+     {
+      "feature": "DAYS_LAST_PHONE_CHANGE",
+      "gain": 21307.825037670136,
+      "gain_share": 0.027471102036658434
+     },
+     {
+      "feature": "DAYS_ID_PUBLISH",
+      "gain": 17195.10502910614,
+      "gain_share": 0.02216877996466239
+     },
+     {
+      "feature": "ORGANIZATION_TYPE",
+      "gain": 17115.98652305603,
+      "gain_share": 0.02206677647304145
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "gain": 15702.571113777161,
+      "gain_share": 0.020244531412372844
+     },
+     {
+      "feature": "DAYS_BIRTH",
+      "gain": 12295.458389377594,
+      "gain_share": 0.01585191315420209
+     },
+     {
+      "feature": "WEEKDAY_APPR_PROCESS_START",
+      "gain": 12025.663193035125,
+      "gain_share": 0.015504079841575327
+     },
+     {
+      "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "gain": 11101.910249519347,
+      "gain_share": 0.014313131853072402
+     },
+     {
+      "feature": "NAME_TYPE_SUITE",
+      "gain": 10313.306823539733,
+      "gain_share": 0.013296425307789394
+     }
+    ],
+    "note": "Cash-loan rows only on both sides; V2 features",
+    "seconds": 136.59685720002744
+   }
+  },
+  "coverage_rows_missing": 0,
+  "model": "LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, no class weight)",
+  "cv": "StratifiedKFold(5, shuffle=True, random_state=42) on is_test",
+  "seconds": 934.129469800042
+ },
+ "partB_adv_weights": {
+  "V1_app_raw": {
+   "unclipped": {
+    "auroc_weighted": 0.795224566987828,
+    "ece10_weighted": 0.003400691468581963,
+    "default_rate_weighted": 0.07997719970599447,
+    "mean_pd_weighted": 0.08033579222707195,
+    "ess": 73586.48615121111,
+    "ess_fraction": 0.2392970857992433,
+    "w_p50": 0.3661923400952245,
+    "w_p99": 8.801558482433213,
+    "w_max": 59.837176677704576
+   },
+   "clip_0.1_10": {
+    "auroc_weighted": 0.7947292449636078,
+    "ece10_weighted": 0.0033492163401265753,
+    "default_rate_weighted": 0.08002022253216674,
+    "mean_pd_weighted": 0.08009151976578138,
+    "ess": 85940.40150807267,
+    "ess_fraction": 0.27947098317807384,
+    "w_p50": 0.3680056811988338,
+    "w_p99": 8.845142757756578,
+    "w_max": 10.960191603324091
+   },
+   "auroc_unweighted": 0.790563166677329,
+   "source_variant": "V1_app_raw"
+  },
+  "V6_app_plus_coverage": {
+   "unclipped": {
+    "auroc_weighted": 0.7900278381953303,
+    "ece10_weighted": 0.0035307377173841425,
+    "default_rate_weighted": 0.07919504385750172,
+    "mean_pd_weighted": 0.0799179003173667,
+    "ess": 46902.287106323456,
+    "ess_fraction": 0.15252230686487137,
+    "w_p50": 0.012374054074352882,
+    "w_p99": 11.447800388088918,
+    "w_max": 69.86228096337865
+   },
+   "clip_0.1_10": {
+    "auroc_weighted": 0.7895810126786965,
+    "ece10_weighted": 0.003458468070450125,
+    "default_rate_weighted": 0.07928127065936169,
+    "mean_pd_weighted": 0.07980573558757319,
+    "ess": 60806.03764525778,
+    "ess_fraction": 0.1977361383666203,
+    "w_p50": 0.10752588125682437,
+    "w_p99": 10.752588125682436,
+    "w_max": 10.752588125682436
+   },
+   "auroc_unweighted": 0.790563166677329,
+   "source_variant": "V6_app_plus_coverage"
+  }
+ },
+ "method": "Q&A Q2: train/test shift - full-data adversarial validation + contract-type view of U1.\n\nAnswers the TA question about the Cash/Revolving shift (train 90.5/9.5 vs test 99.1/0.9) and\nwhether we used adversarial validation. Analysis only; no model selection, no Kaggle LB use.\n\nPart A  Adversarial validation on FULL data (307,511 train + 48,744 test applicants).\n        Label is_test (1 = application_test row). TARGET is never used. LightGBM\n        (300 trees, lr 0.05, 31 leaves, no class weight, n_jobs 4), 5-fold StratifiedKFold\n        on is_test (shuffle, seed 42). Variants:\n          V1 app_raw            all raw application columns (incl. NAME_CONTRACT_TYPE)\n          V2 no_contract        V1 minus NAME_CONTRACT_TYPE\n          V3 no_contract_proxy  V2 minus AMT_ANNUITY, AMT_GOODS_PRICE (the columns whose\n                                ratio to AMT_CREDIT identifies revolving loans)\n          V4 drop_top5 / V5 drop_top10   V2 minus the top-5 / top-10 gain features of V2\n          V6 app_plus_coverage  V1 + six relational-table coverage flags (has_<table>),\n                                read from the H5 cache (label-free, ID columns only)\n          V7 cash_only          V2 features, Cash-loan rows only on both sides\n        Reports pooled OOF adversarial AUROC, per-fold AUROC, mean gain importance.\nPart B  Adversarial importance weights for train rows (V1 and V6 OOF probabilities):\n        w = p/(1-p) * n_train/n_test, clipped to [0.1, 10] then renormalised to mean 1 (the U2\n        pilot rule), and an unclipped variant; weighted AUROC/ECE of U1 bag OOF; ESS.\nPart C  U1 bag3 OOF by contract type (n, defaults, AUROC with bootstrap CI, ECE, Brier,\n        mean PD) and contract-mix reweighting to the test shares\n        (w_c = test_share_c / train_share_c): weighted AUROC, weighted ECE, paired bootstrap\n        CI of the change, and per-fold values.\nPart D  Figure: CV (pooled OOF) vs Kaggle private score per submitted model\n        (tables/kaggle_submissions.csv; descriptive only).\n\nRun:   PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe scripts/qa/qa_shift_adversarial.py\nSmoke: add --sample 0.05 (writes to a _smoke run dir).\n",
+ "seconds": 1148.0168969999067,
+ "partD_cv_vs_private": {
+  "source": "tables/kaggle_submissions.csv rows with both cv_auroc_oof and private_lb",
+  "n_submissions": 11,
+  "spearman_all": 0.9818181818181818,
+  "spearman_postfix": 0.9757575757575757,
+  "postfix_max_abs_private_minus_cv": 0.006739999999999968,
+  "postfix_mean_private_minus_cv": 0.0001866999999999841,
+  "figure": "docs/qa/figs/qa_shift_cv_vs_private.png (regenerated after a title/label fix; same data)",
+  "descriptive_only": true,
+  "n_postfix": 10,
+  "spearman_postfix_distinct_models": 0.942857142857143,
+  "n_postfix_distinct_models": 6,
+  "spearman_postfix_distinct_no_dual": 0.8999999999999998,
+  "n_postfix_distinct_no_dual": 5,
+  "postfix_max_abs_gap_model": "Dual-Manifold prototype",
+  "postfix_max_abs_gap_excl_dual": 0.004269999999999996,
+  "note_dedup": "4 of the 11 points are U1 variants (bag + seeds 42/1/2); distinct-model rho excludes the 3 single-seed rows. Figure regenerated 2026-12-14 by scripts/qa/qa_shift_figure_refresh.py.",
+  "refresh_seconds": 0.68
+ }
+}

@@ -1,0 +1,247 @@
+{
+  "script": "scripts/audit_external_validity.py",
+  "started": "2026-12-03T12:19:37.523843+08:00",
+  "finished": "2026-12-03T12:29:12.333411+08:00",
+  "runtime_seconds": 574.8,
+  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "seed": 42,
+  "n_rows": 307511,
+  "target_rate": 0.08072881945686496,
+  "mi_method": "sklearn mutual_info_classif on 100,000-row stratified subsample (train_test_split stratify=TARGET, random_state=42); discrete_features=True for <=20 unique values, else kNN estimator n_neighbors=3; NaN -> median",
+  "auroc_method": "roc_auc_score on full 307,511 rows; auroc_max = max(auc, 1-auc); categorical base (OCCUPATION_TYPE) scored via 5-fold OOF target-rate encoding (seed 42)",
+  "coverage_definition": "100 * (non-null rows - rows whose 0 value is a NaN->0 fill by add_external_features) / n",
+  "external_files": {
+    "ilostat_occupational_wages.csv": "1fbe4cde42cdf88987d73a17b3c200d3",
+    "Metadata_Country_API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv": "da41efd0a7fcd6c4b58eac8cbf19d2ed",
+    "Metadata_Indicator_API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv": "76debb5cb3622a8102b0f56a9360f98f",
+    "oecd_regional_annual_wages.csv": "7b5416180d39ef48e790264b672d94a4",
+    "world_bank_macro_cpi.csv": "2b4fc26648d61e47523566a81803b07b"
+  },
+  "scalar_values": {
+    "ext_cpi_mean": 4.744433879852295,
+    "ext_cpi_volatility": 12.400457382202148,
+    "ext_macro_stress_index": 17.1448917388916,
+    "ext_oecd_annual_wage_benchmark": 55834.83203125
+  },
+  "occ_bucket_values": {
+    "high": {
+      "wage": 172.3905029296875,
+      "volatility": 4358.02099609375,
+      "share": 0.2558314987106152,
+      "default_rate": 0.0611788333693483
+    },
+    "medium": {
+      "wage": 62.89350128173828,
+      "volatility": 2106.404541015625,
+      "share": 0.18674453921973522,
+      "default_rate": 0.10310660676348692
+    },
+    "low": {
+      "wage": 49.30699920654297,
+      "volatility": 1716.9501953125,
+      "share": 0.5574239620696495,
+      "default_rate": 0.08220448738142742
+    }
+  },
+  "occupation_missing_share": 0.31345545362604915,
+  "occupation_missing_default_rate": 0.06513056198192778,
+  "net_disposable_negative_share": 0.07622816744766854,
+  "existing_oof_auroc": {
+    "lightgbm_internal_only.csv": {
+      "rows": 15375,
+      "auroc": 0.7392724432099029,
+      "md5": "4bc74c8a4fba0898bb9443dc477253f1",
+      "mtime": "2026-12-03T11:21:22.763458+08:00",
+      "full_data": false
+    },
+    "lightgbm_+macro.csv": {
+      "rows": 307511,
+      "auroc": 0.7726542387416799,
+      "md5": "b95dfe3fc38d5829733298421688b554",
+      "mtime": "2026-12-03T02:07:31.306739+08:00",
+      "full_data": true
+    },
+    "lightgbm_+occupation.csv": {
+      "rows": 307511,
+      "auroc": 0.7728285906654948,
+      "md5": "835a77224e852e17177eefe04e74048f",
+      "mtime": "2026-12-03T02:10:10.637163+08:00",
+      "full_data": true
+    },
+    "lightgbm_+cost-of-living.csv": {
+      "rows": 307511,
+      "auroc": 0.7730073792407702,
+      "md5": "31ef89c7f40033729c29d5e33620a768",
+      "mtime": "2026-12-03T02:12:49.402512+08:00",
+      "full_data": true
+    },
+    "lightgbm_+all_3_external_sources.csv": {
+      "rows": 307511,
+      "auroc": 0.772714943918182,
+      "md5": "901b9241b23e5cc51aa02c5e7bb654f1",
+      "mtime": "2026-12-03T02:15:33.520425+08:00",
+      "full_data": true
+    },
+    "lightgbm_all_features.csv": {
+      "rows": 307511,
+      "auroc": 0.772714943918182,
+      "md5": "901b9241b23e5cc51aa02c5e7bb654f1",
+      "mtime": "2026-12-03T00:15:36.171328+08:00",
+      "full_data": true
+    }
+  },
+  "group_summary": {
+    "A": {
+      "features": [
+        "ext_cpi_mean",
+        "ext_cpi_volatility",
+        "ext_macro_stress_index"
+      ],
+      "auroc_max": {
+        "ext_cpi_mean": 0.5,
+        "ext_cpi_volatility": 0.5,
+        "ext_macro_stress_index": 0.5
+      },
+      "base_auroc_max": {
+        "ext_cpi_mean": NaN,
+        "ext_cpi_volatility": NaN,
+        "ext_macro_stress_index": NaN
+      },
+      "delta": {
+        "ext_cpi_mean": NaN,
+        "ext_cpi_volatility": NaN,
+        "ext_macro_stress_index": NaN
+      }
+    },
+    "B": {
+      "features": [
+        "ext_occ_wage_index",
+        "ext_occ_wage_volatility",
+        "applicant_income_to_ext_occ_ratio"
+      ],
+      "auroc_max": {
+        "ext_occ_wage_index": 0.519038,
+        "ext_occ_wage_volatility": 0.519038,
+        "applicant_income_to_ext_occ_ratio": 0.517808
+      },
+      "base_auroc_max": {
+        "ext_occ_wage_index": 0.574678,
+        "ext_occ_wage_volatility": 0.574678,
+        "applicant_income_to_ext_occ_ratio": 0.519139
+      },
+      "delta": {
+        "ext_occ_wage_index": -0.05564,
+        "ext_occ_wage_volatility": -0.05564,
+        "applicant_income_to_ext_occ_ratio": -0.00133
+      }
+    },
+    "B x internal": {
+      "features": [
+        "ext_source_mean_x_occ_wage_ratio"
+      ],
+      "auroc_max": {
+        "ext_source_mean_x_occ_wage_ratio": 0.598006
+      },
+      "base_auroc_max": {
+        "ext_source_mean_x_occ_wage_ratio": 0.644175
+      },
+      "delta": {
+        "ext_source_mean_x_occ_wage_ratio": -0.04617
+      }
+    },
+    "C": {
+      "features": [
+        "ext_oecd_annual_wage_benchmark",
+        "net_disposable_income_after_col"
+      ],
+      "auroc_max": {
+        "ext_oecd_annual_wage_benchmark": 0.5,
+        "net_disposable_income_after_col": 0.519988
+      },
+      "base_auroc_max": {
+        "ext_oecd_annual_wage_benchmark": NaN,
+        "net_disposable_income_after_col": 0.519988
+      },
+      "delta": {
+        "ext_oecd_annual_wage_benchmark": NaN,
+        "net_disposable_income_after_col": 0.0
+      }
+    },
+    "C x internal": {
+      "features": [
+        "annuity_to_net_disposable_income"
+      ],
+      "auroc_max": {
+        "annuity_to_net_disposable_income": 0.515078
+      },
+      "base_auroc_max": {
+        "annuity_to_net_disposable_income": 0.519431
+      },
+      "delta": {
+        "annuity_to_net_disposable_income": -0.004353
+      }
+    },
+    "collateral": {
+      "features": [
+        "ext_source_mean",
+        "ext_source_std",
+        "ext_source_min",
+        "ext_source_max",
+        "ext_source_nan_count",
+        "ext_source_1_2_product",
+        "ext_source_1_2_ratio",
+        "ext_source_1_3_product",
+        "ext_source_1_3_ratio",
+        "ext_source_2_3_product",
+        "ext_source_2_3_ratio"
+      ],
+      "auroc_max": {
+        "ext_source_mean": 0.716294,
+        "ext_source_std": 0.521645,
+        "ext_source_min": 0.690804,
+        "ext_source_max": 0.685965,
+        "ext_source_nan_count": 0.525941,
+        "ext_source_1_2_product": 0.552139,
+        "ext_source_1_2_ratio": 0.521382,
+        "ext_source_1_3_product": 0.544406,
+        "ext_source_1_3_ratio": 0.517365,
+        "ext_source_2_3_product": 0.650493,
+        "ext_source_2_3_ratio": 0.503101
+      },
+      "base_auroc_max": {
+        "ext_source_mean": 0.716535,
+        "ext_source_std": 0.548556,
+        "ext_source_min": 0.691016,
+        "ext_source_max": 0.686172,
+        "ext_source_nan_count": 0.525941,
+        "ext_source_1_2_product": 0.698191,
+        "ext_source_1_2_ratio": 0.524556,
+        "ext_source_1_3_product": 0.722982,
+        "ext_source_1_3_ratio": 0.509765,
+        "ext_source_2_3_product": 0.716637,
+        "ext_source_2_3_ratio": 0.521764
+      },
+      "delta": {
+        "ext_source_mean": -0.000241,
+        "ext_source_std": -0.026911,
+        "ext_source_min": -0.000212,
+        "ext_source_max": -0.000207,
+        "ext_source_nan_count": 0.0,
+        "ext_source_1_2_product": -0.146052,
+        "ext_source_1_2_ratio": -0.003174,
+        "ext_source_1_3_product": -0.178576,
+        "ext_source_1_3_ratio": 0.0076,
+        "ext_source_2_3_product": -0.066144,
+        "ext_source_2_3_ratio": -0.018663
+      }
+    }
+  }
+}

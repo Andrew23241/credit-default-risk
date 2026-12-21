@@ -1,0 +1,28 @@
+{
+ "approved_prev_contracts": 1036781,
+ "matched_contracts": 18993,
+ "ambiguous_prev": 5801,
+ "later_rows_linked": 18722,
+ "later_train_rows_linked": 15229,
+ "later_test_rows_linked": 3493,
+ "earlier_rows_linked": 15558,
+ "lag_quantiles": [
+  2.0,
+  170.0,
+  550.0,
+  2545.0,
+  2922.0
+ ],
+ "shift_counts": {
+  "0": 7324,
+  "-2": 5396,
+  "2": 5367,
+  "-1": 5331,
+  "1": 5302
+ },
+ "fold1_pairs": 14728,
+ "fold1_P(yi=1|yj=1)": 0.11235955056179775,
+ "fold1_P(yi=1|yj=0)": 0.08888567712097124,
+ "fold1_n_yj1": 890,
+ "train_base_rate_linked_later": 0.08418149583032372
+}

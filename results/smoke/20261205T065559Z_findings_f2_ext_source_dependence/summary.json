@@ -1,0 +1,306 @@
+{
+  "finding": "F2 EXT_SOURCE dependence (pooled OOF over outer folds)",
+  "official": false,
+  "sample_frac": 0.05,
+  "folds": [
+    1,
+    2
+  ],
+  "seed": 42,
+  "n_oof": 6129,
+  "n_oof_pos": 485,
+  "n_train_by_fold": {
+    "1": 12305,
+    "2": 12316
+  },
+  "n_features_by_fold": {
+    "1": {
+      "baseline": 696,
+      "no_ext": 644
+    },
+    "2": {
+      "baseline": 696,
+      "no_ext": 644
+    }
+  },
+  "dropped_columns": [
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_1__group_diff",
+    "EXT_SOURCE_1__group_mean",
+    "EXT_SOURCE_1__standardized",
+    "EXT_SOURCE_1_oof_imputed",
+    "EXT_SOURCE_1_oof_residual",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_2__group_diff",
+    "EXT_SOURCE_2__group_mean",
+    "EXT_SOURCE_2__standardized",
+    "EXT_SOURCE_2_oof_imputed",
+    "EXT_SOURCE_2_oof_residual",
+    "EXT_SOURCE_3",
+    "EXT_SOURCE_3__group_diff",
+    "EXT_SOURCE_3__group_mean",
+    "EXT_SOURCE_3__standardized",
+    "EXT_SOURCE_3_oof_imputed",
+    "EXT_SOURCE_3_oof_residual",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_max",
+    "ext_source_mean",
+    "ext_source_mean_x_occ_wage_ratio",
+    "ext_source_min",
+    "ext_source_nan_count",
+    "ext_source_std",
+    "is_missing_EXT_SOURCE_1",
+    "is_missing_EXT_SOURCE_2",
+    "is_missing_EXT_SOURCE_3",
+    "is_missing_ext_source_1_2_product",
+    "is_missing_ext_source_1_2_ratio",
+    "is_missing_ext_source_1_3_product",
+    "is_missing_ext_source_1_3_ratio",
+    "is_missing_ext_source_2_3_product",
+    "is_missing_ext_source_2_3_ratio",
+    "is_missing_ext_source_max",
+    "is_missing_ext_source_mean",
+    "is_missing_ext_source_mean_x_occ_wage_ratio",
+    "is_missing_ext_source_min",
+    "is_missing_ext_source_nan_count",
+    "is_missing_ext_source_std",
+    "is_missing_is_missing_EXT_SOURCE_1",
+    "is_missing_is_missing_EXT_SOURCE_2",
+    "is_missing_is_missing_EXT_SOURCE_3",
+    "neighbors_target_mean_500"
+  ],
+  "metrics_baseline": {
+    "AUROC": 0.7374622809004362,
+    "Gini": 0.4749245618008724,
+    "PR-AUC": 0.21441404307167672,
+    "Brier": 0.0869308762947975,
+    "KS": 0.37214193340980656,
+    "KS_grid": 0.37038584903592536,
+    "ECE": 0.08256610459875167
+  },
+  "metrics_no_ext": {
+    "AUROC": 0.6836527431740304,
+    "Gini": 0.3673054863480607,
+    "PR-AUC": 0.1563842575919356,
+    "Brier": 0.09313381510988437,
+    "KS": 0.2931553990370213,
+    "KS_grid": 0.29133501866775774,
+    "ECE": 0.10113747805409833
+  },
+  "delong_overall": {
+    "auc1": 0.7374622809004362,
+    "auc2": 0.6836527431740302,
+    "delta": 0.053809537726405954,
+    "se": 0.009075161601549468,
+    "z": 5.929320059404635,
+    "p": 3.041916530343181e-09,
+    "ci_low": 0.036022547833488155,
+    "ci_high": 0.07159652761932375
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "n": 3070,
+      "n_pos": 257,
+      "auroc_baseline": 0.7359867541057984,
+      "auroc_no_ext": 0.6916899166045362,
+      "delta_baseline_minus_no_ext": 0.04429683750126223
+    },
+    {
+      "fold": 2,
+      "n": 3059,
+      "n_pos": 228,
+      "auroc_baseline": 0.73960134352129,
+      "auroc_no_ext": 0.6741124269522268,
+      "delta_baseline_minus_no_ext": 0.0654889165690632
+    }
+  ],
+  "subgroups": [
+    {
+      "subgroup": "all",
+      "n": 6129,
+      "n_pos": 485,
+      "default_rate": 0.0791319954315549,
+      "auroc_with_ext": 0.7374622809004362,
+      "auroc_without_ext": 0.6836527431740302,
+      "delta_with_minus_without": 0.053809537726405954,
+      "ci_low": 0.036022547833488155,
+      "ci_high": 0.07159652761932375,
+      "p": 3.041916530343181e-09
+    },
+    {
+      "subgroup": "ext_missing==0",
+      "n": 2192,
+      "n_pos": 158,
+      "default_rate": 0.07208029197080291,
+      "auroc_with_ext": 0.7401982748963818,
+      "auroc_without_ext": 0.6841697472088422,
+      "delta_with_minus_without": 0.05602852768753963,
+      "ci_low": 0.02394340070751786,
+      "ci_high": 0.08811365466756141,
+      "p": 0.0006202996605355144
+    },
+    {
+      "subgroup": "ext_missing==1",
+      "n": 3213,
+      "n_pos": 250,
+      "default_rate": 0.0778089013383131,
+      "auroc_with_ext": 0.7403982450219372,
+      "auroc_without_ext": 0.6875153560580493,
+      "delta_with_minus_without": 0.05288288896388793,
+      "ci_low": 0.028933797365457373,
+      "ci_high": 0.07683198056231849,
+      "p": 1.505582087709761e-05
+    },
+    {
+      "subgroup": "ext_missing==2",
+      "n": 719,
+      "n_pos": 76,
+      "default_rate": 0.10570236439499305,
+      "auroc_with_ext": 0.6953630187443726,
+      "auroc_without_ext": 0.6499754440533683,
+      "delta_with_minus_without": 0.045387574691004295,
+      "ci_low": -0.005271531050514186,
+      "ci_high": 0.09604668043252278,
+      "p": 0.0790863119050182
+    },
+    {
+      "subgroup": "ext_missing==3",
+      "n": 5,
+      "n_pos": 1,
+      "default_rate": 0.2,
+      "auroc_with_ext": 0.75,
+      "auroc_without_ext": 1.0,
+      "delta_with_minus_without": -0.25,
+      "ci_low": NaN,
+      "ci_high": NaN,
+      "p": 0.0,
+      "note": "fewer than 10 events in a class: DeLong unreliable"
+    },
+    {
+      "subgroup": "thin_file (>=2 EXT missing)",
+      "n": 724,
+      "n_pos": 77,
+      "default_rate": 0.106353591160221,
+      "auroc_with_ext": 0.6959593729300066,
+      "auroc_without_ext": 0.6538669985346957,
+      "delta_with_minus_without": 0.042092374395310994,
+      "ci_low": -0.0085191897642092,
+      "ci_high": 0.0927039385548312,
+      "p": 0.10309027152304406
+    },
+    {
+      "subgroup": "not_thin (<=1 EXT missing)",
+      "n": 5405,
+      "n_pos": 408,
+      "default_rate": 0.07548566142460685,
+      "auroc_with_ext": 0.7412241462524574,
+      "auroc_without_ext": 0.6868125777427241,
+      "delta_with_minus_without": 0.05441156850973328,
+      "ci_low": 0.035151490446223496,
+      "ci_high": 0.07367164657324306,
+      "p": 3.075450108796575e-08
+    },
+    {
+      "subgroup": "no_bureau_history",
+      "n": 899,
+      "n_pos": 90,
+      "default_rate": 0.10011123470522804,
+      "auroc_with_ext": 0.696401593187749,
+      "auroc_without_ext": 0.6458178821590441,
+      "delta_with_minus_without": 0.05058371102870485,
+      "ci_low": 0.0043457548080306566,
+      "ci_high": 0.09682166724937905,
+      "p": 0.03201889853686903
+    },
+    {
+      "subgroup": "has_bureau_history",
+      "n": 5230,
+      "n_pos": 395,
+      "default_rate": 0.07552581261950286,
+      "auroc_with_ext": 0.7429706910319008,
+      "auroc_without_ext": 0.6877352637021716,
+      "delta_with_minus_without": 0.05523542732972919,
+      "ci_low": 0.03560163454746433,
+      "ci_high": 0.07486922011199405,
+      "p": 3.508991502572762e-08
+    },
+    {
+      "subgroup": "thin_file & no_bureau",
+      "n": 527,
+      "n_pos": 56,
+      "default_rate": 0.1062618595825427,
+      "auroc_with_ext": 0.7142857142857143,
+      "auroc_without_ext": 0.6783060357901123,
+      "delta_with_minus_without": 0.03597967849560202,
+      "ci_low": -0.02010779818637362,
+      "ci_high": 0.09206715517757766,
+      "p": 0.20864444578630648
+    },
+    {
+      "subgroup": "EXT_SOURCE_1 missing",
+      "n": 3469,
+      "n_pos": 288,
+      "default_rate": 0.08302104352839434,
+      "auroc_with_ext": 0.7367332949107548,
+      "auroc_without_ext": 0.685128060707674,
+      "delta_with_minus_without": 0.05160523420308083,
+      "ci_low": 0.029146658638438298,
+      "ci_high": 0.07406380976772337,
+      "p": 6.681247384103509e-06
+    },
+    {
+      "subgroup": "EXT_SOURCE_2 missing",
+      "n": 11,
+      "n_pos": 3,
+      "default_rate": 0.2727272727272727,
+      "auroc_with_ext": 0.7916666666666667,
+      "auroc_without_ext": 0.875,
+      "delta_with_minus_without": -0.08333333333333326,
+      "ci_low": -0.4688561874402731,
+      "ci_high": 0.30218952077360656,
+      "p": 0.6718143212349468,
+      "note": "fewer than 10 events in a class: DeLong unreliable"
+    },
+    {
+      "subgroup": "EXT_SOURCE_3 missing",
+      "n": 1186,
+      "n_pos": 114,
+      "default_rate": 0.09612141652613827,
+      "auroc_with_ext": 0.6986203849175178,
+      "auroc_without_ext": 0.6478872086933752,
+      "delta_with_minus_without": 0.05073317622414253,
+      "ci_low": 0.00937893753572304,
+      "ci_high": 0.09208741491256202,
+      "p": 0.016195751279198367
+    }
+  ],
+  "bureau_subgroup_source": {
+    "column": "bureau_credit_count",
+    "n_nan": 899,
+    "n_zero": 0
+  },
+  "fit_seconds": {
+    "baseline": 10.035569200001191,
+    "no_ext": 8.555592799995793
+  },
+  "timing": {
+    "load_seconds": 39.21462330000213,
+    "encode_seconds_by_fold": {
+      "1": 8.892127699997218,
+      "2": 9.6273863000024
+    },
+    "finding_seconds_by_fold": {
+      "1": 8.359655100000964,
+      "2": 10.323055499997281
+    },
+    "total_seconds": 76.42337630000111
+  },
+  "oof_csv": "results\\smoke\\20261205T065559Z_findings_f2_ext_source_dependence\\oof\\f2_oof.csv",
+  "note": "pooled OOF predictions; each fold's models fitted on its outer-train rows only. DeLong CIs are on pooled OOF rows and ignore training variance."
+}

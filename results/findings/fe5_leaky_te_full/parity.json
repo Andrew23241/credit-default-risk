@@ -1,0 +1,27 @@
+{
+  "fold1": {
+    "te_valid_max_abs_diff": 1.4901161193847656e-08,
+    "knn_valid_max_abs_diff": 0.0,
+    "self_share_of_knn_mean": 0.002
+  },
+  "fold2": {
+    "te_valid_max_abs_diff": 1.4901161193847656e-08,
+    "knn_valid_max_abs_diff": 0.0,
+    "self_share_of_knn_mean": 0.002
+  },
+  "fold3": {
+    "te_valid_max_abs_diff": 1.4901161193847656e-08,
+    "knn_valid_max_abs_diff": 0.0,
+    "self_share_of_knn_mean": 0.002
+  },
+  "fold4": {
+    "te_valid_max_abs_diff": 1.4901161193847656e-08,
+    "knn_valid_max_abs_diff": 0.0,
+    "self_share_of_knn_mean": 0.002
+  },
+  "fold5": {
+    "te_valid_max_abs_diff": 1.4901161193847656e-08,
+    "knn_valid_max_abs_diff": 0.0,
+    "self_share_of_knn_mean": 0.002
+  }
+}

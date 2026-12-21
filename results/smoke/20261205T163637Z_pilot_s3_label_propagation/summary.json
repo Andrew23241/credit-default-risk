@@ -1,0 +1,135 @@
+{
+  "pilot": "S3 cross-fitted kNN-graph label propagation feature",
+  "note": "single outer fold of a stratified sample; noisy, not a final result",
+  "rows": {
+    "train": 49152,
+    "valid": 12350,
+    "valid_pos": 1005
+  },
+  "base_features": 696,
+  "graph_features": [
+    "ext_source_mean",
+    "ext_source_max",
+    "EXT_SOURCE_1_oof_imputed",
+    "downpayment_gap",
+    "DAYS_EMPLOYED",
+    "ext_source_min",
+    "ext_source_2_3_product",
+    "installment_dpd_1000d_mean",
+    "bureau_active_most_recent_days_credit",
+    "bureau_active_debt_to_credit",
+    "previous_first_2_effective_interest_rate_mean",
+    "annuity_to_max_installment",
+    "OWN_CAR_AGE",
+    "previous_days_decision_mean",
+    "previous_first_2_amt_annuity_mean",
+    "card_utilization_90d_mean",
+    "ext_source_std",
+    "previous_last_3_effective_interest_rate_mean",
+    "days_employed_to_birth",
+    "installment_dpd_last_5_mean",
+    "DAYS_ID_PUBLISH",
+    "bureau_debt",
+    "DAYS_LAST_PHONE_CHANGE",
+    "DAYS_BIRTH",
+    "EXT_SOURCE_1_oof_residual",
+    "previous_yearly_effective_interest_mean",
+    "EXT_SOURCE_1__group_mean",
+    "AMT_GOODS_PRICE",
+    "AMT_ANNUITY",
+    "EXT_SOURCE_3"
+  ],
+  "params": {
+    "k": 20,
+    "alpha": 0.8,
+    "n_iter": 30,
+    "inner_splits": 5,
+    "top_k_features": 30
+  },
+  "lp_info": {
+    "graph_seconds": 2.96066470000369,
+    "propagation_seconds": 0.9689924999984214,
+    "sigma": 3.0808223485946655,
+    "n_edges_sym": 1935582,
+    "n_nodes": 61502,
+    "isolated_nodes": 2
+  },
+  "lp_diagnostics": {
+    "lp_valid_auroc_alone": 0.7299380576184743,
+    "lp_train_oof_auroc_alone": 0.7350308465027332,
+    "lp_train_mean": 0.07703546434640884,
+    "lp_valid_mean": 0.07690856605768204,
+    "nb500_valid_auroc_alone": 0.708342158752294,
+    "corr_lp_vs_nb500_train": {
+      "pearson": 0.7532351608572229,
+      "spearman": 0.7470126444416133,
+      "n": 49152
+    },
+    "corr_lp_vs_nb500_valid": {
+      "pearson": 0.7707485548817522,
+      "spearman": 0.7560172215711745,
+      "n": 12350
+    },
+    "redundancy_rule": "redundant if valid Spearman(lp, nb500) >= 0.9 OR +lp vs baseline DeLong CI contains 0",
+    "redundant_with_nb500": true
+  },
+  "lp_gain_rank": {
+    "+lp": {
+      "lp_gain": 71356.56757879257,
+      "lp_gain_rank": 1,
+      "n_features": 697
+    },
+    "+lp_-nb500": {
+      "lp_gain": 70578.75006246567,
+      "lp_gain_rank": 1,
+      "n_features": 696
+    }
+  },
+  "results": {
+    "baseline": {
+      "AUROC": 0.7639365096070989,
+      "PR-AUC": 0.24571830639995454,
+      "Brier": 0.13769622226754039,
+      "KS": 0.3976222896096862,
+      "ECE": 0.2248137555209027,
+      "fit_seconds": 15.097371700001531
+    },
+    "+lp": {
+      "AUROC": 0.7638589774792849,
+      "PR-AUC": 0.242604332711182,
+      "Brier": 0.1388942930159025,
+      "KS": 0.3984787389627447,
+      "ECE": 0.22492587120915156,
+      "fit_seconds": 16.395128300006036,
+      "delong_vs_baseline": {
+        "auc1": 0.7638589774792849,
+        "auc2": 0.7639365096070989,
+        "delta": -7.75321278140284e-05,
+        "se": 0.0028349335904981495,
+        "z": -0.02734883387529533,
+        "p": 0.9781815076174241,
+        "ci_low": -0.005633899863753224,
+        "ci_high": 0.005478835608125167
+      }
+    },
+    "+lp_-nb500": {
+      "AUROC": 0.7610622076922572,
+      "PR-AUC": 0.24055198590851673,
+      "Brier": 0.13935503675330577,
+      "KS": 0.39589404234885517,
+      "ECE": 0.22490207016050331,
+      "fit_seconds": 15.468586699993466,
+      "delong_vs_baseline": {
+        "auc1": 0.7610622076922571,
+        "auc2": 0.7639365096070989,
+        "delta": -0.002874301914841837,
+        "se": 0.0029763498912943505,
+        "z": -0.9657137164044463,
+        "p": 0.334187454024212,
+        "ci_low": -0.008707840507168468,
+        "ci_high": 0.0029592366774847953
+      }
+    }
+  },
+  "total_seconds": 162.4369577999896
+}

@@ -1,0 +1,7 @@
+model,scope,fold,TP,FP,TN,FN,threshold_rule,threshold_source,threshold
+lightgbm_all_features,pooled,all,820,4438,9696,421,youden,crossfit_other_folds,
+lightgbm_all_features,fold,1,162,786,2027,95,youden,crossfit_other_folds,0.18884225
+lightgbm_all_features,fold,2,163,958,1873,65,youden,crossfit_other_folds,0.16334403
+lightgbm_all_features,fold,3,160,944,1984,98,youden,crossfit_other_folds,0.16349517
+lightgbm_all_features,fold,4,172,873,1934,80,youden,crossfit_other_folds,0.16334403
+lightgbm_all_features,fold,5,163,877,1878,83,youden,crossfit_other_folds,0.16334403

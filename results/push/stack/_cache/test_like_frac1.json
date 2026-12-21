@@ -1,0 +1,19 @@
+{
+ "adv_auroc": 0.8759715207032289,
+ "n_cols": 104,
+ "frac": 1.0,
+ "n_train": 307511,
+ "n_test": 48744,
+ "params": {
+  "n_estimators": 200,
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "min_child_samples": 100,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "random_state": 0,
+  "verbose": -1
+ },
+ "seconds": 437.1143398999702
+}

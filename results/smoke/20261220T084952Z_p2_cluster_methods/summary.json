@@ -1,0 +1,77 @@
+{
+ "finding": "P2 per-class clustering prototypes (objective x outlier rule x feature space x per-class K)",
+ "pilot": true,
+ "sample_frac": 0.2,
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "n_scored": 61502,
+ "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+ "selection": "all choices (space, objective, K per class, outlier rule per class, logistic) on an inner 25% holdout of outer-training rows",
+ "pooled_auroc": {
+  "overlap|kmedian": 0.7176705356406353,
+  "overlap|kcenter": 0.7068574757725786,
+  "overlap|msr": 0.7098522261023763,
+  "pca|kmedian": 0.7347499674971559,
+  "pca|kcenter": 0.7255201145268592,
+  "pca|msr": 0.7039181909071088,
+  "nca|kmedian": 0.7376403115135983,
+  "nca|kcenter": 0.7321088021549078,
+  "nca|msr": 0.7170317699247154,
+  "leaf_top|kmedian": 0.7503673600660163,
+  "leaf_top|kcenter": 0.7414648582492147,
+  "leaf_top|msr": 0.7246772083289003,
+  "leaf_all|kmedian": 0.7510973831162727,
+  "leaf_all|kcenter": 0.7449579659274008,
+  "leaf_all|msr": 0.7447333289265907,
+  "cluster_selected": 0.7534160546967603,
+  "cluster_selected_symmetric": 0.7526435352577974,
+  "cluster_oneclass_selected": 0.7379645829346737,
+  "kmedians_K30": 0.7321218959160523,
+  "dual_manifold": 0.7329547934289519,
+  "fl_tuned": 0.6921778554912956,
+  "lp_margin": 0.616635264617681
+ },
+ "space_seconds": {
+  "1": {
+   "overlap": 54.92617349995999,
+   "pca": 56.39510889997473,
+   "nca": 88.68285879999166,
+   "leaf_top": 63.44028049998451,
+   "leaf_all": 65.64495000004536
+  },
+  "2": {
+   "overlap": 56.843271300022025,
+   "pca": 56.26395729999058,
+   "nca": 85.35556970001198,
+   "leaf_top": 60.54360269999597,
+   "leaf_all": 63.13158389995806
+  },
+  "3": {
+   "overlap": 54.47852999996394,
+   "pca": 56.123129400017206,
+   "nca": 87.62147010001354,
+   "leaf_top": 61.205201799981296,
+   "leaf_all": 65.171012399951
+  },
+  "4": {
+   "overlap": 51.62093570001889,
+   "pca": 52.481890700000804,
+   "nca": 92.08868380001513,
+   "leaf_top": 66.16191409999738,
+   "leaf_all": 69.20305999997072
+  },
+  "5": {
+   "overlap": 53.239449899992906,
+   "pca": 53.36374120000983,
+   "nca": 90.107225499989,
+   "leaf_top": 63.818947199964896,
+   "leaf_all": 69.3386148000136
+  }
+ },
+ "seconds": 1055.4931956999935
+}

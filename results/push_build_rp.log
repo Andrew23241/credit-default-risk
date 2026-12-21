@@ -1,0 +1,15 @@
+  pit app+prev read: 11s
+  pit d=0 term imputation (holdout MAE 0.4195582520290374 months): 67s
+  pit instalments read (13605401 rows): 79s
+  pit labels (labelled 742775, running 153249): 119s
+  pit instalment features: 185s
+  pit POS/card features: 193s
+  pit previous-application features: 228s
+  pit bureau features: 272s
+  pit done: 290s
+PIT table (2026469, 76) (297s, peak RAM 3.06 GB); labelled loans 742775, running 153249, loan-label prevalence 0.0610, own-loan payments before decision 456, d0 term-imputer MAE 0.4195582520290374 months; dec_drop ['t_AMT_ANNUITY', 't_AMT_CREDIT', 't_AMT_DOWN_PAYMENT', 't_AMT_GOODS_PRICE', 't_CNT_PAYMENT', 't_NAME_CASH_LOAN_PURPOSE', 't_NAME_GOODS_CATEGORY', 't_NAME_PAYMENT_TYPE', 't_NAME_PORTFOLIO', 't_NAME_PRODUCT_TYPE', 't_NAME_SELLER_INDUSTRY', 't_NAME_TYPE_SUITE', 't_NAME_YIELD_GROUP', 't_PRODUCT_COMBINATION', 't_RATE_DOWN_PAYMENT', 't_app_credit', 't_credit_annuity', 't_goods_credit', 't_simple_rate']
+fold 1 [rp]: 13 cols, 243s (full-head fits [30.7, 26.3, 21.7, 19.3, 19.4, 24.2], d0-head fits [11.2, 16.3, 16.9, 16.4, 16.5, 21.8]); train loans 506998 prev 0.0622; loan AUC inner-OOF full 0.6979 / d0 0.6967, non-train-applicant loans full 0.7047 / d0 0.703; d0-vs-TARGET AUC (outer-train, diag) 0.6214; valid coverage 0.365-1.000; peak RAM 3.06 GB
+fold 1 [dec]: 6 cols, 368s (full-head fits [28.1, 27.5, 31.6, 35.6, 30.7, 47.8], d0-head fits [31.4, 23.2, 24.9, 26.1, 25.7, 32.5]); train loans 905391 prev 0.2167; loan AUC inner-OOF full 0.8691 / d0 0.8477, non-train-applicant loans full 0.8689 / d0 0.8473; d0-vs-TARGET AUC (outer-train, diag) 0.5946; valid coverage 0.945-1.000; peak RAM 3.06 GB
+fold 2 [rp]: 13 cols, 218s (full-head fits [18.9, 18.8, 18.9, 15.6, 17.6, 24.7], d0-head fits [16.6, 15.6, 15.7, 16.4, 16.4, 21.4]); train loans 506820 prev 0.0626; loan AUC inner-OOF full 0.6973 / d0 0.6952, non-train-applicant loans full 0.7043 / d0 0.702; d0-vs-TARGET AUC (outer-train, diag) 0.621; valid coverage 0.367-1.000; peak RAM 3.06 GB
+fold 2 [dec]: 6 cols, 245s (full-head fits [19.8, 18.8, 19.0, 18.5, 18.3, 24.7], d0-head fits [17.5, 18.0, 17.5, 19.5, 20.2, 32.0]); train loans 904786 prev 0.2168; loan AUC inner-OOF full 0.869 / d0 0.8477, non-train-applicant loans full 0.8692 / d0 0.8471; d0-vs-TARGET AUC (outer-train, diag) 0.5935; valid coverage 0.946-1.000; peak RAM 3.06 GB
+fold 3 [rp]: 13 cols, 1471s (full-head fits [16.3, 113.4, 167.1, 100.4, 132.8, 148.7], d0-head fits [151.6, 175.1, 127.1, 127.3, 123.1, 84.1]); train loans 506498 prev 0.0622; loan AUC inner-OOF full 0.6984 / d0 0.6961, non-train-applicant loans full 0.7046 / d0 0.701; d0-vs-TARGET AUC (outer-train, diag) 0.6209; valid coverage 0.368-1.000; peak RAM 3.06 GB

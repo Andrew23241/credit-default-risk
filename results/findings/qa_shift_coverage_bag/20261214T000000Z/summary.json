@@ -1,0 +1,80 @@
+{
+  "inputs": {
+    "oof": "results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+    "coverage": "results\\smoke\\_pilot_cache\\h5_coverage_flags.parquet",
+    "contract": "data/raw/application_{train,test}.csv NAME_CONTRACT_TYPE"
+  },
+  "method": "Q&A Q2 add-on: H5-style coverage reweighting of the FINAL model (U1 bag3) OOF.\n\nH5 (results/findings/h5_shift_coverage_full) used the single-seed U1 OOF file. This applies the\nsame estimator (scripts/findings/h5_shift_coverage.coverage_weights, imported read-only) to the\nu1_bag3 column and, additionally, combines coverage cells with contract type\n(2^6 coverage patterns x 2 contract types) to see whether contract type adds anything.\nEstimate of test AUROC under covariate shift in these cells only; not a test-set score.\n\nRun: PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe scripts/qa/qa_shift_coverage_bag.py\n",
+  "n": 307511,
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "results": {
+    "coverage_6tables": {
+      "cols": [
+        "has_bureau",
+        "has_previous_application",
+        "has_installments",
+        "has_pos_cash",
+        "has_credit_card",
+        "has_bureau_balance"
+      ],
+      "test_mass_unseen": 2.0515345478417856e-05,
+      "ess": 114498.14136042414,
+      "u1_bag3_auroc": 0.790563166677329,
+      "u1_bag3_auroc_weighted": 0.786411804738778,
+      "u1_bag3_delta": -0.004151361938550924,
+      "u1_seed42_auroc": 0.7898778847844151,
+      "u1_seed42_auroc_weighted": 0.7859226287734583,
+      "u1_seed42_delta": -0.003955256010956809,
+      "default_rate_weighted": 0.08458272976098455
+    },
+    "bureau_balance_only": {
+      "cols": [
+        "has_bureau_balance"
+      ],
+      "test_mass_unseen": 0.0,
+      "ess": 121208.40637052659,
+      "u1_bag3_auroc": 0.790563166677329,
+      "u1_bag3_auroc_weighted": 0.7872047985690525,
+      "u1_bag3_delta": -0.0033583681082764993,
+      "u1_seed42_auroc": 0.7898778847844151,
+      "u1_seed42_auroc_weighted": 0.7866897024890543,
+      "u1_seed42_delta": -0.0031881822953607752,
+      "default_rate_weighted": 0.08129455759692845
+    },
+    "contract_only": {
+      "cols": [
+        "is_cash"
+      ],
+      "test_mass_unseen": 0.0,
+      "ess": 283089.98505488894,
+      "u1_bag3_auroc": 0.790563166677329,
+      "u1_bag3_auroc_weighted": 0.7901153592401345,
+      "u1_bag3_delta": -0.00044780743719441407,
+      "u1_seed42_auroc": 0.7898778847844151,
+      "u1_seed42_auroc_weighted": 0.7894403843916855,
+      "u1_seed42_delta": -0.00043750039272960617,
+      "default_rate_weighted": 0.08320086627021091
+    },
+    "coverage_6tables_x_contract": {
+      "cols": [
+        "has_bureau",
+        "has_previous_application",
+        "has_installments",
+        "has_pos_cash",
+        "has_credit_card",
+        "has_bureau_balance",
+        "is_cash"
+      ],
+      "test_mass_unseen": 2.0515345478417856e-05,
+      "ess": 113331.9235107458,
+      "u1_bag3_auroc": 0.790563166677329,
+      "u1_bag3_auroc_weighted": 0.7868620974882856,
+      "u1_bag3_delta": -0.003701069189043338,
+      "u1_seed42_auroc": 0.7898778847844151,
+      "u1_seed42_auroc_weighted": 0.7863730014666779,
+      "u1_seed42_delta": -0.0035048833177372396,
+      "default_rate_weighted": 0.08473904979796158
+    }
+  },
+  "seconds": 30.045186200062744
+}

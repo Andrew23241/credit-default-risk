@@ -1,0 +1,11 @@
+inner-OOF app-only p_hat: AUC 0.7534, mean y / mean p 1.010, 182s
+area     nodes  2045 (>=50:  709, touching 0.993) | dispersion all 1.06 cal 1.06 (null 0.97) | >=50 1.27 cal 1.29 (null 0.96) | go False go_cal False
+areaind  nodes  5189 (>=50: 1071, touching 0.981) | dispersion all 0.99 cal 0.99 (null 0.95) | >=50 1.26 cal 1.27 (null 0.97) | go False go_cal False
+prod     nodes   189 (>=50:  151, touching 1.000) | dispersion all 10.22 cal 10.04 (null 0.99) | >=50 12.52 cal 12.29 (null 1.01) | go True go_cal True
+chan     nodes    28 (>=50:   25, touching 1.000) | dispersion all 14.17 cal 13.23 (null 1.00) | >=50 15.79 cal 14.74 (null 1.07) | go True go_cal True
+goods    nodes   210 (>=50:   93, touching 0.999) | dispersion all 2.10 cal 2.20 (null 0.95) | >=50 3.47 cal 3.71 (null 1.00) | go True go_cal True
+Step 0 GO (calibrated: GO; threshold 1.5); 222s total, peak RAM 1.26 GB
+
+real	3m47.966s
+user	0m0.000s
+sys	0m0.015s

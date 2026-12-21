@@ -1,0 +1,132 @@
+{
+  "idea": "c7_perturbation_stability",
+  "pilot": true,
+  "sample_frac": 0.02,
+  "fold": 2,
+  "n_train": 4965,
+  "n_valid": 1185,
+  "approval_rate": 0.8,
+  "family_comove": true,
+  "valid_matrix_max_abs_diff_vs_cache": 0.0,
+  "recompute_identity_max_rel_diff": 0.0,
+  "models": {
+    "default": {
+      "fit_seconds": 9.532913899995037,
+      "valid_auroc_unperturbed": 0.729844993028787,
+      "cutoff_pd": 0.07130095511446122
+    },
+    "tuned_u1": {
+      "fit_seconds": 2.4159848999988753,
+      "best_iteration": 19,
+      "refit_n_estimators": 21,
+      "inner_auc": 0.8357937526743688,
+      "inner_auc_curve_argmax": 19,
+      "es_metrics_tracked": "auc",
+      "inner_split_seed": 44,
+      "inner_fit_rows": 4468,
+      "inner_holdout_rows": 497,
+      "valid_auroc_unperturbed": 0.7187269334864267,
+      "cutoff_pd": 0.09122948384687558
+    }
+  },
+  "direction_income_up": {
+    "default:income_+5pct": {
+      "mean_dpd": -0.001239933737105059,
+      "ci": [
+        -0.0020410619560979884,
+        -0.0004388055181121295
+      ],
+      "share_pd_lower": 0.3729957805907173,
+      "reject_to_approve_share": 0.008438818565400843,
+      "rewarded": true
+    },
+    "default:income_+10pct": {
+      "mean_dpd": -0.0021644693633343635,
+      "ci": [
+        -0.0032835181574313835,
+        -0.0010454205692373435
+      ],
+      "share_pd_lower": 0.49535864978902955,
+      "reject_to_approve_share": 0.010970464135021098,
+      "rewarded": true
+    },
+    "tuned_u1:income_+5pct": {
+      "mean_dpd": -3.839942473485382e-05,
+      "ci": [
+        -6.41856678195985e-05,
+        -1.2613181650109128e-05
+      ],
+      "share_pd_lower": 0.02869198312236287,
+      "reject_to_approve_share": 0.0,
+      "rewarded": true
+    },
+    "tuned_u1:income_+10pct": {
+      "mean_dpd": -0.0001188445237852954,
+      "ci": [
+        -0.00016747176741688846,
+        -7.021728015370234e-05
+      ],
+      "share_pd_lower": 0.06413502109704641,
+      "reject_to_approve_share": 0.0016877637130801688,
+      "rewarded": true
+    }
+  },
+  "flip_share": {
+    "default:income_+5pct": 0.01181434599156118,
+    "default:income_-5pct": 0.016033755274261603,
+    "default:income_+10pct": 0.017721518987341773,
+    "default:income_-10pct": 0.027848101265822784,
+    "default:credit_+5pct": 0.016033755274261603,
+    "default:credit_-5pct": 0.012658227848101266,
+    "default:loan_+5pct": 0.019409282700421943,
+    "default:loan_-5pct": 0.01350210970464135,
+    "default:employed_+30d": 0.003125,
+    "default:employed_-30d": 0.004166666666666667,
+    "default:children_+1": 0.00590717299578059,
+    "default:children_-1": 0.005813953488372093,
+    "tuned_u1:income_+5pct": 0.0,
+    "tuned_u1:income_-5pct": 0.0008438818565400844,
+    "tuned_u1:income_+10pct": 0.0016877637130801688,
+    "tuned_u1:income_-10pct": 0.0016877637130801688,
+    "tuned_u1:credit_+5pct": 0.005063291139240506,
+    "tuned_u1:credit_-5pct": 0.006751054852320675,
+    "tuned_u1:loan_+5pct": 0.0008438818565400844,
+    "tuned_u1:loan_-5pct": 0.002531645569620253,
+    "tuned_u1:employed_+30d": 0.0,
+    "tuned_u1:employed_-30d": 0.0,
+    "tuned_u1:children_+1": 0.0008438818565400844,
+    "tuned_u1:children_-1": 0.0029069767441860465
+  },
+  "mean_abs_dpd": {
+    "default:income_+5pct": 0.0040772576296835795,
+    "default:income_-5pct": 0.005064409821014768,
+    "default:income_+10pct": 0.0066529824360208895,
+    "default:income_-10pct": 0.007818449801367783,
+    "default:credit_+5pct": 0.003985645299692139,
+    "default:credit_-5pct": 0.004091168641799195,
+    "default:loan_+5pct": 0.00534632976702995,
+    "default:loan_-5pct": 0.004520747895544439,
+    "default:employed_+30d": 0.0006627078685887413,
+    "default:employed_-30d": 0.0007412009954142062,
+    "default:children_+1": 0.0023360674776438726,
+    "default:children_-1": 0.0030798885201175573,
+    "tuned_u1:income_+5pct": 6.336930860911895e-05,
+    "tuned_u1:income_-5pct": 9.708161332741261e-05,
+    "tuned_u1:income_+10pct": 0.00016330684240265238,
+    "tuned_u1:income_-10pct": 0.00015767383942734463,
+    "tuned_u1:credit_+5pct": 0.0002577189714409397,
+    "tuned_u1:credit_-5pct": 0.00023156787066599418,
+    "tuned_u1:loan_+5pct": 7.900698752919367e-05,
+    "tuned_u1:loan_-5pct": 9.606868401222096e-05,
+    "tuned_u1:employed_+30d": 2.7928709781470934e-05,
+    "tuned_u1:employed_-30d": 2.62746291524702e-05,
+    "tuned_u1:children_+1": 2.0588319784534956e-05,
+    "tuned_u1:children_-1": 5.3494092211134304e-05
+  },
+  "seconds": {
+    "load": 55.443719100003364,
+    "encode": 22.400015399995027,
+    "total": 90.43220940000901
+  },
+  "run_dir": "results\\smoke\\20261206T014114Z_pilot_c7_perturbation_stability"
+}

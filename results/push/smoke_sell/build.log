@@ -1,0 +1,6 @@
+loaded 66193 loans, 12193 application rows in 12s
+fold 1: 45 sell features, 19s (app models 19s) | app-only pair-model holdout AUC 0.6817 (min 0.6647) | coverage fit 0.945 valid 0.948 test 0.978 | sd L_area_mean fit 0.0098 valid 0.0085 test 0.0085 | peak RAM 1.19 GB
+
+real	0m35.754s
+user	0m0.015s
+sys	0m0.000s

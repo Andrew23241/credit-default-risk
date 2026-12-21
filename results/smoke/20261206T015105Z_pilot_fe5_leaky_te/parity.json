@@ -1,0 +1,7 @@
+{
+  "fold1": {
+    "te_valid_max_abs_diff": 7.450580596923828e-09,
+    "knn_valid_max_abs_diff": 0.0,
+    "self_share_of_knn_mean": 0.002
+  }
+}

@@ -1,0 +1,20 @@
+item,compare_to,value,source,below_2sd_baseline_lgbm,below_2sd_u1_tuned_lgbm
+E3,E2,-0.0003582910617062,ablation_delta,True,True
+E4,E3,-0.0001904713537127,ablation_delta,True,True
+E5,E4,-3.582494525133928e-05,ablation_delta,True,True
+E6,E5,-0.0002268645779436,ablation_delta,True,True
+E7,E6,-0.0001180903098894,ablation_delta,True,True
+E8,E7,0.0010562620485421,ablation_delta,True,True
+E9,E8,0.0001490219000369,ablation_delta,True,True
+G1,E3,0.0007317858660682,ablation_delta,True,True
+G2,E3,-0.000368923065521,ablation_delta,True,True
+G3,E3,0.0002442978323626,ablation_delta,True,True
+LightGBM multi_rus,,0.00013700000000005375,teammate_gap_to_best,True,True
+Baseline ensemble LGBM weight 0.75,,0.0006960000000000299,teammate_gap_to_best,True,True
+50:50 gain>0 + multi_rus LGBM+XGB,,0.0007740000000000524,teammate_gap_to_best,True,True
+50:50 LGBM+XGB (baseline),,0.0007759999999999989,teammate_gap_to_best,True,True
+Baseline ensemble LGBM weight 0.50,,0.0007759999999999989,teammate_gap_to_best,True,True
+50:50 LGBM+XGB (gain0),,0.0008700000000000374,teammate_gap_to_best,True,True
+50:50 LGBM+XGB (multi_rus),,0.0008770000000000167,teammate_gap_to_best,True,True
+50:50 LGBM+XGB (class_weight),,0.0011750000000000371,teammate_gap_to_best,True,True
+50:50 gain>0 + class_weight LGBM+XGB,,0.0012630000000000141,teammate_gap_to_best,True,True

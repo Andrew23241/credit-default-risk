@@ -1,0 +1,27 @@
+{
+ "args": {
+  "tag": "s_v2ll_lr05",
+  "blocks": [
+   "base",
+   "v2",
+   "ll"
+  ],
+  "folds": [
+   1
+  ],
+  "seeds": [
+   42
+  ],
+  "lr": 0.05,
+  "params": "",
+  "drop": [],
+  "test": false,
+  "importance": true,
+  "n_jobs": 16
+ },
+ "folds": {
+  "1": {
+   "n_features": 1498
+  }
+ }
+}

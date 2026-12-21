@@ -1,0 +1,11 @@
+# Not uploaded. CV pick first; LB is descriptive only.
+results/runs/20261205T065127Z_predict_kaggle/submissions/sub_stacked_l2_logit.csv
+results/runs/20261205T065127Z_predict_kaggle/submissions/sub_xgboost.csv
+results/smoke/20261205T174623Z_morning_after/submissions/sub_u4_blend_platt.csv
+results/runs/20261205T065127Z_predict_kaggle/submissions/sub_lightgbm.csv
+results/runs/20261205T065127Z_predict_kaggle/submissions/sub_catboost.csv
+results/runs/20261205T065127Z_predict_kaggle/submissions/sub_hybrid_prototype_gbdt.csv
+results/smoke/20261205T173047Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_seed1.csv
+results/smoke/20261205T173047Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_bag2.csv
+results/smoke/20261205T173047Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_seed42.csv
+results/runs/20261205T065127Z_predict_kaggle/submissions/sub_dual_manifold_prototype.csv

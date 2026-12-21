@@ -1,0 +1,4 @@
+attribute,groups_used,min_n_rejected,rejection_rate_gap,rejection_rate_max_group,rejection_rate_min_group,feasible_share_gap,feasible_share_max_group,feasible_share_min_group,median_reduction_pct_gap,median_reduction_pct_max_group,median_reduction_pct_min_group,median_reduction_amt_gap,median_reduction_amt_max_group,median_reduction_amt_min_group
+CODE_GENDER,2,5,0.029946862348178144,M,F,0.03122192273135671,F,M,0.0,F,F,90759.6,M,F
+age_band,5,5,0.2458003504743489,25-34,55-64,0.1133333333333334,<25,55-64,10.0,<25,25-34,130897.35,25-34,55-64
+NAME_CONTRACT_TYPE,2,5,0.028296703296703307,Cash loans,Revolving loans,0.016731016731016735,Revolving loans,Cash loans,0.0,Cash loans,Cash loans,183375.0,Cash loans,Revolving loans

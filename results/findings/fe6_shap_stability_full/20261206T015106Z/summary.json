@@ -1,0 +1,185 @@
+{
+  "run_dir": "C:/Users/andrew/Desktop/credit-default-risk/results/runs/20261205T174713Z_predict_kaggle_u1",
+  "out_dir": "C:/Users/andrew/Desktop/credit-default-risk/results/findings/fe6_shap_stability_full/20261206T015106Z",
+  "args": {
+    "run_dir": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1",
+    "n_rows": 2000,
+    "seed": 42,
+    "sample_frac": 1.0,
+    "n_jobs": 2,
+    "folds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seeds": [
+      42,
+      1,
+      2
+    ],
+    "out_root": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\findings\\fe6_shap_stability_full"
+  },
+  "n_cells": 15,
+  "n_features": 685,
+  "duplicate_names": {
+    "n_columns": 696,
+    "n_unique_names": 685,
+    "n_merged_groups": 11
+  },
+  "max_oof_parity_abs_diff": 9.974659986866641e-17,
+  "max_additivity_abs_err": 4.618527782440651e-14,
+  "all_transforms_identical_across_seeds": true,
+  "headline": {
+    "across_seeds": {
+      "jaccard_top20": {
+        "mean": 0.8157977288412073,
+        "min": 0.6666666666666666,
+        "max": 0.9047619047619048
+      },
+      "jaccard_top10": {
+        "mean": 0.7117327117327117,
+        "min": 0.5384615384615384,
+        "max": 0.8181818181818182
+      },
+      "spearman_all": {
+        "mean": 0.970734073975191,
+        "min": 0.9652712771671017,
+        "max": 0.975747679257117
+      },
+      "kendall_all": {
+        "mean": 0.8784452503558158,
+        "min": 0.8650709185527565,
+        "max": 0.8896976921269525
+      },
+      "spearman_union_top20": {
+        "mean": 0.7720926030491249,
+        "min": 0.6126482213438735,
+        "max": 0.9169960474308301
+      },
+      "kendall_union_top20": {
+        "mean": 0.6245561202082942,
+        "min": 0.47186147186147187,
+        "max": 0.761904761904762
+      }
+    },
+    "across_folds": {
+      "jaccard_top20": {
+        "mean": 0.7610000627391931,
+        "min": 0.6,
+        "max": 0.9047619047619048
+      },
+      "jaccard_top10": {
+        "mean": 0.7662004662004661,
+        "min": 0.5384615384615384,
+        "max": 1.0
+      },
+      "spearman_all": {
+        "mean": 0.9577570609359827,
+        "min": 0.9483463360310872,
+        "max": 0.9654075228206865
+      },
+      "kendall_all": {
+        "mean": 0.8475831240576854,
+        "min": 0.8262272164599744,
+        "max": 0.8612257161246147
+      },
+      "spearman_union_top20": {
+        "mean": 0.8277167470210949,
+        "min": 0.7130434782608696,
+        "max": 0.9299830604178432
+      },
+      "kendall_union_top20": {
+        "mean": 0.6656432649476127,
+        "min": 0.5428571428571428,
+        "max": 0.8095238095238096
+      }
+    },
+    "across_both": {
+      "jaccard_top20": {
+        "mean": 0.7380996298387603,
+        "min": 0.6,
+        "max": 0.9047619047619048
+      },
+      "jaccard_top10": {
+        "mean": 0.6558996558996559,
+        "min": 0.42857142857142855,
+        "max": 0.8181818181818182
+      },
+      "spearman_all": {
+        "mean": 0.9566826966972655,
+        "min": 0.9424761702319161,
+        "max": 0.965476915087535
+      },
+      "kendall_all": {
+        "mean": 0.8446965952986172,
+        "min": 0.8242863425154073,
+        "max": 0.8582156487612586
+      },
+      "spearman_union_top20": {
+        "mean": 0.7138152572065616,
+        "min": 0.5132693393562959,
+        "max": 0.8701298701298703
+      },
+      "kendall_union_top20": {
+        "mean": 0.5501767990463642,
+        "min": 0.3852813852813853,
+        "max": 0.7229437229437229
+      }
+    },
+    "all_pairs": {
+      "jaccard_top20": {
+        "mean": 0.7557423390963763,
+        "min": 0.6,
+        "max": 0.9047619047619048
+      },
+      "jaccard_top10": {
+        "mean": 0.6953903239617526,
+        "min": 0.42857142857142855,
+        "max": 1.0
+      },
+      "spearman_all": {
+        "mean": 0.9589969975194598,
+        "min": 0.9424761702319161,
+        "max": 0.975747679257117
+      },
+      "kendall_all": {
+        "mean": 0.8503425542379509,
+        "min": 0.8242863425154073,
+        "max": 0.8896976921269525
+      },
+      "spearman_union_top20": {
+        "mean": 0.7546838751310802,
+        "min": 0.5132693393562959,
+        "max": 0.9299830604178432
+      },
+      "kendall_union_top20": {
+        "mean": 0.5937928351841396,
+        "min": 0.3852813852813853,
+        "max": 0.8095238095238096
+      }
+    },
+    "always_top10": [
+      "downpayment_gap",
+      "ext_source_mean",
+      "neighbors_target_mean_500",
+      "EXT_SOURCE_1_oof_imputed",
+      "_gender_education_income_cohort__target_mean"
+    ],
+    "always_top20": [
+      "downpayment_gap",
+      "ext_source_mean",
+      "neighbors_target_mean_500",
+      "EXT_SOURCE_1_oof_imputed",
+      "_gender_education_income_cohort__target_mean",
+      "ext_source_max",
+      "is_missing_OWN_CAR_AGE",
+      "EXT_SOURCE_1_oof_residual",
+      "bureau_active_debt_to_credit",
+      "previous_days_decision_mean",
+      "ORGANIZATION_TYPE__target_mean"
+    ]
+  },
+  "seconds": 854.4
+}

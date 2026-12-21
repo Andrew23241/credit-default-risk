@@ -1,0 +1,16 @@
+split,NAME_INCOME_TYPE,n_rows,n_sentinel,share_of_type_with_sentinel
+train,Businessman,10,0,0.0
+train,Commercial associate,71617,0,0.0
+train,Maternity leave,5,0,0.0
+train,Pensioner,55362,55352,0.9998193706874752
+train,State servant,21703,0,0.0
+train,Student,18,0,0.0
+train,Unemployed,22,22,1.0
+train,Working,158774,0,0.0
+test,Businessman,1,0,0.0
+test,Commercial associate,11402,0,0.0
+test,Pensioner,9273,9273,1.0
+test,State servant,3532,0,0.0
+test,Student,2,0,0.0
+test,Unemployed,1,1,1.0
+test,Working,24533,0,0.0

@@ -1,0 +1,3 @@
+fold,kind,K,rho,lp_seconds,price,objective,n_open_frac,share_y_fractional,z_fill_vs_lp_mae,share_train_z_pos,share_holdout_z_pos,inner_auc_z,inner_auc_cost,valid_auc_z_diagnostic,valid_auc_cost_diagnostic,share_valid_z_strictly_fractional,inner_auc_margin,valid_auc_margin_diagnostic
+1,outlier,10,0.1,0.8380544999963604,0.8081365823745724,0.48377082083982925,12.0,0.05,0.0008333333333334917,0.11333333333333333,0.13344138303619665,0.5225099585786609,0.5851637015759154,0.5192512454630946,0.5494338097569695,0.021369863013698632,,
+1,margin,10,,1.267888399946969,,,,,,,,,,,,,0.6262914411769374,0.6196654930945775

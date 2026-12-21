@@ -1,0 +1,14 @@
+family,n_columns
+is_missing,337
+target_encoding,4
+neighbors,1
+ext_source,29
+external,10
+bureau,17
+previous,44
+installment,54
+pos,22
+credit_card,20
+categorical_freq_ordinal,4
+app_derived,53
+app_raw,101

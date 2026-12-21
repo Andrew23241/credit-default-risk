@@ -1,0 +1,79 @@
+{
+  "auroc_by_fraction": [
+    {
+      "fraction": 0.01,
+      "arm": "E3",
+      "n_train": 2458.0,
+      "AUROC_mean": 0.6899998903674665,
+      "AUROC_sd": NaN
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E4",
+      "n_train": 2458.0,
+      "AUROC_mean": 0.6873334517364696,
+      "AUROC_sd": NaN
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E5",
+      "n_train": 2458.0,
+      "AUROC_mean": 0.6904999901330721,
+      "AUROC_sd": NaN
+    }
+  ],
+  "delta_by_fraction": [
+    {
+      "fraction": 0.01,
+      "arm": "E4-E3",
+      "delta_mean": -0.0026664386309966925,
+      "delta_sd": NaN,
+      "n_p_lt_005": 0,
+      "max_p": 0.4647676963952765
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E5-E3",
+      "delta_mean": 0.0005000997656056105,
+      "delta_sd": NaN,
+      "n_p_lt_005": 0,
+      "max_p": 0.8929424857254544
+    }
+  ],
+  "full_data_R4_5fold_oof": {
+    "E3": 0.784514290794923,
+    "E4": 0.7843238194412101,
+    "E5": 0.7842879944959589,
+    "E4-E3": -0.00019047135371286217,
+    "E5-E3": -0.00022629629896409043,
+    "source": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T065127Z_ablation_e0_e9\\ablation_e0_e9.csv"
+  },
+  "n_full_train_fold": 245760.0,
+  "n_valid": 12350,
+  "settings": {
+    "n_inner": 3,
+    "n_jobs": 2,
+    "n_estimators": 300,
+    "fixed_k": 12,
+    "fl_lambda": 0.3,
+    "fl_max_medoids": 12,
+    "hier_max_medoids": 10,
+    "prototype_fit_rows": 20000,
+    "fl_fit_rows": 4000,
+    "top_m": 5,
+    "rate_prior_strength": 20.0,
+    "iforest_estimators": 100,
+    "iforest_max_fit_rows": 30000,
+    "stacker_max_iter": 1000,
+    "scaling": "robust",
+    "winsor_limits": [
+      0.01,
+      0.99
+    ],
+    "top_k": 40,
+    "hier_lambdas": [
+      0.08,
+      0.18
+    ]
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "experiment": "D2 group-specific thresholds (post-processing analysis, analysis only)",
+  "disclaimer": "Post-processing analysis on OOF predictions, not a legal or policy recommendation. Group-specific thresholds use the protected attribute at decision time, which may itself be prohibited or restricted; fairness criteria conflict.",
+  "oof_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+  "score": "u1_bag3",
+  "approve": 0.8,
+  "min_group": 500,
+  "n": 307511,
+  "eligible_groups": {
+    "CODE_GENDER": [
+      "F",
+      "M"
+    ],
+    "age_band": [
+      "25-34",
+      "35-44",
+      "45-54",
+      "55-64",
+      "65+",
+      "<25"
+    ]
+  },
+  "scenarios": [
+    [
+      0.05,
+      0.45
+    ],
+    [
+      0.05,
+      0.75
+    ],
+    [
+      0.15,
+      0.45
+    ],
+    [
+      0.15,
+      0.75
+    ]
+  ],
+  "profit_assumptions": "U8 assumptions (illustrative, not facts): approved non-defaulter +margin*AMT_CREDIT, approved defaulter -LGD*AMT_CREDIT, rejected 0; single period, no funding cost.",
+  "policies": [
+    {
+      "attribute": "CODE_GENDER",
+      "policy": "single",
+      "approval_rate": 0.7999908946346634,
+      "default_rate_among_approved": 0.043003016186597076,
+      "profit_m0.05_lgd0.45": 4373170626.599999,
+      "profit_m0.05_lgd0.75": 2450813864.4000006,
+      "profit_m0.15_lgd0.45": 18886582166.399998,
+      "profit_m0.15_lgd0.75": 16964225404.2,
+      "gap_approval_rate": 0.10976965103643455,
+      "ratio_approval_rate": 1.1508395867873071,
+      "gap_good_approval_rate": 0.09538938910308581,
+      "ratio_good_approval_rate": 1.1239967488555809,
+      "gap_defaulter_rejection_rate": 0.11683227762899195,
+      "ratio_defaulter_rejection_rate": 1.223084944617008,
+      "gap_default_rate_among_approved": 0.010289880330376373,
+      "ratio_default_rate_among_approved": 1.2585033219936264
+    },
+    {
+      "attribute": "CODE_GENDER",
+      "policy": "equal_approval",
+      "approval_rate": 0.7999941465508551,
+      "default_rate_among_approved": 0.043734527879287985,
+      "profit_m0.05_lgd0.45": 4313674638.225,
+      "profit_m0.05_lgd0.75": 2356446513.375,
+      "profit_m0.15_lgd0.45": 18812708289.225002,
+      "profit_m0.15_lgd0.75": 16855480164.375,
+      "gap_approval_rate": 1.946966491628288e-05,
+      "ratio_approval_rate": 1.0000243374417928,
+      "gap_good_approval_rate": 0.009112709635745841,
+      "ratio_good_approval_rate": 1.0109904730305488,
+      "gap_defaulter_rejection_rate": 0.04853632584421852,
+      "ratio_defaulter_rejection_rate": 1.0900652302107539,
+      "gap_default_rate_among_approved": 0.02235846889094733,
+      "ratio_default_rate_among_approved": 1.6194129640270725
+    },
+    {
+      "attribute": "CODE_GENDER",
+      "policy": "equal_opportunity",
+      "approval_rate": 0.7999226043946396,
+      "default_rate_among_approved": 0.043718112893062586,
+      "profit_m0.05_lgd0.45": 4310468554.05,
+      "profit_m0.05_lgd0.75": 2352153910.05,
+      "profit_m0.15_lgd0.45": 18806349594.15,
+      "profit_m0.15_lgd0.75": 16848034950.15,
+      "gap_approval_rate": 0.009558721181539886,
+      "ratio_approval_rate": 1.012044300518259,
+      "gap_good_approval_rate": 5.316504799501853e-05,
+      "ratio_good_approval_rate": 1.0000638930809889,
+      "gap_defaulter_rejection_rate": 0.03441984721954072,
+      "ratio_defaulter_rejection_rate": 1.062906255938972,
+      "gap_default_rate_among_approved": 0.0214061645826647,
+      "ratio_default_rate_among_approved": 1.5870683059199884
+    },
+    {
+      "attribute": "age_band",
+      "policy": "single",
+      "approval_rate": 0.7999908946346634,
+      "default_rate_among_approved": 0.043003016186597076,
+      "profit_m0.05_lgd0.45": 4373170626.599999,
+      "profit_m0.05_lgd0.75": 2450813864.4000006,
+      "profit_m0.15_lgd0.45": 18886582166.399998,
+      "profit_m0.15_lgd0.75": 16964225404.2,
+      "gap_approval_rate": 0.35146280675077457,
+      "ratio_approval_rate": 1.5737182432589039,
+      "gap_good_approval_rate": 0.31123494459982215,
+      "ratio_good_approval_rate": 1.4737182182737256,
+      "gap_defaulter_rejection_rate": 0.5582890070921985,
+      "ratio_defaulter_rejection_rate": 4.828267477203647,
+      "gap_default_rate_among_approved": 0.026982576447039365,
+      "ratio_default_rate_among_approved": 1.832840255944593
+    },
+    {
+      "attribute": "age_band",
+      "policy": "equal_approval",
+      "approval_rate": 0.7999226043946396,
+      "default_rate_among_approved": 0.045193812630851475,
+      "profit_m0.05_lgd0.45": 4238212282.6499996,
+      "profit_m0.05_lgd0.75": 2262658426.2000003,
+      "profit_m0.15_lgd0.45": 18641298417.3,
+      "profit_m0.15_lgd0.75": 16665744560.849998,
+      "gap_approval_rate": 0.00018669632254897373,
+      "ratio_approval_rate": 1.0002334276485836,
+      "gap_good_approval_rate": 0.027010981150177416,
+      "ratio_good_approval_rate": 1.0332348508136122,
+      "gap_defaulter_rejection_rate": 0.11773026344090648,
+      "ratio_defaulter_rejection_rate": 1.2533137571031807,
+      "gap_default_rate_among_approved": 0.061166076133369676,
+      "ratio_default_rate_among_approved": 3.897340448422774
+    },
+    {
+      "attribute": "age_band",
+      "policy": "equal_opportunity",
+      "approval_rate": 0.7999941465508551,
+      "default_rate_among_approved": 0.044880836724158255,
+      "profit_m0.05_lgd0.45": 4254238660.05,
+      "profit_m0.05_lgd0.75": 2285809627.05,
+      "profit_m0.15_lgd0.45": 18668003079.15,
+      "profit_m0.15_lgd0.75": 16699574046.15,
+      "gap_approval_rate": 0.027437726251324568,
+      "ratio_approval_rate": 1.034693046238909,
+      "gap_good_approval_rate": 0.0008310972488312363,
+      "ratio_good_approval_rate": 1.0010005340193766,
+      "gap_defaulter_rejection_rate": 0.10226671455979908,
+      "ratio_defaulter_rejection_rate": 1.2142188561252616,
+      "gap_default_rate_among_approved": 0.05893991067845675,
+      "ratio_default_rate_among_approved": 3.6751248191736177
+    }
+  ],
+  "thresholds_by_fold": {
+    "CODE_GENDER": {
+      "single": {
+        "1": {
+          "__all__": 0.11912559607581415
+        },
+        "2": {
+          "__all__": 0.11918234194126576
+        },
+        "3": {
+          "__all__": 0.11903499719979799
+        },
+        "4": {
+          "__all__": 0.11947625261127712
+        },
+        "5": {
+          "__all__": 0.1192047238190508
+        }
+      },
+      "equal_approval": {
+        "1": {
+          "__all__": 0.11912559607581415,
+          "F": 0.10128370258035395,
+          "M": 0.1526666130672004
+        },
+        "2": {
+          "__all__": 0.11918234194126576,
+          "F": 0.10090608835401253,
+          "M": 0.1527916087296253
+        },
+        "3": {
+          "__all__": 0.11903499719979799,
+          "F": 0.10072804663174047,
+          "M": 0.15251116412928334
+        },
+        "4": {
+          "__all__": 0.11947625261127712,
+          "F": 0.10118498999069928,
+          "M": 0.1531173384844696
+        },
+        "5": {
+          "__all__": 0.1192047238190508,
+          "F": 0.1011431894663406,
+          "M": 0.1524821193592888
+        }
+      },
+      "equal_opportunity": {
+        "1": {
+          "__all__": 0.11912559607581415,
+          "F": 0.10261471457672483,
+          "M": 0.14940075132381345,
+          "__q__": 0.8322863578796387
+        },
+        "2": {
+          "__all__": 0.11918234194126576,
+          "F": 0.10233224534372211,
+          "M": 0.14939656691543463,
+          "__q__": 0.8319182395935059
+        },
+        "3": {
+          "__all__": 0.11903499719979799,
+          "F": 0.10224108998555437,
+          "M": 0.14890876456872967,
+          "__q__": 0.8323464393615723
+        },
+        "4": {
+          "__all__": 0.11947625261127712,
+          "F": 0.10254112185641644,
+          "M": 0.149699876092439,
+          "__q__": 0.8320317268371582
+        },
+        "5": {
+          "__all__": 0.1192047238190508,
+          "F": 0.10258475779196526,
+          "M": 0.1490157254985832,
+          "__q__": 0.8325114250183105
+        }
+      }
+    },
+    "age_band": {
+      "single": {
+        "1": {
+          "__all__": 0.11912559607581415
+        },
+        "2": {
+          "__all__": 0.11918234194126576
+        },
+        "3": {
+          "__all__": 0.11903499719979799
+        },
+        "4": {
+          "__all__": 0.11947625261127712
+        },
+        "5": {
+          "__all__": 0.1192047238190508
+        }
+      },
+      "equal_approval": {
+        "1": {
+          "__all__": 0.11912559607581415,
+          "25-34": 0.1670898982123022,
+          "35-44": 0.12103364588275699,
+          "45-54": 0.10224802134791933,
+          "55-64": 0.07578322235049126,
+          "65+": 0.048410575060842724,
+          "<25": 0.1932553485564461
+        },
+        "2": {
+          "__all__": 0.11918234194126576,
+          "25-34": 0.16645524859395744,
+          "35-44": 0.12197149819436688,
+          "45-54": 0.10271849063342257,
+          "55-64": 0.07536417100334215,
+          "65+": 0.0485379135296805,
+          "<25": 0.1900444846470658
+        },
+        "3": {
+          "__all__": 0.11903499719979799,
+          "25-34": 0.16617445738983577,
+          "35-44": 0.1211221665823294,
+          "45-54": 0.10269030458674773,
+          "55-64": 0.07578487590983819,
+          "65+": 0.04818852200051265,
+          "<25": 0.1906514369919714
+        },
+        "4": {
+          "__all__": 0.11947625261127712,
+          "25-34": 0.16709890785144083,
+          "35-44": 0.12184826847071925,
+          "45-54": 0.10258282423682359,
+          "55-64": 0.0759822352383918,
+          "65+": 0.0481286818857518,
+          "<25": 0.1907703114022493
+        },
+        "5": {
+          "__all__": 0.1192047238190508,
+          "25-34": 0.1666375143285688,
+          "35-44": 0.12140231179011948,
+          "45-54": 0.1029304660148399,
+          "55-64": 0.0755097555638973,
+          "65+": 0.04814988444433034,
+          "<25": 0.19159081230379263
+        }
+      },
+      "equal_opportunity": {
+        "1": {
+          "__all__": 0.11912559607581415,
+          "25-34": 0.16192140300557117,
+          "35-44": 0.1195783686352684,
+          "45-54": 0.10317619285334688,
+          "55-64": 0.07881288823122101,
+          "65+": 0.05164779701237864,
+          "<25": 0.18907269641370886,
+          "__q__": 0.8311686515808105
+        },
+        "2": {
+          "__all__": 0.11918234194126576,
+          "25-34": 0.16130526146012023,
+          "35-44": 0.12036649802033687,
+          "45-54": 0.10363397687042297,
+          "55-64": 0.0783258393552674,
+          "65+": 0.05217625027542881,
+          "<25": 0.186995777594557,
+          "__q__": 0.8310456275939941
+        },
+        "3": {
+          "__all__": 0.11903499719979799,
+          "25-34": 0.16066141157252933,
+          "35-44": 0.11957890556464434,
+          "45-54": 0.10362034710688085,
+          "55-64": 0.07880703203186515,
+          "65+": 0.051580427930729915,
+          "<25": 0.18753233204923828,
+          "__q__": 0.8312335014343262
+        },
+        "4": {
+          "__all__": 0.11947625261127712,
+          "25-34": 0.16235939468432745,
+          "35-44": 0.12015749833874298,
+          "45-54": 0.10354056865897,
+          "55-64": 0.07881708336260598,
+          "65+": 0.050807844900871584,
+          "<25": 0.18655482653012453,
+          "__q__": 0.831169605255127
+        },
+        "5": {
+          "__all__": 0.1192047238190508,
+          "25-34": 0.16137493885312706,
+          "35-44": 0.12009466282224743,
+          "45-54": 0.10383874538390978,
+          "55-64": 0.07851909091393479,
+          "65+": 0.05153056835426556,
+          "<25": 0.18702006425719372,
+          "__q__": 0.8313908576965332
+        }
+      }
+    }
+  },
+  "n_boot": 200,
+  "caveats": [
+    "Post-processing analysis on OOF predictions, not a legal or policy recommendation. Group-specific thresholds use the protected attribute at decision time, which may itself be prohibited or restricted; fairness criteria conflict.",
+    "Bootstrap CIs hold the cross-fitted decisions fixed (threshold-selection noise not included); per-fold gaps in d2_fold_gaps.csv show it.",
+    "equal_opportunity uses other-fold labels to set thresholds; equal_approval and single are label-free.",
+    "Overall approval differs slightly between policies (see approval_rate); profit and default-rate costs are at approximately, not exactly, equal approval.",
+    "Equalising good-applicant approval (equal opportunity) is one of several incompatible criteria; calibration within groups is not preserved by group thresholds."
+  ],
+  "total_seconds": 153.44872410000244,
+  "peak_memory_mb": 243.22265625,
+  "out": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\findings\\d2_fair_thresholds\\20261206T013914Z"
+}

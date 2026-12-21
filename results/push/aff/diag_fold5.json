@@ -1,0 +1,115 @@
+{
+ "bureau_rate_fit": {
+  "rate": {
+   "Another type of loan": 0.028917886647996667,
+   "Car loan": 0.014169276851223348,
+   "Cash loan (non-earmarked)": 0.028917886647996667,
+   "Consumer credit": 0.02944952884826255,
+   "Credit card": 0.03776506465913607,
+   "Interbank credit": 0.028917886647996667,
+   "Loan for business development": 0.022833039516251874,
+   "Loan for purchase of shares (margin lending)": 0.028917886647996667,
+   "Loan for the purchase of equipment": 0.028917886647996667,
+   "Loan for working capital replenishment": 0.032883900135333266,
+   "Microloan": 0.1172253127135664,
+   "Mobile operator loan": 0.028917886647996667,
+   "Mortgage": 0.009517949714061405,
+   "Real estate loan": 0.028917886647996667,
+   "Unknown type of loan": 0.028917886647996667
+  },
+  "term": {
+   "Another type of loan": 25.0,
+   "Car loan": 60.0,
+   "Cash loan (non-earmarked)": 16.0,
+   "Consumer credit": 12.0,
+   "Credit card": 43.0,
+   "Interbank credit": 16.0,
+   "Loan for business development": 57.0,
+   "Loan for purchase of shares (margin lending)": 16.0,
+   "Loan for the purchase of equipment": 16.0,
+   "Loan for working capital replenishment": 24.0,
+   "Microloan": 1.0,
+   "Mobile operator loan": 16.0,
+   "Mortgage": 180.0,
+   "Real estate loan": 16.0,
+   "Unknown type of loan": 10.0
+  },
+  "global_rate": 0.028917886647996667,
+  "global_term": 16.0,
+  "n_rate_rows": 52045
+ },
+ "coverage": {
+  "fit": {
+   "aff_hc_pay": 1.0,
+   "aff_card_pay": 1.0,
+   "aff_bur_pay": 1.0,
+   "aff_oblig": 1.0,
+   "aff_dsr_ex": 1.0,
+   "aff_dsr_in": 1.0,
+   "aff_pay_shock": 1.0,
+   "aff_resid_pc": 1.0,
+   "aff_rem_debt_inc": 1.0,
+   "aff_imp_share": 0.8086,
+   "aff_n_oblig": 1.0,
+   "aff_hc_max_future": 0.3781
+  },
+  "valid": {
+   "aff_hc_pay": 1.0,
+   "aff_card_pay": 1.0,
+   "aff_bur_pay": 1.0,
+   "aff_oblig": 1.0,
+   "aff_dsr_ex": 1.0,
+   "aff_dsr_in": 0.9999,
+   "aff_pay_shock": 0.9999,
+   "aff_resid_pc": 0.9999,
+   "aff_rem_debt_inc": 1.0,
+   "aff_imp_share": 0.8039,
+   "aff_n_oblig": 1.0,
+   "aff_hc_max_future": 0.3751
+  },
+  "test": {
+   "aff_hc_pay": 1.0,
+   "aff_card_pay": 1.0,
+   "aff_bur_pay": 1.0,
+   "aff_oblig": 1.0,
+   "aff_dsr_ex": 1.0,
+   "aff_dsr_in": 0.9995,
+   "aff_pay_shock": 0.9995,
+   "aff_resid_pc": 0.9995,
+   "aff_rem_debt_inc": 1.0,
+   "aff_imp_share": 0.8295,
+   "aff_n_oblig": 1.0,
+   "aff_hc_max_future": 0.3931
+  }
+ },
+ "shapes": [
+  [
+   246009,
+   12
+  ],
+  [
+   61502,
+   12
+  ],
+  [
+   48744,
+   12
+  ]
+ ],
+ "median_valid": {
+  "aff_hc_pay": 0.0,
+  "aff_card_pay": 0.0,
+  "aff_bur_pay": 13313.54296875,
+  "aff_oblig": 25833.75,
+  "aff_dsr_ex": 0.18217119574546814,
+  "aff_dsr_in": 0.36721986532211304,
+  "aff_pay_shock": -0.09273076802492142,
+  "aff_resid_pc": 43157.21875,
+  "aff_rem_debt_inc": 0.1846475899219513,
+  "aff_imp_share": 0.67337965965271,
+  "aff_n_oblig": 2.0,
+  "aff_hc_max_future": 9.0
+ },
+ "share_with_obligation_valid": 0.8038600370719652,
+ "seconds_total": 2.970724400016479
+}

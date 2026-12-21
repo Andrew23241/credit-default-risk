@@ -1,0 +1,2 @@
+seed,fold,n_valid,auroc_recomputed,auroc_saved_oof,max_abs_prob_diff,n_missing_in_oof,auroc_diff
+42,1,1212,0.7869063620071685,0.7869063620071685,9.8879238130678e-17,0,0.0

@@ -1,0 +1,327 @@
+{
+  "run_dir": "results/runs/20261205T164039Z_posthoc_full",
+  "threshold_rule": "f1",
+  "sample_frac": 1.0,
+  "smoke": false,
+  "models": {
+    "lightgbm": {
+      "source": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:lightgbm",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.784355694861804,
+      "auroc_ci_delong": [
+        0.7814401287417256,
+        0.7872712609818824
+      ],
+      "pr_auc": 0.2731747109282386,
+      "brier": 0.1748305501803501,
+      "ece_uniform10": 0.2952401419910735,
+      "ks": 0.4281116576141379,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.6636689,
+        "2": 0.6639838,
+        "3": 0.667487,
+        "4": 0.66034317,
+        "5": 0.6605437
+      },
+      "TP": 11333,
+      "FP": 31693,
+      "TN": 250993,
+      "FN": 13492,
+      "brier_decomposition": {
+        "brier": 0.1748305501803501,
+        "reliability": 0.10822429136495082,
+        "resolution": 0.007080439077734368,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.00052497927283221,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "xgboost": {
+      "source": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:xgboost",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.7845590701240229,
+      "auroc_ci_delong": [
+        0.7816356911566702,
+        0.7874824490913757
+      ],
+      "pr_auc": 0.27551482845977715,
+      "brier": 0.0661060553907565,
+      "ece_uniform10": 0.002059138025130804,
+      "ks": 0.42660748856180025,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.16047151,
+        "2": 0.16115062,
+        "3": 0.1645095,
+        "4": 0.16112058,
+        "5": 0.16448782
+      },
+      "TP": 10835,
+      "FP": 28812,
+      "TN": 253874,
+      "FN": 13990,
+      "brier_decomposition": {
+        "brier": 0.0661060553907565,
+        "reliability": 8.736364922682808e-06,
+        "resolution": 0.0071588857577264825,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.0009554723824055644,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "catboost": {
+      "source": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:catboost",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.7792862042675515,
+      "auroc_ci_delong": [
+        0.7763068069552395,
+        0.7822656015798635
+      ],
+      "pr_auc": 0.27067579907435535,
+      "brier": 0.06638934446214363,
+      "ece_uniform10": 0.003973122381694966,
+      "ks": 0.4212498984083764,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.15953907,
+        "2": 0.15953907,
+        "3": 0.15957491,
+        "4": 0.160113,
+        "5": 0.15953907
+      },
+      "TP": 10723,
+      "FP": 28956,
+      "TN": 253730,
+      "FN": 14102,
+      "brier_decomposition": {
+        "brier": 0.06638934446214362,
+        "reliability": 2.156861087643465e-05,
+        "resolution": 0.00687034694489355,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.0009735543698051186,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "dual": {
+      "source": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:dual",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.691883218398981,
+      "auroc_ci_delong": [
+        0.6886562818577668,
+        0.6951101549401952
+      ],
+      "pr_auc": 0.15544259702111796,
+      "brier": 0.07169353550465117,
+      "ece_uniform10": 0.004933438682604856,
+      "ks": 0.29314787873733117,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.10624785,
+        "2": 0.10816586,
+        "3": 0.10816586,
+        "4": 0.109595336,
+        "5": 0.10765422
+      },
+      "TP": 12356,
+      "FP": 70108,
+      "TN": 212578,
+      "FN": 12469,
+      "brier_decomposition": {
+        "brier": 0.07169353550465117,
+        "reliability": 7.182768902505122e-05,
+        "resolution": 0.0024947916041725606,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -9.517774616717156e-05,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "hybrid": {
+      "source": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:hybrid",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.7613596782081805,
+      "auroc_ci_delong": [
+        0.7582971020365926,
+        0.7644222543797684
+      ],
+      "pr_auc": 0.2357402941496716,
+      "brier": 0.0679382659532841,
+      "ece_uniform10": 0.001229567488249684,
+      "ks": 0.39225308985486007,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.15503988,
+        "2": 0.15503988,
+        "3": 0.15984462,
+        "4": 0.15505683,
+        "5": 0.15503988
+      },
+      "TP": 10629,
+      "FP": 33326,
+      "TN": 249360,
+      "FN": 14196,
+      "brier_decomposition": {
+        "brier": 0.0679382659532841,
+        "reliability": 4.0017689750517505e-06,
+        "resolution": 0.0057590786810989315,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.0005183343005578794,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "stacked": {
+      "source": "results\\runs\\20261205T065127Z_predict_kaggle\\kaggle_oof_predictions.csv:stacked",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.7855967921421095,
+      "auroc_ci_delong": [
+        0.7826836826036698,
+        0.7885099016805492
+      ],
+      "pr_auc": 0.2756735102269098,
+      "brier": 0.06603858094839603,
+      "ece_uniform10": 0.00033734329214031084,
+      "ks": 0.42973682420498527,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.1656353476026777,
+        "2": 0.1625622279052595,
+        "3": 0.1634482328338873,
+        "4": 0.1639936871786334,
+        "5": 0.1732513198927919
+      },
+      "TP": 11366,
+      "FP": 31368,
+      "TN": 251318,
+      "FN": 13459,
+      "brier_decomposition": {
+        "brier": 0.06603858094839603,
+        "reliability": 3.4336848212886567e-07,
+        "resolution": 0.007186185994422965,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.0009872535916289893,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "lightgbm_tuned_u1_all_features": {
+      "source": "results\\runs\\20261205T113854Z_run_experiments_baselines\\oof\\lightgbm_tuned_u1_all_features.csv:PREDICTION",
+      "source_official": true,
+      "n": 307511,
+      "n_default": 24825,
+      "auroc": 0.789877884428172,
+      "auroc_ci_delong": [
+        0.7869949781461582,
+        0.7927607907101858
+      ],
+      "pr_auc": 0.28247836718365904,
+      "brier": 0.06574154870227267,
+      "ece_uniform10": 0.0015852579181066602,
+      "ks": 0.43619340933323697,
+      "threshold_source": "inner_oof_from_run",
+      "thresholds_by_fold": {
+        "1": 0.1621276542656897,
+        "2": 0.1503737087153018,
+        "3": 0.1527250134265997,
+        "4": 0.1697573818663552,
+        "5": 0.1781784103167238
+      },
+      "TP": 11107,
+      "FP": 29444,
+      "TN": 253242,
+      "FN": 13718,
+      "brier_decomposition": {
+        "brier": 0.06574154870227267,
+        "reliability": 7.76489147591507e-06,
+        "resolution": 0.00747260405994872,
+        "uncertainty": 0.07421167716596586,
+        "within_bin_residual": -0.0010052892952203824,
+        "decomposition_bins": "quantile_10"
+      }
+    }
+  },
+  "notes": [
+    "Thresholds are never tuned on the labels of the fold they are applied to.",
+    "Age bands use AGE_YEARS = -DAYS_BIRTH/365.25; income bands are quintiles of AMT_INCOME_TOTAL over the evaluated rows (label-free).",
+    "AUROC CIs: DeLong; rate CIs: Wilson 95%."
+  ],
+  "shap": {
+    "folds": {
+      "1": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.6308179767825489,
+        "additivity_max_abs_err": 6.661338147750939e-15,
+        "oof_parity_max_abs_diff": 5.651438950149412e-08
+      },
+      "2": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.6171652662910269,
+        "additivity_max_abs_err": 3.9968028886505635e-15,
+        "oof_parity_max_abs_diff": 5.738853769976515e-08
+      },
+      "3": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.6300658377003104,
+        "additivity_max_abs_err": 7.549516567451064e-15,
+        "oof_parity_max_abs_diff": 5.710314865403632e-08
+      },
+      "4": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.6223664245839317,
+        "additivity_max_abs_err": 9.103828801926284e-15,
+        "oof_parity_max_abs_diff": 5.279368997523903e-08
+      },
+      "5": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.6294907655990487,
+        "additivity_max_abs_err": 1.609823385706477e-14,
+        "oof_parity_max_abs_diff": 5.811996317550694e-08
+      }
+    },
+    "n_rows_total": 10000,
+    "duplicate_feature_names_suffixed": 11,
+    "n_features": 696,
+    "waterfall_cases": [
+      "shap_case_FN1_224059",
+      "shap_case_FP1_266225",
+      "shap_case_FN2_234977"
+    ],
+    "case_selection": "most confident FN (lowest PD, TARGET=1) / FP (highest PD, TARGET=0) among the explained rows (scored by their own fold's pipeline)"
+  },
+  "medoids": {
+    "folds": {
+      "1": {
+        "n_outer_train_rows_loaded": 12305,
+        "dual_centres": 20,
+        "flmedian_class0": {
+          "rows": 2000,
+          "medoids": 5,
+          "seconds": 24.62
+        },
+        "flmedian_class1": {
+          "rows": 984,
+          "medoids": 5,
+          "seconds": 11.66
+        }
+      }
+    },
+    "notes": "dual_balanced_kmedians_nearest: k-median centres of the persisted Dual-Manifold balanced prototype model (not real rows) mapped to the nearest loaded outer-train borrower of the same class; flmedian_foldlocal: FLMedianKMedoids fitted per class on a subsample of the fold's preprocessed outer-train rows (medoids are real borrowers). Outer-train rows are transformed with the fitted fold features' transform() (the training-time inner-OOF target-encoding cache is not persisted)."
+  },
+  "feature_rows_loaded": 15375,
+  "elapsed_seconds": 143.5
+}

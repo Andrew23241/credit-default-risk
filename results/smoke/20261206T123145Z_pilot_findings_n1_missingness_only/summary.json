@@ -1,0 +1,241 @@
+{
+  "finding": "N1 missingness-only model vs full baseline",
+  "sample_frac": 1.0,
+  "fold": 4,
+  "n_train": 246009,
+  "n_valid": 61502,
+  "valid_default_rate": 0.08072908198107379,
+  "n_features_baseline": 696,
+  "n_indicators": 264,
+  "n_columns_total": 340,
+  "n_indicators_no_ext": 250,
+  "dropped_ext_indicators": [
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_3",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_max",
+    "ext_source_mean",
+    "ext_source_mean_x_occ_wage_ratio",
+    "ext_source_min",
+    "ext_source_std"
+  ],
+  "miss_count_sign": 1.0,
+  "miss_count_mean_train_default": 91.81782531738281,
+  "miss_count_mean_train_nondefault": 89.55461883544922,
+  "fit_seconds": {
+    "baseline": 60.6200070999912,
+    "miss_ind": 12.094008700019913,
+    "miss_ind_no_ext": 11.47658039999078,
+    "miss_count_lgbm": 3.6780066000064835
+  },
+  "arms": [
+    {
+      "arm": "baseline",
+      "auroc": 0.7884854771913574,
+      "se": 0.0032991385673628005,
+      "ci_low": 0.7820192844193192,
+      "ci_high": 0.7949516699633956,
+      "z_vs_half": 87.44266762397955,
+      "p_vs_half": 0.0,
+      "share_of_baseline_lift": 1.0
+    },
+    {
+      "arm": "miss_ind",
+      "auroc": 0.6200676094780305,
+      "se": 0.004162008930447097,
+      "ci_low": 0.6119102218710202,
+      "ci_high": 0.6282249970850409,
+      "z_vs_half": 28.848474735284256,
+      "p_vs_half": 5.295080967332805e-183,
+      "share_of_baseline_lift": 0.41619984009936
+    },
+    {
+      "arm": "miss_ind_no_ext",
+      "auroc": 0.6142395747895918,
+      "se": 0.0041689064939506556,
+      "ci_low": 0.6060686682065334,
+      "ci_high": 0.6224104813726502,
+      "z_vs_half": 27.40276735766575,
+      "p_vs_half": 2.54199255935308e-165,
+      "share_of_baseline_lift": 0.3959976630428945
+    },
+    {
+      "arm": "miss_count",
+      "auroc": 0.5209554683695004,
+      "se": 0.00422598305622342,
+      "ci_low": 0.5126726937800259,
+      "ci_high": 0.5292382429589748,
+      "z_vs_half": 4.9587203949244785,
+      "p_vs_half": 7.095900728372093e-07,
+      "share_of_baseline_lift": 0.0726395954954787
+    },
+    {
+      "arm": "miss_count_lgbm",
+      "auroc": 0.5290636521554627,
+      "se": 0.004291144145788243,
+      "ci_low": 0.5206531641772478,
+      "ci_high": 0.5374741401336776,
+      "z_vs_half": 6.772937745283776,
+      "p_vs_half": 1.2619326359312507e-11,
+      "share_of_baseline_lift": 0.1007456335009345
+    }
+  ],
+  "delong_pairs": [
+    {
+      "arm": "miss_ind",
+      "vs": "baseline",
+      "auc_arm": 0.6200676094780305,
+      "auc_vs": 0.7884854771913574,
+      "delta": -0.1684178677133269,
+      "se": 0.004246506585416185,
+      "ci_low": -0.17674086768085479,
+      "ci_high": -0.160094867745799,
+      "p": 0.0
+    },
+    {
+      "arm": "miss_ind_no_ext",
+      "vs": "baseline",
+      "auc_arm": 0.6142395747895918,
+      "auc_vs": 0.7884854771913574,
+      "delta": -0.17424590240176563,
+      "se": 0.004275123795407411,
+      "ci_low": -0.18262499107021435,
+      "ci_high": -0.1658668137333169,
+      "p": 0.0
+    },
+    {
+      "arm": "miss_count",
+      "vs": "baseline",
+      "auc_arm": 0.5209554683695004,
+      "auc_vs": 0.7884854771913574,
+      "delta": -0.26753000882185707,
+      "se": 0.00513965873746112,
+      "ci_low": -0.27760355484010746,
+      "ci_high": -0.2574564628036067,
+      "p": 0.0
+    },
+    {
+      "arm": "miss_count_lgbm",
+      "vs": "baseline",
+      "auc_arm": 0.5290636521554627,
+      "auc_vs": 0.7884854771913574,
+      "delta": -0.2594218250358947,
+      "se": 0.005153957298150897,
+      "ci_low": -0.26952339571812783,
+      "ci_high": -0.2493202543536616,
+      "p": 0.0
+    },
+    {
+      "arm": "miss_ind",
+      "vs": "miss_count",
+      "auc_arm": 0.6200676094780305,
+      "auc_vs": 0.5209554683695004,
+      "delta": 0.09911214110853017,
+      "se": 0.005324396646430022,
+      "ci_low": 0.08867651544212149,
+      "ci_high": 0.10954776677493885,
+      "p": 2.4414281753235653e-77
+    },
+    {
+      "arm": "miss_ind",
+      "vs": "miss_ind_no_ext",
+      "auc_arm": 0.6200676094780305,
+      "auc_vs": 0.6142395747895918,
+      "delta": 0.005828034688438732,
+      "se": 0.00139730277704548,
+      "ci_low": 0.0030893715699317906,
+      "ci_high": 0.008566697806945675,
+      "p": 3.0337560942925737e-05
+    }
+  ],
+  "top10_indicators_by_gain": [
+    {
+      "indicator": "bureau_closed_debt_to_credit",
+      "gain": 20893.778779506683,
+      "missing_rate_train": 0.2581409513950348,
+      "default_rate_if_missing": 0.1052200614124872,
+      "default_rate_if_present": 0.07220663656686976
+    },
+    {
+      "indicator": "DAYS_EMPLOYED",
+      "gain": 15001.690008163452,
+      "missing_rate_train": 0.18084704875946045,
+      "default_rate_if_missing": 0.05452910766464374,
+      "default_rate_if_present": 0.08651293426426292
+    },
+    {
+      "indicator": "OWN_CAR_AGE",
+      "gain": 9865.951942205429,
+      "missing_rate_train": 0.6598498225212097,
+      "default_rate_if_missing": 0.08541295763541942,
+      "default_rate_if_present": 0.07164196940726578
+    },
+    {
+      "indicator": "EMERGENCYSTATE_MODE",
+      "gain": 6963.873612046242,
+      "missing_rate_train": 0.4740314483642578,
+      "default_rate_if_missing": 0.09254304726624134,
+      "default_rate_if_present": 0.07008107084618179
+    },
+    {
+      "indicator": "bureau_active_debt_ratio",
+      "gain": 6422.568176984787,
+      "missing_rate_train": 0.8479161262512207,
+      "default_rate_if_missing": 0.0772597617392555,
+      "default_rate_if_present": 0.10006949270326616
+    },
+    {
+      "indicator": "bureau_active_debt_ratio_12m",
+      "gain": 5390.7562844753265,
+      "missing_rate_train": 0.9446605443954468,
+      "default_rate_if_missing": 0.07834075604036231,
+      "default_rate_if_present": 0.1214925811664463
+    },
+    {
+      "indicator": "bureau_active_debt_to_credit",
+      "gain": 5295.597917556763,
+      "missing_rate_train": 0.3039238452911377,
+      "default_rate_if_missing": 0.07785416220843142,
+      "default_rate_if_present": 0.0819838706851747
+    },
+    {
+      "indicator": "previous_annuity_365d_mean",
+      "gain": 4741.799257516861,
+      "missing_rate_train": 0.5407525897026062,
+      "default_rate_if_missing": 0.07479515898669473,
+      "default_rate_if_present": 0.08771541613928252
+    },
+    {
+      "indicator": "OCCUPATION_TYPE",
+      "gain": 4696.044799685478,
+      "missing_rate_train": 0.3139275312423706,
+      "default_rate_if_missing": 0.06538994419194862,
+      "default_rate_if_present": 0.08774736343168622
+    },
+    {
+      "indicator": "days_employed_to_birth",
+      "gain": 4543.755412578583,
+      "missing_rate_train": 0.18084704875946045,
+      "default_rate_if_missing": 0.05452910766464374,
+      "default_rate_if_present": 0.08651293426426292
+    }
+  ],
+  "files": {
+    "arms": "arms_auroc.csv",
+    "pairs": "delong_pairs.csv",
+    "importance": "indicator_importance.csv",
+    "predictions": "valid_predictions.csv"
+  },
+  "caveats": [
+    "Single fold of a sample: pilot evidence, not an official run.",
+    "DAYS_EMPLOYED==365243 is mapped to NaN by the loader: its indicator is a coded pensioner/unemployed flag, not an empty field.",
+    "Engineered/external features inherit missingness of their inputs, so indicators are correlated; gain importance is split among them."
+  ],
+  "total_seconds": 365.64995330001693
+}

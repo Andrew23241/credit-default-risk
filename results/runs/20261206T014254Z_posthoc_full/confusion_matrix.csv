@@ -1,0 +1,13 @@
+model,scope,fold,TP,FP,TN,FN,threshold_rule,threshold_source,threshold
+u1_seed42,pooled,all,11251,29926,252760,13574,f1,crossfit_other_folds,
+u1_seed42,fold,1,2244,6026,50512,2721,f1,crossfit_other_folds,0.1596272472922155
+u1_seed42,fold,2,2326,5990,50547,2639,f1,crossfit_other_folds,0.1596405294130282
+u1_seed42,fold,3,2269,6224,50313,2696,f1,crossfit_other_folds,0.1580744362410429
+u1_seed42,fold,4,2261,5890,50647,2704,f1,crossfit_other_folds,0.1596272472922155
+u1_seed42,fold,5,2151,5796,50741,2814,f1,crossfit_other_folds,0.1657194949196638
+u1_bag3,pooled,all,10723,27433,255253,14102,f1,crossfit_other_folds,
+u1_bag3,fold,1,2289,6371,50167,2676,f1,crossfit_other_folds,0.1548837397582968
+u1_bag3,fold,2,2185,5315,51222,2780,f1,crossfit_other_folds,0.170141544998296
+u1_bag3,fold,3,2034,5088,51449,2931,f1,crossfit_other_folds,0.1777315079367233
+u1_bag3,fold,4,2197,5564,50973,2768,f1,crossfit_other_folds,0.1645391003191707
+u1_bag3,fold,5,2018,5095,51442,2947,f1,crossfit_other_folds,0.1777315079367233

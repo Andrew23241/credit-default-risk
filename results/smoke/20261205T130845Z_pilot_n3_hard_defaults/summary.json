@@ -1,0 +1,40 @@
+{
+  "idea": "n3_hard_defaults",
+  "sample_frac": 0.02,
+  "fold": 0,
+  "quantile": 0.2,
+  "n_boot": 100,
+  "min_level_n": 20,
+  "smd_definition": "(mean_a - mean_b)/sqrt((var_a+var_b)/2); a=hidden; b=caught or lookalike",
+  "cohorts": [
+    {
+      "score_col": "score",
+      "n_rows": 6150,
+      "n_defaulters": 496,
+      "safe_cutoff": 0.262310382,
+      "risky_cutoff": 0.554287276,
+      "n_hidden": 19,
+      "n_caught": 254,
+      "n_lookalike": 1211,
+      "share_defaulters_hidden": 0.038306451612903226,
+      "share_defaulters_caught": 0.5120967741935484,
+      "oof": "20261205T005826Z_predict_kaggle:kaggle_oof_predictions:lightgbm",
+      "n_rows_in_oof_file": 15375
+    },
+    {
+      "score_col": "score",
+      "n_rows": 6150,
+      "n_defaulters": 496,
+      "safe_cutoff": 0.025501104,
+      "risky_cutoff": 0.298747238,
+      "n_hidden": 26,
+      "n_caught": 255,
+      "n_lookalike": 1204,
+      "share_defaulters_hidden": 0.05241935483870968,
+      "share_defaulters_caught": 0.5141129032258065,
+      "oof": "oof:lightgbm_all_features:PREDICTION",
+      "n_rows_in_oof_file": 15375
+    }
+  ],
+  "table": "n3_smd_table.csv"
+}

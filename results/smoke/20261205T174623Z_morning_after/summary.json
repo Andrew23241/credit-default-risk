@@ -1,0 +1,30 @@
+{
+  "u1_run": "results/smoke/20261205T173047Z_predict_kaggle_u1",
+  "bag_column": "u1_bag2",
+  "parity_vs_r1": null,
+  "steps": {
+    "u4": {
+      "exit": 0,
+      "run_dir": "results\\smoke\\20261205T174544Z_u4_blend_calibrate"
+    },
+    "posthoc": {
+      "exit": 0,
+      "run_dir": "results\\smoke\\20261205T174600Z_posthoc_full"
+    },
+    "u8": {
+      "exit": 0,
+      "run_dir": null
+    },
+    "h5": {
+      "exit": 0,
+      "run_dir": "results\\smoke\\20261205T174614Z_pilot_findings_h5_shift_coverage"
+    },
+    "h7": {
+      "exit": 0,
+      "run_dir": "results\\smoke\\20261205T174618Z_pilot_h7_fairness"
+    }
+  },
+  "failed_steps": [],
+  "smoke": true,
+  "note": "Kaggle LB columns are descriptive only (copied from tables/kaggle_submissions.csv); they are never used to sort or pick."
+}

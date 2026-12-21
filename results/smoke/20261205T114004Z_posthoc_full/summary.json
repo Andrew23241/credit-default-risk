@@ -1,0 +1,257 @@
+{
+  "run_dir": "results/smoke/20261205T114004Z_posthoc_full",
+  "threshold_rule": "f1",
+  "sample_frac": 0.05,
+  "smoke": true,
+  "models": {
+    "lightgbm": {
+      "source": "results\\smoke\\20261205T005826Z_predict_kaggle\\kaggle_oof_predictions.csv:lightgbm",
+      "source_official": false,
+      "n": 15375,
+      "n_default": 1241,
+      "auroc": 0.7401405016358334,
+      "auroc_ci_delong": [
+        0.726133811864155,
+        0.7541471914075119
+      ],
+      "pr_auc": 0.20979379292300698,
+      "brier": 0.18225083728774993,
+      "ece_uniform10": 0.3256927067642277,
+      "ks": 0.3636541097885816,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.5963938,
+        "2": 0.5946525,
+        "3": 0.5963938,
+        "4": 0.5938967,
+        "5": 0.5963938
+      },
+      "TP": 498,
+      "FP": 1717,
+      "TN": 12417,
+      "FN": 743,
+      "brier_decomposition": {
+        "brier": 0.18225083728774993,
+        "reliability": 0.11286410750292519,
+        "resolution": 0.004568023172174956,
+        "uncertainty": 0.07420046374512525,
+        "within_bin_residual": -0.00024571078812554714,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "hybrid": {
+      "source": "results\\smoke\\20261205T005826Z_predict_kaggle\\kaggle_oof_predictions.csv:hybrid",
+      "source_official": false,
+      "n": 15375,
+      "n_default": 1241,
+      "auroc": 0.7398983164136245,
+      "auroc_ci_delong": [
+        0.7256199431366254,
+        0.7541766896906236
+      ],
+      "pr_auc": 0.2229090918903702,
+      "brier": 0.06885174581366958,
+      "ece_uniform10": 0.001920756738835766,
+      "ks": 0.36146583403904176,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.1779761,
+        "2": 0.13910592,
+        "3": 0.13910592,
+        "4": 0.15117136,
+        "5": 0.18925977
+      },
+      "TP": 447,
+      "FP": 1552,
+      "TN": 12582,
+      "FN": 794,
+      "brier_decomposition": {
+        "brier": 0.06885174581366958,
+        "reliability": 5.887775878536078e-05,
+        "resolution": 0.0047767931097765825,
+        "uncertainty": 0.07420046374512525,
+        "within_bin_residual": -0.0006308025804644402,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "stacked": {
+      "source": "results\\smoke\\20261205T005826Z_predict_kaggle\\kaggle_oof_predictions.csv:stacked",
+      "source_official": false,
+      "n": 15375,
+      "n_default": 1241,
+      "auroc": 0.7431829819956267,
+      "auroc_ci_delong": [
+        0.7290876804504514,
+        0.7572782835408021
+      ],
+      "pr_auc": 0.21989230264886406,
+      "brier": 0.06887770568693849,
+      "ece_uniform10": 0.0024105010127282306,
+      "ks": 0.37250065477807837,
+      "threshold_source": "crossfit_other_folds",
+      "thresholds_by_fold": {
+        "1": 0.1562804401039695,
+        "2": 0.1276048006491981,
+        "3": 0.1562804401039695,
+        "4": 0.1412694831679425,
+        "5": 0.1562804401039695
+      },
+      "TP": 515,
+      "FP": 1914,
+      "TN": 12220,
+      "FN": 726,
+      "brier_decomposition": {
+        "brier": 0.06887770568693849,
+        "reliability": 4.824485004292772e-05,
+        "resolution": 0.004802076003666446,
+        "uncertainty": 0.07420046374512525,
+        "within_bin_residual": -0.0005689269045632411,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "lightgbm_all_features": {
+      "source": "results\\smoke\\20261205T105936Z_run_experiments_baselines\\oof\\lightgbm_all_features.csv:PREDICTION",
+      "source_official": false,
+      "n": 15375,
+      "n_default": 1241,
+      "auroc": 0.7327747756109447,
+      "auroc_ci_delong": [
+        0.7182684409631889,
+        0.7472811102587006
+      ],
+      "pr_auc": 0.20946834777674353,
+      "brier": 0.08979427926976809,
+      "ece_uniform10": 0.08664891294968194,
+      "ks": 0.3536261136785963,
+      "threshold_source": "inner_oof_from_run",
+      "thresholds_by_fold": {
+        "1": 0.3295765889813458,
+        "2": 0.2949880656238102,
+        "3": 0.4954990383089037,
+        "4": 0.2498600451104226,
+        "5": 0.3212302908883938
+      },
+      "TP": 544,
+      "FP": 2124,
+      "TN": 12010,
+      "FN": 697,
+      "brier_decomposition": {
+        "brier": 0.08979427926976809,
+        "reliability": 0.020142748659867236,
+        "resolution": 0.004418089789559815,
+        "uncertainty": 0.07420046374512525,
+        "within_bin_residual": -0.00013084334566458578,
+        "decomposition_bins": "quantile_10"
+      }
+    },
+    "lightgbm_tuned_u1_all_features": {
+      "source": "results\\smoke\\20261205T105936Z_run_experiments_baselines\\oof\\lightgbm_tuned_u1_all_features.csv:PREDICTION",
+      "source_official": false,
+      "n": 15375,
+      "n_default": 1241,
+      "auroc": 0.7327790514799809,
+      "auroc_ci_delong": [
+        0.7181140331148088,
+        0.747444069845153
+      ],
+      "pr_auc": 0.21191160793971758,
+      "brier": 0.06959221193494083,
+      "ece_uniform10": 0.002760482428845535,
+      "ks": 0.3889356700634551,
+      "threshold_source": "inner_oof_from_run",
+      "thresholds_by_fold": {
+        "1": 0.1050876554622092,
+        "2": 0.1803496331946377,
+        "3": 0.1577330307479135,
+        "4": 0.1533802830239883,
+        "5": 0.163840783987614
+      },
+      "TP": 380,
+      "FP": 1249,
+      "TN": 12885,
+      "FN": 861,
+      "brier_decomposition": {
+        "brier": 0.06959221193494083,
+        "reliability": 0.000510609224795024,
+        "resolution": 0.004631473317342231,
+        "uncertainty": 0.07420046374512525,
+        "within_bin_residual": -0.00048738771763720545,
+        "decomposition_bins": "quantile_10"
+      }
+    }
+  },
+  "notes": [
+    "Thresholds are never tuned on the labels of the fold they are applied to.",
+    "Age bands use AGE_YEARS = -DAYS_BIRTH/365.25; income bands are quintiles of AMT_INCOME_TOTAL over the evaluated rows (label-free).",
+    "AUROC CIs: DeLong; rate CIs: Wilson 95%."
+  ],
+  "shap": {
+    "folds": {
+      "1": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.4157540561327024,
+        "additivity_max_abs_err": 1.4432899320127035e-15,
+        "oof_parity_max_abs_diff": 5.6803227010959745e-08
+      },
+      "2": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.39941739098478973,
+        "additivity_max_abs_err": 1.7763568394002505e-15,
+        "oof_parity_max_abs_diff": 5.771016386990624e-08
+      },
+      "3": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.4183797187704967,
+        "additivity_max_abs_err": 1.1102230246251565e-15,
+        "oof_parity_max_abs_diff": 5.577863282368867e-08
+      },
+      "4": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.40064609965659814,
+        "additivity_max_abs_err": 1.2212453270876722e-15,
+        "oof_parity_max_abs_diff": 5.6292182248895983e-08
+      },
+      "5": {
+        "n_rows": 2000,
+        "method": "shap.TreeExplainer 0.54.1",
+        "base_value_logodds": -0.4096156472975582,
+        "additivity_max_abs_err": 1.7763568394002505e-15,
+        "oof_parity_max_abs_diff": 5.4294412632494016e-08
+      }
+    },
+    "n_rows_total": 10000,
+    "duplicate_feature_names_suffixed": 11,
+    "n_features": 696,
+    "waterfall_cases": [
+      "shap_case_FN1_439449",
+      "shap_case_FP1_377017",
+      "shap_case_FN2_311592"
+    ],
+    "case_selection": "most confident FN (lowest PD, TARGET=1) / FP (highest PD, TARGET=0) among the explained rows (scored by their own fold's pipeline)"
+  },
+  "medoids": {
+    "folds": {
+      "1": {
+        "n_outer_train_rows_loaded": 12305,
+        "dual_centres": 6,
+        "flmedian_class0": {
+          "rows": 2000,
+          "medoids": 5,
+          "seconds": 29.97
+        },
+        "flmedian_class1": {
+          "rows": 984,
+          "medoids": 5,
+          "seconds": 12.0
+        }
+      }
+    },
+    "notes": "dual_balanced_kmedians_nearest: k-median centres of the persisted Dual-Manifold balanced prototype model (not real rows) mapped to the nearest loaded outer-train borrower of the same class; flmedian_foldlocal: FLMedianKMedoids fitted per class on a subsample of the fold's preprocessed outer-train rows (medoids are real borrowers). Outer-train rows are transformed with the fitted fold features' transform() (the training-time inner-OOF target-encoding cache is not persisted)."
+  },
+  "feature_rows_loaded": 15375,
+  "elapsed_seconds": 110.0
+}

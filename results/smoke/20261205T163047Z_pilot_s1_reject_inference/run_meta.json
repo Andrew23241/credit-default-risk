@@ -1,0 +1,41 @@
+{
+  "exp_name": "pilot_s1_reject_inference",
+  "run_id": "20261205T163047Z_pilot_s1_reject_inference",
+  "created_utc": "2026-12-05T16:30:47+00:00",
+  "sample_frac": 0.2,
+  "smoke": true,
+  "official": false,
+  "seed": 42,
+  "args": {
+    "sample_frac": 0.2,
+    "fold": 1,
+    "n_jobs": 2,
+    "lam": 0.5,
+    "parcel_k": 2.0,
+    "max_refusals_per_applicant": 3,
+    "pd_calibration": "platt",
+    "raw_dir": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\data\\raw"
+  },
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "env": {
+    "python": "3.14.0",
+    "python_full": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700",
+    "n_cores_logical": 20,
+    "n_cores_physical": 12,
+    "ram_total_gb": 39.65,
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "catboost": "1.2.10",
+      "scipy": "1.18.1"
+    },
+    "git_commit": "2df8f7b331d3b92489f36e9b50d9876c16f9390c",
+    "git_dirty": true
+  }
+}

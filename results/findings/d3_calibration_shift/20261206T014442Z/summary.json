@@ -1,0 +1,208 @@
+{
+  "experiment": "D3 calibration under H5 test-coverage reweighting (analysis only)",
+  "oof_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+  "score": "u1_bag3",
+  "n": 307511,
+  "coverage_columns": [
+    "has_bureau",
+    "has_previous_application",
+    "has_installments",
+    "has_pos_cash",
+    "has_credit_card",
+    "has_bureau_balance"
+  ],
+  "test_mass_in_unseen_patterns": 2.0515345478417856e-05,
+  "overall": [
+    {
+      "weighting": "unweighted",
+      "mean_pd": 0.080092847501098,
+      "default_rate": 0.08072881945686496,
+      "pd_minus_dr": -0.0006359719557669508,
+      "pd_over_dr": 0.9921221199560987,
+      "ece_uniform10": 0.0019711621965657457,
+      "ece_quantile20": 0.002562433800428482,
+      "brier": 0.0656941757925555,
+      "ess": 307511.0,
+      "calib_intercept": 0.03699955834661137,
+      "calib_slope": 1.013605509303067
+    },
+    {
+      "weighting": "joint_6tables",
+      "mean_pd": 0.08446046120110597,
+      "default_rate": 0.08458272976098455,
+      "pd_minus_dr": -0.00012226855987858276,
+      "pd_over_dr": 0.99855445006062,
+      "ece_uniform10": 0.0020479033784653296,
+      "ece_quantile20": 0.0034793911225506806,
+      "brier": 0.069028386484141,
+      "ess": 114498.14136042414,
+      "calib_intercept": 0.0043623531486954165,
+      "calib_slope": 1.0014543766106365
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "mean_pd": 0.08125497691685833,
+      "default_rate": 0.08129455759692845,
+      "pd_minus_dr": -3.958068007012261e-05,
+      "pd_over_dr": 0.9995131201738452,
+      "ece_uniform10": 0.002060016391416143,
+      "ece_quantile20": 0.0034131754613287153,
+      "brier": 0.06667508802355836,
+      "ess": 121208.40637052659,
+      "calib_intercept": 0.0017583348500168048,
+      "calib_slope": 1.000564106435227
+    }
+  ],
+  "diffs_vs_unweighted": [
+    {
+      "weighting": "joint_6tables",
+      "metric": "mean_pd",
+      "reference": "unweighted",
+      "diff": 0.004367613700007961,
+      "ci_low": 0.004023280467214207,
+      "ci_high": 0.004800724455417779,
+      "n_boot": 200
+    },
+    {
+      "weighting": "joint_6tables",
+      "metric": "default_rate",
+      "reference": "unweighted",
+      "diff": 0.0038539103041195927,
+      "ci_low": 0.0024525072455869375,
+      "ci_high": 0.005032615283185198,
+      "n_boot": 200
+    },
+    {
+      "weighting": "joint_6tables",
+      "metric": "pd_minus_dr",
+      "reference": "unweighted",
+      "diff": 0.000513703395888368,
+      "ci_low": -0.0005919790754535012,
+      "ci_high": 0.001801603476900567,
+      "n_boot": 200
+    },
+    {
+      "weighting": "joint_6tables",
+      "metric": "pd_over_dr",
+      "reference": "unweighted",
+      "diff": 0.006432330104521378,
+      "ci_low": -0.006734577895281024,
+      "ci_high": 0.021960718335654907,
+      "n_boot": 200
+    },
+    {
+      "weighting": "joint_6tables",
+      "metric": "ece_uniform10",
+      "reference": "unweighted",
+      "diff": 7.67411818995839e-05,
+      "ci_low": -0.0006736606083917517,
+      "ci_high": 0.0016925375286629635,
+      "n_boot": 200
+    },
+    {
+      "weighting": "joint_6tables",
+      "metric": "ece_quantile20",
+      "reference": "unweighted",
+      "diff": 0.0009169573221221986,
+      "ci_low": 0.00037018536039908577,
+      "ci_high": 0.002559899704020991,
+      "n_boot": 200
+    },
+    {
+      "weighting": "joint_6tables",
+      "metric": "brier",
+      "reference": "unweighted",
+      "diff": 0.0033342106915855013,
+      "ci_low": 0.0024052554421048512,
+      "ci_high": 0.004212377491728993,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "mean_pd",
+      "reference": "unweighted",
+      "diff": 0.0011621294157603268,
+      "ci_low": 0.0008433785009560952,
+      "ci_high": 0.0015825665870281844,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "default_rate",
+      "reference": "unweighted",
+      "diff": 0.0005657381400634987,
+      "ci_low": -0.0007342900810659771,
+      "ci_high": 0.0017731169936251328,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "pd_minus_dr",
+      "reference": "unweighted",
+      "diff": 0.0005963912756968281,
+      "ci_low": -0.00041803878500397434,
+      "ci_high": 0.0018436797780288854,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "pd_over_dr",
+      "reference": "unweighted",
+      "diff": 0.007391000217746524,
+      "ci_low": -0.004745862363669664,
+      "ci_high": 0.02292668093140895,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "ece_uniform10",
+      "reference": "unweighted",
+      "diff": 8.885419485039729e-05,
+      "ci_low": -0.0007455896935295817,
+      "ci_high": 0.001727116602354557,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "ece_quantile20",
+      "reference": "unweighted",
+      "diff": 0.0008507416609002333,
+      "ci_low": 0.00021488449915862425,
+      "ci_high": 0.0023712123970159745,
+      "n_boot": 200
+    },
+    {
+      "weighting": "bureau_balance_only",
+      "metric": "brier",
+      "reference": "unweighted",
+      "diff": 0.0009809122310028562,
+      "ci_low": 6.440770071998136e-05,
+      "ci_high": 0.0018414603983462042,
+      "n_boot": 200
+    }
+  ],
+  "test_check": {
+    "test_pred_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_test_predictions.csv",
+    "n_test": 48744,
+    "test_mean_pd": 0.07347683058587108,
+    "train_mean_pd_unweighted": 0.080092847501098,
+    "train_mean_pd_reweighted_joint": 0.08446046120110597,
+    "train_default_rate_reweighted_joint": 0.08458272976098455,
+    "test_mean_pd_by_bureau_balance": {
+      "True": 0.07020854610687309,
+      "False": 0.0949729264339799
+    },
+    "expected_test_mean_pd_if_only_coverage_shift": 0.08446046120110598,
+    "test_minus_expected": -0.010983630615234899
+  },
+  "n_boot": 200,
+  "caveats": [
+    "Reweighted metrics are ESTIMATES under the assumption that P(y | x, coverage cell) is the same in train and test; they are not test-set calibration measurements.",
+    "Weights only correct the coverage mix (6 has_<table> flags), not other shifts.",
+    "Bootstrap CIs hold the weights fixed; effective sample size of the joint weighting is in d3_overall.csv (ess).",
+    "test_mean_pd is a model prediction, not an observed default rate. A test mean PD below the coverage-only expectation means the test set also differs WITHIN coverage cells (the reweighting assumption is then incomplete)."
+  ],
+  "total_seconds": 63.08296790000168,
+  "peak_memory_mb": 430.6328125,
+  "out": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\findings\\d3_calibration_shift\\20261206T014442Z"
+}

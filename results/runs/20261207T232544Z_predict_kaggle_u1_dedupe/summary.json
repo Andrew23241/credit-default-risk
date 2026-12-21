@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    42
+  ],
+  "columns": [
+    "u1_seed42_dedupe"
+  ],
+  "n_train": 307511,
+  "n_test": 48744,
+  "dedupe_missing": true,
+  "oof_auroc_u1_seed42_dedupe": 0.7899738830352331,
+  "oof_brier_u1_seed42_dedupe": 0.06576314868082817,
+  "parity_vs_r1": {
+    "rows": 307511,
+    "pearson": 0.9907140571296138,
+    "max_abs_diff": 0.1619924762669332,
+    "auroc_new": 0.7899738830352331,
+    "auroc_r1": 0.789877884428172,
+    "delta": 9.599860706110963e-05,
+    "p": 0.6380292570938404
+  }
+}

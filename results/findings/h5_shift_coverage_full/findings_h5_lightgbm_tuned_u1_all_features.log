@@ -1,0 +1,87 @@
+{
+  "n_oof": 307511,
+  "overall_auroc": 0.7898778844281721,
+  "default_rate": 0.08072881945686496,
+  "joint_reweighted_auroc": 0.7859226293939492,
+  "joint_gap_vs_overall": -0.003955255034222893,
+  "joint_reweighted_default_rate": 0.08458272976098455,
+  "joint_effective_sample_size": 114498.14136042414,
+  "test_mass_in_unseen_patterns": 2.0515345478417856e-05,
+  "single_table_reweighting": {
+    "bureau": {
+      "reweighted_auroc": 0.7899011728994032,
+      "gap_vs_overall": 2.3288471231119878e-05
+    },
+    "previous_application": {
+      "reweighted_auroc": 0.7892740311504518,
+      "gap_vs_overall": -0.0006038532777202787
+    },
+    "installments": {
+      "reweighted_auroc": 0.7889197698524255,
+      "gap_vs_overall": -0.0009581145757465714
+    },
+    "pos_cash": {
+      "reweighted_auroc": 0.7889205770356416,
+      "gap_vs_overall": -0.0009573073925305264
+    },
+    "credit_card": {
+      "reweighted_auroc": 0.7899875181767604,
+      "gap_vs_overall": 0.00010963374858830033
+    },
+    "bureau_balance": {
+      "reweighted_auroc": 0.7866897032602029,
+      "gap_vs_overall": -0.0031881811679691507
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "auroc": 0.7865119296820288,
+      "joint_reweighted_auroc": 0.7782501947714717
+    },
+    {
+      "fold": 2,
+      "auroc": 0.7956458800046831,
+      "joint_reweighted_auroc": 0.7884642625636276
+    },
+    {
+      "fold": 3,
+      "auroc": 0.7878635404586086,
+      "joint_reweighted_auroc": 0.7854285197980253
+    },
+    {
+      "fold": 4,
+      "auroc": 0.7928914129276194,
+      "joint_reweighted_auroc": 0.7916338509677159
+    },
+    {
+      "fold": 5,
+      "auroc": 0.7865890424474229,
+      "joint_reweighted_auroc": 0.7858908173222898
+    }
+  ],
+  "oof_file": "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+  "prediction_column": "PREDICTION",
+  "note": "reweighted AUROC is an importance-weighted ESTIMATE of test AUROC under covariate shift in coverage patterns only; not a test-set score."
+}
+                      train_all  train_oof_sample    test
+bureau                   0.8569            0.8569  0.8682
+previous_application     0.9465            0.9465  0.9806
+installments             0.9484            0.9484  0.9836
+pos_cash                 0.9412            0.9412  0.9808
+credit_card              0.2826            0.2826  0.3416
+bureau_balance           0.2999            0.2999  0.8680
+                   table  has_table       n  share_train_oof  share_test  default_rate   auroc
+0                 bureau       True  263491           0.8569      0.8682        0.0773  0.7900
+1                 bureau      False   44020           0.1431      0.1318        0.1012  0.7819
+2   previous_application       True  291057           0.9465      0.9806        0.0819  0.7889
+3   previous_application      False   16454           0.0535      0.0194        0.0596  0.8012
+4           installments       True  291643           0.9484      0.9836        0.0819  0.7885
+5           installments      False   15868           0.0516      0.0164        0.0598  0.8122
+6               pos_cash       True  289444           0.9412      0.9808        0.0816  0.7885
+7               pos_cash      False   18067           0.0588      0.0192        0.0666  0.8117
+8            credit_card       True   86905           0.2826      0.3416        0.0867  0.7907
+9            credit_card      False  220606           0.7174      0.6584        0.0784  0.7892
+10        bureau_balance       True   92231           0.2999      0.8680        0.0814  0.7859
+11        bureau_balance      False  215280           0.7001      0.1320        0.0804  0.7915
+output: results\findings\h5_shift_coverage_full\lightgbm_tuned_u1_all_features

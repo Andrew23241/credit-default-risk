@@ -1,0 +1,83 @@
+{
+  "question": "Q5: Cash-loan subgroup ECE and approval rate at the 80% cut-off",
+  "inputs": {
+    "oof": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+    "test": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_test_predictions.csv",
+    "contract_type": [
+      "data/raw/application_train.csv:NAME_CONTRACT_TYPE",
+      "data/raw/application_test.csv:NAME_CONTRACT_TYPE"
+    ],
+    "coverage_flags": "results/smoke/_pilot_cache/h5_coverage_flags.parquet (scripts/findings/h5_shift_coverage.py)"
+  },
+  "score": "u1_bag3",
+  "method": "No training. ECE = src.metrics.expected_calibration_error (10 equal-width bins, weighted by bin share). AUROC CI = DeLong. ECE CI = nonparametric bootstrap (200 reps, rows resampled within group). 80% cut-off = scripts/make_metrics_table.crossfit_approval_thresholds (fold k: 0.80 quantile of other four folds' OOF scores; approve if p < t); also global OOF 0.80 quantile. Test: no labels; approval rate and mean PD only, at the global cut-off and the mean/min/max of the five cross-fitted cut-offs. Reweighting: importance weights P_test(cell)/P_train(cell) for contract type, 6 coverage flags (as H5/D3), and contract x 6 coverage flags. Fold-model check: each of the 5 fold models (kaggle_test_predictions_by_fold.npz:u1_bag3) scored alone on test, approval at its cross-fitted cut-off, at the 80% quantile of its own OOF fold, and at the global cut-off (fold_model_test_approval.csv).",
+  "fold_model_npz": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_test_predictions_by_fold.npz",
+  "fold_model_mean_vs_csv_max_abs_diff": 9.974659986866641e-17,
+  "n_train": 307511,
+  "n_test": 48744,
+  "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+  "thresholds": {
+    "crossfit_per_fold": {
+      "1": 0.11912559607581415,
+      "2": 0.11918234194126576,
+      "3": 0.11903499719979799,
+      "4": 0.11947625261127712,
+      "5": 0.1192047238190508
+    },
+    "global_oof_q80": 0.1191968162316944,
+    "mean_crossfit": 0.11920478232944116
+  },
+  "uncovered_test_mass": {
+    "uncovered_6": 2.0515345478417856e-05,
+    "uncovered_7": 2.0515345478417856e-05
+  },
+  "group_metrics": {
+    "ALL": {
+      "n": 307511,
+      "share_train": 1.0,
+      "default_rate": 0.08072881945686496,
+      "mean_pd": 0.080092847501098,
+      "auroc": 0.7905631666773291,
+      "auroc_ci_low": 0.7876874027007313,
+      "auroc_ci_high": 0.7934389306539268,
+      "ece10": 0.0019711621965657457,
+      "ece10_boot_ci_low": 0.001353368371444163,
+      "ece10_boot_ci_high": 0.0031146415176426623,
+      "brier": 0.0656941757925555
+    },
+    "Cash loans": {
+      "n": 278232,
+      "share_train": 0.9047871458256778,
+      "default_rate": 0.08345912763449208,
+      "mean_pd": 0.08261386235758851,
+      "auroc": 0.7900600182187162,
+      "auroc_ci_low": 0.787070764785319,
+      "auroc_ci_high": 0.7930492716521134,
+      "ece10": 0.0017634188982499914,
+      "ece10_boot_ci_low": 0.0012776682215295705,
+      "ece10_boot_ci_high": 0.002716143868266889,
+      "brier": 0.06753444175039258
+    },
+    "Revolving loans": {
+      "n": 29279,
+      "share_train": 0.09521285417432222,
+      "default_rate": 0.05478329177909082,
+      "mean_pd": 0.05613618895568758,
+      "auroc": 0.782119137567103,
+      "auroc_ci_low": 0.7712466208527766,
+      "auroc_ci_high": 0.7929916542814295,
+      "ece10": 0.003951010478623795,
+      "ece10_boot_ci_low": 0.001993523454646031,
+      "ece10_boot_ci_high": 0.006231241586468219,
+      "brier": 0.0482065266931692
+    }
+  },
+  "n_boot": 200,
+  "rng_seed": 20261214,
+  "caveats": [
+    "test ECE cannot be computed: Kaggle test labels are not available",
+    "reweighted metrics are importance-weighted estimates assuming P(y|x) fixed within cells",
+    "NAME_CONTRACT_TYPE is a model feature; the model already conditions on it"
+  ],
+  "seconds": 31.9
+}

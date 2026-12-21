@@ -1,0 +1,416 @@
+{
+  "pilot": "F4 cost of interpretability",
+  "protocol": "sample_frac=0.2, outer fold 1 only, seed 42, n_jobs=4",
+  "n_train": 49152,
+  "n_valid": 12350,
+  "n_valid_pos": 1005,
+  "metrics": [
+    {
+      "variant": "free_lgbm",
+      "n_features": 696,
+      "fit_seconds": 10.600381500000367,
+      "AUROC": 0.7639365096070989,
+      "PR-AUC": 0.24571830639995454,
+      "Brier": 0.13769622226754039,
+      "KS": 0.3976222896096862,
+      "ECE": 0.2248137555209027
+    },
+    {
+      "variant": "monotone_lgbm",
+      "n_features": 696,
+      "fit_seconds": 11.269686600004206,
+      "AUROC": 0.7627343230958474,
+      "PR-AUC": 0.2446845734528871,
+      "Brier": 0.14025072336769723,
+      "KS": 0.3985177681447325,
+      "ECE": 0.2290418028561221,
+      "auroc_variant": 0.7627343230958473,
+      "auroc_free_lgbm": 0.7639365096070989,
+      "delta_variant_minus_free": -0.0012021865112515906,
+      "se": 0.002420000703391633,
+      "ci95_low": -0.005945300732460789,
+      "ci95_high": 0.0035409277099576076,
+      "p": 0.6193504481395715
+    },
+    {
+      "variant": "woe_insample",
+      "n_features": 30,
+      "fit_seconds": 0.31341950000205543,
+      "AUROC": 0.7528023171932317,
+      "PR-AUC": 0.22609131143231473,
+      "Brier": 0.06902826954917395,
+      "KS": 0.39399345274508896,
+      "ECE": 0.0036235969191940106,
+      "auroc_variant": 0.7528023171932318,
+      "auroc_free_lgbm": 0.7639365096070989,
+      "delta_variant_minus_free": -0.01113419241386715,
+      "se": 0.004320614457487466,
+      "ci95_low": -0.019602441141625647,
+      "ci95_high": -0.002665943686108653,
+      "p": 0.009966402222348524
+    },
+    {
+      "variant": "woe_oof",
+      "n_features": 30,
+      "fit_seconds": 0.2979782999973395,
+      "AUROC": 0.7523998342356091,
+      "PR-AUC": 0.2246757760050371,
+      "Brier": 0.0690858535210014,
+      "KS": 0.39126579530728905,
+      "ECE": 0.003569220914318826,
+      "auroc_variant": 0.7523998342356091,
+      "auroc_free_lgbm": 0.7639365096070989,
+      "delta_variant_minus_free": -0.011536675371489835,
+      "se": 0.004293160809160619,
+      "ci95_low": -0.019951115937283485,
+      "ci95_high": -0.0031222348056961866,
+      "p": 0.007204908967570652
+    },
+    {
+      "variant": "lgbm_top30",
+      "n_features": 30,
+      "fit_seconds": 0.9239785999961896,
+      "AUROC": 0.7536441196397913,
+      "PR-AUC": 0.2295535139614936,
+      "Brier": 0.15182866519789678,
+      "KS": 0.3944359296509958,
+      "ECE": 0.24920318674471834,
+      "auroc_variant": 0.7536441196397914,
+      "auroc_free_lgbm": 0.7639365096070989,
+      "delta_variant_minus_free": -0.010292389967307525,
+      "se": 0.004188753229817112,
+      "ci95_low": -0.018502195437874895,
+      "ci95_high": -0.002082584496740156,
+      "p": 0.014004466701238687
+    }
+  ],
+  "free_lgbm_n_features_with_positive_gain": 309,
+  "monotone_constraints_applied": [
+    {
+      "feature": "DAYS_BIRTH",
+      "column_index": 6,
+      "sign": 1,
+      "free_gain_rank": 26
+    },
+    {
+      "feature": "DAYS_EMPLOYED",
+      "column_index": 7,
+      "sign": 1,
+      "free_gain_rank": 7
+    },
+    {
+      "feature": "REGION_RATING_CLIENT",
+      "column_index": 18,
+      "sign": 1,
+      "free_gain_rank": 251
+    },
+    {
+      "feature": "REGION_RATING_CLIENT_W_CITY",
+      "column_index": 19,
+      "sign": 1,
+      "free_gain_rank": 146
+    },
+    {
+      "feature": "EXT_SOURCE_1",
+      "column_index": 27,
+      "sign": -1,
+      "free_gain_rank": 100
+    },
+    {
+      "feature": "EXT_SOURCE_2",
+      "column_index": 28,
+      "sign": -1,
+      "free_gain_rank": 86
+    },
+    {
+      "feature": "EXT_SOURCE_3",
+      "column_index": 29,
+      "sign": -1,
+      "free_gain_rank": 33
+    },
+    {
+      "feature": "bureau_overdue_count",
+      "column_index": 108,
+      "sign": 1,
+      "free_gain_rank": 310
+    },
+    {
+      "feature": "bureau_balance_dpd",
+      "column_index": 121,
+      "sign": 1,
+      "free_gain_rank": 221
+    },
+    {
+      "feature": "previous_refused_rate",
+      "column_index": 130,
+      "sign": 1,
+      "free_gain_rank": 119
+    },
+    {
+      "feature": "pos_dpd_mean",
+      "column_index": 166,
+      "sign": 1,
+      "free_gain_rank": 141
+    },
+    {
+      "feature": "pos_dpd_def_mean",
+      "column_index": 167,
+      "sign": 1,
+      "free_gain_rank": 206
+    },
+    {
+      "feature": "installment_dpd_mean",
+      "column_index": 188,
+      "sign": 1,
+      "free_gain_rank": 52
+    },
+    {
+      "feature": "installment_late_count",
+      "column_index": 189,
+      "sign": 1,
+      "free_gain_rank": 111
+    },
+    {
+      "feature": "card_dpd_mean",
+      "column_index": 243,
+      "sign": 1,
+      "free_gain_rank": 238
+    },
+    {
+      "feature": "annuity_to_income",
+      "column_index": 261,
+      "sign": 1,
+      "free_gain_rank": 36
+    },
+    {
+      "feature": "credit_to_income",
+      "column_index": 262,
+      "sign": 1,
+      "free_gain_rank": 41
+    },
+    {
+      "feature": "DAYS_BIRTH__years",
+      "column_index": 333,
+      "sign": 1,
+      "free_gain_rank": 195
+    },
+    {
+      "feature": "DAYS_BIRTH__months",
+      "column_index": 334,
+      "sign": 1,
+      "free_gain_rank": 277
+    },
+    {
+      "feature": "DAYS_EMPLOYED__years",
+      "column_index": 336,
+      "sign": 1,
+      "free_gain_rank": 131
+    },
+    {
+      "feature": "DAYS_EMPLOYED__months",
+      "column_index": 337,
+      "sign": 1,
+      "free_gain_rank": 264
+    },
+    {
+      "feature": "NAME_EDUCATION_TYPE__ordinal",
+      "column_index": 669,
+      "sign": -1,
+      "free_gain_rank": 184
+    }
+  ],
+  "monotone_features_not_found": [],
+  "monotone_constrained_features_total_gain_share_free": 0.06468342631871608,
+  "monotone_constrained_features_total_gain_share_mono": 0.0398298268781922,
+  "woe_variables": [
+    {
+      "encoded": "ext_source_mean",
+      "column_index": 289,
+      "binned_on": "encoded:ext_source_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "neighbors_target_mean_500",
+      "column_index": 689,
+      "binned_on": "encoded:neighbors_target_mean_500",
+      "categorical": false
+    },
+    {
+      "encoded": "ext_source_max",
+      "column_index": 292,
+      "binned_on": "encoded:ext_source_max",
+      "categorical": false
+    },
+    {
+      "encoded": "EXT_SOURCE_1_oof_imputed",
+      "column_index": 690,
+      "binned_on": "encoded:EXT_SOURCE_1_oof_imputed",
+      "categorical": false
+    },
+    {
+      "encoded": "_gender_education_income_cohort__target_mean",
+      "column_index": 677,
+      "binned_on": "encoded:_gender_education_income_cohort__target_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "downpayment_gap",
+      "column_index": 286,
+      "binned_on": "encoded:downpayment_gap",
+      "categorical": false
+    },
+    {
+      "encoded": "DAYS_EMPLOYED",
+      "column_index": 7,
+      "binned_on": "encoded:DAYS_EMPLOYED",
+      "categorical": false
+    },
+    {
+      "encoded": "ext_source_min",
+      "column_index": 291,
+      "binned_on": "encoded:ext_source_min",
+      "categorical": false
+    },
+    {
+      "encoded": "ext_source_2_3_product",
+      "column_index": 298,
+      "binned_on": "encoded:ext_source_2_3_product",
+      "categorical": false
+    },
+    {
+      "encoded": "installment_dpd_1000d_mean",
+      "column_index": 220,
+      "binned_on": "encoded:installment_dpd_1000d_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "bureau_active_most_recent_days_credit",
+      "column_index": 112,
+      "binned_on": "encoded:bureau_active_most_recent_days_credit",
+      "categorical": false
+    },
+    {
+      "encoded": "bureau_active_debt_to_credit",
+      "column_index": 110,
+      "binned_on": "encoded:bureau_active_debt_to_credit",
+      "categorical": false
+    },
+    {
+      "encoded": "previous_first_2_effective_interest_rate_mean",
+      "column_index": 152,
+      "binned_on": "encoded:previous_first_2_effective_interest_rate_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "annuity_to_max_installment",
+      "column_index": 287,
+      "binned_on": "encoded:annuity_to_max_installment",
+      "categorical": false
+    },
+    {
+      "encoded": "OWN_CAR_AGE",
+      "column_index": 10,
+      "binned_on": "encoded:OWN_CAR_AGE",
+      "categorical": false
+    },
+    {
+      "encoded": "previous_days_decision_mean",
+      "column_index": 127,
+      "binned_on": "encoded:previous_days_decision_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "previous_first_2_amt_annuity_mean",
+      "column_index": 150,
+      "binned_on": "encoded:previous_first_2_amt_annuity_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "card_utilization_90d_mean",
+      "column_index": 254,
+      "binned_on": "encoded:card_utilization_90d_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "ext_source_std",
+      "column_index": 290,
+      "binned_on": "encoded:ext_source_std",
+      "categorical": false
+    },
+    {
+      "encoded": "previous_last_3_effective_interest_rate_mean",
+      "column_index": 140,
+      "binned_on": "encoded:previous_last_3_effective_interest_rate_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "days_employed_to_birth",
+      "column_index": 288,
+      "binned_on": "encoded:days_employed_to_birth",
+      "categorical": false
+    },
+    {
+      "encoded": "installment_dpd_last_5_mean",
+      "column_index": 235,
+      "binned_on": "encoded:installment_dpd_last_5_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "DAYS_ID_PUBLISH",
+      "column_index": 9,
+      "binned_on": "encoded:DAYS_ID_PUBLISH",
+      "categorical": false
+    },
+    {
+      "encoded": "bureau_debt",
+      "column_index": 106,
+      "binned_on": "encoded:bureau_debt",
+      "categorical": false
+    },
+    {
+      "encoded": "DAYS_LAST_PHONE_CHANGE",
+      "column_index": 77,
+      "binned_on": "encoded:DAYS_LAST_PHONE_CHANGE",
+      "categorical": false
+    },
+    {
+      "encoded": "DAYS_BIRTH",
+      "column_index": 6,
+      "binned_on": "encoded:DAYS_BIRTH",
+      "categorical": false
+    },
+    {
+      "encoded": "EXT_SOURCE_1_oof_residual",
+      "column_index": 691,
+      "binned_on": "encoded:EXT_SOURCE_1_oof_residual",
+      "categorical": false
+    },
+    {
+      "encoded": "previous_yearly_effective_interest_mean",
+      "column_index": 128,
+      "binned_on": "encoded:previous_yearly_effective_interest_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "EXT_SOURCE_1__group_mean",
+      "column_index": 679,
+      "binned_on": "encoded:EXT_SOURCE_1__group_mean",
+      "categorical": false
+    },
+    {
+      "encoded": "AMT_GOODS_PRICE",
+      "column_index": 4,
+      "binned_on": "encoded:AMT_GOODS_PRICE",
+      "categorical": false
+    }
+  ],
+  "woe_top_k_requested": 30,
+  "woe_n_variables_after_dedupe": 30,
+  "notes": [
+    "Single-fold 20% sample: numbers are noisy; DeLong CIs are within-fold only and ignore training variance.",
+    "free/monotone LightGBM use class_weight='balanced' (project config) so their Brier/ECE are not comparable to the unweighted logistic scorecards; compare AUROC/PR-AUC.",
+    "woe_insample uses in-sample WoE on outer-train rows (standard scorecard practice); woe_oof uses 5-fold inner OOF WoE for outer-train rows.",
+    "Monotone signs were fixed from domain logic before any fit; none chosen by validation."
+  ],
+  "total_seconds": 104.5943505000032
+}

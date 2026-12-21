@@ -1,0 +1,105 @@
+{
+ "bureau_rate_fit": {
+  "rate": {
+   "Another type of loan": 0.028609775246814594,
+   "Car loan": 0.013662172045203022,
+   "Cash loan (non-earmarked)": 0.028609775246814594,
+   "Consumer credit": 0.02924955217815145,
+   "Credit card": 0.036574259684159276,
+   "Loan for business development": 0.028609775246814594,
+   "Loan for working capital replenishment": 0.028609775246814594,
+   "Microloan": 0.028609775246814594,
+   "Mortgage": 0.009860045796461953,
+   "Unknown type of loan": 0.028609775246814594
+  },
+  "term": {
+   "Another type of loan": 17.0,
+   "Car loan": 48.0,
+   "Cash loan (non-earmarked)": 17.0,
+   "Consumer credit": 12.0,
+   "Credit card": 44.0,
+   "Loan for business development": 59.0,
+   "Loan for working capital replenishment": 17.0,
+   "Microloan": 1.0,
+   "Mortgage": 180.0,
+   "Unknown type of loan": 17.0
+  },
+  "global_rate": 0.028609775246814594,
+  "global_term": 17.0,
+  "n_rate_rows": 2064
+ },
+ "coverage": {
+  "fit": {
+   "aff_hc_pay": 1.0,
+   "aff_card_pay": 1.0,
+   "aff_bur_pay": 1.0,
+   "aff_oblig": 1.0,
+   "aff_dsr_ex": 1.0,
+   "aff_dsr_in": 1.0,
+   "aff_pay_shock": 1.0,
+   "aff_resid_pc": 1.0,
+   "aff_rem_debt_inc": 1.0,
+   "aff_imp_share": 0.8129,
+   "aff_n_oblig": 1.0,
+   "aff_hc_max_future": 0.377
+  },
+  "valid": {
+   "aff_hc_pay": 1.0,
+   "aff_card_pay": 1.0,
+   "aff_bur_pay": 1.0,
+   "aff_oblig": 1.0,
+   "aff_dsr_ex": 1.0,
+   "aff_dsr_in": 1.0,
+   "aff_pay_shock": 1.0,
+   "aff_resid_pc": 1.0,
+   "aff_rem_debt_inc": 1.0,
+   "aff_imp_share": 0.8124,
+   "aff_n_oblig": 1.0,
+   "aff_hc_max_future": 0.3779
+  },
+  "test": {
+   "aff_hc_pay": 1.0,
+   "aff_card_pay": 1.0,
+   "aff_bur_pay": 1.0,
+   "aff_oblig": 1.0,
+   "aff_dsr_ex": 1.0,
+   "aff_dsr_in": 0.9995,
+   "aff_pay_shock": 0.9995,
+   "aff_resid_pc": 0.9995,
+   "aff_rem_debt_inc": 1.0,
+   "aff_imp_share": 0.8205,
+   "aff_n_oblig": 1.0,
+   "aff_hc_max_future": 0.3836
+  }
+ },
+ "shapes": [
+  [
+   9876,
+   12
+  ],
+  [
+   2458,
+   12
+  ],
+  [
+   1916,
+   12
+  ]
+ ],
+ "median_valid": {
+  "aff_hc_pay": 0.0,
+  "aff_card_pay": 0.0,
+  "aff_bur_pay": 15046.98046875,
+  "aff_oblig": 27210.01171875,
+  "aff_dsr_ex": 0.19125640392303467,
+  "aff_dsr_in": 0.3726269006729126,
+  "aff_pay_shock": -0.14355966448783875,
+  "aff_resid_pc": 41756.61328125,
+  "aff_rem_debt_inc": 0.20684808492660522,
+  "aff_imp_share": 0.6965055465698242,
+  "aff_n_oblig": 2.0,
+  "aff_hc_max_future": 10.0
+ },
+ "share_with_obligation_valid": 0.8124491456468673,
+ "seconds_total": 0.09989640000276268
+}

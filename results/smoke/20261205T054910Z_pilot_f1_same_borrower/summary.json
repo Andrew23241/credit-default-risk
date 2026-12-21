@@ -1,0 +1,253 @@
+{
+  "pilot": "F1 same-borrower",
+  "part_a_full_train": {
+    "base_rate": 0.08072881945686496,
+    "n_train": 307511,
+    "n_test": 48744,
+    "nan_counts": {
+      "AMT_INCOME_TOTAL": 0,
+      "CODE_GENDER": 0,
+      "DAYS_BIRTH": 0,
+      "DAYS_ID_PUBLISH": 0,
+      "DAYS_REGISTRATION": 0,
+      "NAME_EDUCATION_TYPE": 0
+    },
+    "birth_gender": {
+      "n_rows": 307511,
+      "n_unique_keys": 34094,
+      "dup_groups": 32771,
+      "dup_rows": 306188,
+      "dup_row_share": 0.9956977148784921,
+      "max_group_size": 31,
+      "group_size_counts": {
+        "2": 1622,
+        "3": 2030,
+        "4": 2320,
+        "5": 2450,
+        "6": 2530,
+        "7": 2423,
+        "8": 2388,
+        "9": 2224,
+        "10": 2152,
+        "11": 1969,
+        "12": 2027,
+        "13": 1765,
+        "14": 1657,
+        "15": 1315,
+        "16": 1054,
+        "17": 831,
+        "18": 686,
+        "19": 477,
+        "20": 313,
+        "21": 223,
+        "22": 130,
+        "23": 80,
+        "24": 47,
+        "25": 23,
+        "26": 17,
+        "27": 10,
+        "28": 3,
+        "29": 3,
+        "30": 1,
+        "31": 1
+      },
+      "pairs": 1662092,
+      "pair_label_agreement": 0.8584584968822424,
+      "chance_agreement_base_rate": 0.8515766456680682,
+      "chance_agreement_dup_rate": 0.8515831953044193,
+      "dup_rows_positive_rate": 0.08072491410505964,
+      "p_pos_given_partner_pos": 0.08553958820031018,
+      "both_positive_pairs": 11003,
+      "pairs_with_any_positive": 246258,
+      "groups_split_across_folds": 32368,
+      "rows_in_split_groups": 305252,
+      "share_groups_split": 0.9877025418815416,
+      "test_rows_with_train_key": 48572,
+      "test_share_with_train_key": 0.9964713605777121,
+      "test_internal_dup_rows": 38537,
+      "train_rows_matched_by_test": 239995,
+      "train_matched_rows_positive_rate": 0.07935581991291485
+    },
+    "loose": {
+      "n_rows": 307511,
+      "n_unique_keys": 301091,
+      "dup_groups": 5991,
+      "dup_rows": 12411,
+      "dup_row_share": 0.04035953185414506,
+      "max_group_size": 5,
+      "group_size_counts": {
+        "2": 5593,
+        "3": 368,
+        "4": 29,
+        "5": 1
+      },
+      "pairs": 6881,
+      "pair_label_agreement": 0.8870803662258393,
+      "chance_agreement_base_rate": 0.8515766456680682,
+      "chance_agreement_dup_rate": 0.8750529440391512,
+      "dup_rows_positive_rate": 0.06695673193135122,
+      "p_pos_given_partner_pos": 0.15267175572519084,
+      "both_positive_pairs": 70,
+      "pairs_with_any_positive": 847,
+      "groups_split_across_folds": 4877,
+      "rows_in_split_groups": 10171,
+      "share_groups_split": 0.814054414955767,
+      "test_rows_with_train_key": 1855,
+      "test_share_with_train_key": 0.038055965862465124,
+      "test_internal_dup_rows": 366,
+      "train_rows_matched_by_test": 2006,
+      "train_matched_rows_positive_rate": 0.06879361914257229
+    },
+    "main": {
+      "n_rows": 307511,
+      "n_unique_keys": 306923,
+      "dup_groups": 588,
+      "dup_rows": 1176,
+      "dup_row_share": 0.00382425344134031,
+      "max_group_size": 2,
+      "group_size_counts": {
+        "2": 588
+      },
+      "pairs": 588,
+      "pair_label_agreement": 0.9591836734693877,
+      "chance_agreement_base_rate": 0.8515766456680682,
+      "chance_agreement_dup_rate": 0.8359769077699106,
+      "dup_rows_positive_rate": 0.09013605442176871,
+      "p_pos_given_partner_pos": 0.7735849056603774,
+      "both_positive_pairs": 41,
+      "pairs_with_any_positive": 65,
+      "groups_split_across_folds": 457,
+      "rows_in_split_groups": 914,
+      "share_groups_split": 0.7772108843537415,
+      "test_rows_with_train_key": 1,
+      "test_share_with_train_key": 2.0515345478417856e-05,
+      "test_internal_dup_rows": 0,
+      "train_rows_matched_by_test": 1,
+      "train_matched_rows_positive_rate": 0.0
+    },
+    "strict": {
+      "n_rows": 307511,
+      "n_unique_keys": 306957,
+      "dup_groups": 554,
+      "dup_rows": 1108,
+      "dup_row_share": 0.003603123140310428,
+      "max_group_size": 2,
+      "group_size_counts": {
+        "2": 554
+      },
+      "pairs": 554,
+      "pair_label_agreement": 0.9584837545126353,
+      "chance_agreement_base_rate": 0.8515766456680682,
+      "chance_agreement_dup_rate": 0.8372665485018702,
+      "dup_rows_positive_rate": 0.08935018050541517,
+      "p_pos_given_partner_pos": 0.7676767676767676,
+      "both_positive_pairs": 38,
+      "pairs_with_any_positive": 61,
+      "groups_split_across_folds": 435,
+      "rows_in_split_groups": 870,
+      "share_groups_split": 0.7851985559566786,
+      "test_rows_with_train_key": 0,
+      "test_share_with_train_key": 0.0,
+      "test_internal_dup_rows": 0,
+      "train_rows_matched_by_test": 0,
+      "train_matched_rows_positive_rate": null
+    },
+    "permutation_null_main": [
+      {
+        "dup_groups": 0,
+        "dup_rows": 0
+      },
+      {
+        "dup_groups": 0,
+        "dup_rows": 0
+      },
+      {
+        "dup_groups": 1,
+        "dup_rows": 2
+      }
+    ],
+    "permutation_null_loose": [
+      {
+        "dup_groups": 389,
+        "dup_rows": 778
+      },
+      {
+        "dup_groups": 370,
+        "dup_rows": 740
+      },
+      {
+        "dup_groups": 367,
+        "dup_rows": 734
+      }
+    ],
+    "seconds": 12.785746300003666
+  },
+  "note": "Exact-equality keys only; no DAYS_* to date conversion. Part (b) is a single 20% sample diagnostic; folds.csv remains the official split.",
+  "part_b_sample20_cv": {
+    "info": {
+      "n_rows": 61502,
+      "n_features": 323,
+      "sample_dup_rows_main_key": 42,
+      "sample_dup_groups_main_key": 21,
+      "sample_groups_split_official": 14
+    },
+    "official_folds": {
+      "fold_auroc": [
+        0.7594741146624743,
+        0.7688688519640883,
+        0.758266014880361,
+        0.7596035332461242,
+        0.7414875290291701
+      ],
+      "mean_fold_auroc": 0.7575400087564436,
+      "std_fold_auroc": 0.008883138833600902,
+      "pooled_oof": {
+        "AUROC": 0.7571410008553249,
+        "Gini": 0.5142820017106497,
+        "PR-AUC": 0.23590886993831897,
+        "Brier": 0.14177325676476926,
+        "KS": 0.3892184178828537,
+        "KS_grid": 0.38736521339099006,
+        "ECE": 0.23073755592474438
+      }
+    },
+    "group_kfold": {
+      "fold_auroc": [
+        0.7716164727197208,
+        0.7541059435860005,
+        0.7540319158136317,
+        0.7405187332820857,
+        0.7554532029326004
+      ],
+      "mean_fold_auroc": 0.7551452536668078,
+      "std_fold_auroc": 0.009875734656453855,
+      "pooled_oof": {
+        "AUROC": 0.7549860146483046,
+        "Gini": 0.5099720292966092,
+        "PR-AUC": 0.23353065149425334,
+        "Brier": 0.14177384915721397,
+        "KS": 0.3815316765085403,
+        "KS_grid": 0.3815316765085403,
+        "ECE": 0.2304997553348639
+      }
+    },
+    "delong_official_minus_group": {
+      "auc1": 0.7571410008553249,
+      "auc2": 0.7549860146483046,
+      "delta": 0.0021549862070202597,
+      "se": 0.0014993199277649465,
+      "z": 1.4373091206976236,
+      "p": 0.15063017841364487,
+      "ci_low": -0.0007836268527022308,
+      "ci_high": 0.00509359926674275
+    },
+    "dup_rows_only": {
+      "n": 42,
+      "pos": 10,
+      "official_auroc": 0.83125,
+      "group_auroc": 0.853125
+    },
+    "seconds": 245.39969030000066
+  },
+  "seconds": 258.35320809999394
+}

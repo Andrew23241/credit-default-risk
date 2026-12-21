@@ -1,0 +1,36 @@
+{
+  "score_file_train": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+  "score_file_test": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_test_predictions.csv",
+  "score_col": "u1_bag3",
+  "n_bins": 10,
+  "eps": 0.0001,
+  "n_features": 120,
+  "band_counts": {
+    "stable": 116,
+    "major": 2,
+    "moderate": 2
+  },
+  "band_counts_numeric": {
+    "stable": 101,
+    "major": 2,
+    "moderate": 1
+  },
+  "band_counts_categorical": {
+    "stable": 15,
+    "moderate": 1
+  },
+  "score_psi": {
+    "all": 0.009343552488185011,
+    "Cash loans": 0.013700544566399462,
+    "Revolving loans": 0.12039607386660381
+  },
+  "flag_psi": {
+    "has_bureau_balance": 1.5508321065201267,
+    "has_pos_cash": 0.045709090369893686,
+    "has_installments": 0.041437787470946376,
+    "has_previous_application": 0.035786383777104545,
+    "has_credit_card": 0.016260918663096813,
+    "has_bureau": 0.001087748109655887
+  },
+  "caveat": "Train score = out-of-fold prediction of one fold model; test score = average of 5 fold models (and 3 seeds in both). Averaging shrinks test-score variance slightly, which itself contributes a little score PSI."
+}

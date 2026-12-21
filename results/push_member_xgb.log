@@ -1,0 +1,2 @@
+[f5m_xgb] xgb fold 1 seed 42: AUROC 0.79992 features 1519 best 472 refit 524 inner 0.79998 1461s
+[f5m_xgb] xgb fold 2 seed 42: AUROC 0.80748 features 1519 best 383 refit 426 inner 0.80547 1185s

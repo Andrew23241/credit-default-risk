@@ -1,0 +1,9 @@
+[
+  {
+    "artifact":"preprocessed_dataset",
+    "rows":15375,
+    "columns":342,
+    "features":340,
+    "raw_target_default_rate":0.0807154472
+  }
+]

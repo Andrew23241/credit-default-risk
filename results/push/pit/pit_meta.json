@@ -1,0 +1,254 @@
+{
+ "features": [
+  "t_AMT_ANNUITY",
+  "t_AMT_APPLICATION",
+  "t_AMT_CREDIT",
+  "t_AMT_DOWN_PAYMENT",
+  "t_AMT_GOODS_PRICE",
+  "t_HOUR_APPR_PROCESS_START",
+  "t_RATE_DOWN_PAYMENT",
+  "t_SELLERPLACE_AREA",
+  "t_CNT_PAYMENT",
+  "t_NAME_CONTRACT_TYPE",
+  "t_WEEKDAY_APPR_PROCESS_START",
+  "t_NAME_CASH_LOAN_PURPOSE",
+  "t_NAME_PAYMENT_TYPE",
+  "t_NAME_TYPE_SUITE",
+  "t_NAME_CLIENT_TYPE",
+  "t_NAME_GOODS_CATEGORY",
+  "t_NAME_PORTFOLIO",
+  "t_NAME_PRODUCT_TYPE",
+  "t_CHANNEL_TYPE",
+  "t_NAME_SELLER_INDUSTRY",
+  "t_NAME_YIELD_GROUP",
+  "t_PRODUCT_COMBINATION",
+  "t_credit_annuity",
+  "t_goods_credit",
+  "t_app_credit",
+  "t_simple_rate",
+  "g_age",
+  "g_emp_years",
+  "g_CODE_GENDER",
+  "g_NAME_EDUCATION_TYPE",
+  "g_NAME_INCOME_TYPE",
+  "h_ip_n",
+  "h_ip_n_365",
+  "h_ip_late_sh",
+  "h_ip_late_sh_365",
+  "h_ip_late30_n",
+  "h_ip_late30_n_365",
+  "h_ip_dpd_max",
+  "h_ip_under_sh",
+  "h_ip_paid_due",
+  "h_ip_gap",
+  "h_od_n",
+  "h_od_amt",
+  "h_pos_dpd_max",
+  "h_pos_dpd_n",
+  "h_pos_dpd_n_183",
+  "h_pos_def_n",
+  "h_cc_dpd_max",
+  "h_cc_dpd_n",
+  "h_cc_dpd_n_183",
+  "h_pa_n",
+  "h_pa_n_365",
+  "h_pa_refused",
+  "h_pa_refused_365",
+  "h_pa_approved",
+  "h_pa_gap",
+  "h_pl_n",
+  "h_pl_y",
+  "h_pl_ymean",
+  "h_open_n",
+  "h_open_ann",
+  "h_bu_n",
+  "h_bu_n_365",
+  "h_bu_gap",
+  "h_bu_act_n",
+  "h_bu_act_sum",
+  "h_bb_worst",
+  "h_bb_dpd_n",
+  "h_bb_dpd_n_365"
+ ],
+ "features_d0": [
+  "t_AMT_ANNUITY",
+  "t_AMT_CREDIT",
+  "t_AMT_GOODS_PRICE",
+  "t_HOUR_APPR_PROCESS_START",
+  "t_CNT_PAYMENT",
+  "t_NAME_CONTRACT_TYPE",
+  "t_WEEKDAY_APPR_PROCESS_START",
+  "t_NAME_TYPE_SUITE",
+  "t_credit_annuity",
+  "t_goods_credit",
+  "t_simple_rate",
+  "g_age",
+  "g_emp_years",
+  "g_CODE_GENDER",
+  "g_NAME_EDUCATION_TYPE",
+  "g_NAME_INCOME_TYPE",
+  "h_ip_n",
+  "h_ip_n_365",
+  "h_ip_late_sh",
+  "h_ip_late_sh_365",
+  "h_ip_late30_n",
+  "h_ip_late30_n_365",
+  "h_ip_dpd_max",
+  "h_ip_under_sh",
+  "h_ip_paid_due",
+  "h_ip_gap",
+  "h_od_n",
+  "h_od_amt",
+  "h_pos_dpd_max",
+  "h_pos_dpd_n",
+  "h_pos_dpd_n_183",
+  "h_pos_def_n",
+  "h_cc_dpd_max",
+  "h_cc_dpd_n",
+  "h_cc_dpd_n_183",
+  "h_pa_n",
+  "h_pa_n_365",
+  "h_pa_refused",
+  "h_pa_refused_365",
+  "h_pa_approved",
+  "h_pa_gap",
+  "h_pl_n",
+  "h_pl_y",
+  "h_pl_ymean",
+  "h_open_n",
+  "h_open_ann",
+  "h_bu_n",
+  "h_bu_n_365",
+  "h_bu_gap",
+  "h_bu_act_n",
+  "h_bu_act_sum",
+  "h_bb_worst",
+  "h_bb_dpd_n",
+  "h_bb_dpd_n_365"
+ ],
+ "term_imputer_holdout_mae_months": 0.4195582520290374,
+ "dec_drop": [
+  "t_AMT_ANNUITY",
+  "t_AMT_CREDIT",
+  "t_AMT_DOWN_PAYMENT",
+  "t_AMT_GOODS_PRICE",
+  "t_CNT_PAYMENT",
+  "t_NAME_CASH_LOAN_PURPOSE",
+  "t_NAME_GOODS_CATEGORY",
+  "t_NAME_PAYMENT_TYPE",
+  "t_NAME_PORTFOLIO",
+  "t_NAME_PRODUCT_TYPE",
+  "t_NAME_SELLER_INDUSTRY",
+  "t_NAME_TYPE_SUITE",
+  "t_NAME_YIELD_GROUP",
+  "t_PRODUCT_COMBINATION",
+  "t_RATE_DOWN_PAYMENT",
+  "t_app_credit",
+  "t_credit_annuity",
+  "t_goods_credit",
+  "t_simple_rate"
+ ],
+ "dec_audit_approved_refused": {
+  "AMT_ANNUITY": [
+   0.0,
+   0.1407
+  ],
+  "AMT_APPLICATION": [
+   0.0,
+   0.0
+  ],
+  "AMT_CREDIT": [
+   0.0015,
+   0.1003
+  ],
+  "AMT_DOWN_PAYMENT": [
+   0.3611,
+   0.6995
+  ],
+  "AMT_GOODS_PRICE": [
+   0.0413,
+   0.1276
+  ],
+  "HOUR_APPR_PROCESS_START": [
+   0.0,
+   0.0
+  ],
+  "RATE_DOWN_PAYMENT": [
+   0.3611,
+   0.6995
+  ],
+  "SELLERPLACE_AREA": [
+   0.0,
+   0.0
+  ],
+  "CNT_PAYMENT": [
+   0.0,
+   0.1407
+  ],
+  "NAME_CONTRACT_TYPE": [
+   0.0,
+   0.0001
+  ],
+  "WEEKDAY_APPR_PROCESS_START": [
+   0.0,
+   0.0
+  ],
+  "NAME_CASH_LOAN_PURPOSE": [
+   0.974,
+   0.8594
+  ],
+  "NAME_PAYMENT_TYPE": [
+   0.2043,
+   0.3509
+  ],
+  "NAME_TYPE_SUITE": [
+   0.3592,
+   0.4155
+  ],
+  "NAME_CLIENT_TYPE": [
+   0.0006,
+   0.0012
+  ],
+  "NAME_GOODS_CATEGORY": [
+   0.3959,
+   0.7699
+  ],
+  "NAME_PORTFOLIO": [
+   0.0,
+   0.1407
+  ],
+  "NAME_PRODUCT_TYPE": [
+   0.6042,
+   0.3603
+  ],
+  "CHANNEL_TYPE": [
+   0.0,
+   0.0
+  ],
+  "NAME_SELLER_INDUSTRY": [
+   0.3375,
+   0.6584
+  ],
+  "NAME_YIELD_GROUP": [
+   0.0943,
+   0.3015
+  ],
+  "PRODUCT_COMBINATION": [
+   0.0,
+   0.0001,
+   {
+    "Cash": [
+     26728,
+     0.9999
+    ]
+   }
+  ]
+ },
+ "n_prev_rows": 1670214,
+ "n_app_rows": 356255,
+ "n_labelled": 742775,
+ "n_running": 153249,
+ "loan_label_prevalence": 0.060951162868971086,
+ "own_loan_payment_before_decision": 456,
+ "build_seconds": 290.1
+}

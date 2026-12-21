@@ -1,0 +1,32 @@
+{
+  "pilot": "timing_full_runs",
+  "sample_frac": 0.2,
+  "fold": 1,
+  "n_jobs": 4,
+  "n_train": 49152,
+  "n_valid": 12350,
+  "n_test": 48744,
+  "n_features_after_preprocess": 696,
+  "timings_seconds": {
+    "load_seconds": 169.2493433999989,
+    "foldfeatures_fit_seconds": 160.4273786000049,
+    "encoder_fit_seconds": 37.42430730000342,
+    "preprocessor_fit_seconds": 122.95226489999914,
+    "transform_training_seconds": 2.0855669000011403,
+    "transform_valid_seconds": 1.9552948999989894,
+    "transform_test_seconds": 8.190624099996057,
+    "lightgbm_fit_seconds": 9.656252699998731,
+    "lightgbm_predict_valid_test_seconds": 0.3742532000032952,
+    "xgboost_fit_seconds": 18.85888900000282,
+    "xgboost_predict_valid_test_seconds": 0.20625080000172602,
+    "catboost_fit_seconds": 17.58126600000105,
+    "catboost_predict_valid_test_seconds": 0.08231589999923017
+  },
+  "auroc_fold1_valid": {
+    "lightgbm": 0.762070125353839,
+    "xgboost": 0.7678949457209326,
+    "catboost": 0.765422161997417
+  },
+  "note": "single fold, 20% sample; AUROC is noisy and only a sanity check",
+  "run_dir": "results\\smoke\\20261205T060904Z_pilot_timing_full_runs"
+}

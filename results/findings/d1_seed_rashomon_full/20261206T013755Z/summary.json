@@ -1,0 +1,89 @@
+{
+  "experiment": "D1 seed-only Rashomon (analysis only, no training)",
+  "oof_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T174713Z_predict_kaggle_u1\\kaggle_oof_predictions.csv",
+  "approve": 0.8,
+  "n": 307511,
+  "pooled_auroc": {
+    "u1_seed42": 0.7898778847844151,
+    "u1_seed1": 0.7900960889503089,
+    "u1_seed2": 0.7896617962749924,
+    "u1_bag3": 0.790563166677329
+  },
+  "approval_rate_by_seed": {
+    "u1_seed42": 0.8000234137965796,
+    "u1_seed1": 0.7999908946346634,
+    "u1_seed2": 0.7999648793051305
+  },
+  "approval_rate_bag": 0.7999908946346634,
+  "u1_3seeds": {
+    "set": "u1_3seeds",
+    "models": [
+      "u1_seed42",
+      "u1_seed1",
+      "u1_seed2"
+    ],
+    "n": 307511,
+    "n_models": 3,
+    "ambiguity": 0.03750434943790629,
+    "n_ambiguous": 11533,
+    "discrepancy": 0.025286900306005312,
+    "mean_pairwise_disagreement": 0.025002899625270858,
+    "always_approved": 0.7809021465898781,
+    "always_rejected": 0.18159350397221563,
+    "approval_rate_mean": 0.7999930625787912,
+    "rank_sd_mean": 0.02290857512577462,
+    "rank_sd_median": 0.019595465851580944,
+    "rank_sd_p90": 0.045021151493171076,
+    "rank_sd_max": 0.21482628632515863,
+    "score_sd_mean": 0.0059437079923067996,
+    "default_rate_ambiguous": 0.12329836122431284,
+    "default_rate_unambiguous": 0.07907006601842029,
+    "auroc_mean": 0.7898785900032389,
+    "auroc_sd": 0.00021714719652479207,
+    "auroc_range": 0.0004342926753164722
+  },
+  "bag_vs_seeds": [
+    {
+      "seed": "u1_seed42",
+      "disagreement_with_bag": 0.014067789444930425,
+      "n_disagree": 4326,
+      "bag_approves_seed_rejects": 2158,
+      "seed_approves_bag_rejects": 2168,
+      "default_rate_in_flipped": 0.1315302820157189
+    },
+    {
+      "seed": "u1_seed1",
+      "disagreement_with_bag": 0.014568584538439275,
+      "n_disagree": 4480,
+      "bag_approves_seed_rejects": 2240,
+      "seed_approves_bag_rejects": 2240,
+      "default_rate_in_flipped": 0.12388392857142858
+    },
+    {
+      "seed": "u1_seed2",
+      "disagreement_with_bag": 0.014685653521337449,
+      "n_disagree": 4516,
+      "bag_approves_seed_rejects": 2262,
+      "seed_approves_bag_rejects": 2254,
+      "default_rate_in_flipped": 0.11603188662533215
+    }
+  ],
+  "comparison_with_c3": {
+    "c3_dir": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\findings\\c3_rashomon_full\\20261205T164228Z",
+    "seed42_vs_c3_u1_decision_mismatch": 0,
+    "c3_gbm4_ambiguity": 0.0845270575686723,
+    "c3_gbm_3subset_ambiguity_min": 0.06385787825476162,
+    "c3_gbm_3subset_ambiguity_max": 0.07286568610553769,
+    "c3_gbm_3subset_ambiguity_mean": 0.06940402131956255,
+    "u1_3seed_ambiguity_over_c3_gbm3_mean": 0.540377181679747
+  },
+  "threshold": "cross-fitted per outer fold: approve-quantile of the other 4 folds' predictions of the same seed (label-free)",
+  "caveats": [
+    "Seed variation only: same features, hyper-parameters and folds; this is a lower bound on multiplicity for the U1 config, not the full Rashomon set.",
+    "Ambiguity grows with the number of models; compare the 3-seed set with the 3-model subsets of the C3 GBMs (d1_vs_c3_sets.csv), not with the 4-GBM set alone.",
+    "Subgroup ambiguity partly reflects how many applicants sit near the cut-off in each group (e.g. young applicants have higher PDs), not only model instability."
+  ],
+  "total_seconds": 13.686537400004454,
+  "peak_memory_mb": 277.234375,
+  "out": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\findings\\d1_seed_rashomon_full\\20261206T013755Z"
+}

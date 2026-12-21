@@ -1,0 +1,147 @@
+group,stat,column,value
+flag_y1_lowp,n,,201.0
+flag_y1_lowp,median,AMT_INCOME_TOTAL,135000.0
+flag_y1_lowp,missing_share,AMT_INCOME_TOTAL,0.0
+flag_y1_lowp,median,AMT_CREDIT,521280.0
+flag_y1_lowp,missing_share,AMT_CREDIT,0.0
+flag_y1_lowp,median,AMT_ANNUITY,24660.0
+flag_y1_lowp,missing_share,AMT_ANNUITY,0.0
+flag_y1_lowp,median,AMT_GOODS_PRICE,450000.0
+flag_y1_lowp,missing_share,AMT_GOODS_PRICE,0.0
+flag_y1_lowp,median,EXT_SOURCE_1,0.4189736545085907
+flag_y1_lowp,missing_share,EXT_SOURCE_1,0.5621890547263682
+flag_y1_lowp,median,EXT_SOURCE_2,0.5337603092193604
+flag_y1_lowp,missing_share,EXT_SOURCE_2,0.004975124378109453
+flag_y1_lowp,median,EXT_SOURCE_3,0.4866531491279602
+flag_y1_lowp,missing_share,EXT_SOURCE_3,0.19900497512437812
+flag_y1_lowp,median,DAYS_EMPLOYED,-1233.0
+flag_y1_lowp,missing_share,DAYS_EMPLOYED,0.1691542288557214
+flag_y1_lowp,median,AGE_YEARS,39.67967145790554
+flag_y1_lowp,missing_share,AGE_YEARS,0.0
+flag_y1_lowp,mean,DAYS_EMPLOYED_IS_SENTINEL,0.0
+flag_y1_lowp,share,CODE_GENDER=F,0.5671641791044776
+flag_y1_lowp,share,CODE_GENDER=M,0.43283582089552236
+flag_y1_lowp,share,NAME_CONTRACT_TYPE=Cash loans,0.9253731343283582
+flag_y1_lowp,share,NAME_CONTRACT_TYPE=Revolving loans,0.07462686567164178
+flag_y1_lowp,share,NAME_INCOME_TYPE=Working,0.527363184079602
+flag_y1_lowp,share,NAME_INCOME_TYPE=Commercial associate,0.24875621890547264
+flag_y1_lowp,share,NAME_INCOME_TYPE=Pensioner,0.1691542288557214
+flag_y1_lowp,share,NAME_INCOME_TYPE=State servant,0.05472636815920398
+flag_y1_lowp,share,NAME_EDUCATION_TYPE=Secondary / secondary special,0.7761194029850746
+flag_y1_lowp,share,NAME_EDUCATION_TYPE=Higher education,0.1791044776119403
+flag_y1_lowp,share,NAME_EDUCATION_TYPE=Lower secondary,0.024875621890547265
+flag_y1_lowp,share,NAME_EDUCATION_TYPE=Incomplete higher,0.01990049751243781
+flag_y1_lowp,share,FLAG_OWN_CAR=N,0.7014925373134329
+flag_y1_lowp,share,FLAG_OWN_CAR=Y,0.29850746268656714
+flag_y1_lowp,share,FLAG_OWN_REALTY=Y,0.6616915422885572
+flag_y1_lowp,share,FLAG_OWN_REALTY=N,0.3383084577114428
+flag_y0_highp,n,,379.0
+flag_y0_highp,median,AMT_INCOME_TOTAL,135000.0
+flag_y0_highp,missing_share,AMT_INCOME_TOTAL,0.0
+flag_y0_highp,median,AMT_CREDIT,450000.0
+flag_y0_highp,missing_share,AMT_CREDIT,0.0
+flag_y0_highp,median,AMT_ANNUITY,22585.5
+flag_y0_highp,missing_share,AMT_ANNUITY,0.0
+flag_y0_highp,median,AMT_GOODS_PRICE,405000.0
+flag_y0_highp,missing_share,AMT_GOODS_PRICE,0.002638522427440633
+flag_y0_highp,median,EXT_SOURCE_1,0.2737111449241638
+flag_y0_highp,missing_share,EXT_SOURCE_1,0.604221635883905
+flag_y0_highp,median,EXT_SOURCE_2,0.3542247414588928
+flag_y0_highp,missing_share,EXT_SOURCE_2,0.0
+flag_y0_highp,median,EXT_SOURCE_3,0.28224843740463257
+flag_y0_highp,missing_share,EXT_SOURCE_3,0.32981530343007914
+flag_y0_highp,median,DAYS_EMPLOYED,-1010.0
+flag_y0_highp,missing_share,DAYS_EMPLOYED,0.11081794195250659
+flag_y0_highp,median,AGE_YEARS,35.77275838466804
+flag_y0_highp,missing_share,AGE_YEARS,0.0
+flag_y0_highp,mean,DAYS_EMPLOYED_IS_SENTINEL,0.0
+flag_y0_highp,share,CODE_GENDER=F,0.6147757255936676
+flag_y0_highp,share,CODE_GENDER=M,0.38522427440633245
+flag_y0_highp,share,NAME_CONTRACT_TYPE=Cash loans,0.9261213720316622
+flag_y0_highp,share,NAME_CONTRACT_TYPE=Revolving loans,0.07387862796833773
+flag_y0_highp,share,NAME_INCOME_TYPE=Working,0.633245382585752
+flag_y0_highp,share,NAME_INCOME_TYPE=Commercial associate,0.21635883905013192
+flag_y0_highp,share,NAME_INCOME_TYPE=Pensioner,0.11081794195250659
+flag_y0_highp,share,NAME_INCOME_TYPE=State servant,0.0395778364116095
+flag_y0_highp,share,NAME_EDUCATION_TYPE=Secondary / secondary special,0.7915567282321899
+flag_y0_highp,share,NAME_EDUCATION_TYPE=Higher education,0.13984168865435356
+flag_y0_highp,share,NAME_EDUCATION_TYPE=Incomplete higher,0.047493403693931395
+flag_y0_highp,share,NAME_EDUCATION_TYPE=Lower secondary,0.021108179419525065
+flag_y0_highp,share,FLAG_OWN_CAR=N,0.7493403693931399
+flag_y0_highp,share,FLAG_OWN_CAR=Y,0.25065963060686014
+flag_y0_highp,share,FLAG_OWN_REALTY=Y,0.6754617414248021
+flag_y0_highp,share,FLAG_OWN_REALTY=N,0.3245382585751979
+clean_y1,n,,199.0
+clean_y1,median,AMT_INCOME_TOTAL,135000.0
+clean_y1,missing_share,AMT_INCOME_TOTAL,0.0
+clean_y1,median,AMT_CREDIT,450000.0
+clean_y1,missing_share,AMT_CREDIT,0.0
+clean_y1,median,AMT_ANNUITY,22977.0
+clean_y1,missing_share,AMT_ANNUITY,0.0
+clean_y1,median,AMT_GOODS_PRICE,387000.0
+clean_y1,missing_share,AMT_GOODS_PRICE,0.0
+clean_y1,median,EXT_SOURCE_1,0.2671165466308594
+clean_y1,missing_share,EXT_SOURCE_1,0.6080402010050251
+clean_y1,median,EXT_SOURCE_2,0.33868932723999023
+clean_y1,missing_share,EXT_SOURCE_2,0.0
+clean_y1,median,EXT_SOURCE_3,0.2385711818933487
+clean_y1,missing_share,EXT_SOURCE_3,0.33668341708542715
+clean_y1,median,DAYS_EMPLOYED,-1009.0
+clean_y1,missing_share,DAYS_EMPLOYED,0.08040201005025126
+clean_y1,median,AGE_YEARS,36.51471594798083
+clean_y1,missing_share,AGE_YEARS,0.0
+clean_y1,mean,DAYS_EMPLOYED_IS_SENTINEL,0.0
+clean_y1,share,CODE_GENDER=F,0.5728643216080402
+clean_y1,share,CODE_GENDER=M,0.4271356783919598
+clean_y1,share,NAME_CONTRACT_TYPE=Cash loans,0.9547738693467337
+clean_y1,share,NAME_CONTRACT_TYPE=Revolving loans,0.04522613065326633
+clean_y1,share,NAME_INCOME_TYPE=Working,0.7085427135678392
+clean_y1,share,NAME_INCOME_TYPE=Commercial associate,0.19095477386934673
+clean_y1,share,NAME_INCOME_TYPE=Pensioner,0.08040201005025126
+clean_y1,share,NAME_INCOME_TYPE=State servant,0.020100502512562814
+clean_y1,share,NAME_EDUCATION_TYPE=Secondary / secondary special,0.8341708542713567
+clean_y1,share,NAME_EDUCATION_TYPE=Higher education,0.09547738693467336
+clean_y1,share,NAME_EDUCATION_TYPE=Incomplete higher,0.05025125628140704
+clean_y1,share,NAME_EDUCATION_TYPE=Lower secondary,0.020100502512562814
+clean_y1,share,FLAG_OWN_CAR=N,0.7638190954773869
+clean_y1,share,FLAG_OWN_CAR=Y,0.23618090452261306
+clean_y1,share,FLAG_OWN_REALTY=Y,0.628140703517588
+clean_y1,share,FLAG_OWN_REALTY=N,0.37185929648241206
+clean_y0,n,,4159.0
+clean_y0,median,AMT_INCOME_TOTAL,148500.0
+clean_y0,missing_share,AMT_INCOME_TOTAL,0.0
+clean_y0,median,AMT_CREDIT,526491.0
+clean_y0,missing_share,AMT_CREDIT,0.0
+clean_y0,median,AMT_ANNUITY,25551.0
+clean_y0,missing_share,AMT_ANNUITY,0.00024044241404183698
+clean_y0,median,AMT_GOODS_PRICE,454500.0
+clean_y0,missing_share,AMT_GOODS_PRICE,0.00048088482808367395
+clean_y0,median,EXT_SOURCE_1,0.5359945893287659
+clean_y0,missing_share,EXT_SOURCE_1,0.5633565761000241
+clean_y0,median,EXT_SOURCE_2,0.5836285352706909
+clean_y0,missing_share,EXT_SOURCE_2,0.0031257513825438807
+clean_y0,median,EXT_SOURCE_3,0.5602843165397644
+clean_y0,missing_share,EXT_SOURCE_3,0.18417888915604713
+clean_y0,median,DAYS_EMPLOYED,-1775.0
+clean_y0,missing_share,DAYS_EMPLOYED,0.1846597739841308
+clean_y0,median,AGE_YEARS,43.950718685831625
+clean_y0,missing_share,AGE_YEARS,0.0
+clean_y0,mean,DAYS_EMPLOYED_IS_SENTINEL,0.0
+clean_y0,share,CODE_GENDER=F,0.6715556624188507
+clean_y0,share,CODE_GENDER=M,0.3284443375811493
+clean_y0,share,NAME_CONTRACT_TYPE=Cash loans,0.8987737436883866
+clean_y0,share,NAME_CONTRACT_TYPE=Revolving loans,0.10122625631161337
+clean_y0,share,NAME_INCOME_TYPE=Working,0.4948304880981005
+clean_y0,share,NAME_INCOME_TYPE=Commercial associate,0.24116374128396248
+clean_y0,share,NAME_INCOME_TYPE=Pensioner,0.1846597739841308
+clean_y0,share,NAME_INCOME_TYPE=State servant,0.07910555421976437
+clean_y0,share,NAME_INCOME_TYPE=Student,0.00024044241404183698
+clean_y0,share,NAME_EDUCATION_TYPE=Secondary / secondary special,0.6965616734792017
+clean_y0,share,NAME_EDUCATION_TYPE=Higher education,0.2560711709545564
+clean_y0,share,NAME_EDUCATION_TYPE=Incomplete higher,0.03606636210627555
+clean_y0,share,NAME_EDUCATION_TYPE=Lower secondary,0.011060351045924502
+clean_y0,share,NAME_EDUCATION_TYPE=Academic degree,0.00024044241404183698
+clean_y0,share,FLAG_OWN_CAR=N,0.6443856696321231
+clean_y0,share,FLAG_OWN_CAR=Y,0.3556143303678769
+clean_y0,share,FLAG_OWN_REALTY=Y,0.700649194517913
+clean_y0,share,FLAG_OWN_REALTY=N,0.29935080548208703

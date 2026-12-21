@@ -1,0 +1,43 @@
+{
+ "args": {
+  "tag": "f5_v2ll_lr02",
+  "blocks": [
+   "base",
+   "v2",
+   "ll"
+  ],
+  "folds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "seeds": [
+   42
+  ],
+  "lr": 0.02,
+  "params": "",
+  "drop": [],
+  "test": true,
+  "importance": false,
+  "n_jobs": 12
+ },
+ "folds": {
+  "1": {
+   "n_features": 1498
+  },
+  "2": {
+   "n_features": 1498
+  },
+  "3": {
+   "n_features": 1498
+  },
+  "4": {
+   "n_features": 1498
+  },
+  "5": {
+   "n_features": 1498
+  }
+ }
+}

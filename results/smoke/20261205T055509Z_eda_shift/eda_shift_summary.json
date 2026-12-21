@@ -1,0 +1,63 @@
+{
+  "n_train": 307511,
+  "n_test": 48744,
+  "sample_frac": 1.0,
+  "contract_shares": {
+    "Cash loans": {
+      "train_share": 0.9047871458256778,
+      "test_share": 0.9909937633349746,
+      "train_default_rate": 0.08345912763449208
+    },
+    "Revolving loans": {
+      "train_share": 0.09521285417432222,
+      "test_share": 0.009006236665025438,
+      "train_default_rate": 0.05478329177909082
+    }
+  },
+  "largest_ks_feature": "credit_to_income",
+  "largest_ks": 0.13102649259586796,
+  "ks_by_feature": {
+    "credit_to_income": 0.131,
+    "annuity_to_income": 0.0188,
+    "age_years": 0.0078,
+    "employment_years": 0.0343,
+    "EXT_SOURCE_1": 0.0172,
+    "EXT_SOURCE_2": 0.0234,
+    "EXT_SOURCE_3": 0.033,
+    "ext_source_mean": 0.0311
+  },
+  "medians": {
+    "credit_to_income": {
+      "train_median": 3.2651,
+      "test_median": 2.6661
+    },
+    "annuity_to_income": {
+      "train_median": 0.1628,
+      "test_median": 0.1659
+    },
+    "age_years": {
+      "train_median": 43.1211,
+      "test_median": 43.217
+    },
+    "employment_years": {
+      "train_median": 4.512,
+      "test_median": 4.8323
+    },
+    "EXT_SOURCE_1": {
+      "train_median": 0.506,
+      "test_median": 0.5068
+    },
+    "EXT_SOURCE_2": {
+      "train_median": 0.566,
+      "test_median": 0.5588
+    },
+    "EXT_SOURCE_3": {
+      "train_median": 0.5353,
+      "test_median": 0.5191
+    },
+    "ext_source_mean": {
+      "train_median": 0.5245,
+      "test_median": 0.5196
+    }
+  }
+}

@@ -1,0 +1,2 @@
+- **True Negative Thin-File Save**: applicant `100006`, prediction=0.071, target=0.
+- **False Negative Error Analysis**: applicant `100002`, prediction=0.188, target=1.

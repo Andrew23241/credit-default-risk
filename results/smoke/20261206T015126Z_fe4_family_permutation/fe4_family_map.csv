@@ -1,0 +1,697 @@
+position,feature,family,family_label
+0,CNT_CHILDREN,app_raw,Application raw columns
+1,AMT_INCOME_TOTAL,app_raw,Application raw columns
+2,AMT_CREDIT,app_raw,Application raw columns
+3,AMT_ANNUITY,app_raw,Application raw columns
+4,AMT_GOODS_PRICE,app_raw,Application raw columns
+5,REGION_POPULATION_RELATIVE,app_raw,Application raw columns
+6,DAYS_BIRTH,app_raw,Application raw columns
+7,DAYS_EMPLOYED,app_raw,Application raw columns
+8,DAYS_REGISTRATION,app_raw,Application raw columns
+9,DAYS_ID_PUBLISH,app_raw,Application raw columns
+10,OWN_CAR_AGE,app_raw,Application raw columns
+11,FLAG_MOBIL,app_raw,Application raw columns
+12,FLAG_EMP_PHONE,app_raw,Application raw columns
+13,FLAG_WORK_PHONE,app_raw,Application raw columns
+14,FLAG_CONT_MOBILE,app_raw,Application raw columns
+15,FLAG_PHONE,app_raw,Application raw columns
+16,FLAG_EMAIL,app_raw,Application raw columns
+17,CNT_FAM_MEMBERS,app_raw,Application raw columns
+18,REGION_RATING_CLIENT,app_raw,Application raw columns
+19,REGION_RATING_CLIENT_W_CITY,app_raw,Application raw columns
+20,HOUR_APPR_PROCESS_START,app_raw,Application raw columns
+21,REG_REGION_NOT_LIVE_REGION,app_raw,Application raw columns
+22,REG_REGION_NOT_WORK_REGION,app_raw,Application raw columns
+23,LIVE_REGION_NOT_WORK_REGION,app_raw,Application raw columns
+24,REG_CITY_NOT_LIVE_CITY,app_raw,Application raw columns
+25,REG_CITY_NOT_WORK_CITY,app_raw,Application raw columns
+26,LIVE_CITY_NOT_WORK_CITY,app_raw,Application raw columns
+27,EXT_SOURCE_1,ext_source,EXT_SOURCE family
+28,EXT_SOURCE_2,ext_source,EXT_SOURCE family
+29,EXT_SOURCE_3,ext_source,EXT_SOURCE family
+30,APARTMENTS_AVG,app_raw,Application raw columns
+31,BASEMENTAREA_AVG,app_raw,Application raw columns
+32,YEARS_BEGINEXPLUATATION_AVG,app_raw,Application raw columns
+33,YEARS_BUILD_AVG,app_raw,Application raw columns
+34,COMMONAREA_AVG,app_raw,Application raw columns
+35,ELEVATORS_AVG,app_raw,Application raw columns
+36,ENTRANCES_AVG,app_raw,Application raw columns
+37,FLOORSMAX_AVG,app_raw,Application raw columns
+38,FLOORSMIN_AVG,app_raw,Application raw columns
+39,LANDAREA_AVG,app_raw,Application raw columns
+40,LIVINGAPARTMENTS_AVG,app_raw,Application raw columns
+41,LIVINGAREA_AVG,app_raw,Application raw columns
+42,NONLIVINGAPARTMENTS_AVG,app_raw,Application raw columns
+43,NONLIVINGAREA_AVG,app_raw,Application raw columns
+44,APARTMENTS_MODE,app_raw,Application raw columns
+45,BASEMENTAREA_MODE,app_raw,Application raw columns
+46,YEARS_BEGINEXPLUATATION_MODE,app_raw,Application raw columns
+47,YEARS_BUILD_MODE,app_raw,Application raw columns
+48,COMMONAREA_MODE,app_raw,Application raw columns
+49,ELEVATORS_MODE,app_raw,Application raw columns
+50,ENTRANCES_MODE,app_raw,Application raw columns
+51,FLOORSMAX_MODE,app_raw,Application raw columns
+52,FLOORSMIN_MODE,app_raw,Application raw columns
+53,LANDAREA_MODE,app_raw,Application raw columns
+54,LIVINGAPARTMENTS_MODE,app_raw,Application raw columns
+55,LIVINGAREA_MODE,app_raw,Application raw columns
+56,NONLIVINGAPARTMENTS_MODE,app_raw,Application raw columns
+57,NONLIVINGAREA_MODE,app_raw,Application raw columns
+58,APARTMENTS_MEDI,app_raw,Application raw columns
+59,BASEMENTAREA_MEDI,app_raw,Application raw columns
+60,YEARS_BEGINEXPLUATATION_MEDI,app_raw,Application raw columns
+61,YEARS_BUILD_MEDI,app_raw,Application raw columns
+62,COMMONAREA_MEDI,app_raw,Application raw columns
+63,ELEVATORS_MEDI,app_raw,Application raw columns
+64,ENTRANCES_MEDI,app_raw,Application raw columns
+65,FLOORSMAX_MEDI,app_raw,Application raw columns
+66,FLOORSMIN_MEDI,app_raw,Application raw columns
+67,LANDAREA_MEDI,app_raw,Application raw columns
+68,LIVINGAPARTMENTS_MEDI,app_raw,Application raw columns
+69,LIVINGAREA_MEDI,app_raw,Application raw columns
+70,NONLIVINGAPARTMENTS_MEDI,app_raw,Application raw columns
+71,NONLIVINGAREA_MEDI,app_raw,Application raw columns
+72,TOTALAREA_MODE,app_raw,Application raw columns
+73,OBS_30_CNT_SOCIAL_CIRCLE,app_raw,Application raw columns
+74,DEF_30_CNT_SOCIAL_CIRCLE,app_raw,Application raw columns
+75,OBS_60_CNT_SOCIAL_CIRCLE,app_raw,Application raw columns
+76,DEF_60_CNT_SOCIAL_CIRCLE,app_raw,Application raw columns
+77,DAYS_LAST_PHONE_CHANGE,app_raw,Application raw columns
+78,FLAG_DOCUMENT_2,app_raw,Application raw columns
+79,FLAG_DOCUMENT_3,app_raw,Application raw columns
+80,FLAG_DOCUMENT_4,app_raw,Application raw columns
+81,FLAG_DOCUMENT_5,app_raw,Application raw columns
+82,FLAG_DOCUMENT_6,app_raw,Application raw columns
+83,FLAG_DOCUMENT_7,app_raw,Application raw columns
+84,FLAG_DOCUMENT_8,app_raw,Application raw columns
+85,FLAG_DOCUMENT_9,app_raw,Application raw columns
+86,FLAG_DOCUMENT_10,app_raw,Application raw columns
+87,FLAG_DOCUMENT_11,app_raw,Application raw columns
+88,FLAG_DOCUMENT_12,app_raw,Application raw columns
+89,FLAG_DOCUMENT_13,app_raw,Application raw columns
+90,FLAG_DOCUMENT_14,app_raw,Application raw columns
+91,FLAG_DOCUMENT_15,app_raw,Application raw columns
+92,FLAG_DOCUMENT_16,app_raw,Application raw columns
+93,FLAG_DOCUMENT_17,app_raw,Application raw columns
+94,FLAG_DOCUMENT_18,app_raw,Application raw columns
+95,FLAG_DOCUMENT_19,app_raw,Application raw columns
+96,FLAG_DOCUMENT_20,app_raw,Application raw columns
+97,FLAG_DOCUMENT_21,app_raw,Application raw columns
+98,AMT_REQ_CREDIT_BUREAU_HOUR,app_raw,Application raw columns
+99,AMT_REQ_CREDIT_BUREAU_DAY,app_raw,Application raw columns
+100,AMT_REQ_CREDIT_BUREAU_WEEK,app_raw,Application raw columns
+101,AMT_REQ_CREDIT_BUREAU_MON,app_raw,Application raw columns
+102,AMT_REQ_CREDIT_BUREAU_QRT,app_raw,Application raw columns
+103,AMT_REQ_CREDIT_BUREAU_YEAR,app_raw,Application raw columns
+104,is_unemployed_pensioner,app_derived,Application ratios / transforms
+105,bureau_credit_count,bureau,Bureau (bureau_*)
+106,bureau_debt,bureau,Bureau (bureau_*)
+107,bureau_credit_limit,bureau,Bureau (bureau_*)
+108,bureau_overdue_count,bureau,Bureau (bureau_*)
+109,bureau_debt_to_credit,bureau,Bureau (bureau_*)
+110,bureau_active_debt_to_credit,bureau,Bureau (bureau_*)
+111,bureau_closed_debt_to_credit,bureau,Bureau (bureau_*)
+112,bureau_active_most_recent_days_credit,bureau,Bureau (bureau_*)
+113,bureau_active_overdue_flag,bureau,Bureau (bureau_*)
+114,bureau_active_debt_ratio,bureau,Bureau (bureau_*)
+115,bureau_active_debt_ratio_6m,bureau,Bureau (bureau_*)
+116,bureau_active_debt_ratio_12m,bureau,Bureau (bureau_*)
+117,bureau_active_debt_ratio_historical,bureau,Bureau (bureau_*)
+118,bureau_active_debt_ratio_recent_minus_historical_trend,bureau,Bureau (bureau_*)
+119,bureau_balance_months,bureau,Bureau (bureau_*)
+120,bureau_balance_closed,bureau,Bureau (bureau_*)
+121,bureau_balance_dpd,bureau,Bureau (bureau_*)
+122,previous_application_count,previous,Previous applications (previous_*)
+123,previous_approved_count,previous,Previous applications (previous_*)
+124,previous_refused_count,previous,Previous applications (previous_*)
+125,previous_credit_mean,previous,Previous applications (previous_*)
+126,previous_annuity_mean,previous,Previous applications (previous_*)
+127,previous_days_decision_mean,previous,Previous applications (previous_*)
+128,previous_yearly_effective_interest_mean,previous,Previous applications (previous_*)
+129,previous_refused_to_approved_ratio,previous,Previous applications (previous_*)
+130,previous_refused_rate,previous,Previous applications (previous_*)
+131,previous_last_1_amt_credit_mean,previous,Previous applications (previous_*)
+132,previous_last_1_amt_annuity_mean,previous,Previous applications (previous_*)
+133,previous_last_1_cnt_payment_mean,previous,Previous applications (previous_*)
+134,previous_last_1_effective_interest_rate_mean,previous,Previous applications (previous_*)
+135,previous_last_1_refused_rate,previous,Previous applications (previous_*)
+136,previous_last_1_approved_rate,previous,Previous applications (previous_*)
+137,previous_last_3_amt_credit_mean,previous,Previous applications (previous_*)
+138,previous_last_3_amt_annuity_mean,previous,Previous applications (previous_*)
+139,previous_last_3_cnt_payment_mean,previous,Previous applications (previous_*)
+140,previous_last_3_effective_interest_rate_mean,previous,Previous applications (previous_*)
+141,previous_last_3_refused_rate,previous,Previous applications (previous_*)
+142,previous_last_3_approved_rate,previous,Previous applications (previous_*)
+143,previous_last_5_amt_credit_mean,previous,Previous applications (previous_*)
+144,previous_last_5_amt_annuity_mean,previous,Previous applications (previous_*)
+145,previous_last_5_cnt_payment_mean,previous,Previous applications (previous_*)
+146,previous_last_5_effective_interest_rate_mean,previous,Previous applications (previous_*)
+147,previous_last_5_refused_rate,previous,Previous applications (previous_*)
+148,previous_last_5_approved_rate,previous,Previous applications (previous_*)
+149,previous_first_2_amt_credit_mean,previous,Previous applications (previous_*)
+150,previous_first_2_amt_annuity_mean,previous,Previous applications (previous_*)
+151,previous_first_2_cnt_payment_mean,previous,Previous applications (previous_*)
+152,previous_first_2_effective_interest_rate_mean,previous,Previous applications (previous_*)
+153,previous_credit_60d_mean,previous,Previous applications (previous_*)
+154,previous_annuity_60d_mean,previous,Previous applications (previous_*)
+155,previous_refused_60d_rate,previous,Previous applications (previous_*)
+156,previous_credit_90d_mean,previous,Previous applications (previous_*)
+157,previous_annuity_90d_mean,previous,Previous applications (previous_*)
+158,previous_refused_90d_rate,previous,Previous applications (previous_*)
+159,previous_credit_180d_mean,previous,Previous applications (previous_*)
+160,previous_annuity_180d_mean,previous,Previous applications (previous_*)
+161,previous_refused_180d_rate,previous,Previous applications (previous_*)
+162,previous_credit_365d_mean,previous,Previous applications (previous_*)
+163,previous_annuity_365d_mean,previous,Previous applications (previous_*)
+164,previous_refused_365d_rate,previous,Previous applications (previous_*)
+165,pos_completed_count,pos,POS cash balance (pos_*)
+166,pos_dpd_mean,pos,POS cash balance (pos_*)
+167,pos_dpd_def_mean,pos,POS cash balance (pos_*)
+168,pos_dpd_6m_mean,pos,POS cash balance (pos_*)
+169,pos_dpd_def_6m_mean,pos,POS cash balance (pos_*)
+170,pos_dpd_12m_mean,pos,POS cash balance (pos_*)
+171,pos_dpd_def_12m_mean,pos,POS cash balance (pos_*)
+172,pos_dpd_historical_mean,pos,POS cash balance (pos_*)
+173,pos_dpd_def_historical_mean,pos,POS cash balance (pos_*)
+174,pos_dpd_recent_minus_historical_trend,pos,POS cash balance (pos_*)
+175,pos_dpd_def_recent_minus_historical_trend,pos,POS cash balance (pos_*)
+176,pos_dpd_3m_mean,pos,POS cash balance (pos_*)
+177,pos_dpd_def_3m_mean,pos,POS cash balance (pos_*)
+178,pos_dpd_60d_mean,pos,POS cash balance (pos_*)
+179,pos_dpd_def_60d_mean,pos,POS cash balance (pos_*)
+180,pos_dpd_90d_mean,pos,POS cash balance (pos_*)
+181,pos_dpd_def_90d_mean,pos,POS cash balance (pos_*)
+182,pos_dpd_180d_mean,pos,POS cash balance (pos_*)
+183,pos_dpd_def_180d_mean,pos,POS cash balance (pos_*)
+184,pos_dpd_365d_mean,pos,POS cash balance (pos_*)
+185,pos_dpd_def_365d_mean,pos,POS cash balance (pos_*)
+186,pos_dpd_recent_minus_12m_trend,pos,POS cash balance (pos_*)
+187,installment_payment_ratio_mean,installment,Installments (installment_*)
+188,installment_dpd_mean,installment,Installments (installment_*)
+189,installment_late_count,installment,Installments (installment_*)
+190,installment_underpayment_ratio_mean,installment,Installments (installment_*)
+191,installment_max_due,installment,Installments (installment_*)
+192,installment_late_days_6m_mean,installment,Installments (installment_*)
+193,installment_underpayment_ratio_6m_mean,installment,Installments (installment_*)
+194,installment_late_days_12m_mean,installment,Installments (installment_*)
+195,installment_underpayment_ratio_12m_mean,installment,Installments (installment_*)
+196,installment_late_days_historical_mean,installment,Installments (installment_*)
+197,installment_underpayment_ratio_historical_mean,installment,Installments (installment_*)
+198,installment_late_days_recent_minus_historical_trend,installment,Installments (installment_*)
+199,installment_underpayment_ratio_recent_minus_historical_trend,installment,Installments (installment_*)
+200,installment_dpd_60d_mean,installment,Installments (installment_*)
+201,installment_dbd_60d_mean,installment,Installments (installment_*)
+202,installment_underpayment_amount_60d_mean,installment,Installments (installment_*)
+203,installment_underpayment_ratio_60d_mean,installment,Installments (installment_*)
+204,installment_payment_ratio_60d_mean,installment,Installments (installment_*)
+205,installment_dpd_90d_mean,installment,Installments (installment_*)
+206,installment_dbd_90d_mean,installment,Installments (installment_*)
+207,installment_underpayment_amount_90d_mean,installment,Installments (installment_*)
+208,installment_underpayment_ratio_90d_mean,installment,Installments (installment_*)
+209,installment_payment_ratio_90d_mean,installment,Installments (installment_*)
+210,installment_dpd_180d_mean,installment,Installments (installment_*)
+211,installment_dbd_180d_mean,installment,Installments (installment_*)
+212,installment_underpayment_amount_180d_mean,installment,Installments (installment_*)
+213,installment_underpayment_ratio_180d_mean,installment,Installments (installment_*)
+214,installment_payment_ratio_180d_mean,installment,Installments (installment_*)
+215,installment_dpd_365d_mean,installment,Installments (installment_*)
+216,installment_dbd_365d_mean,installment,Installments (installment_*)
+217,installment_underpayment_amount_365d_mean,installment,Installments (installment_*)
+218,installment_underpayment_ratio_365d_mean,installment,Installments (installment_*)
+219,installment_payment_ratio_365d_mean,installment,Installments (installment_*)
+220,installment_dpd_1000d_mean,installment,Installments (installment_*)
+221,installment_dbd_1000d_mean,installment,Installments (installment_*)
+222,installment_underpayment_amount_1000d_mean,installment,Installments (installment_*)
+223,installment_underpayment_ratio_1000d_mean,installment,Installments (installment_*)
+224,installment_payment_ratio_1000d_mean,installment,Installments (installment_*)
+225,installment_dpd_last_2_mean,installment,Installments (installment_*)
+226,installment_dbd_last_2_mean,installment,Installments (installment_*)
+227,installment_underpayment_amount_last_2_mean,installment,Installments (installment_*)
+228,installment_underpayment_ratio_last_2_mean,installment,Installments (installment_*)
+229,installment_payment_ratio_last_2_mean,installment,Installments (installment_*)
+230,installment_dpd_last_3_mean,installment,Installments (installment_*)
+231,installment_dbd_last_3_mean,installment,Installments (installment_*)
+232,installment_underpayment_amount_last_3_mean,installment,Installments (installment_*)
+233,installment_underpayment_ratio_last_3_mean,installment,Installments (installment_*)
+234,installment_payment_ratio_last_3_mean,installment,Installments (installment_*)
+235,installment_dpd_last_5_mean,installment,Installments (installment_*)
+236,installment_dbd_last_5_mean,installment,Installments (installment_*)
+237,installment_underpayment_amount_last_5_mean,installment,Installments (installment_*)
+238,installment_underpayment_ratio_last_5_mean,installment,Installments (installment_*)
+239,installment_payment_ratio_last_5_mean,installment,Installments (installment_*)
+240,installment_time_weighted_payment_ratio,installment,Installments (installment_*)
+241,card_utilization_mean,credit_card,Credit card (card_*)
+242,card_drawings_mean,credit_card,Credit card (card_*)
+243,card_dpd_mean,credit_card,Credit card (card_*)
+244,card_utilization_6m_mean,credit_card,Credit card (card_*)
+245,card_utilization_12m_mean,credit_card,Credit card (card_*)
+246,card_utilization_historical_mean,credit_card,Credit card (card_*)
+247,card_utilization_recent_minus_historical_trend,credit_card,Credit card (card_*)
+248,card_utilization_3m_mean,credit_card,Credit card (card_*)
+249,card_dpd_3m_mean,credit_card,Credit card (card_*)
+250,card_dpd_6m_mean,credit_card,Credit card (card_*)
+251,card_dpd_12m_mean,credit_card,Credit card (card_*)
+252,card_utilization_60d_mean,credit_card,Credit card (card_*)
+253,card_dpd_60d_mean,credit_card,Credit card (card_*)
+254,card_utilization_90d_mean,credit_card,Credit card (card_*)
+255,card_dpd_90d_mean,credit_card,Credit card (card_*)
+256,card_utilization_180d_mean,credit_card,Credit card (card_*)
+257,card_dpd_180d_mean,credit_card,Credit card (card_*)
+258,card_utilization_365d_mean,credit_card,Credit card (card_*)
+259,card_dpd_365d_mean,credit_card,Credit card (card_*)
+260,card_utilization_recent_minus_all_trend,credit_card,Credit card (card_*)
+261,annuity_to_income,app_derived,Application ratios / transforms
+262,credit_to_income,app_derived,Application ratios / transforms
+263,CREDIT_ANNUITY_RATIO,app_derived,Application ratios / transforms
+264,implicit_interest_growth_6m,app_derived,Application ratios / transforms
+265,implicit_interest_rate_6m,app_derived,Application ratios / transforms
+266,implicit_interest_growth_12m,app_derived,Application ratios / transforms
+267,implicit_interest_rate_12m,app_derived,Application ratios / transforms
+268,implicit_interest_growth_18m,app_derived,Application ratios / transforms
+269,implicit_interest_rate_18m,app_derived,Application ratios / transforms
+270,implicit_interest_growth_24m,app_derived,Application ratios / transforms
+271,implicit_interest_rate_24m,app_derived,Application ratios / transforms
+272,implicit_interest_growth_30m,app_derived,Application ratios / transforms
+273,implicit_interest_rate_30m,app_derived,Application ratios / transforms
+274,implicit_interest_growth_36m,app_derived,Application ratios / transforms
+275,implicit_interest_rate_36m,app_derived,Application ratios / transforms
+276,implicit_interest_growth_42m,app_derived,Application ratios / transforms
+277,implicit_interest_rate_42m,app_derived,Application ratios / transforms
+278,implicit_interest_growth_48m,app_derived,Application ratios / transforms
+279,implicit_interest_rate_48m,app_derived,Application ratios / transforms
+280,implicit_interest_growth_54m,app_derived,Application ratios / transforms
+281,implicit_interest_rate_54m,app_derived,Application ratios / transforms
+282,implicit_interest_growth_60m,app_derived,Application ratios / transforms
+283,implicit_interest_rate_60m,app_derived,Application ratios / transforms
+284,implicit_interest_rate_min_60m,app_derived,Application ratios / transforms
+285,implicit_interest_rate_max_60m,app_derived,Application ratios / transforms
+286,downpayment_gap,app_derived,Application ratios / transforms
+287,annuity_to_max_installment,app_derived,Application ratios / transforms
+288,days_employed_to_birth,app_derived,Application ratios / transforms
+289,ext_source_mean,ext_source,EXT_SOURCE family
+290,ext_source_std,ext_source,EXT_SOURCE family
+291,ext_source_min,ext_source,EXT_SOURCE family
+292,ext_source_max,ext_source,EXT_SOURCE family
+293,ext_source_nan_count,ext_source,EXT_SOURCE family
+294,ext_source_1_2_product,ext_source,EXT_SOURCE family
+295,ext_source_1_2_ratio,ext_source,EXT_SOURCE family
+296,ext_source_1_3_product,ext_source,EXT_SOURCE family
+297,ext_source_1_3_ratio,ext_source,EXT_SOURCE family
+298,ext_source_2_3_product,ext_source,EXT_SOURCE family
+299,ext_source_2_3_ratio,ext_source,EXT_SOURCE family
+300,is_missing_EMERGENCYSTATE_MODE,is_missing,Missingness indicators (is_missing_*)
+301,is_missing_TOTALAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+302,is_missing_ENTRANCES_MODE,is_missing,Missingness indicators (is_missing_*)
+303,is_missing_FLOORSMAX_AVG,is_missing,Missingness indicators (is_missing_*)
+304,is_missing_YEARS_BEGINEXPLUATATION_AVG,is_missing,Missingness indicators (is_missing_*)
+305,is_missing_APARTMENTS_AVG,is_missing,Missingness indicators (is_missing_*)
+306,is_missing_ELEVATORS_AVG,is_missing,Missingness indicators (is_missing_*)
+307,is_missing_LIVINGAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+308,is_missing_EXT_SOURCE_1,is_missing,Missingness indicators (is_missing_*)
+309,is_missing_EXT_SOURCE_2,is_missing,Missingness indicators (is_missing_*)
+310,is_missing_EXT_SOURCE_3,is_missing,Missingness indicators (is_missing_*)
+311,is_missing_OWN_CAR_AGE,is_missing,Missingness indicators (is_missing_*)
+312,is_missing_OCCUPATION_TYPE,is_missing,Missingness indicators (is_missing_*)
+313,ext_cpi_mean,external,External macro / wage data (ext_*)
+314,ext_cpi_volatility,external,External macro / wage data (ext_*)
+315,ext_macro_stress_index,external,External macro / wage data (ext_*)
+316,ext_occ_wage_index,external,External macro / wage data (ext_*)
+317,ext_occ_wage_volatility,external,External macro / wage data (ext_*)
+318,applicant_income_to_ext_occ_ratio,external,External macro / wage data (ext_*)
+319,ext_oecd_annual_wage_benchmark,external,External macro / wage data (ext_*)
+320,net_disposable_income_after_col,external,External macro / wage data (ext_*)
+321,ext_source_mean_x_occ_wage_ratio,external,External macro / wage data (ext_*)
+322,annuity_to_net_disposable_income,external,External macro / wage data (ext_*)
+323,is_missing_CNT_CHILDREN,is_missing,Missingness indicators (is_missing_*)
+324,AMT_INCOME_TOTAL__log1p,app_derived,Application ratios / transforms
+325,is_missing_AMT_INCOME_TOTAL,is_missing,Missingness indicators (is_missing_*)
+326,AMT_CREDIT__log1p,app_derived,Application ratios / transforms
+327,is_missing_AMT_CREDIT,is_missing,Missingness indicators (is_missing_*)
+328,AMT_ANNUITY__log1p,app_derived,Application ratios / transforms
+329,is_missing_AMT_ANNUITY,is_missing,Missingness indicators (is_missing_*)
+330,AMT_GOODS_PRICE__log1p,app_derived,Application ratios / transforms
+331,is_missing_AMT_GOODS_PRICE,is_missing,Missingness indicators (is_missing_*)
+332,is_missing_REGION_POPULATION_RELATIVE,is_missing,Missingness indicators (is_missing_*)
+333,DAYS_BIRTH__years,app_derived,Application ratios / transforms
+334,DAYS_BIRTH__months,app_derived,Application ratios / transforms
+335,is_missing_DAYS_BIRTH,is_missing,Missingness indicators (is_missing_*)
+336,DAYS_EMPLOYED__years,app_derived,Application ratios / transforms
+337,DAYS_EMPLOYED__months,app_derived,Application ratios / transforms
+338,is_missing_DAYS_EMPLOYED,is_missing,Missingness indicators (is_missing_*)
+339,DAYS_REGISTRATION__years,app_derived,Application ratios / transforms
+340,DAYS_REGISTRATION__months,app_derived,Application ratios / transforms
+341,is_missing_DAYS_REGISTRATION,is_missing,Missingness indicators (is_missing_*)
+342,DAYS_ID_PUBLISH__years,app_derived,Application ratios / transforms
+343,DAYS_ID_PUBLISH__months,app_derived,Application ratios / transforms
+344,is_missing_DAYS_ID_PUBLISH,is_missing,Missingness indicators (is_missing_*)
+345,is_missing_OWN_CAR_AGE,is_missing,Missingness indicators (is_missing_*)
+346,is_missing_FLAG_MOBIL,is_missing,Missingness indicators (is_missing_*)
+347,is_missing_FLAG_EMP_PHONE,is_missing,Missingness indicators (is_missing_*)
+348,is_missing_FLAG_WORK_PHONE,is_missing,Missingness indicators (is_missing_*)
+349,is_missing_FLAG_CONT_MOBILE,is_missing,Missingness indicators (is_missing_*)
+350,is_missing_FLAG_PHONE,is_missing,Missingness indicators (is_missing_*)
+351,is_missing_FLAG_EMAIL,is_missing,Missingness indicators (is_missing_*)
+352,is_missing_CNT_FAM_MEMBERS,is_missing,Missingness indicators (is_missing_*)
+353,is_missing_REGION_RATING_CLIENT,is_missing,Missingness indicators (is_missing_*)
+354,is_missing_REGION_RATING_CLIENT_W_CITY,is_missing,Missingness indicators (is_missing_*)
+355,is_missing_HOUR_APPR_PROCESS_START,is_missing,Missingness indicators (is_missing_*)
+356,is_missing_REG_REGION_NOT_LIVE_REGION,is_missing,Missingness indicators (is_missing_*)
+357,is_missing_REG_REGION_NOT_WORK_REGION,is_missing,Missingness indicators (is_missing_*)
+358,is_missing_LIVE_REGION_NOT_WORK_REGION,is_missing,Missingness indicators (is_missing_*)
+359,is_missing_REG_CITY_NOT_LIVE_CITY,is_missing,Missingness indicators (is_missing_*)
+360,is_missing_REG_CITY_NOT_WORK_CITY,is_missing,Missingness indicators (is_missing_*)
+361,is_missing_LIVE_CITY_NOT_WORK_CITY,is_missing,Missingness indicators (is_missing_*)
+362,EXT_SOURCE_1__standardized,ext_source,EXT_SOURCE family
+363,is_missing_EXT_SOURCE_1,is_missing,Missingness indicators (is_missing_*)
+364,EXT_SOURCE_2__standardized,ext_source,EXT_SOURCE family
+365,is_missing_EXT_SOURCE_2,is_missing,Missingness indicators (is_missing_*)
+366,EXT_SOURCE_3__standardized,ext_source,EXT_SOURCE family
+367,is_missing_EXT_SOURCE_3,is_missing,Missingness indicators (is_missing_*)
+368,is_missing_APARTMENTS_AVG,is_missing,Missingness indicators (is_missing_*)
+369,is_missing_BASEMENTAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+370,is_missing_YEARS_BEGINEXPLUATATION_AVG,is_missing,Missingness indicators (is_missing_*)
+371,is_missing_YEARS_BUILD_AVG,is_missing,Missingness indicators (is_missing_*)
+372,is_missing_COMMONAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+373,is_missing_ELEVATORS_AVG,is_missing,Missingness indicators (is_missing_*)
+374,is_missing_ENTRANCES_AVG,is_missing,Missingness indicators (is_missing_*)
+375,is_missing_FLOORSMAX_AVG,is_missing,Missingness indicators (is_missing_*)
+376,is_missing_FLOORSMIN_AVG,is_missing,Missingness indicators (is_missing_*)
+377,is_missing_LANDAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+378,is_missing_LIVINGAPARTMENTS_AVG,is_missing,Missingness indicators (is_missing_*)
+379,is_missing_LIVINGAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+380,is_missing_NONLIVINGAPARTMENTS_AVG,is_missing,Missingness indicators (is_missing_*)
+381,is_missing_NONLIVINGAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+382,is_missing_APARTMENTS_MODE,is_missing,Missingness indicators (is_missing_*)
+383,is_missing_BASEMENTAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+384,is_missing_YEARS_BEGINEXPLUATATION_MODE,is_missing,Missingness indicators (is_missing_*)
+385,is_missing_YEARS_BUILD_MODE,is_missing,Missingness indicators (is_missing_*)
+386,is_missing_COMMONAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+387,is_missing_ELEVATORS_MODE,is_missing,Missingness indicators (is_missing_*)
+388,is_missing_ENTRANCES_MODE,is_missing,Missingness indicators (is_missing_*)
+389,is_missing_FLOORSMAX_MODE,is_missing,Missingness indicators (is_missing_*)
+390,is_missing_FLOORSMIN_MODE,is_missing,Missingness indicators (is_missing_*)
+391,is_missing_LANDAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+392,is_missing_LIVINGAPARTMENTS_MODE,is_missing,Missingness indicators (is_missing_*)
+393,is_missing_LIVINGAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+394,is_missing_NONLIVINGAPARTMENTS_MODE,is_missing,Missingness indicators (is_missing_*)
+395,is_missing_NONLIVINGAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+396,is_missing_APARTMENTS_MEDI,is_missing,Missingness indicators (is_missing_*)
+397,is_missing_BASEMENTAREA_MEDI,is_missing,Missingness indicators (is_missing_*)
+398,is_missing_YEARS_BEGINEXPLUATATION_MEDI,is_missing,Missingness indicators (is_missing_*)
+399,is_missing_YEARS_BUILD_MEDI,is_missing,Missingness indicators (is_missing_*)
+400,is_missing_COMMONAREA_MEDI,is_missing,Missingness indicators (is_missing_*)
+401,is_missing_ELEVATORS_MEDI,is_missing,Missingness indicators (is_missing_*)
+402,is_missing_ENTRANCES_MEDI,is_missing,Missingness indicators (is_missing_*)
+403,is_missing_FLOORSMAX_MEDI,is_missing,Missingness indicators (is_missing_*)
+404,is_missing_FLOORSMIN_MEDI,is_missing,Missingness indicators (is_missing_*)
+405,is_missing_LANDAREA_MEDI,is_missing,Missingness indicators (is_missing_*)
+406,is_missing_LIVINGAPARTMENTS_MEDI,is_missing,Missingness indicators (is_missing_*)
+407,is_missing_LIVINGAREA_MEDI,is_missing,Missingness indicators (is_missing_*)
+408,is_missing_NONLIVINGAPARTMENTS_MEDI,is_missing,Missingness indicators (is_missing_*)
+409,is_missing_NONLIVINGAREA_MEDI,is_missing,Missingness indicators (is_missing_*)
+410,is_missing_TOTALAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+411,is_missing_OBS_30_CNT_SOCIAL_CIRCLE,is_missing,Missingness indicators (is_missing_*)
+412,is_missing_DEF_30_CNT_SOCIAL_CIRCLE,is_missing,Missingness indicators (is_missing_*)
+413,is_missing_OBS_60_CNT_SOCIAL_CIRCLE,is_missing,Missingness indicators (is_missing_*)
+414,is_missing_DEF_60_CNT_SOCIAL_CIRCLE,is_missing,Missingness indicators (is_missing_*)
+415,DAYS_LAST_PHONE_CHANGE__years,app_derived,Application ratios / transforms
+416,DAYS_LAST_PHONE_CHANGE__months,app_derived,Application ratios / transforms
+417,is_missing_DAYS_LAST_PHONE_CHANGE,is_missing,Missingness indicators (is_missing_*)
+418,is_missing_FLAG_DOCUMENT_2,is_missing,Missingness indicators (is_missing_*)
+419,is_missing_FLAG_DOCUMENT_3,is_missing,Missingness indicators (is_missing_*)
+420,is_missing_FLAG_DOCUMENT_4,is_missing,Missingness indicators (is_missing_*)
+421,is_missing_FLAG_DOCUMENT_5,is_missing,Missingness indicators (is_missing_*)
+422,is_missing_FLAG_DOCUMENT_6,is_missing,Missingness indicators (is_missing_*)
+423,is_missing_FLAG_DOCUMENT_7,is_missing,Missingness indicators (is_missing_*)
+424,is_missing_FLAG_DOCUMENT_8,is_missing,Missingness indicators (is_missing_*)
+425,is_missing_FLAG_DOCUMENT_9,is_missing,Missingness indicators (is_missing_*)
+426,is_missing_FLAG_DOCUMENT_10,is_missing,Missingness indicators (is_missing_*)
+427,is_missing_FLAG_DOCUMENT_11,is_missing,Missingness indicators (is_missing_*)
+428,is_missing_FLAG_DOCUMENT_12,is_missing,Missingness indicators (is_missing_*)
+429,is_missing_FLAG_DOCUMENT_13,is_missing,Missingness indicators (is_missing_*)
+430,is_missing_FLAG_DOCUMENT_14,is_missing,Missingness indicators (is_missing_*)
+431,is_missing_FLAG_DOCUMENT_15,is_missing,Missingness indicators (is_missing_*)
+432,is_missing_FLAG_DOCUMENT_16,is_missing,Missingness indicators (is_missing_*)
+433,is_missing_FLAG_DOCUMENT_17,is_missing,Missingness indicators (is_missing_*)
+434,is_missing_FLAG_DOCUMENT_18,is_missing,Missingness indicators (is_missing_*)
+435,is_missing_FLAG_DOCUMENT_19,is_missing,Missingness indicators (is_missing_*)
+436,is_missing_FLAG_DOCUMENT_20,is_missing,Missingness indicators (is_missing_*)
+437,is_missing_FLAG_DOCUMENT_21,is_missing,Missingness indicators (is_missing_*)
+438,AMT_REQ_CREDIT_BUREAU_HOUR__log1p,app_derived,Application ratios / transforms
+439,is_missing_AMT_REQ_CREDIT_BUREAU_HOUR,is_missing,Missingness indicators (is_missing_*)
+440,AMT_REQ_CREDIT_BUREAU_DAY__log1p,app_derived,Application ratios / transforms
+441,is_missing_AMT_REQ_CREDIT_BUREAU_DAY,is_missing,Missingness indicators (is_missing_*)
+442,AMT_REQ_CREDIT_BUREAU_WEEK__log1p,app_derived,Application ratios / transforms
+443,is_missing_AMT_REQ_CREDIT_BUREAU_WEEK,is_missing,Missingness indicators (is_missing_*)
+444,AMT_REQ_CREDIT_BUREAU_MON__log1p,app_derived,Application ratios / transforms
+445,is_missing_AMT_REQ_CREDIT_BUREAU_MON,is_missing,Missingness indicators (is_missing_*)
+446,AMT_REQ_CREDIT_BUREAU_QRT__log1p,app_derived,Application ratios / transforms
+447,is_missing_AMT_REQ_CREDIT_BUREAU_QRT,is_missing,Missingness indicators (is_missing_*)
+448,AMT_REQ_CREDIT_BUREAU_YEAR__log1p,app_derived,Application ratios / transforms
+449,is_missing_AMT_REQ_CREDIT_BUREAU_YEAR,is_missing,Missingness indicators (is_missing_*)
+450,is_missing_is_unemployed_pensioner,is_missing,Missingness indicators (is_missing_*)
+451,is_missing_bureau_credit_count,is_missing,Missingness indicators (is_missing_*)
+452,is_missing_bureau_debt,is_missing,Missingness indicators (is_missing_*)
+453,is_missing_bureau_credit_limit,is_missing,Missingness indicators (is_missing_*)
+454,is_missing_bureau_overdue_count,is_missing,Missingness indicators (is_missing_*)
+455,is_missing_bureau_debt_to_credit,is_missing,Missingness indicators (is_missing_*)
+456,is_missing_bureau_active_debt_to_credit,is_missing,Missingness indicators (is_missing_*)
+457,is_missing_bureau_closed_debt_to_credit,is_missing,Missingness indicators (is_missing_*)
+458,is_missing_bureau_active_most_recent_days_credit,is_missing,Missingness indicators (is_missing_*)
+459,is_missing_bureau_active_overdue_flag,is_missing,Missingness indicators (is_missing_*)
+460,is_missing_bureau_active_debt_ratio,is_missing,Missingness indicators (is_missing_*)
+461,is_missing_bureau_active_debt_ratio_6m,is_missing,Missingness indicators (is_missing_*)
+462,is_missing_bureau_active_debt_ratio_12m,is_missing,Missingness indicators (is_missing_*)
+463,is_missing_bureau_active_debt_ratio_historical,is_missing,Missingness indicators (is_missing_*)
+464,is_missing_bureau_active_debt_ratio_recent_minus_historical_trend,is_missing,Missingness indicators (is_missing_*)
+465,is_missing_bureau_balance_months,is_missing,Missingness indicators (is_missing_*)
+466,is_missing_bureau_balance_closed,is_missing,Missingness indicators (is_missing_*)
+467,is_missing_bureau_balance_dpd,is_missing,Missingness indicators (is_missing_*)
+468,is_missing_previous_application_count,is_missing,Missingness indicators (is_missing_*)
+469,is_missing_previous_approved_count,is_missing,Missingness indicators (is_missing_*)
+470,is_missing_previous_refused_count,is_missing,Missingness indicators (is_missing_*)
+471,is_missing_previous_credit_mean,is_missing,Missingness indicators (is_missing_*)
+472,is_missing_previous_annuity_mean,is_missing,Missingness indicators (is_missing_*)
+473,is_missing_previous_days_decision_mean,is_missing,Missingness indicators (is_missing_*)
+474,is_missing_previous_yearly_effective_interest_mean,is_missing,Missingness indicators (is_missing_*)
+475,is_missing_previous_refused_to_approved_ratio,is_missing,Missingness indicators (is_missing_*)
+476,is_missing_previous_refused_rate,is_missing,Missingness indicators (is_missing_*)
+477,is_missing_previous_last_1_amt_credit_mean,is_missing,Missingness indicators (is_missing_*)
+478,is_missing_previous_last_1_amt_annuity_mean,is_missing,Missingness indicators (is_missing_*)
+479,is_missing_previous_last_1_cnt_payment_mean,is_missing,Missingness indicators (is_missing_*)
+480,is_missing_previous_last_1_effective_interest_rate_mean,is_missing,Missingness indicators (is_missing_*)
+481,is_missing_previous_last_1_refused_rate,is_missing,Missingness indicators (is_missing_*)
+482,is_missing_previous_last_1_approved_rate,is_missing,Missingness indicators (is_missing_*)
+483,is_missing_previous_last_3_amt_credit_mean,is_missing,Missingness indicators (is_missing_*)
+484,is_missing_previous_last_3_amt_annuity_mean,is_missing,Missingness indicators (is_missing_*)
+485,is_missing_previous_last_3_cnt_payment_mean,is_missing,Missingness indicators (is_missing_*)
+486,is_missing_previous_last_3_effective_interest_rate_mean,is_missing,Missingness indicators (is_missing_*)
+487,is_missing_previous_last_3_refused_rate,is_missing,Missingness indicators (is_missing_*)
+488,is_missing_previous_last_3_approved_rate,is_missing,Missingness indicators (is_missing_*)
+489,is_missing_previous_last_5_amt_credit_mean,is_missing,Missingness indicators (is_missing_*)
+490,is_missing_previous_last_5_amt_annuity_mean,is_missing,Missingness indicators (is_missing_*)
+491,is_missing_previous_last_5_cnt_payment_mean,is_missing,Missingness indicators (is_missing_*)
+492,is_missing_previous_last_5_effective_interest_rate_mean,is_missing,Missingness indicators (is_missing_*)
+493,is_missing_previous_last_5_refused_rate,is_missing,Missingness indicators (is_missing_*)
+494,is_missing_previous_last_5_approved_rate,is_missing,Missingness indicators (is_missing_*)
+495,is_missing_previous_first_2_amt_credit_mean,is_missing,Missingness indicators (is_missing_*)
+496,is_missing_previous_first_2_amt_annuity_mean,is_missing,Missingness indicators (is_missing_*)
+497,is_missing_previous_first_2_cnt_payment_mean,is_missing,Missingness indicators (is_missing_*)
+498,is_missing_previous_first_2_effective_interest_rate_mean,is_missing,Missingness indicators (is_missing_*)
+499,is_missing_previous_credit_60d_mean,is_missing,Missingness indicators (is_missing_*)
+500,is_missing_previous_annuity_60d_mean,is_missing,Missingness indicators (is_missing_*)
+501,is_missing_previous_refused_60d_rate,is_missing,Missingness indicators (is_missing_*)
+502,is_missing_previous_credit_90d_mean,is_missing,Missingness indicators (is_missing_*)
+503,is_missing_previous_annuity_90d_mean,is_missing,Missingness indicators (is_missing_*)
+504,is_missing_previous_refused_90d_rate,is_missing,Missingness indicators (is_missing_*)
+505,is_missing_previous_credit_180d_mean,is_missing,Missingness indicators (is_missing_*)
+506,is_missing_previous_annuity_180d_mean,is_missing,Missingness indicators (is_missing_*)
+507,is_missing_previous_refused_180d_rate,is_missing,Missingness indicators (is_missing_*)
+508,is_missing_previous_credit_365d_mean,is_missing,Missingness indicators (is_missing_*)
+509,is_missing_previous_annuity_365d_mean,is_missing,Missingness indicators (is_missing_*)
+510,is_missing_previous_refused_365d_rate,is_missing,Missingness indicators (is_missing_*)
+511,is_missing_pos_completed_count,is_missing,Missingness indicators (is_missing_*)
+512,is_missing_pos_dpd_mean,is_missing,Missingness indicators (is_missing_*)
+513,is_missing_pos_dpd_def_mean,is_missing,Missingness indicators (is_missing_*)
+514,is_missing_pos_dpd_6m_mean,is_missing,Missingness indicators (is_missing_*)
+515,is_missing_pos_dpd_def_6m_mean,is_missing,Missingness indicators (is_missing_*)
+516,is_missing_pos_dpd_12m_mean,is_missing,Missingness indicators (is_missing_*)
+517,is_missing_pos_dpd_def_12m_mean,is_missing,Missingness indicators (is_missing_*)
+518,is_missing_pos_dpd_historical_mean,is_missing,Missingness indicators (is_missing_*)
+519,is_missing_pos_dpd_def_historical_mean,is_missing,Missingness indicators (is_missing_*)
+520,is_missing_pos_dpd_recent_minus_historical_trend,is_missing,Missingness indicators (is_missing_*)
+521,is_missing_pos_dpd_def_recent_minus_historical_trend,is_missing,Missingness indicators (is_missing_*)
+522,is_missing_pos_dpd_3m_mean,is_missing,Missingness indicators (is_missing_*)
+523,is_missing_pos_dpd_def_3m_mean,is_missing,Missingness indicators (is_missing_*)
+524,is_missing_pos_dpd_60d_mean,is_missing,Missingness indicators (is_missing_*)
+525,is_missing_pos_dpd_def_60d_mean,is_missing,Missingness indicators (is_missing_*)
+526,is_missing_pos_dpd_90d_mean,is_missing,Missingness indicators (is_missing_*)
+527,is_missing_pos_dpd_def_90d_mean,is_missing,Missingness indicators (is_missing_*)
+528,is_missing_pos_dpd_180d_mean,is_missing,Missingness indicators (is_missing_*)
+529,is_missing_pos_dpd_def_180d_mean,is_missing,Missingness indicators (is_missing_*)
+530,is_missing_pos_dpd_365d_mean,is_missing,Missingness indicators (is_missing_*)
+531,is_missing_pos_dpd_def_365d_mean,is_missing,Missingness indicators (is_missing_*)
+532,is_missing_pos_dpd_recent_minus_12m_trend,is_missing,Missingness indicators (is_missing_*)
+533,is_missing_installment_payment_ratio_mean,is_missing,Missingness indicators (is_missing_*)
+534,is_missing_installment_dpd_mean,is_missing,Missingness indicators (is_missing_*)
+535,is_missing_installment_late_count,is_missing,Missingness indicators (is_missing_*)
+536,is_missing_installment_underpayment_ratio_mean,is_missing,Missingness indicators (is_missing_*)
+537,is_missing_installment_max_due,is_missing,Missingness indicators (is_missing_*)
+538,is_missing_installment_late_days_6m_mean,is_missing,Missingness indicators (is_missing_*)
+539,is_missing_installment_underpayment_ratio_6m_mean,is_missing,Missingness indicators (is_missing_*)
+540,is_missing_installment_late_days_12m_mean,is_missing,Missingness indicators (is_missing_*)
+541,is_missing_installment_underpayment_ratio_12m_mean,is_missing,Missingness indicators (is_missing_*)
+542,is_missing_installment_late_days_historical_mean,is_missing,Missingness indicators (is_missing_*)
+543,is_missing_installment_underpayment_ratio_historical_mean,is_missing,Missingness indicators (is_missing_*)
+544,is_missing_installment_late_days_recent_minus_historical_trend,is_missing,Missingness indicators (is_missing_*)
+545,is_missing_installment_underpayment_ratio_recent_minus_historical_trend,is_missing,Missingness indicators (is_missing_*)
+546,is_missing_installment_dpd_60d_mean,is_missing,Missingness indicators (is_missing_*)
+547,is_missing_installment_dbd_60d_mean,is_missing,Missingness indicators (is_missing_*)
+548,is_missing_installment_underpayment_amount_60d_mean,is_missing,Missingness indicators (is_missing_*)
+549,is_missing_installment_underpayment_ratio_60d_mean,is_missing,Missingness indicators (is_missing_*)
+550,is_missing_installment_payment_ratio_60d_mean,is_missing,Missingness indicators (is_missing_*)
+551,is_missing_installment_dpd_90d_mean,is_missing,Missingness indicators (is_missing_*)
+552,is_missing_installment_dbd_90d_mean,is_missing,Missingness indicators (is_missing_*)
+553,is_missing_installment_underpayment_amount_90d_mean,is_missing,Missingness indicators (is_missing_*)
+554,is_missing_installment_underpayment_ratio_90d_mean,is_missing,Missingness indicators (is_missing_*)
+555,is_missing_installment_payment_ratio_90d_mean,is_missing,Missingness indicators (is_missing_*)
+556,is_missing_installment_dpd_180d_mean,is_missing,Missingness indicators (is_missing_*)
+557,is_missing_installment_dbd_180d_mean,is_missing,Missingness indicators (is_missing_*)
+558,is_missing_installment_underpayment_amount_180d_mean,is_missing,Missingness indicators (is_missing_*)
+559,is_missing_installment_underpayment_ratio_180d_mean,is_missing,Missingness indicators (is_missing_*)
+560,is_missing_installment_payment_ratio_180d_mean,is_missing,Missingness indicators (is_missing_*)
+561,is_missing_installment_dpd_365d_mean,is_missing,Missingness indicators (is_missing_*)
+562,is_missing_installment_dbd_365d_mean,is_missing,Missingness indicators (is_missing_*)
+563,is_missing_installment_underpayment_amount_365d_mean,is_missing,Missingness indicators (is_missing_*)
+564,is_missing_installment_underpayment_ratio_365d_mean,is_missing,Missingness indicators (is_missing_*)
+565,is_missing_installment_payment_ratio_365d_mean,is_missing,Missingness indicators (is_missing_*)
+566,is_missing_installment_dpd_1000d_mean,is_missing,Missingness indicators (is_missing_*)
+567,is_missing_installment_dbd_1000d_mean,is_missing,Missingness indicators (is_missing_*)
+568,is_missing_installment_underpayment_amount_1000d_mean,is_missing,Missingness indicators (is_missing_*)
+569,is_missing_installment_underpayment_ratio_1000d_mean,is_missing,Missingness indicators (is_missing_*)
+570,is_missing_installment_payment_ratio_1000d_mean,is_missing,Missingness indicators (is_missing_*)
+571,is_missing_installment_dpd_last_2_mean,is_missing,Missingness indicators (is_missing_*)
+572,is_missing_installment_dbd_last_2_mean,is_missing,Missingness indicators (is_missing_*)
+573,is_missing_installment_underpayment_amount_last_2_mean,is_missing,Missingness indicators (is_missing_*)
+574,is_missing_installment_underpayment_ratio_last_2_mean,is_missing,Missingness indicators (is_missing_*)
+575,is_missing_installment_payment_ratio_last_2_mean,is_missing,Missingness indicators (is_missing_*)
+576,is_missing_installment_dpd_last_3_mean,is_missing,Missingness indicators (is_missing_*)
+577,is_missing_installment_dbd_last_3_mean,is_missing,Missingness indicators (is_missing_*)
+578,is_missing_installment_underpayment_amount_last_3_mean,is_missing,Missingness indicators (is_missing_*)
+579,is_missing_installment_underpayment_ratio_last_3_mean,is_missing,Missingness indicators (is_missing_*)
+580,is_missing_installment_payment_ratio_last_3_mean,is_missing,Missingness indicators (is_missing_*)
+581,is_missing_installment_dpd_last_5_mean,is_missing,Missingness indicators (is_missing_*)
+582,is_missing_installment_dbd_last_5_mean,is_missing,Missingness indicators (is_missing_*)
+583,is_missing_installment_underpayment_amount_last_5_mean,is_missing,Missingness indicators (is_missing_*)
+584,is_missing_installment_underpayment_ratio_last_5_mean,is_missing,Missingness indicators (is_missing_*)
+585,is_missing_installment_payment_ratio_last_5_mean,is_missing,Missingness indicators (is_missing_*)
+586,is_missing_installment_time_weighted_payment_ratio,is_missing,Missingness indicators (is_missing_*)
+587,is_missing_card_utilization_mean,is_missing,Missingness indicators (is_missing_*)
+588,is_missing_card_drawings_mean,is_missing,Missingness indicators (is_missing_*)
+589,is_missing_card_dpd_mean,is_missing,Missingness indicators (is_missing_*)
+590,is_missing_card_utilization_6m_mean,is_missing,Missingness indicators (is_missing_*)
+591,is_missing_card_utilization_12m_mean,is_missing,Missingness indicators (is_missing_*)
+592,is_missing_card_utilization_historical_mean,is_missing,Missingness indicators (is_missing_*)
+593,is_missing_card_utilization_recent_minus_historical_trend,is_missing,Missingness indicators (is_missing_*)
+594,is_missing_card_utilization_3m_mean,is_missing,Missingness indicators (is_missing_*)
+595,is_missing_card_dpd_3m_mean,is_missing,Missingness indicators (is_missing_*)
+596,is_missing_card_dpd_6m_mean,is_missing,Missingness indicators (is_missing_*)
+597,is_missing_card_dpd_12m_mean,is_missing,Missingness indicators (is_missing_*)
+598,is_missing_card_utilization_60d_mean,is_missing,Missingness indicators (is_missing_*)
+599,is_missing_card_dpd_60d_mean,is_missing,Missingness indicators (is_missing_*)
+600,is_missing_card_utilization_90d_mean,is_missing,Missingness indicators (is_missing_*)
+601,is_missing_card_dpd_90d_mean,is_missing,Missingness indicators (is_missing_*)
+602,is_missing_card_utilization_180d_mean,is_missing,Missingness indicators (is_missing_*)
+603,is_missing_card_dpd_180d_mean,is_missing,Missingness indicators (is_missing_*)
+604,is_missing_card_utilization_365d_mean,is_missing,Missingness indicators (is_missing_*)
+605,is_missing_card_dpd_365d_mean,is_missing,Missingness indicators (is_missing_*)
+606,is_missing_card_utilization_recent_minus_all_trend,is_missing,Missingness indicators (is_missing_*)
+607,is_missing_annuity_to_income,is_missing,Missingness indicators (is_missing_*)
+608,is_missing_credit_to_income,is_missing,Missingness indicators (is_missing_*)
+609,is_missing_CREDIT_ANNUITY_RATIO,is_missing,Missingness indicators (is_missing_*)
+610,is_missing_implicit_interest_growth_6m,is_missing,Missingness indicators (is_missing_*)
+611,is_missing_implicit_interest_rate_6m,is_missing,Missingness indicators (is_missing_*)
+612,is_missing_implicit_interest_growth_12m,is_missing,Missingness indicators (is_missing_*)
+613,is_missing_implicit_interest_rate_12m,is_missing,Missingness indicators (is_missing_*)
+614,is_missing_implicit_interest_growth_18m,is_missing,Missingness indicators (is_missing_*)
+615,is_missing_implicit_interest_rate_18m,is_missing,Missingness indicators (is_missing_*)
+616,is_missing_implicit_interest_growth_24m,is_missing,Missingness indicators (is_missing_*)
+617,is_missing_implicit_interest_rate_24m,is_missing,Missingness indicators (is_missing_*)
+618,is_missing_implicit_interest_growth_30m,is_missing,Missingness indicators (is_missing_*)
+619,is_missing_implicit_interest_rate_30m,is_missing,Missingness indicators (is_missing_*)
+620,is_missing_implicit_interest_growth_36m,is_missing,Missingness indicators (is_missing_*)
+621,is_missing_implicit_interest_rate_36m,is_missing,Missingness indicators (is_missing_*)
+622,is_missing_implicit_interest_growth_42m,is_missing,Missingness indicators (is_missing_*)
+623,is_missing_implicit_interest_rate_42m,is_missing,Missingness indicators (is_missing_*)
+624,is_missing_implicit_interest_growth_48m,is_missing,Missingness indicators (is_missing_*)
+625,is_missing_implicit_interest_rate_48m,is_missing,Missingness indicators (is_missing_*)
+626,is_missing_implicit_interest_growth_54m,is_missing,Missingness indicators (is_missing_*)
+627,is_missing_implicit_interest_rate_54m,is_missing,Missingness indicators (is_missing_*)
+628,is_missing_implicit_interest_growth_60m,is_missing,Missingness indicators (is_missing_*)
+629,is_missing_implicit_interest_rate_60m,is_missing,Missingness indicators (is_missing_*)
+630,is_missing_implicit_interest_rate_min_60m,is_missing,Missingness indicators (is_missing_*)
+631,is_missing_implicit_interest_rate_max_60m,is_missing,Missingness indicators (is_missing_*)
+632,is_missing_downpayment_gap,is_missing,Missingness indicators (is_missing_*)
+633,is_missing_annuity_to_max_installment,is_missing,Missingness indicators (is_missing_*)
+634,is_missing_days_employed_to_birth,is_missing,Missingness indicators (is_missing_*)
+635,is_missing_ext_source_mean,is_missing,Missingness indicators (is_missing_*)
+636,is_missing_ext_source_std,is_missing,Missingness indicators (is_missing_*)
+637,is_missing_ext_source_min,is_missing,Missingness indicators (is_missing_*)
+638,is_missing_ext_source_max,is_missing,Missingness indicators (is_missing_*)
+639,is_missing_ext_source_nan_count,is_missing,Missingness indicators (is_missing_*)
+640,is_missing_ext_source_1_2_product,is_missing,Missingness indicators (is_missing_*)
+641,is_missing_ext_source_1_2_ratio,is_missing,Missingness indicators (is_missing_*)
+642,is_missing_ext_source_1_3_product,is_missing,Missingness indicators (is_missing_*)
+643,is_missing_ext_source_1_3_ratio,is_missing,Missingness indicators (is_missing_*)
+644,is_missing_ext_source_2_3_product,is_missing,Missingness indicators (is_missing_*)
+645,is_missing_ext_source_2_3_ratio,is_missing,Missingness indicators (is_missing_*)
+646,is_missing_is_missing_EMERGENCYSTATE_MODE,is_missing,Missingness indicators (is_missing_*)
+647,is_missing_is_missing_TOTALAREA_MODE,is_missing,Missingness indicators (is_missing_*)
+648,is_missing_is_missing_ENTRANCES_MODE,is_missing,Missingness indicators (is_missing_*)
+649,is_missing_is_missing_FLOORSMAX_AVG,is_missing,Missingness indicators (is_missing_*)
+650,is_missing_is_missing_YEARS_BEGINEXPLUATATION_AVG,is_missing,Missingness indicators (is_missing_*)
+651,is_missing_is_missing_APARTMENTS_AVG,is_missing,Missingness indicators (is_missing_*)
+652,is_missing_is_missing_ELEVATORS_AVG,is_missing,Missingness indicators (is_missing_*)
+653,is_missing_is_missing_LIVINGAREA_AVG,is_missing,Missingness indicators (is_missing_*)
+654,is_missing_is_missing_EXT_SOURCE_1,is_missing,Missingness indicators (is_missing_*)
+655,is_missing_is_missing_EXT_SOURCE_2,is_missing,Missingness indicators (is_missing_*)
+656,is_missing_is_missing_EXT_SOURCE_3,is_missing,Missingness indicators (is_missing_*)
+657,is_missing_is_missing_OWN_CAR_AGE,is_missing,Missingness indicators (is_missing_*)
+658,is_missing_is_missing_OCCUPATION_TYPE,is_missing,Missingness indicators (is_missing_*)
+659,is_missing_ext_cpi_mean,is_missing,Missingness indicators (is_missing_*)
+660,is_missing_ext_cpi_volatility,is_missing,Missingness indicators (is_missing_*)
+661,is_missing_ext_macro_stress_index,is_missing,Missingness indicators (is_missing_*)
+662,is_missing_ext_occ_wage_index,is_missing,Missingness indicators (is_missing_*)
+663,is_missing_ext_occ_wage_volatility,is_missing,Missingness indicators (is_missing_*)
+664,is_missing_applicant_income_to_ext_occ_ratio,is_missing,Missingness indicators (is_missing_*)
+665,is_missing_ext_oecd_annual_wage_benchmark,is_missing,Missingness indicators (is_missing_*)
+666,is_missing_net_disposable_income_after_col,is_missing,Missingness indicators (is_missing_*)
+667,is_missing_ext_source_mean_x_occ_wage_ratio,is_missing,Missingness indicators (is_missing_*)
+668,is_missing_annuity_to_net_disposable_income,is_missing,Missingness indicators (is_missing_*)
+669,NAME_EDUCATION_TYPE__ordinal,categorical_freq_ordinal,Categorical frequency / ordinal
+670,is_missing_NAME_EDUCATION_TYPE,is_missing,Missingness indicators (is_missing_*)
+671,ORGANIZATION_TYPE__target_mean,target_encoding,Target encodings (__target_mean)
+672,ORGANIZATION_TYPE__frequency,categorical_freq_ordinal,Categorical frequency / ordinal
+673,OCCUPATION_TYPE__target_mean,target_encoding,Target encodings (__target_mean)
+674,OCCUPATION_TYPE__frequency,categorical_freq_ordinal,Categorical frequency / ordinal
+675,previous_most_recent_product_combination__target_mean,target_encoding,Target encodings (__target_mean)
+676,previous_most_recent_product_combination__frequency,previous,Previous applications (previous_*)
+677,_gender_education_income_cohort__target_mean,target_encoding,Target encodings (__target_mean)
+678,_gender_education_income_cohort__frequency,categorical_freq_ordinal,Categorical frequency / ordinal
+679,EXT_SOURCE_1__group_mean,ext_source,EXT_SOURCE family
+680,EXT_SOURCE_1__group_diff,ext_source,EXT_SOURCE family
+681,EXT_SOURCE_2__group_mean,ext_source,EXT_SOURCE family
+682,EXT_SOURCE_2__group_diff,ext_source,EXT_SOURCE family
+683,EXT_SOURCE_3__group_mean,ext_source,EXT_SOURCE family
+684,EXT_SOURCE_3__group_diff,ext_source,EXT_SOURCE family
+685,AMT_CREDIT__group_mean,app_derived,Application ratios / transforms
+686,AMT_CREDIT__group_diff,app_derived,Application ratios / transforms
+687,annuity_to_income__group_mean,app_derived,Application ratios / transforms
+688,annuity_to_income__group_diff,app_derived,Application ratios / transforms
+689,neighbors_target_mean_500,neighbors,Neighbour target mean (neighbors_*)
+690,EXT_SOURCE_1_oof_imputed,ext_source,EXT_SOURCE family
+691,EXT_SOURCE_1_oof_residual,ext_source,EXT_SOURCE family
+692,EXT_SOURCE_2_oof_imputed,ext_source,EXT_SOURCE family
+693,EXT_SOURCE_2_oof_residual,ext_source,EXT_SOURCE family
+694,EXT_SOURCE_3_oof_imputed,ext_source,EXT_SOURCE family
+695,EXT_SOURCE_3_oof_residual,ext_source,EXT_SOURCE family

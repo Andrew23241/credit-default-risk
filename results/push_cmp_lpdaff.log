@@ -1,0 +1,4 @@
+common folds [1], rows 61503
+  s_x_lpdaff                   AUROC 0.80186  (folds [1])
+  s_x_lpd                      AUROC 0.80089  (folds [1])
+  s_x_lpdaff - s_x_lpd: +0.00097 [-0.00030, +0.00224] p=0.134

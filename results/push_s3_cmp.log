@@ -1,0 +1,13 @@
+common folds [1], rows 61503
+  s_v2ll_lr05                  AUROC 0.79729  (folds [1])
+  s_v2_lr05                    AUROC 0.79561  (folds [1])
+  s_v2ll_lr05 - s_v2_lr05: +0.00169 [-0.00010, +0.00347] p=0.0638
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "c:\Users\andrew\Desktop\credit-default-risk\scripts\push\compare.py", line 63, in <module>
+    main(sys.argv[1:])
+  File "c:\Users\andrew\Desktop\credit-default-risk\scripts\push\compare.py", line 52, in main
+    idx = np.concatenate([np.asarray(meta["folds"][k - 1]["valid"]) for k in sorted(common)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate

@@ -1,0 +1,54 @@
+{
+ "pair_model_auc_mean": 0.7504602051476046,
+ "pair_model_auc_min": 0.7473640713855945,
+ "n_pair_models": 10,
+ "coverage": {
+  "fit": 0.9463962700551606,
+  "valid": 0.9468797762674385,
+  "test": 0.9806335138683735
+ },
+ "L_area_mean_sd": {
+  "fit": 0.006154685281217098,
+  "valid": 0.005640043411403894,
+  "test": 0.005399510730057955
+ },
+ "nodes": {
+  "area": {
+   "n_nodes_seen": 2037,
+   "n_nodes_support50": 622,
+   "L_node_sd_support50": 0.013428336009383202
+  },
+  "areaind": {
+   "n_nodes_seen": 5169,
+   "n_nodes_support50": 919,
+   "L_node_sd_support50": 0.014406074769794941
+  },
+  "prod": {
+   "n_nodes_seen": 188,
+   "n_nodes_support50": 146,
+   "L_node_sd_support50": 0.016278382390737534
+  },
+  "chan": {
+   "n_nodes_seen": 28,
+   "n_nodes_support50": 25,
+   "L_node_sd_support50": 0.012566739693284035
+  },
+  "goods": {
+   "n_nodes_seen": 205,
+   "n_nodes_support50": 89,
+   "L_node_sd_support50": 0.01229929830878973
+  }
+ },
+ "n_outer_train_loans": 1130284,
+ "seconds_app_models": 67.2,
+ "seconds_total": 90.8,
+ "fold": 3,
+ "smoke": false,
+ "n_features": 45,
+ "peak_ram_gb": 1.6378669738769531,
+ "rows": {
+  "fit": 246009,
+  "valid": 61502,
+  "test": 48744
+ }
+}

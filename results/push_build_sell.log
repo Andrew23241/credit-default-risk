@@ -1,0 +1,6 @@
+loaded 1670214 loans, 307511 application rows in 14s
+fold 1: 45 sell features, 82s (app models 73s) | app-only pair-model holdout AUC 0.7510 (min 0.7484) | coverage fit 0.947 valid 0.946 test 0.981 | sd L_area_mean fit 0.0062 valid 0.0057 test 0.0054 | peak RAM 1.57 GB
+fold 2: 45 sell features, 61s (app models 52s) | app-only pair-model holdout AUC 0.7485 (min 0.7458) | coverage fit 0.946 valid 0.947 test 0.981 | sd L_area_mean fit 0.0062 valid 0.0057 test 0.0054 | peak RAM 1.63 GB
+fold 3: 45 sell features, 91s (app models 67s) | app-only pair-model holdout AUC 0.7505 (min 0.7474) | coverage fit 0.946 valid 0.947 test 0.981 | sd L_area_mean fit 0.0062 valid 0.0056 test 0.0054 | peak RAM 1.64 GB
+fold 4: 45 sell features, 96s (app models 72s) | app-only pair-model holdout AUC 0.7487 (min 0.7465) | coverage fit 0.947 valid 0.945 test 0.981 | sd L_area_mean fit 0.0063 valid 0.0058 test 0.0055 | peak RAM 1.64 GB
+fold 5: 45 sell features, 99s (app models 76s) | app-only pair-model holdout AUC 0.7508 (min 0.7493) | coverage fit 0.946 valid 0.947 test 0.981 | sd L_area_mean fit 0.0063 valid 0.0059 test 0.0056 | peak RAM 1.71 GB

@@ -1,0 +1,19 @@
+Paper / Method,External Mode,Original Reported Method,AUROC,PR-AUC,Brier,KS
+P1 Song et al. 2023 — OC-SVM + Adaptive Boundary,Without External Data,One-Class SVM on y=0 training cases with train-only logistic boundary adjustment.,0.5547 ± 0.0027,0.1013 ± 0.0018,0.0742 ± 0.0000,0.0378 ± 0.0048
+P2 Weng et al. 2025 — RU-BMA-LGB,Without External Data,Three-seed random-undersampling LightGBM ensemble weighted by inner-validation Brier loss.,0.7732 ± 0.0049,0.2612 ± 0.0079,0.1854 ± 0.0005,0.4097 ± 0.0083
+P3 Monje et al. 2026 — XGBoost + SMOTE,Without External Data,XGBoost fitted after fold-local SMOTE.,0.7745 ± 0.0042,0.2629 ± 0.0061,0.0668 ± 0.0003,0.4095 ± 0.0073
+P3 Monje et al. 2026 — k-NN,Without External Data,"51-neighbor distance-weighted k-NN; reference set capped at 20,000 training rows for tractable inference.",0.6038 ± 0.0038,0.1170 ± 0.0028,0.0743 ± 0.0001,0.1546 ± 0.0067
+P4 Zhang et al. 2025 — Class-Weighted LightGBM,Without External Data,Class-weighted LightGBM.,0.7727 ± 0.0045,0.2609 ± 0.0074,0.1803 ± 0.0008,0.4091 ± 0.0060
+P4 Zhang et al. 2025 — SMOTE Gradient Boosting,Without External Data,Gradient Boosting fitted after fold-local SMOTE.,0.7446 ± 0.0034,0.2227 ± 0.0049,0.0701 ± 0.0004,0.3673 ± 0.0075
+P5 Kang et al. 2025 — SMOTE Random Forest,Without External Data,Random Forest fitted after fold-local SMOTE.,0.7391 ± 0.0036,0.2148 ± 0.0052,0.0739 ± 0.0004,0.3588 ± 0.0078
+P5 Kang et al. 2025 — SMOTE Decision Tree,Without External Data,Decision Tree fitted after fold-local SMOTE.,0.5444 ± 0.0035,0.0917 ± 0.0012,0.1715 ± 0.0130,0.0889 ± 0.0070
+P5 Kang et al. 2025 — SMOTE XGBoost,Without External Data,XGBoost fitted after fold-local SMOTE.,0.7650 ± 0.0043,0.2523 ± 0.0072,0.0677 ± 0.0004,0.3949 ± 0.0087
+P1 Song et al. 2023 — OC-SVM + Adaptive Boundary,With External Data,One-Class SVM on y=0 training cases with train-only logistic boundary adjustment.,0.5549 ± 0.0029,0.1013 ± 0.0019,0.0742 ± 0.0000,0.0378 ± 0.0048
+P2 Weng et al. 2025 — RU-BMA-LGB,With External Data,Three-seed random-undersampling LightGBM ensemble weighted by inner-validation Brier loss.,0.7729 ± 0.0050,0.2612 ± 0.0075,0.1853 ± 0.0005,0.4091 ± 0.0066
+P3 Monje et al. 2026 — XGBoost + SMOTE,With External Data,XGBoost fitted after fold-local SMOTE.,0.7744 ± 0.0050,0.2623 ± 0.0075,0.0668 ± 0.0003,0.4102 ± 0.0074
+P3 Monje et al. 2026 — k-NN,With External Data,"51-neighbor distance-weighted k-NN; reference set capped at 20,000 training rows for tractable inference.",0.5999 ± 0.0050,0.1151 ± 0.0029,0.0744 ± 0.0001,0.1490 ± 0.0053
+P4 Zhang et al. 2025 — Class-Weighted LightGBM,With External Data,Class-weighted LightGBM.,0.7725 ± 0.0048,0.2605 ± 0.0071,0.1802 ± 0.0008,0.4090 ± 0.0066
+P4 Zhang et al. 2025 — SMOTE Gradient Boosting,With External Data,Gradient Boosting fitted after fold-local SMOTE.,0.7450 ± 0.0034,0.2234 ± 0.0052,0.0700 ± 0.0005,0.3673 ± 0.0073
+P5 Kang et al. 2025 — SMOTE Random Forest,With External Data,Random Forest fitted after fold-local SMOTE.,0.7391 ± 0.0033,0.2167 ± 0.0059,0.0732 ± 0.0003,0.3580 ± 0.0067
+P5 Kang et al. 2025 — SMOTE Decision Tree,With External Data,Decision Tree fitted after fold-local SMOTE.,0.5464 ± 0.0051,0.0928 ± 0.0020,0.1649 ± 0.0122,0.0929 ± 0.0103
+P5 Kang et al. 2025 — SMOTE XGBoost,With External Data,XGBoost fitted after fold-local SMOTE.,0.7651 ± 0.0061,0.2518 ± 0.0083,0.0677 ± 0.0006,0.3966 ± 0.0124

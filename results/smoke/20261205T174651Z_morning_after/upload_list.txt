@@ -1,0 +1,4 @@
+# Not uploaded. Not-yet-submitted files, sorted by pooled OOF AUROC; LB is descriptive only.
+results/smoke/20261205T173047Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_seed1.csv
+results/smoke/20261205T173047Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_bag2.csv
+results/smoke/20261205T173047Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_seed42.csv

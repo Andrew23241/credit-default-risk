@@ -1,0 +1,192 @@
+{
+  "idea": "s2_table_loo",
+  "sample_frac": 0.2,
+  "fold": 1,
+  "n_train": 49152,
+  "n_valid": 12350,
+  "valid_default_rate": 0.08137651821862348,
+  "family_column_counts": {
+    "application": 374,
+    "installments": 110,
+    "previous_application": 88,
+    "pos_cash": 44,
+    "credit_card": 40,
+    "bureau": 34,
+    "cross_table": 6
+  },
+  "family_prefix_rules": {
+    "bureau": "bureau_",
+    "previous_application": "previous_",
+    "installments": "installment_",
+    "pos_cash": "pos_",
+    "credit_card": "card_",
+    "installments_extra": [
+      "annuity_to_max_installment"
+    ]
+  },
+  "valid_row_coverage": {
+    "bureau": 0.8523886639676114,
+    "previous_application": 0.945748987854251,
+    "installments": 0.9404858299595141,
+    "pos_cash": 0.9391093117408907,
+    "credit_card": 0.2794331983805668
+  },
+  "arms": [
+    {
+      "arm": "full",
+      "n_features": 696,
+      "auroc": 0.7639365096070989,
+      "seconds": 25.3,
+      "reference": NaN,
+      "delta_ref_minus_arm": NaN,
+      "delong_se": NaN,
+      "delong_ci_low": NaN,
+      "delong_ci_high": NaN,
+      "delong_p": NaN
+    },
+    {
+      "arm": "full_no_cross",
+      "n_features": 690,
+      "auroc": 0.7657453587066868,
+      "seconds": 24.9,
+      "reference": "full",
+      "delta_ref_minus_arm": -0.0018088490995880058,
+      "delong_se": 0.0026179067481226673,
+      "delong_ci_low": -0.006939852040792805,
+      "delong_ci_high": 0.003322153841616793,
+      "delong_p": 0.48959541900292736
+    },
+    {
+      "arm": "drop_bureau",
+      "n_features": 656,
+      "auroc": 0.7601346287513512,
+      "seconds": 23.5,
+      "reference": "full_no_cross",
+      "delta_ref_minus_arm": 0.005610729955335736,
+      "delong_se": 0.0027497487555730405,
+      "delong_ci_low": 0.0002213214278787446,
+      "delong_ci_high": 0.011000138482792727,
+      "delong_p": 0.041305341406470554
+    },
+    {
+      "arm": "drop_previous_application",
+      "n_features": 602,
+      "auroc": 0.7594968305234515,
+      "seconds": 21.8,
+      "reference": "full_no_cross",
+      "delta_ref_minus_arm": 0.006248528183235402,
+      "delong_se": 0.0030777786362296273,
+      "delong_ci_low": 0.00021619290383852793,
+      "delong_ci_high": 0.012280863462632276,
+      "delong_p": 0.04233548770498372
+    },
+    {
+      "arm": "drop_installments",
+      "n_features": 580,
+      "auroc": 0.7536664846766608,
+      "seconds": 19.8,
+      "reference": "full_no_cross",
+      "delta_ref_minus_arm": 0.012078874030026165,
+      "delong_se": 0.0033292556672395186,
+      "delong_ci_low": 0.005553652826910842,
+      "delong_ci_high": 0.01860409523314149,
+      "delong_p": 0.0002855141660321355
+    },
+    {
+      "arm": "drop_pos_cash",
+      "n_features": 646,
+      "auroc": 0.7631631178615517,
+      "seconds": 22.6,
+      "reference": "full_no_cross",
+      "delta_ref_minus_arm": 0.002582240845135253,
+      "delong_se": 0.002581871877610049,
+      "delong_ci_low": -0.0024781350476772495,
+      "delong_ci_high": 0.0076426167379477555,
+      "delong_p": 0.31724135419123034
+    },
+    {
+      "arm": "drop_credit_card",
+      "n_features": 650,
+      "auroc": 0.7621684438100375,
+      "seconds": 23.8,
+      "reference": "full_no_cross",
+      "delta_ref_minus_arm": 0.0035769148966493525,
+      "delong_se": 0.0026819910958530493,
+      "delong_ci_low": -0.001679691058079736,
+      "delong_ci_high": 0.008833520851378441,
+      "delong_p": 0.18230911736483424
+    },
+    {
+      "arm": "app_only",
+      "n_features": 374,
+      "auroc": 0.7411024209056085,
+      "seconds": 13.4,
+      "reference": "full_no_cross",
+      "delta_ref_minus_arm": 0.02464293780107829,
+      "delong_se": 0.004514493283095263,
+      "delong_ci_low": 0.01579469355776359,
+      "delong_ci_high": 0.03349118204439299,
+      "delong_p": 4.79828868583809e-08
+    }
+  ],
+  "permutation": [
+    {
+      "family": "application",
+      "n_features": 374,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.17480907494260736,
+      "perm_auc_drop_std": 0.01003605534073576,
+      "n_repeats": 3
+    },
+    {
+      "family": "bureau",
+      "n_features": 34,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.00553647218586073,
+      "perm_auc_drop_std": 0.00184591365359836,
+      "n_repeats": 3
+    },
+    {
+      "family": "previous_application",
+      "n_features": 88,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.012927079016552287,
+      "perm_auc_drop_std": 0.0014272763459637627,
+      "n_repeats": 3
+    },
+    {
+      "family": "installments",
+      "n_features": 110,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.01857806603825296,
+      "perm_auc_drop_std": 0.00020892715174991035,
+      "n_repeats": 3
+    },
+    {
+      "family": "pos_cash",
+      "n_features": 44,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.0019663106532856376,
+      "perm_auc_drop_std": 0.0005195767316045181,
+      "n_repeats": 3
+    },
+    {
+      "family": "credit_card",
+      "n_features": 40,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.002888802644629096,
+      "perm_auc_drop_std": 0.0015422443258060437,
+      "n_repeats": 3
+    },
+    {
+      "family": "cross_table",
+      "n_features": 6,
+      "base_auroc": 0.7639365096070989,
+      "perm_auc_drop_mean": 0.0030954380440971394,
+      "perm_auc_drop_std": 0.002516090111005438,
+      "n_repeats": 3
+    }
+  ],
+  "seconds_total": 250.4,
+  "notes": "Pilot (results/smoke), single fold, single seed, no multiplicity correction. delta_ref_minus_arm > 0 means the dropped table helps given the others (LOO understates tables whose signal is redundant with other tables). Reference = full_no_cross (EXT_SOURCE OOF-imputer columns removed because they are regressed on all tables). Permutation is measurement only on the full model."
+}

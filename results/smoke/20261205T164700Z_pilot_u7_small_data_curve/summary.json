@@ -1,0 +1,259 @@
+{
+  "auroc_by_fraction": [
+    {
+      "fraction": 0.01,
+      "arm": "E3",
+      "n_train": 2460.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.708247158507448,
+      "AUROC_sd": 0.0009541688030699082,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E4",
+      "n_train": 2460.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7032428864930527,
+      "AUROC_sd": 0.003748096919681407,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E5",
+      "n_train": 2460.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7038839298439491,
+      "AUROC_sd": 0.0042556677350813156,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.02,
+      "arm": "E3",
+      "n_train": 4920.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7161323103887058,
+      "AUROC_sd": 0.0167506515462071,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.02,
+      "arm": "E4",
+      "n_train": 4920.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7177678231437202,
+      "AUROC_sd": 0.012181765501604125,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.02,
+      "arm": "E5",
+      "n_train": 4920.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7143923689909495,
+      "AUROC_sd": 0.018206494406624314,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.05,
+      "arm": "E3",
+      "n_train": 12300.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7346250384627471,
+      "AUROC_sd": 0.007867565869394164,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.05,
+      "arm": "E4",
+      "n_train": 12300.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7320202864040309,
+      "AUROC_sd": 0.00836932103260243,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.05,
+      "arm": "E5",
+      "n_train": 12300.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7313663795025168,
+      "AUROC_sd": 0.009581451753251166,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.1,
+      "arm": "E3",
+      "n_train": 24601.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7479777548280341,
+      "AUROC_sd": 0.006582738329045926,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.1,
+      "arm": "E4",
+      "n_train": 24601.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7477561509333018,
+      "AUROC_sd": 0.006900158195782204,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 0.1,
+      "arm": "E5",
+      "n_train": 24601.0,
+      "n_repeats": 3,
+      "AUROC_mean": 0.7505218435514509,
+      "AUROC_sd": 0.004885709201576605,
+      "source": "fold1_subsample"
+    },
+    {
+      "fraction": 1.0,
+      "arm": "E3",
+      "n_train": 246008.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.784514290794923,
+      "AUROC_sd": NaN,
+      "source": "R4_5fold_oof"
+    },
+    {
+      "fraction": 1.0,
+      "arm": "E4",
+      "n_train": 246008.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7843238194412101,
+      "AUROC_sd": NaN,
+      "source": "R4_5fold_oof"
+    },
+    {
+      "fraction": 1.0,
+      "arm": "E5",
+      "n_train": 246008.0,
+      "n_repeats": 1,
+      "AUROC_mean": 0.7842879944959589,
+      "AUROC_sd": NaN,
+      "source": "R4_5fold_oof"
+    }
+  ],
+  "delta_by_fraction": [
+    {
+      "fraction": 0.01,
+      "arm": "E4-E3",
+      "n_repeats": 3,
+      "delta_mean": -0.005004272014395461,
+      "delta_sd": 0.0030779531555213775,
+      "n_p_lt_005": 1,
+      "min_p": 0.03050177985029266,
+      "max_p": 0.5575975685915284
+    },
+    {
+      "fraction": 0.01,
+      "arm": "E5-E3",
+      "n_repeats": 3,
+      "delta_mean": -0.0043632286634989565,
+      "delta_sd": 0.00339013807123928,
+      "n_p_lt_005": 0,
+      "min_p": 0.05247467553103944,
+      "max_p": 0.5769949748648947
+    },
+    {
+      "fraction": 0.02,
+      "arm": "E4-E3",
+      "n_repeats": 3,
+      "delta_mean": 0.00163551275501439,
+      "delta_sd": 0.0053730928032553315,
+      "n_p_lt_005": 1,
+      "min_p": 0.04293353643910992,
+      "max_p": 0.9194901256277696
+    },
+    {
+      "fraction": 0.02,
+      "arm": "E5-E3",
+      "n_repeats": 3,
+      "delta_mean": -0.0017399413977563134,
+      "delta_sd": 0.0025284932831869324,
+      "n_p_lt_005": 0,
+      "min_p": 0.3697482125421967,
+      "max_p": 0.7529616795052829
+    },
+    {
+      "fraction": 0.05,
+      "arm": "E4-E3",
+      "n_repeats": 3,
+      "delta_mean": -0.002604752058716242,
+      "delta_sd": 0.0006626592884577147,
+      "n_p_lt_005": 0,
+      "min_p": 0.42505383886311576,
+      "max_p": 0.59813976326658
+    },
+    {
+      "fraction": 0.05,
+      "arm": "E5-E3",
+      "n_repeats": 3,
+      "delta_mean": -0.003258658960230439,
+      "delta_sd": 0.0030177031823919735,
+      "n_p_lt_005": 0,
+      "min_p": 0.18478283627087289,
+      "max_p": 0.9660575966919039
+    },
+    {
+      "fraction": 0.1,
+      "arm": "E4-E3",
+      "n_repeats": 3,
+      "delta_mean": -0.0002216038947322844,
+      "delta_sd": 0.003036378376678601,
+      "n_p_lt_005": 0,
+      "min_p": 0.35908229509208234,
+      "max_p": 0.7336860051125511
+    },
+    {
+      "fraction": 0.1,
+      "arm": "E5-E3",
+      "n_repeats": 3,
+      "delta_mean": 0.002544088723416863,
+      "delta_sd": 0.0018061064025370124,
+      "n_p_lt_005": 0,
+      "min_p": 0.23951635229980783,
+      "max_p": 0.8482061684437677
+    }
+  ],
+  "full_data_R4_5fold_oof": {
+    "E3": 0.784514290794923,
+    "E4": 0.7843238194412101,
+    "E5": 0.7842879944959589,
+    "E4-E3": -0.00019047135371286217,
+    "E5-E3": -0.00022629629896409043,
+    "source": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261205T065127Z_ablation_e0_e9\\ablation_e0_e9.csv"
+  },
+  "n_full_train_fold": 246008,
+  "n_valid": 12350,
+  "peak_rss_mb": 1640.4453125,
+  "total_seconds": 2002.1274995999993,
+  "settings": {
+    "n_inner": 3,
+    "n_jobs": 2,
+    "n_estimators": 300,
+    "fixed_k": 12,
+    "fl_lambda": 0.3,
+    "fl_max_medoids": 12,
+    "hier_max_medoids": 10,
+    "prototype_fit_rows": 20000,
+    "fl_fit_rows": 4000,
+    "top_m": 5,
+    "rate_prior_strength": 20.0,
+    "iforest_estimators": 100,
+    "iforest_max_fit_rows": 30000,
+    "stacker_max_iter": 1000,
+    "scaling": "robust",
+    "winsor_limits": [
+      0.01,
+      0.99
+    ],
+    "top_k": 40,
+    "hier_lambdas": [
+      0.08,
+      0.18
+    ]
+  }
+}

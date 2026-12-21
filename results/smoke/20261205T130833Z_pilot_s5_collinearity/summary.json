@@ -1,0 +1,38 @@
+{
+  "protocol": "pilot E2 encoder matrices, one outer fold; selection on outer-train rows only",
+  "sample_frac": 0.02,
+  "fold": 1,
+  "rows": {
+    "outer_train": 4938,
+    "valid": 1212,
+    "corr_rows": 4938
+  },
+  "corr_threshold": 0.98,
+  "missing_agree": 0.99,
+  "triplets_used": true,
+  "n_features_full": 696,
+  "n_features_reduced": 418,
+  "n_removed": 278,
+  "n_removed_triplet": 28,
+  "n_removed_corr": 250,
+  "full_model_features_with_gain": 306,
+  "gain_share_of_dropped_in_full_model": 0.07433564371345915,
+  "delong_reduced_vs_full": {
+    "auroc_full": 0.7521188022700119,
+    "auroc_reduced": 0.749626642771804,
+    "delta_reduced_minus_full": -0.002492159498207913,
+    "se": 0.00983644089799995,
+    "z": -0.25335988128741216,
+    "p": 0.7999901265290473,
+    "ci_low": -0.021771229394344643,
+    "ci_high": 0.016786910397928817,
+    "n": 1212
+  },
+  "fit_seconds_full": 20.45915850000165,
+  "fit_seconds_reduced": 26.234202899999218,
+  "fit_time_ratio_reduced_over_full": 1.2822718441717484,
+  "selection_seconds": 3.5637249999999767,
+  "timing_note": "wall clock on a shared machine; indicative only",
+  "elapsed_seconds": 121.79818460000388,
+  "run_dir": "results\\smoke\\20261205T130833Z_pilot_s5_collinearity"
+}
