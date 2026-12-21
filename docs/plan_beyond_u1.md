@@ -123,3 +123,70 @@ overdispersion GO (product / channel nodes); HAZ 6-month back-test AUROC 0.934 (
 Fold AUROC 0.79851 / 0.80551 / 0.79573 / 0.80171 / 0.79574; **pooled OOF 0.79941** vs U1 bag 0.79056
 (+0.00884 [+0.00777, +0.00992], DeLong p = 1.5e-58). Kaggle (descriptive, ref 60197659):
 public 0.80191, private 0.79912 (U1: 0.79409 / 0.79078).
+
+### Fold-1 screens of the new blocks (LR 0.05, seed 42; REF = base + v2 + ll, 0.79729)
+
+Pre-registered rule: keep if delta >= +0.0008 and p < 0.05; kill if delta < +0.0003.
+
+| block | delta vs REF [95% CI] | p | decision |
+|---|---|---|---|
+| link (label-free linkage) | +0.00002 [-0.00131, +0.00135] | 0.975 | kill |
+| link + linky (partner labels) | +0.00125 [-0.00028, +0.00278] | 0.109 | inconclusive |
+| **lpd** (lender-policy distillation) | **+0.00360 [+0.00188, +0.00531]** | **3.9e-5** | **keep** |
+| aff (affordability, alone) | +0.00132 [-0.00005, +0.00269] | 0.059 | see next row |
+| aff on top of lpd (s_x_lpdaff vs s_x_lpd) | +0.00097 [-0.00030, +0.00224] | 0.134 | pre-registered arm rule (>= +0.0005) met on the point estimate but not significant; carried to the joint screen |
+| sell (seller / product graph) | -0.00063 [-0.00200, +0.00073] | 0.365 | kill |
+| rp (point-in-time replay) | +0.00045 [-0.00089, +0.00179] | 0.513 | inconclusive |
+| dec (decision-imitation arm) | -0.00045 [-0.00172, +0.00082] | 0.487 | kill |
+| nn (SEQ-MIL history-only network, cross-fitted; standalone valid AUROC 0.7346) | +0.00100 [-0.00046, +0.00247] | 0.179 | inconclusive as a GBDT feature; used as a level-2 member |
+| haz (roll-rate hazard) | +0.00053 [-0.00080, +0.00186] | 0.435 | inconclusive; build stopped after fold 1 (about 1.5 h per fold) to free CPU |
+
+Full-data label-free sanity: LPD term top-1 accuracy 0.985 vs majority 0.280, yield log-loss
+0.088 vs prior 1.288, refusal AUROC 0.848 (fold 5); RPL past-loan outcome AUROC 0.698 (inner OOF;
+design sanity bar 0.72 not met), d=0 transfer score vs TARGET 0.621 (outer-train diagnostic);
+SELL application-only pair model holdout 0.749.
+
+RPL build stopped after fold 3 (12:30) to free CPU: rp was inconclusive (+0.00045, p = 0.51) and dec
+was killed on fold 1; folds 4-5 can be rebuilt if the joint screen needs rp.
+
+### Next mechanism: diverse-learner stacking (2026-12-21)
+
+User request: aim for 0.81 on Kaggle with a new mechanism / model / pipeline. Level-1 members on the
+same fold-safe matrix (base + v2 + ll + lpd) with different inductive biases: XGBoost (depth-wise),
+CatBoost (symmetric trees), DART LightGBM, a rank-Gauss MLP, plus the history-only SEQ-MIL network;
+level 2 = cross-fitted logistic / rank / non-negative / segment-gated combiners, chosen by a rule
+fixed in advance (best cross-fitted combiner only if it beats the best single member at p < 0.05).
+All hyperparameters are fixed defaults, no grids.
+
+### Deep learning and learned search (user request 2026-12-21: "try NN, simple RL, deep learning, think outside the box")
+
+- **TabM** (BatchEnsemble MLP, k = 32, piecewise-linear numeric embeddings; packages `tabm` 0.0.3 and
+  `rtdl_num_embeddings` 0.0.12 installed with --no-deps) on the fold-safe top-256 columns.
+- **Swap-noise denoising autoencoder** pretrained label-free on each fold's fit rows; supervised
+  head on the concatenated hidden activations; optional 16-component block `dae` for the GBDT.
+- **LLM-evolutionary feature search with a UCB1 bandit (simple reinforcement learning)**: five
+  search lenses (repayment dynamics, bureau dynamics, loan economics, revolving credit,
+  cross-table anomalies) are bandit arms; each round the bandit picks three lenses, Claude agents
+  write label-free per-applicant feature programs, an automatic evaluator scores each on a fixed
+  inner split of fold-1 outer-train rows (LightGBM, fixed 400 rounds, paired DeLong vs REF), and
+  the best gain is the arm's reward. Survivors (fixed rule: delta >= +0.0005, p < 0.10) form block
+  `evo`; the outer fold-1 valid screen is the clean confirmation (the inner split was used to select).
+
+### Five-fold, LR 0.02, seed 42: base + v2 + ll + lpd (`f5_v2lllpd_lr02`)
+
+Fold AUROC 0.80148 / 0.81043 / 0.79774 / 0.80586 / 0.79959; **pooled OOF 0.80298** vs U1 0.79056
+(+0.01242 [+0.01129, +0.01356], p = 3.5e-102); vs v2 + ll five-fold (0.79941) +0.0036.
+Kaggle (descriptive, ref 60208061): public 0.80090, private 0.79992 (v2 + ll: 0.80191 / 0.79912).
+The OOF gain of lpd (+0.0036) carries over only partly to the private leaderboard (+0.0008) and
+public falls (-0.0010); the lpd review had flagged a train/test shift of the term head
+(test E[term] 27.8 vs valid 36.5 months).
+
+### Level-2 stacker check and test-like lens (`results/push/stack/try_v2ll_lpd`)
+
+Stacking the two five-fold runs (v2 + ll, v2 + ll + lpd; Spearman 0.979): best combiner c_lr
+0.80301 vs best single 0.80298 (p = 0.61) -> rule keeps the single model. Test-like lens
+(adversarial train-vs-test AUROC 0.876; top-quintile most test-like train rows, 61,503 rows):
+v2 + ll 0.80780, v2 + ll + lpd 0.81090, so lpd's weaker private-LB transfer is not visible on the
+most test-like training rows.
+
+Member smoke (3% rows, fold 1; plumbing only): XGBoost 0.757, CatBoost 0.764, DART 0.756, MLP 0.685.
