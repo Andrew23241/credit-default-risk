@@ -32,3 +32,12 @@ def test_evo_static_check_rejects_labels():
     from src.evo_eval import static_check
     assert static_check("def build(T):\n    return T('application')[['TARGET']]\n")
     assert not static_check("def build(T):\n    return T('application')[['SK_ID_CURR']]\n")
+
+
+def test_linear_scorecard_member():
+    from scripts.push.run_linear import LinMember
+    X, y = _data()
+    m = LinMember(seed=1, fold=1, n_jobs=1).fit(X, y)
+    p = m.predict(X[:30])
+    assert p.shape == (30,) and np.all((p > 0) & (p < 1))
+    assert m.bin_.transform(X[:5]).sum(1).A.ravel().tolist() == [len(m.cols_)] * 5

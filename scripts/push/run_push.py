@@ -75,6 +75,11 @@ def main(a):
         mats = [block_matrices(b, k, part_ids, v2, a.drop) for b in a.blocks]
         X = [np.hstack([mb[i][0] for mb in mats]).astype(np.float32) for i in range(3)]
         names = sum((mb[0][1] for mb in mats), [])
+        if a.exclude:  # input-diverse "view" members: drop columns whose name matches the regex
+            import re
+            keep = [i for i, n in enumerate(names) if not re.search(a.exclude, n)]
+            X = [x[:, keep] for x in X]
+            names = [names[i] for i in keep]
         load_s = time.perf_counter() - t0
         for seed in a.seeds:
             t1 = time.perf_counter()
@@ -113,6 +118,7 @@ if __name__ == "__main__":
     p.add_argument("--lr", type=float, default=0.05)
     p.add_argument("--params", default="", help="JSON of extra TunedLightGBMClassifier params")
     p.add_argument("--drop", nargs="*", default=[], help="v2 column prefixes to drop")
+    p.add_argument("--exclude", default="", help="regex; drop matching columns of every block")
     p.add_argument("--test", action="store_true")
     p.add_argument("--importance", action="store_true")
     p.add_argument("--n-jobs", type=int, default=-1)

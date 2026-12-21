@@ -190,3 +190,23 @@ v2 + ll 0.80780, v2 + ll + lpd 0.81090, so lpd's weaker private-LB transfer is n
 most test-like training rows.
 
 Member smoke (3% rows, fold 1; plumbing only): XGBoost 0.757, CatBoost 0.764, DART 0.756, MLP 0.685.
+
+### Evolutionary feature search (UCB1 bandit over 5 lenses; `results/push/evo/leaderboard.jsonl`)
+
+3 rounds x 3 proposers (Claude agents), 18 candidate programs evaluated on the fixed inner split
+(REF inner AUROC 0.79587). Bandit pulls: repay 2, bureau 2, card 2, cross 2, econ 1 (econ dropped
+after round 1). Best deltas: r2_cross_b +0.00304 (p = 0.034; event-window co-movement of
+repayment, new credit and card use), r2_card_b +0.00206 (p = 0.157), r3_bureau_b +0.00191
+(p = 0.167); 14 of 18 positive point estimates, one survivor under the fixed rule
+(delta >= +0.0005, p < 0.10). With 18 tries the survivor's p is not significant after
+multiple-testing correction, and a superset candidate (r3_cross_a) scored -0.00015, so the clean
+outer fold-1 screen decides (block `evo_block`, 29 columns).
+
+SEQ-MIL network, all 5 folds: valid AUROC (history only) 0.7346 / - / 0.7291 / 0.7373 / 0.7359.
+
+**Outer fold-1 confirmation of the evolved block**: base + v2 + ll + lpd + evo_block vs base + v2 + ll
++ lpd (LR 0.05, seed 42): -0.00113 [-0.00242, +0.00017], p = 0.088 -> not confirmed (kill). The
+inner-split gain (+0.0030) was selection noise, as the multiple-testing caveat anticipated.
+
+XGBoost member: folds 1-3 finished (0.79992 / 0.80748 / 0.79748); fold 4 failed at 17:45 with an
+out-of-memory error during the disk-full episode (page file could not grow); folds 4-5 rerun.
