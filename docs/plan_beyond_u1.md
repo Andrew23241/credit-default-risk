@@ -160,7 +160,7 @@ All hyperparameters are fixed defaults, no grids.
 
 ### Deep learning and learned search (user request 2026-12-21: "try NN, simple RL, deep learning, think outside the box")
 
-- **TabM** (BatchEnsemble MLP, k = 32, piecewise-linear numeric embeddings; packages `tabm` 0.0.3 and
+- **TabM** (BatchEnsemble MLP, k = 16, piecewise-linear numeric embeddings; packages `tabm` 0.0.3 and
   `rtdl_num_embeddings` 0.0.12 installed with --no-deps) on the fold-safe top-256 columns.
 - **Swap-noise denoising autoencoder** pretrained label-free on each fold's fit rows; supervised
   head on the concatenated hidden activations; optional 16-component block `dae` for the GBDT.
@@ -197,7 +197,7 @@ Member smoke (3% rows, fold 1; plumbing only): XGBoost 0.757, CatBoost 0.764, DA
 (REF inner AUROC 0.79587). Bandit pulls: repay 2, bureau 2, card 2, cross 2, econ 1 (econ dropped
 after round 1). Best deltas: r2_cross_b +0.00304 (p = 0.034; event-window co-movement of
 repayment, new credit and card use), r2_card_b +0.00206 (p = 0.157), r3_bureau_b +0.00191
-(p = 0.167); 14 of 18 positive point estimates, one survivor under the fixed rule
+(p = 0.167); 15 of 18 positive point estimates, one survivor under the fixed rule
 (delta >= +0.0005, p < 0.10). With 18 tries the survivor's p is not significant after
 multiple-testing correction, and a superset candidate (r3_cross_a) scored -0.00015, so the clean
 outer fold-1 screen decides (block `evo_block`, 29 columns).
@@ -252,3 +252,53 @@ CatBoost 0.135, nn 0.116, no-EXT view 0.093, MLP 0.075, scorecard 0.028, DAE 0.0
 best single member (0.80013), segment-gated LR 0.80374 does not beat plain LR.
 Under the pre-registered selection rule (highest pooled OOF AUROC) the final model becomes st4.
 3-seed bags (seeds 42, 1, 2) of LightGBM, XGBoost, CatBoost and TabM are running (st5, st6).
+
+### Seed bags, v3 blocks, st5 / st5v3 (2026-12-22)
+
+Sources: results/push/stack/{st5,st5v3}/summary.json, results/push_cmp_s_y_*.txt,
+results/push/runs/f5_v3/oof_summary.json, tables/kaggle_submissions.csv.
+
+- 3-seed bags (42, 1, 2): LightGBM and XGBoost (in st5), CatBoost (OOF 0.80195, Kaggle 0.80101 /
+  0.80029); TabM seeds 1-2 running.
+- v3 fold-1 screens vs REF + lpd (s_x_lpd), pre-registered rule (keep: delta >= +0.0008, p < 0.05):
+  lpd2 +0.00018 (p = 0.781, kill), knn2 +0.00029 (p = 0.682, kill), **ll2 +0.00138 (p = 0.0468, keep)**.
+- f5_v3 (base + v2 + ll + lpd + ll2, LR 0.02, seed 42): OOF 0.80365 (vs U1 +0.01308, p = 4.3e-107);
+  Kaggle 0.80166 / 0.80030. Same-seed comparison with f5_v2lllpd_lr02 (seed 42): 0.80365 vs 0.80298.
+
+| stack | members | OOF (c_lr) | vs best single | Kaggle public | Kaggle private |
+|---|---|---|---|---|---|
+| st5 | st4 members, LightGBM / XGBoost 3-seed | 0.80442 | +0.00074, p = 1.8e-5 | 0.80374 | 0.80226 |
+| **st5v3** | st5 + f5_v3 | **0.80468** | +0.00100, p = 7.4e-9 | 0.80376 | 0.80233 |
+
+Under the pre-registered rule st5v3 is the current CV pick. OOF rises (st4 0.80411 -> st5v3 0.80468)
+while Kaggle private stays at ~0.8023.
+
+### Shift-aware stacking, tried and deprioritised (`scripts/push/stack_shift.py`, `results/push/stack/sh1`)
+
+Hypothesis: the OOF-vs-Kaggle plateau is covariate shift (adversarial train-vs-test AUROC 0.876).
+The st5v3 level-2 logistic regression was refit with importance weights w = p/(1-p) of the
+cross-fitted adversarial test-likeness score (clipped to the 1st-99th percentile, mean 1; effective
+sample share 0.32), same 5-fold outer cross-fit. Pre-registered rule (before Kaggle): prefer the
+weighted stacker only if its importance-weighted AUROC wins in >= 95 % of 500 paired bootstraps.
+
+| combiner | pooled OOF | importance-weighted AUROC | test-like top quintile |
+|---|---|---|---|
+| c_lr unweighted (st5v3 members; refit here, st5v3 itself 0.80468) | 0.80469 | 0.81081 | 0.81350 |
+| c_lr weighted | 0.80471 | 0.81079 | 0.81345 |
+
+Weighted minus unweighted, importance-weighted AUROC: -0.00002 [-0.00022, +0.00018], wins 39.6 %;
+pooled DeLong p = 0.73 -> rule keeps the unweighted stacker. The weighted variant's submission
+(descriptive only) scored 0.80437 / 0.80273, +0.0004 private over st5v3; this is within the
+submission-to-submission spread seen so far and is not used for selection.
+
+### Next: loan-level propagation v3 on bureau contracts (`ll3`, `src/loan_level3.py`)
+
+ll2 (Home Credit contract sequences) was the only v3 block that passed. ll3 is its bureau analogue:
+one row per SK_ID_BUREAU with bureau terms and relative durations, bureau_balance status-sequence
+shapes (DPD / closed / unknown shares, worst status overall and in the last 6 / 12 months, streaks,
+onsets, months since the latest DPD), the contract's position in the applicant's bureau file
+(openings within 90 / 365 days, contracts still open at its opening, debt share) and capacity ratios
+against the current application; same cross-fit and aggregation as ll2. Pilot (smoke, ~4 % of
+applicants, fold 1): 61 contract features, outer-train inner-OOF applicant AUROC (mean logit) 0.6265.
+Queued after TabM / st6 (results/push/queue6.sh): fold-1 screen vs s_y_ll2 with the same rule;
+survivor -> five-fold f5_v4 -> stacks st7 (all members incl. f5_v3) and sh2.

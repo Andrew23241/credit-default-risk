@@ -1,0 +1,83 @@
+{
+ "members": [
+  "f5_v3",
+  "f5_v2lllpd_lr02",
+  "f5m_xgb",
+  "f5m_cat",
+  "f5m_lin",
+  "f5v_hist",
+  "f5v_noext",
+  "f5m_dae",
+  "f5m_tabm",
+  "f5m_mlp",
+  "nn"
+ ],
+ "weights_info": {
+  "clip": [
+   0.002481777595812463,
+   1.2123748931563616
+  ],
+  "ess_share": 0.3189233895167109
+ },
+ "unweighted": {
+  "auroc": 0.8046930511557456,
+  "iw_auroc": 0.8108100161899507,
+  "top_quintile_auroc": 0.8135020907755752
+ },
+ "weighted": {
+  "auroc": 0.8047133087053934,
+  "iw_auroc": 0.810786349816853,
+  "top_quintile_auroc": 0.8134466863825427
+ },
+ "iw_delta": {
+  "mean": -2.17271849415015e-05,
+  "ci": [
+   -0.00021542763864361992,
+   0.0001830748995660019
+  ],
+  "share_positive": 0.396
+ },
+ "dl_plain": {
+  "auc1": 0.8047133087053935,
+  "auc2": 0.8046930511557455,
+  "delta": 2.025754964796178e-05,
+  "se": 5.916521632491478e-05,
+  "p": 0.7320577789763995,
+  "ci_low": -9.570414348639245e-05,
+  "ci_high": 0.000136219242782316
+ },
+ "chosen": "unweighted",
+ "coef_weighted": {
+  "f5_v3": 0.3426377472545798,
+  "f5_v2lllpd_lr02": 0.1324752385259737,
+  "f5m_xgb": 0.09646320959476298,
+  "f5m_cat": 0.09387440799907636,
+  "f5m_lin": 0.00510866382841136,
+  "f5v_hist": -0.12164213241435838,
+  "f5v_noext": 0.10097074833942966,
+  "f5m_dae": 0.02401979576504342,
+  "f5m_tabm": 0.16555385548768095,
+  "f5m_mlp": 0.0859430815194888,
+  "nn": 0.13101246036959877
+ },
+ "coef_unweighted": {
+  "f5_v3": 0.28906329475714615,
+  "f5_v2lllpd_lr02": 0.14424154451184704,
+  "f5m_xgb": 0.18796584204973565,
+  "f5m_cat": 0.09571876683298225,
+  "f5m_lin": 0.006916388373507371,
+  "f5v_hist": -0.13937180614834355,
+  "f5v_noext": 0.07899668902224065,
+  "f5m_dae": 0.011179917665798955,
+  "f5m_tabm": 0.17434194237082384,
+  "f5m_mlp": 0.06235679148101577,
+  "nn": 0.11386956458022013
+ },
+ "combiners": {
+  "weighted_c_lr": {
+   "auroc": 0.8047133087053934
+  }
+ },
+ "submitted": "weighted_c_lr",
+ "submitted_note": "submission_sh1.csv holds the importance-weighted c_lr predictions; the pre-registered rule chose 'unweighted' (identical to stack st5v3's c_lr, already submitted)."
+}

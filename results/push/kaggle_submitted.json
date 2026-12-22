@@ -105,5 +105,54 @@
   "private": "0.79994",
   "ref": "60245395",
   "cv": 0.8031040346888434
+ },
+ "f5_v2lllpd_lr02@15": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5_v2lllpd_lr02\\submission_f5_v2lllpd_lr02.csv",
+  "public": "0.80138",
+  "private": "0.80008",
+  "ref": "60248582",
+  "cv": 0.8036809967373904
+ },
+ "f5m_xgb@15": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5m_xgb\\submission_f5m_xgb.csv",
+  "public": "0.80218",
+  "private": "0.80066",
+  "ref": "60252843",
+  "cv": 0.8030797717556214
+ },
+ "stack:st5@1797910067": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\stack\\st5\\submission_st5.csv",
+  "public": "0.80374",
+  "private": "0.80226",
+  "ref": "60252879",
+  "cv": 0.8044214227809007
+ },
+ "f5_v3@5": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5_v3\\submission_f5_v3.csv",
+  "public": "0.80166",
+  "private": "0.80030",
+  "ref": "60255517",
+  "cv": 0.8036480623485829
+ },
+ "stack:st5v3@1797913701": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\stack\\st5v3\\submission_st5v3.csv",
+  "public": "0.80376",
+  "private": "0.80233",
+  "ref": "60255730",
+  "cv": 0.8046812442622151
+ },
+ "f5m_cat@15": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5m_cat\\submission_f5m_cat.csv",
+  "public": "0.80101",
+  "private": "0.80029",
+  "ref": "60259898",
+  "cv": 0.8019499394525679
+ },
+ "stack:sh1@1797920907": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\stack\\sh1\\submission_sh1.csv",
+  "public": "0.80437",
+  "private": "0.80273",
+  "ref": "60260535",
+  "cv": null
  }
 }
