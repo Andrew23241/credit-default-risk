@@ -222,3 +222,33 @@ private 0.80086 (best private so far).
 Scheduling note (2026-12-21 22:30): the user keeps another application running (about 23 GB of
 committed memory), so the remaining members run strictly one at a time; CPU-cheap additions
 (binned scorecard logistic, GBDT "views" on history-only and no-EXT_SOURCE inputs) go first.
+
+### All five-fold members and stacks (seed 42; Kaggle descriptive, auto-submitted by `scripts/push/kaggle_watch.py`)
+
+Sources: results/push/runs/<tag>/oof_summary.json, results/push/stack/<name>/summary.json,
+results/push/kaggle_submitted.json, tables/kaggle_submissions.csv.
+
+| member / stack | inputs | OOF AUROC | Kaggle public | Kaggle private |
+|---|---|---|---|---|
+| LightGBM U1 protocol LR 0.02 (f5_v2lllpd_lr02) | base + v2 + ll + lpd (1,519) | 0.80298 | 0.80090 | 0.79992 |
+| XGBoost (f5m_xgb) | same | 0.80103 | 0.80241 | 0.80014 |
+| CatBoost (f5m_cat) | same | 0.80059 | 0.80035 | 0.80019 |
+| TabM, k = 16, PLE embeddings (f5m_tabm) | top-192 + indicators | 0.79797 | 0.79925 | 0.79956 |
+| binned-scorecard logistic (f5m_lin) | top-300, deciles + missing bin | 0.78906 | 0.79197 | 0.78732 |
+| swap-noise DAE + head (f5m_dae) | top-400 rank-gauss | 0.78375 | 0.79683 | 0.79455 |
+| no-EXT LightGBM view (f5v_noext, LR 0.05) | 1,461 (EXT_SOURCE / neighbour target removed) | 0.78242 | 0.79082 | 0.79116 |
+| rank-Gauss MLP (f5m_mlp) | all, rank-gauss + indicators | 0.78220 | 0.79486 | 0.79145 |
+| history-only LightGBM view (f5v_hist, LR 0.05) | v2 history + ll (785) | 0.74359 | 0.75428 | 0.74988 |
+| SEQ-MIL network (nn) | raw monthly sequences only | 0.73528 | 0.75207 | 0.74375 |
+| stack st1 (LGB + XGB + nn), c_lr | | 0.80340 | 0.80264 | 0.80086 |
+| stack st2 (+ CatBoost), d_nonneg | | 0.80358 | 0.80275 | 0.80125 |
+| stack st3 (+ scorecard + history view), c_lr | | 0.80372 | 0.80313 | 0.80110 |
+| **stack st4 (all 10 members), c_lr** | | **0.80411** | **0.80369** | **0.80233** |
+
+st4: +0.00112 vs best single member (DeLong p = 2.2e-8), +0.01354 vs U1 (p = 9.8e-127); test-like top
+quintile 0.81275. c_lr coefficients (raw logit scale): LightGBM 0.338, TabM 0.205, XGBoost 0.156,
+CatBoost 0.135, nn 0.116, no-EXT view 0.093, MLP 0.075, scorecard 0.028, DAE 0.021, history view
+-0.138. Lowest Spearman with LightGBM: nn 0.717, history view 0.765. Rank averaging is worse than the
+best single member (0.80013), segment-gated LR 0.80374 does not beat plain LR.
+Under the pre-registered selection rule (highest pooled OOF AUROC) the final model becomes st4.
+3-seed bags (seeds 42, 1, 2) of LightGBM, XGBoost, CatBoost and TabM are running (st5, st6).
