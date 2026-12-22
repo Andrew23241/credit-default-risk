@@ -11,7 +11,7 @@
 \label{sec:res-robustness}
 
 \textbf{All numbers in this subsection are full-data numbers}: 307{,}511 training rows, pooled out-of-fold (OOF) predictions over the five fixed folds (Section~\ref{sec:methods-folds}), with no retraining. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: n 307511
-Two OOF files are used. D1, D2 and O9 use the final pick, the U1 3-seed bag. C2, C3, C4, H5 and H7 use the U1 seed-42 OOF from run R1, not the bag; its AUROC is 0.7899 against 0.7906 for the bag. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: pooled_auroc.u1_seed42 0.78988, u1_bag3 0.79056; c3/c2/c4 summary.json oof_file = R1 lightgbm_tuned_u1_all_features.csv
+Two OOF files are used. D1, D2 and O9 use the U1 3-seed bag, the final pick at the experiment freeze (these analyses were not repeated for the later stack st4, \cref{sec:res-push}). C2, C3, C4, H5 and H7 use the U1 seed-42 OOF from run R1, not the bag; its AUROC is 0.7899 against 0.7906 for the bag. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: pooled_auroc.u1_seed42 0.78988, u1_bag3 0.79056; c3/c2/c4 summary.json oof_file = R1 lightgbm_tuned_u1_all_features.csv
 Unless stated, decisions use an 80\,\% approval rate; in D1, D2 and C3 the cut-off of each fold is taken from the other four folds' scores. % SRC: results/findings/d1_seed_rashomon_full/20261206T013755Z/summary.json: approve 0.8, threshold (cross-fitted); results/findings/c3_rashomon_full/20261205T164228Z/summary.json: threshold
 
 \paragraph{D1/C3 Seed and model multiplicity.}

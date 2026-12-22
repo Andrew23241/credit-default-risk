@@ -98,5 +98,12 @@
   "private": "0.80233",
   "ref": "60237906",
   "cv": 0.8041072038345094
+ },
+ "f5_v2lllpd_lr02@6": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5_v2lllpd_lr02\\submission_f5_v2lllpd_lr02.csv",
+  "public": "0.80108",
+  "private": "0.79994",
+  "ref": "60245395",
+  "cv": 0.8031040346888434
  }
 }

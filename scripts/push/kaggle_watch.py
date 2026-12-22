@@ -49,8 +49,12 @@ def candidates():
             continue  # fold-1 screens and smoke runs are not full predictions
         tests = list(d.glob("fold*_seed*_test.npy"))
         folds = {p.name.split("_")[0] for p in tests}
-        if len(folds) == 5:
-            seeds = sorted({int(p.name.split("_seed")[1].split("_")[0]) for p in tests})
+        per_fold = {}
+        for p in tests:
+            per_fold.setdefault(p.name.split("_")[0], set()).add(int(p.name.split("_seed")[1].split("_")[0]))
+        # only complete bags: every fold must have the same seed set (no partial seed bags)
+        if len(folds) == 5 and len({frozenset(v) for v in per_fold.values()}) == 1:
+            seeds = sorted(next(iter(per_fold.values())))
             n = len(tests)
             out.append(("run", d.name, f"{d.name}@{n}", seeds))
     for d in sorted((PUSH / "stack").glob("*")):

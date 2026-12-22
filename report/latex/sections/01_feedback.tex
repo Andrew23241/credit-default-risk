@@ -17,7 +17,7 @@ This section answers, item by item, the questions and comments raised by the ins
 
 Before the Q\&A session of 2026/12/15 the teaching assistants sent nine written questions about the uploaded presentation (Q1--Q9 in \cref{tab:feedback-response}, quoted verbatim). % SRC: docs/qa/QA_PREP.md: section C (Q1-Q9, TA order)
 Several of them ask about the same issue from different angles: Q1, Q3 and Q9 about applicants with little or no credit history, Q4 and Q8 about class weights with Platt scaling, and Q2 and Q5 about the train/test shift. Each question keeps its own row; rows of one group share the analysis, and the later rows point back to the first one. % SRC: docs/qa/QA_PREP.md: section B (notes on the split)
-All analyses were run after the final model had been fixed and submitted, so none of them influenced model selection; they are reported in \cref{sec:res-qa}. % SRC: docs/qa/qa_shift_adversarial.md: Evidence, row "Timing of the adversarial runs"
+All analyses were run after the then-final model U1 had been fixed and submitted, so none of them influenced model selection; they are reported in \cref{sec:res-qa}. % SRC: docs/qa/qa_shift_adversarial.md: Evidence, row "Timing of the adversarial runs"
 
 \todo{Add the questions and comments raised live at the on-site Q\&A on 2026/12/15 (source \emph{Instructor}, \emph{TA} or \emph{Student}) from \texttt{report/FEEDBACK\_LOG.md}, logged verbatim on the same day, as rows Q10 onwards. Each response must state the concrete fix and its result; for a suggestion not adopted, give the reason, the current limitation and a possible future direction.} % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md: §0 On-site Q&A (2026/12/15)
 
@@ -116,7 +116,8 @@ R3 Zero-fill bug in the external merge (P0-02-F), \emph{pre-emptive} \implemente
   in every configuration including Internal Only.
 & \textbf{Before:} structural missingness of internal bureau-score summaries was overwritten by a fake value 0.
   \textbf{After:} only columns created by the merge are checked; NaN is preserved for fold-local imputation and missingness masks (\texttt{src/external\_data.py}). A regression test fails on the old code and passes on the new.
-& The features of every model change, so all pre-fix numbers are superseded. The post-fix metrics of all final models are in \cref{tab:res-all-metrics}; the final pick, the tuned LightGBM U1 3-seed bag, reaches pooled OOF AUROC 0.7906. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+& The features of every model change, so all pre-fix numbers are superseded. The post-fix metrics of all final models are in \cref{tab:res-all-metrics}; the final pick at the experiment freeze, the tuned LightGBM U1 3-seed bag, reaches pooled OOF AUROC 0.7906. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+  Later experiments replace it by the stack st4 (pooled OOF AUROC 0.8041; \cref{sec:res-push}), with U1 kept as the single-model reference. % SRC: results/push/stack/st4/summary.json: combiners.c_lr.auroc 0.804107
 & \cref{sec:methods-external}; \cref{sec:res-all_metrics} \\
 % --- R4 ---------------------------------------------------------------------
 R4 Fixed outer CV split \texttt{folds.csv}, \emph{pre-emptive} \implemented{} (commit \texttt{9ea4277}, \texttt{src/folds.py})

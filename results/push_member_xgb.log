@@ -1,2 +1,27 @@
 [f5m_xgb] xgb fold 1 seed 42: AUROC 0.79992 features 1519 best 472 refit 524 inner 0.79998 1461s
 [f5m_xgb] xgb fold 2 seed 42: AUROC 0.80748 features 1519 best 383 refit 426 inner 0.80547 1185s
+[f5m_xgb] xgb fold 3 seed 42: AUROC 0.79748 features 1519 best 373 refit 414 inner 0.80028 947s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\andrew\Desktop\credit-default-risk\scripts\push\run_member.py", line 540, in <module>
+    main(build_parser().parse_args())
+  File "C:\Users\andrew\Desktop\credit-default-risk\scripts\push\run_member.py", line 492, in main
+    model.fit(X[0], y[tr_g])
+  File "C:\Users\andrew\Desktop\credit-default-risk\scripts\push\run_member.py", line 132, in fit
+    self._refit(X, y, self.refit_n_)
+  File "C:\Users\andrew\Desktop\credit-default-risk\scripts\push\run_member.py", line 177, in _refit
+    self.model_ = xgb.train(self._params(), d, num_boost_round=n, verbose_eval=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py", line 751, in inner_f
+    return func(**kwargs)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\training.py", line 200, in train
+    bst.update(dtrain, iteration=i, fobj=obj)
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py", line 2390, in update
+    _check_call(
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\site-packages\xgboost\core.py", line 324, in _check_call
+    raise XGBoostError(py_str(_LIB.XGBGetLastError()))
+xgboost.core.XGBoostError: [17:45:40] C:\actions-runner\_work\xgboost\xgboost\src\common\io.h:362: bad_malloc: Failed to allocate 170336880 bytes.
+[f5m_xgb] xgb fold 4 seed 42: AUROC 0.80375 features 1519 best 579 refit 643 inner 0.80177 1574s
+[f5m_xgb] xgb fold 5 seed 42: AUROC 0.79685 features 1519 best 565 refit 628 inner 0.80783 1629s

@@ -94,7 +94,8 @@ The $k$-NN results (eight configurations: $k\in\{15,51\}$, uniform or inverse-di
 \paragraph{Ablation baseline.}
 The ablation ladder (Section~\ref{sec:res-ablation}) uses one fixed LightGBM configuration with 300 trees for every model stage (E8 also uses 300 trees for XGBoost and CatBoost); it is a baseline configuration, not a tuned one. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: args.settings.n_estimators 300; src/ablation_experiments.py: _base_models
 The tuned LightGBM (U1: learning rate 0.02, early stopping on AUROC on an inner 10\,\% holdout, refit; Section~\ref{sec:methods-u1}) is evaluated separately: with seed 42 in run R1, and as a 3-seed bag (seeds 42, 1, 2) in run \texttt{20261205T174713Z\_predict\_kaggle\_u1}. % SRC: src/traditional_models.py: TunedLightGBMClassifier learning_rate=0.02, inner_holdout=0.10; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]
-The final model is the U1 3-seed bag, picked by the pre-registered rule ``highest pooled OOF AUROC on full data'' (Section~\ref{sec:methods-u1}). % SRC: README.md: "Final CV pick (pre-registered rule: highest full OOF AUROC) = U1 tuned LightGBM, 3-seed bag"
+At the experiment freeze, the final model was the U1 3-seed bag, picked by the pre-registered rule ``highest pooled OOF AUROC on full data'' (Section~\ref{sec:methods-u1}). % SRC: README.md: "Final CV pick (pre-registered rule: highest full OOF AUROC) = U1 tuned LightGBM, 3-seed bag"
+The later push experiments use the same folds, the same rule and paired DeLong tests against U1 on the same rows; under that rule stack st4 (pooled OOF AUROC 0.80411) becomes the final model and U1 remains the single-model reference (\cref{sec:res-push}). % SRC: docs/plan_beyond_u1.md: Protocol ("Fixed folds", "Selection by pooled OOF AUROC only (paired DeLong against U1 on the same rows)"); results/push/stack/st4/summary.json: combiners.c_lr.auroc 0.804107
 
 \paragraph{Literature-inspired imbalance baselines.}
 \label{sec:exp-lit}
@@ -194,9 +195,10 @@ Paired model comparisons use the DeLong test~\cite{res_delong1988} on the pooled
 
 \paragraph{Kaggle late submissions.}
 All Kaggle uploads are late submissions to the closed competition, and all are recorded in \texttt{tables/kaggle\_submissions.csv} with public and private scores.
-The file holds 3 pre-audit uploads and 10 post-fix uploads. % SRC: tables/kaggle_submissions.csv: submission_stage (3 pre-audit rows, 10 post-fix rows)
+The file holds 3 pre-audit uploads and 10 post-fix uploads, followed by the uploads of the push experiments (16 at the time of writing). % SRC: tables/kaggle_submissions.csv: submission_stage (3 pre-audit rows, 10 post-fix rows, 16 push rows on 2026-12-22)
 The plan had been at most one upload per finalist. The team instead approved ``submit all and record'': every post-fix model with test predictions was uploaded once, the six R6 models on 2026-12-05 and the U1 bag and its three single seeds on 2026-12-06, after the bag had been fixed as the CV pick. % SRC: tables/kaggle_submissions.csv: source column (user-approved 'submit all and record'; dates 2026-12-05 17:20 UTC for R6 rows, 2026-12-06 for U1 rows); notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
 The scores are descriptive only and are not used for any decision.
+For the push experiments the team approved uploading every new complete prediction (``submit to kaggle, its free''; later ``submit to kaggle anyway, as long as we have new model/predictions''); each was uploaded once (the later ones by a watcher script), and its scores were recorded in the same file, again for description only (\cref{sec:res-push}). % SRC: tables/kaggle_submissions.csv: push rows, source column; scripts/push/kaggle_watch.py; results/push/kaggle_submitted.json
 
 % ---------------------------------------------------------------------
 \subsection{Computing environment}

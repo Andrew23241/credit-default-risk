@@ -75,3 +75,59 @@ fold 2: inner holdout AUROC 0.7310, fit cross-fit AUROC 0.7254, valid AUROC (pil
     epoch 4: loss 0.2527 holdout AUROC 0.7264 1049s
     epoch 5: loss 0.2512 holdout AUROC 0.7220 1400s
     epoch 6: loss 0.2503 holdout AUROC 0.7270 1471s
+    epoch 7: loss 0.2492 holdout AUROC 0.7222 1604s
+    epoch 8: loss 0.2479 holdout AUROC 0.7220 1813s
+  inner 2: best holdout AUROC 0.7270 epochs 8 1951s
+fold 3: inner holdout AUROC 0.7328, fit cross-fit AUROC 0.7297, valid AUROC (pilot) 0.7291, has_any fit/valid/test 0.992/0.992/0.996, 6034s
+    epoch 1: loss 0.2638 holdout AUROC 0.7215 604s
+    epoch 2: loss 0.2573 holdout AUROC 0.7229 1098s
+    epoch 3: loss 0.2554 holdout AUROC 0.7299 1155s
+    epoch 4: loss 0.2539 holdout AUROC 0.7310 1207s
+    epoch 5: loss 0.2528 holdout AUROC 0.7353 1243s
+    epoch 6: loss 0.2514 holdout AUROC 0.7320 1296s
+    epoch 7: loss 0.2505 holdout AUROC 0.7275 1349s
+  inner 0: best holdout AUROC 0.7353 epochs 7 1380s
+    epoch 1: loss 0.2621 holdout AUROC 0.7168 73s
+    epoch 2: loss 0.2551 holdout AUROC 0.7255 122s
+    epoch 3: loss 0.2534 holdout AUROC 0.7246 161s
+    epoch 4: loss 0.2521 holdout AUROC 0.7351 194s
+    epoch 5: loss 0.2504 holdout AUROC 0.7367 227s
+    epoch 6: loss 0.2491 holdout AUROC 0.7324 265s
+    epoch 7: loss 0.2477 holdout AUROC 0.7326 305s
+  inner 1: best holdout AUROC 0.7367 epochs 7 326s
+    epoch 1: loss 0.2641 holdout AUROC 0.7112 35s
+    epoch 2: loss 0.2580 holdout AUROC 0.7186 74s
+    epoch 3: loss 0.2555 holdout AUROC 0.7167 112s
+    epoch 4: loss 0.2545 holdout AUROC 0.7221 140s
+    epoch 5: loss 0.2524 holdout AUROC 0.7190 167s
+    epoch 6: loss 0.2515 holdout AUROC 0.7262 195s
+    epoch 7: loss 0.2508 holdout AUROC 0.7230 224s
+    epoch 8: loss 0.2497 holdout AUROC 0.7206 253s
+  inner 2: best holdout AUROC 0.7262 epochs 8 274s
+fold 4: inner holdout AUROC 0.7327, fit cross-fit AUROC 0.7259, valid AUROC (pilot) 0.7373, has_any fit/valid/test 0.992/0.992/0.996, 1985s
+    epoch 1: loss 0.2622 holdout AUROC 0.7189 29s
+    epoch 2: loss 0.2561 holdout AUROC 0.7275 59s
+    epoch 3: loss 0.2540 holdout AUROC 0.7325 88s
+    epoch 4: loss 0.2526 holdout AUROC 0.7339 116s
+    epoch 5: loss 0.2506 holdout AUROC 0.7304 145s
+    epoch 6: loss 0.2503 holdout AUROC 0.7357 174s
+    epoch 7: loss 0.2484 holdout AUROC 0.7304 209s
+    epoch 8: loss 0.2474 holdout AUROC 0.7333 242s
+  inner 0: best holdout AUROC 0.7357 epochs 8 260s
+    epoch 1: loss 0.2625 holdout AUROC 0.7229 30s
+    epoch 2: loss 0.2573 holdout AUROC 0.7265 60s
+    epoch 3: loss 0.2554 holdout AUROC 0.7293 91s
+    epoch 4: loss 0.2543 holdout AUROC 0.7316 122s
+    epoch 5: loss 0.2521 holdout AUROC 0.7315 173s
+    epoch 6: loss 0.2504 holdout AUROC 0.7308 209s
+  inner 1: best holdout AUROC 0.7316 epochs 6 228s
+    epoch 1: loss 0.2629 holdout AUROC 0.7159 30s
+    epoch 2: loss 0.2576 holdout AUROC 0.7244 61s
+    epoch 3: loss 0.2555 holdout AUROC 0.7272 92s
+    epoch 4: loss 0.2542 holdout AUROC 0.7297 128s
+    epoch 5: loss 0.2531 holdout AUROC 0.7305 199s
+    epoch 6: loss 0.2516 holdout AUROC 0.7279 309s
+    epoch 7: loss 0.2507 holdout AUROC 0.7309 354s
+    epoch 8: loss 0.2495 holdout AUROC 0.7289 402s
+  inner 2: best holdout AUROC 0.7309 epochs 8 428s
+fold 5: inner holdout AUROC 0.7327, fit cross-fit AUROC 0.7280, valid AUROC (pilot) 0.7359, has_any fit/valid/test 0.992/0.992/0.996, 918s

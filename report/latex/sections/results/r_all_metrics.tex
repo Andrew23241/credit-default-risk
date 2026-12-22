@@ -62,8 +62,8 @@ Accuracy is therefore not reported as a model criterion; AUROC stays the primary
     \midrule
     All-negative (trivial) & none & 0.9193 & 0.000 & 0.000 & 0.000 & 0.000 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: all_negative
     Random at prior rate (trivial) & cross-fitted & 0.8517 & 0.081 & 0.001 & 0.081 & 0.081 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: random_at_prior_rate (0.851693, 0.081376, 0.000711, 0.081370, 0.080716)
-    U1 bag (final) & 0.5 & 0.9202 & 0.082 & 0.143 & 0.044 & 0.006 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: u1_bag3, 0.5 (0.920172, 0.082455, 0.143222, 0.044431, 0.006273)
-    U1 bag (final) & F1, cross-fitted & 0.8649 & 0.341 & 0.277 & 0.432 & 0.124 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: u1_bag3, F1 (0.864932, 0.340515, 0.276737, 0.431944, 0.124080)
+    U1 bag (pick at freeze) & 0.5 & 0.9202 & 0.082 & 0.143 & 0.044 & 0.006 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: u1_bag3, 0.5 (0.920172, 0.082455, 0.143222, 0.044431, 0.006273)
+    U1 bag (pick at freeze) & F1, cross-fitted & 0.8649 & 0.341 & 0.277 & 0.432 & 0.124 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: u1_bag3, F1 (0.864932, 0.340515, 0.276737, 0.431944, 0.124080)
     LightGBM (default) & 0.5 & 0.7377 & 0.296 & 0.256 & 0.684 & 0.292 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: r1_lightgbm, 0.5 (0.737749, 0.296371, 0.255601, 0.684149, 0.291983)
     Logistic regression & 0.5 & 0.7158 & 0.284 & 0.244 & 0.699 & 0.316 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: r1_logistic_regression, 0.5 (0.715838, 0.284280, 0.243909, 0.699053, 0.316301)
     Logistic regression & F1, cross-fitted & 0.8497 & 0.325 & 0.260 & 0.449 & 0.142 \\ % SRC: results/findings/i7_metric_choice_full/20261206T015043Z/metric_table.csv: r1_logistic_regression, F1 (0.849651, 0.325209, 0.260327, 0.448781, 0.142079)
@@ -80,7 +80,7 @@ For all ten post-fix submissions the private score is within 0.007 of the OOF AU
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_main_comparison.png} % SRC: report/latex/figures/SOURCES.txt: fig_main_comparison (scripts/make_report_figures.py)
-  \caption{Pooled 5-fold OOF AUROC on the fixed folds (full data, 307{,}511 applicants) with single-model DeLong 95\,\% CIs. The U1 3-seed bag is the final CV pick. Paired DeLong differences are given in the text.}
+  \caption{Pooled 5-fold OOF AUROC on the fixed folds (full data, 307{,}511 applicants) with single-model DeLong 95\,\% CIs. The U1 3-seed bag was the final CV pick at the experiment freeze; the later stack st4 is not in this figure (\cref{sec:res-push}). Paired DeLong differences are given in the text.}
   \label{fig:res-all_metrics-main}
 \end{figure}
 

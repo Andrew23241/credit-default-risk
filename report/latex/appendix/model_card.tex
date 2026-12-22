@@ -31,7 +31,7 @@
 \section{Model Card and Dataset Datasheet}
 \label{sec:app-model-card}
 
-This appendix documents the final model in the model-card format of Mitchell et al.~\cite{res_mitchell2019modelcards} and the Home Credit data in the datasheet format of Gebru et al.~\cite{res_gebru2021datasheets}.
+This appendix documents U1, the final model at the experiment freeze and the single-model reference for the later stack st4, in the model-card format of Mitchell et al.~\cite{res_mitchell2019modelcards} and the Home Credit data in the datasheet format of Gebru et al.~\cite{res_gebru2021datasheets}.
 All numbers are out-of-fold (OOF) results on the full training set unless a row is marked \emph{pilot}.
 
 % -----------------------------------------------------------------------------
@@ -40,7 +40,7 @@ All numbers are out-of-fold (OOF) results on the full training set unless a row 
 
 \paragraph{Model details.}
 \begin{itemize}
-  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC''. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563 (highest; seeds 0.789878 / 0.790096 / 0.789662); tables/kaggle_submissions.csv: notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
+  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC'' at the experiment freeze. The later stack st4 (\cref{sec:res-push}) has a higher OOF AUROC and is the final model under the same rule, but the calibration, fairness, stability and drift analyses documented in this card were run on U1 only; this card therefore describes U1, the single-model reference. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563 (highest; seeds 0.789878 / 0.790096 / 0.789662); tables/kaggle_submissions.csv: notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
   \item \textbf{Type.} Gradient-boosted decision trees (LightGBM~\cite{res_ke2017lightgbm}), binary classifier that outputs a probability of default (PD).
     The bag is the mean of three PDs from seeds 42, 1 and 2. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2], columns u1_seed42/u1_seed1/u1_seed2/u1_bag3
   \item \textbf{Hyperparameters (cfgB).} Learning rate 0.02, 16 leaves, \texttt{colsample\_bytree} 0.2, \texttt{subsample} 0.8, \texttt{min\_child\_samples} 70, $\lambda_2 = 5$, no class weighting. % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__ defaults (lines 182-185) and _booster comment "No class_weight"
@@ -89,7 +89,7 @@ The 48{,}744 unlabelled test applications were scored only for Kaggle late submi
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lcccccc}
     \toprule
-    Metric & U1 bag (final) & U1 seed 42 & Stacked L2 & XGBoost & LightGBM & LR \\
+    Metric & U1 bag (pick at freeze) & U1 seed 42 & Stacked L2 & XGBoost & LightGBM & LR \\
     \midrule
     AUROC                & 0.7906 & 0.7899 & 0.7856 & 0.7848 & 0.7844 & 0.7767 \\ % SRC: tables/main_metrics_full.csv: AUROC (0.790563, 0.789878, 0.785597, 0.784760, 0.784356, 0.776717)
     Gini                 & 0.5811 & 0.5798 & 0.5712 & 0.5695 & 0.5687 & 0.5534 \\ % SRC: tables/main_metrics_full.csv: Gini

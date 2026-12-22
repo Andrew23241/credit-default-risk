@@ -532,8 +532,11 @@ R1 U1 out-of-fold predictions to a maximum absolute difference of $5.9\times10^{
 \paragraph{Selection rule.}
 The final model was picked by one pre-registered rule: the highest pooled out-of-fold AUROC on % SRC: README.md: "Final CV pick (pre-registered rule: highest full OOF AUROC)"
 the full training data (Section~\ref{sec:exp-protocol}). The Kaggle leaderboard plays no part in
-the choice. Under this rule the pick is the U1 3-seed bag, with pooled OOF AUROC 0.79056 % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
-(Section~\ref{sec:res-all_metrics}).
+the choice. Under this rule the pick at the experiment freeze was the U1 3-seed bag, with pooled OOF AUROC 0.79056 % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+(Section~\ref{sec:res-all_metrics}). The same rule, applied after the later push experiments,
+picks stack st4, a cross-fitted logistic combiner over ten level-1 learners whose LightGBM member
+follows the U1 protocol, with pooled OOF AUROC 0.80411 (\cref{sec:res-push}, Fig.~\ref{fig:ipo-final}); % SRC: results/push/stack/st4/summary.json: chosen c_lr, combiners.c_lr.auroc 0.804107; docs/plan_beyond_u1.md: members table ("LightGBM U1 protocol LR 0.02")
+U1 remains the single-model reference.
 
 \subsubsection{Ablation ladder E0--E9 and geometry add-ons G1--G3}
 \label{sec:methods-ablation}
@@ -697,7 +700,8 @@ The standalone balanced-prototype classifiers on full data (run R2) also stay be
     Adaptive FL-Median medoids & C1, C3 & \implemented{} (E5 uses greedy \texttt{FLMedianKMedoids}); full Gower/swap solver in E5 and $\lambda_y$ by inner fold \planned{} \\
     Dual-manifold prototype classifier & C1, C3 & \evaluated{} (R6) \\
     Hybrid prototype--GBDT with calibrated stacker & C1, C2, C3 & \evaluated{} (R6) \\
-    U1 tuned LightGBM and 3-seed bag (\texttt{TunedLightGBMClassifier}) & C1 & \evaluated{} (R1; bag: final pick) \\
+    U1 tuned LightGBM and 3-seed bag (\texttt{TunedLightGBMClassifier}) & C1 & \evaluated{} (R1; bag: single-model reference, pick at the freeze) \\
+    Push, added after 2026-12-06: v2, loan-level and lender-policy blocks (\texttt{features\_v2.py}, \texttt{loan\_level.py}, \texttt{lender\_policy.py}); ten level-1 learners; cross-fitted level-2 stack st4 (\texttt{scripts/push/stack\_multi.py}) & C2 & \evaluated{} (\cref{sec:res-push}; st4: final pick) \\
     Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \evaluated{} (R4; E3--E5, G1 also with U1) \\
     Matched-$K$ E4, leave-one-out ablations, behavioural prototypes & C1, C2 & \planned{} \\
     \bottomrule
