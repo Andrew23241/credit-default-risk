@@ -355,3 +355,45 @@ Decision rule (fixed now): the new members enter the final model only through a 
 st7 members + the new member(s), same stack_multi protocol; st8 replaces st7 only if its pooled OOF
 AUROC beats st7's with paired DeLong p < 0.05 (stricter than "highest OOF", because OOF gains since
 st4 did not carry to Kaggle). Kaggle stays descriptive.
+
+### Understanding the OOF-vs-Kaggle gap (2026-12-23; `scripts/push/analyze_gap.py`, `results/push/analysis/`)
+
+Label-free population comparison (gap_population.json and raw tables): Kaggle test is 99.1 % cash
+loans (train 90.5 %); 86.8 % of test applicants have bureau_balance history (train 30.0 %; 99.9 % vs
+35.7 % of bureau loans); cash-loan credit / annuity median 16.2 (train 20.7; 19.5 for train cash loans
+with bureau_balance, 22.0 without); EXT_SOURCE_1 missing 42 % (train 56 %).
+Per-subset OOF (gap_members.csv): every member and stack scores lower on applicants WITH
+bureau_balance (st7 0.80043) than without (0.80691); the lpd gain is +0.0042 on rows without and
++0.0020 on rows with bureau_balance (Kaggle private +0.0008). History-only and no-EXT views are
+relatively stronger on bureau_balance rows and score above their OOF on Kaggle. Unstable members
+(test fold-model logit correlation 0.90-0.91: MLP, DAE) gain about +0.01 on Kaggle, where
+predictions are 5-fold averages while OOF is one model; this also explains why seed bags raised
+OOF (TabM +0.0040) but not Kaggle. Descriptive Spearman across 23 submissions between Kaggle private
+and a lens: pooled 0.908, bureau_balance subset 0.922 (strong models only: 0.823 vs 0.856).
+
+Conclusion: model selection and stacking have optimised mostly for training rows without
+bureau_balance, which are 13 % of the test population.
+
+Pre-registered (before running): from now on the primary lens is OOF AUROC on the "test-like-2"
+rows = cash loans with bureau_balance history (91,850 train rows); pooled OOF stays reported.
+Experiment T1 (level 2, `scripts/push/stack_target.py`, st7 members): combiners c_all (= st7 c_lr),
+c_gate (LR on [Z, bb, Z x bb], one coherent model), c_cw (LR with the 20-cell density-ratio weights
+of analyze_gap). A targeted combiner replaces c_all only if its test-like-2 AUROC beats c_all's with
+paired DeLong p < 0.05.
+
+T1 result (results/push/stack/tg1/summary.json): null. c_gate test-like-2 -0.00002 (p = 0.82), c_cw
++0.00002 (p = 0.83) vs c_all; member weights barely differ between populations (largest x_bb
+coefficient 0.053). The combiner is not the bottleneck; member ranking on test-like rows is.
+
+Re-scoring the past fold-1 block screens on the test-like-2 rows (results/push/analysis/
+rescreen_tl2.csv; 18,374 rows, 1,511 defaults): ll +0.0017 pooled but -0.0001 on TL2 (its gain is on
+non-test-like rows); lpd +0.0037 on TL2 (p = 0.014); aff +0.0031 (p = 0.028; pooled +0.0013, not kept
+at the time); haz +0.0026 (p = 0.041; pooled +0.0005, killed); ll2 +0.0019 (p = 0.16); ll3 -0.0023
+(p = 0.086). 17 comparisons on one fold: hypothesis generation only.
+
+Pre-registered confirmation (fold 1 was used to generate the hypothesis, so folds 2-5 decide):
+- C1 (aff): five-fold LightGBM f5_v3aff = f5_v3 blocks + aff (LR 0.02, seed 42). Keep aff if its
+  test-like-2 AUROC on folds 2-5 beats f5_v3's (same seed) with paired DeLong p < 0.05.
+- C2 (haz, 2.5 h per fold to build): only after C1, overnight, same rule.
+- st8 rule amended BEFORE any few-shot result exists: st8 (st7 members + surviving new members)
+  replaces st7 only if its test-like-2 AUROC beats st7's with paired DeLong p < 0.05 (pooled reported).
