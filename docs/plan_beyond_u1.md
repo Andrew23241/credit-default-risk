@@ -519,3 +519,46 @@ O6 EIV result (results/push/stack/eiv1/summary.json): NOT validated.
   submitted weights on single-model inputs 0.80354 (vs c_lr 0.80500; expected to be lower on noisier
   inputs). Kaggle (descriptive): public 0.80304, private 0.80221 (st7 0.80330 / 0.80217).
 Conclusion for O6: the OOF / test noise mismatch is real but small at level 2 (<= +0.0001 in the proxy).
+
+### Error-driven feature discovery (EDFD), pre-registered (2026-12-23, user: "we keep trying the same tools; anything new?")
+
+Different in kind from every block so far: candidates are not proposed from domain ideas; they are found
+from the final model's errors. Matched case-control design (epidemiology): cases = hidden defaulters
+(y = 1 with st7 OOF score below the median) in folds 2-5; 2 controls each = non-defaulters of the same
+fold, contract type and bureau_balance flag with the nearest st7 logit (caliper 0.05, without
+replacement). Under the null "statistic s adds nothing to st7", matched cases and controls have the same
+distribution of s. Tested: Pool A = the 1,531 existing s_y_ll2 inputs (design check) and Pool B = a
+grammar of new raw-table statistics (installment lateness / partial payment / early payment, POS and
+card DPD, utilisation, ATM share, bureau_balance status, bureau and previous-application activity, each
+over recency windows, plus recent-minus-older trends and missingness). Test per statistic: rank-normal
+scores, paired difference case - mean(controls), OLS intercept adjusted for the residual st7-logit
+imbalance; Benjamini-Hochberg q < 0.05 within each pool. Novel = max |Spearman| with any Pool A input
+< 0.9 on the matched sample.
+Decision: if novel Pool B hits exist, they form block `edfd` (label-free, all applicants) screened on
+fold 1 (labels unused by the discovery): s_y_edfd = s_y_ll2 inputs + edfd vs s_y_ll2r, five-fold only if
+TL2 delta >= +0.0008 with p < 0.05, then folds 2-5 confirmation vs f5_v3 (p < 0.05). If there are no
+novel hits, that is reported as evidence for the information ceiling.
+Caveat: st7's OOF scores of folds 2-5 come from models that saw fold-1 labels (second-order dependence).
+
+EDFD result, pre-registered case definition (results/push/analysis/edfd_discovery.{json,csv},
+`scripts/push/edfd.py`): 2,417 hidden defaulters in folds 2-5, 2,411 matched with 2 controls each (mean
+|st7 logit difference| 0.0001; 652 cases on TL2 rows). Pool A (1,531 existing inputs, 2,348 tests incl.
+missingness): 0 at q < 0.05 (smallest p 0.00086, q 0.71). Pool B (467 new raw statistics, 928 tests):
+0 at q < 0.05 (smallest p 0.0046, q 0.91), so no block `edfd` is built and there is no fold-1 screen.
+Share of p < 0.05: 2.8 % (A), 1.7 % (B), below the 5 % expected under the null. Added after the
+single-statistic tests (not pre-registered, reported as a check): multivariate case-vs-control
+discrimination with folds grouped by matched set: LightGBM on pool A 0.4958, pool B 0.4899, A + B
+0.4943; logistic regression on pool B 0.4954 (AUROC; 0.5 = chance). With 2,411 matched sets the design
+detects single-statistic shifts of about 0.1 SD. Hidden defaulters are indistinguishable from
+score-matched non-defaulters on every existing and new statistic, one at a time and combined.
+
+Queue reorder (2026-12-23 22:20): queue9 (after its running f5m_ricl five-fold) and queue10 were
+replaced by `results/push/queue11.sh`, with the same steps and rules, reordered so the learning-curve
+ceiling test (`scripts/push/learning_curve.py`) and the fe screen run before the ~10 h C2 build.
+Extension (not pre-registered, more power; results/push/analysis/edfd_discovery_all.{json,csv}): cases =
+all 19,860 defaulters of folds 2-5, 18,397 matched with 2 controls (mean |logit difference| 0.0012; 5,604
+on TL2 rows). Pool A 0/2,348 and pool B 0/932 tests at q < 0.05 (smallest pool-B p 0.001, q 0.94); share
+of p < 0.05: 2.9 % (A), 2.0 % (B). Multivariate case-vs-control AUROC: LightGBM pool A 0.4955, pool B
+0.5047, A + B 0.4977; logistic pool B 0.5000. Detectable single-statistic shift about 0.035 SD. Anywhere
+on the score range, at equal st7 score, defaulters and non-defaulters do not differ on any existing or
+new statistic: the deployable signal in these tables is exhausted at st7's level.

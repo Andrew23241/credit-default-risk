@@ -1,0 +1,35 @@
+[edfd    10s] cases 2417 (hidden defaulters, folds 2-5); matched 2411 with 2 controls; mean |dz| 0.0001; TL2 cases 652
+[edfd    12s] pool A: 1531 existing inputs
+[edfd    28s]   inst_stats done 15s (78 columns)
+[edfd    37s]   pos_stats done 25s (150 columns)
+[edfd    45s]   cc_stats done 33s (188 columns)
+[edfd    57s]   bureau / bureau_balance done 45s (321 columns)
+[edfd    63s]   previous_application done 51s (467 columns)
+[edfd    64s] pool B: 467 new raw statistics
+[edfd   154s] multivariate case-vs-control AUROC (pair-grouped 5-fold): lgb_poolA 0.4958, lgb_poolB 0.4899, lgb_poolAB 0.4943, lr_poolB 0.4954
+[edfd   154s] pool A: 0/2348 tests at q < 0.05; pool B: 0/928 at q < 0.05, 0 novel (max |rho| < 0.9)
+                           stat    kind    effect        p        q  missing  novelty_max_abs_rho closest_existing
+      edfd_bur_w180_early_close missing -0.026556 0.004610 0.911943 0.976635                  NaN                 
+edfd_prev_w730_yield_low_normal   value -0.059472 0.014280 0.911943 0.253837                  NaN                 
+       edfd_cc_w6_draw_lim_mean   value -0.185524 0.017985 0.911943 0.791649                  NaN                 
+             edfd_bb_w3_c_share   value  0.093687 0.027067 0.911943 0.740080                  NaN                 
+                  edfd_bb_w24_n missing -0.005044 0.029146 0.911943 0.733997                  NaN                 
+            edfd_bb_w24_x_share missing -0.005044 0.029146 0.911943 0.733997                  NaN                 
+            edfd_bb_w24_c_share missing -0.005044 0.029146 0.911943 0.733997                  NaN                 
+        edfd_bb_w24_n_contracts missing -0.005044 0.029146 0.911943 0.733997                  NaN                 
+              edfd_bb_w3_st_max missing  0.020685 0.037727 0.911943 0.828287                  NaN                 
+              edfd_bb_w3_st_gt0 missing  0.020685 0.037727 0.911943 0.828287                  NaN                 
+              edfd_bb_w3_st_ge2 missing  0.020685 0.037727 0.911943 0.828287                  NaN                 
+    edfd_bur_w730_n_credit_card   value -0.060390 0.040142 0.911943 0.330706                  NaN                 
+             edfd_bb_w6_x_share   value -0.084053 0.043568 0.911943 0.738698                  NaN                 
+      edfd_prev_w365_n_approved   value -0.073948 0.045184 0.911943 0.475598                  NaN                 
+       edfd_bur_w180_n_car_loan   value -0.043060 0.045224 0.911943 0.766072                  NaN                 
+                                                 stat  kind    effect        p        q
+previous_most_recent_product_combination__target_mean value  0.081956 0.000860 0.713536
+                          cc2_6m_draw_limit_ratio_max value -0.200894 0.010235 0.713536
+                                           DAYS_BIRTH value -0.060884 0.013353 0.713536
+                                    DAYS_BIRTH__years value -0.060884 0.013353 0.713536
+                                   DAYS_BIRTH__months value -0.060884 0.013353 0.713536
+                   b2_active_DAYS_CREDIT_ENDDATE_mean value -0.086910 0.014219 0.713536
+                    b2_active_DAYS_CREDIT_ENDDATE_sum value -0.082203 0.014960 0.713536
+                                 previous_credit_mean value -0.059381 0.016185 0.713536

@@ -1,0 +1,35 @@
+[edfd    10s] cases 19860 (all defaulters, folds 2-5); matched 18397 with 2 controls; mean |dz| 0.0012; TL2 cases 5604
+[edfd    17s] pool A: 1531 existing inputs
+[edfd    42s]   inst_stats done 25s (78 columns)
+[edfd    59s]   pos_stats done 42s (150 columns)
+[edfd    68s]   cc_stats done 51s (188 columns)
+[edfd    89s]   bureau / bureau_balance done 72s (321 columns)
+[edfd   100s]   previous_application done 83s (467 columns)
+[edfd   102s] pool B: 467 new raw statistics
+[edfd   776s] multivariate case-vs-control AUROC (pair-grouped 5-fold): lgb_poolA 0.4955, lgb_poolB 0.5047, lgb_poolAB 0.4977, lr_poolB 0.5000
+[edfd   776s] pool A: 0/2348 tests at q < 0.05; pool B: 0/932 at q < 0.05, 0 novel (max |rho| < 0.9)
+                      stat    kind    effect        p        q  missing  novelty_max_abs_rho closest_existing
+       edfd_ins_wall_under   value  0.009669 0.001028 0.944666 0.039354                  NaN                 
+      edfd_ins_wall_pr_min   value -0.008841 0.004094 0.975547 0.039354                  NaN                 
+   edfd_prev_w90_down_mean   value -0.248019 0.013685 0.975547 0.942980                  NaN                 
+   edfd_prev_w90_rej_limit   value -0.023294 0.015799 0.975547 0.839775                  NaN                 
+  edfd_prev_wall_ratio_min   value -0.020787 0.023325 0.975547 0.043214                  NaN                 
+       edfd_ins_w730_under   value  0.007291 0.024706 0.975547 0.168614                  NaN                 
+   edfd_ins_w90_early_gt10   value -0.027051 0.026764 0.975547 0.476418                  NaN                 
+ edfd_prev_last_client_new   value -0.012450 0.027826 0.975547 0.040369                  NaN                 
+        edfd_bb_w24_st_max missing  0.004668 0.031737 0.975547 0.725771                  NaN                 
+        edfd_bb_w24_st_gt0 missing  0.004668 0.031737 0.975547 0.725771                  NaN                 
+        edfd_bb_w24_st_ge2 missing  0.004668 0.031737 0.975547 0.725771                  NaN                 
+      edfd_ins_w730_pr_min   value -0.007093 0.034735 0.975547 0.168614                  NaN                 
+   edfd_ins_w365_short_sum   value  0.012896 0.040126 0.975547 0.284449                  NaN                 
+        edfd_bb_w3_c_share   value  0.029153 0.042711 0.975547 0.705405                  NaN                 
+edfd_prev_w180_n_revolving   value  0.032246 0.043783 0.975547 0.686905                  NaN                 
+                           stat  kind    effect        p        q
+      pos2_loanlast_SK_DPD_mean value  0.010863 0.001666 0.976015
+       pos2_loanlast_SK_DPD_sum value  0.010655 0.002016 0.976015
+       pos2_loanlast_SK_DPD_max value  0.010654 0.002019 0.976015
+                    ll_prev_min value -0.025197 0.003259 0.976015
+p2_refused_app_credit_ratio_max value  0.054671 0.005048 0.976015
+ p2_NAME_GOODS_CATEGORY_Jewelry value -0.008200 0.005996 0.976015
+                   EXT_SOURCE_1 value  0.022026 0.006318 0.976015
+     EXT_SOURCE_1__standardized value  0.022026 0.006318 0.976015
