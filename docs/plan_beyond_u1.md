@@ -517,5 +517,5 @@ O6 EIV result (results/push/stack/eiv1/summary.json): NOT validated.
   0.0023): weights swing and change sign (LightGBM-lpd +0.126 -> -0.174, CatBoost +0.077 -> -0.100;
   f5_v3 +0.258 -> +0.522; MLP +0.044 -> +0.110). Test-prediction Spearman vs c_lr 0.9991. OOF of the
   submitted weights on single-model inputs 0.80354 (vs c_lr 0.80500; expected to be lower on noisier
-  inputs). Kaggle descriptive only.
+  inputs). Kaggle (descriptive): public 0.80304, private 0.80221 (st7 0.80330 / 0.80217).
 Conclusion for O6: the OOF / test noise mismatch is real but small at level 2 (<= +0.0001 in the proxy).

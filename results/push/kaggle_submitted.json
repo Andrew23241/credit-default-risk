@@ -210,5 +210,12 @@
   "private": "0.80224",
   "ref": "60323668",
   "cv": 0.8050010056386229
+ },
+ "stack:eiv1@1798028912": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\stack\\eiv1\\submission_eiv1.csv",
+  "public": "0.80304",
+  "private": "0.80221",
+  "ref": "60333958",
+  "cv": 0.8035397443566802
  }
 }
