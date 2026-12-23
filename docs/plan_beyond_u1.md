@@ -397,3 +397,19 @@ Pre-registered confirmation (fold 1 was used to generate the hypothesis, so fold
 - C2 (haz, 2.5 h per fold to build): only after C1, overnight, same rule.
 - st8 rule amended BEFORE any few-shot result exists: st8 (st7 members + surviving new members)
   replaces st7 only if its test-like-2 AUROC beats st7's with paired DeLong p < 0.05 (pooled reported).
+
+### Obstacles on the path to 0.81 and the method for each (2026-12-23)
+
+Sources: results/push/analysis/{gap_population.json, gap_members.csv, rescreen_tl2.csv,
+hardness.json, embedding_residual.csv}, results/push/stack/tg1/summary.json.
+
+| # | obstacle (evidence) | known method | status |
+|---|---|---|---|
+| O1 | Population shift: test 99 % cash, 87 % with bureau_balance, shorter terms; train 90 % / 30 %. Selection optimised off-population rows (st7 0.8005 on TL2 vs 0.8069 rest; ll gain only off-population) | target-population validation; re-screen on TL2; importance weighting / domain-targeted training at level 1; domain fine-tuning (pretrain on all rows, adapt on target-like rows = transfer / few-shot adaptation of the GBDT) | TL2 lens adopted; level-2 retargeting null (tg1); C1 (aff) queued; domain fine-tuning to build |
+| O2 | Weaker application signal in the test-like population (EXT_SOURCE_2 single-feature AUROC 0.636 vs 0.665; EXT_SOURCE_1 0.655 vs 0.671) while default rates match (8.2 % vs 8.0 %); its extra information is credit history, the data least represented in train | behavioural roll-rate / hazard scoring on monthly statuses (industry behaviour scores); history-specific models | haz +0.0026 on fold-1 TL2 (p = 0.041): C2 confirmation (10 h) |
+| O3 | Hidden defaulters: 3,030 defaulters (12 %) in the safer half look like safe applicants on every feature; 80 % of discordant pairs are between score deciles; within-decile AUROC 0.51-0.56 | confidence routing / cascades / mixture of experts only help if the second stage has new information | tested: score-band gating -0.00015, disagreement gating -0.00005, GBDT meta-learner -0.00046 (p < 0.001): level 2 saturated |
+| O4 | Representation ("embedding"): no member's residual (part not used by st7) separates hidden from safe applicants (residual AUROC 0.47-0.53; best TabM 0.529, SEQ-MIL 0.494) | pretrained / self-supervised history encoders; learned retrieval metric (TabR-style) for the few-shot member | untested; expected small given 11 representations agree |
+| O5 | Linked-applicant labels: strong only for gaps < 180 days (default rate 0.283 vs 0.071 given the earlier label; 0.58 % of test), not deployable; weak beyond (180-365 d: 0.127 vs 0.112) | entity resolution + label propagation (linky exists) | Kaggle-only; needs a user decision |
+| O6 | OOF = single model, Kaggle test = 5-fold average: unstable members under-rated in OOF (MLP/DAE +0.01 on Kaggle), seed-bag OOF gains mostly do not transfer, stacker weights attenuated for noisy members | equal-bag comparisons; regression calibration / SIMEX for errors-in-variables in the stacker; more seeds for unstable members | to build (cheap) |
+| O7 | Measurement: private LB ~39k rows cannot resolve < ~0.001; many screens (forking paths) | pre-registered TL2 lens with DeLong; generate-on-fold-1 / confirm-on-folds-2-5 | in place |
+| O8 | Ceiling: 0.81 is +0.0043 above the 2018 winner (0.80570); our test-like OOF is ~0.800 | only new information moves it (O2, O5, O1 adaptation) | realistic target: top-10 (>= 0.80354) |
