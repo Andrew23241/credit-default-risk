@@ -336,3 +336,22 @@ Observation (descriptive): from st4 to st7 the OOF AUROC rose by +0.00090 (0.804
 Both importance-weighted variants scored higher on Kaggle than their unweighted twins (sh1 vs st5v3
 +0.00040, sh2 vs st7 +0.00039 private) although the in-sample criteria cannot separate them; with two
 pairs this is suggestive only, and the leaderboard is not used for selection.
+
+### Few-shot round (user request 2026-12-23: "try something we do on few-shots") - pre-registered
+
+Two few-shot-style members, written and unit-tested before any real-data result:
+- `ricl` (scripts/push/run_ricl.py): retrieval-augmented in-context learning with the open TabICL v2
+  checkpoint (no account; pip `tabicl` 2.2.1, adds only `einops`). Per query cluster (~256 rows) the
+  2,048 nearest outer-train rows (gain-weighted top-32 space) are the support set; no gradient step
+  on our data. CPU timing pilot (raw application columns, 2,000 queries, not a selection result):
+  ~4 ms / query at 2,048 support rows; random-support AUROC 0.73-0.75 on 100 raw columns.
+- `proto` (scripts/push/run_proto.py): episodic multi-prototype network (8 soft-k-means prototypes
+  per class from a 256 + 256 support set per episode), learned metric; logit averaged over 32
+  support draws at prediction.
+Both: inputs base + v2 + ll + lpd, seed 42, five folds, U1-analogue inner split; outputs in
+results/push/runs/f5m_{ricl,proto}.
+
+Decision rule (fixed now): the new members enter the final model only through a stack st8 =
+st7 members + the new member(s), same stack_multi protocol; st8 replaces st7 only if its pooled OOF
+AUROC beats st7's with paired DeLong p < 0.05 (stricter than "highest OOF", because OOF gains since
+st4 did not carry to Kaggle). Kaggle stays descriptive.
