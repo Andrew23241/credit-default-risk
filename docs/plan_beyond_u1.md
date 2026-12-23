@@ -466,3 +466,21 @@ C1 result (results/push/analysis/C1_aff_folds2-5.json, results/push_cmp_C1_aff.t
 f5_v3aff - f5_v3 on folds 2-5: TL2 +0.00013 [-0.00072, +0.00098], p = 0.761; pooled +0.00033, p = 0.135.
 All five folds: TL2 +0.00015 (p = 0.694), pooled +0.00031 (p = 0.114); f5_v3aff pooled OOF 0.80396.
 The fold-1 TL2 signal (+0.00305, p = 0.028) did not replicate on the confirmation folds.
+
+Queue9 results so far (2026-12-23 evening):
+- D1 domain fine-tuning NOT kept (results/push/analysis/D1_dft.json): f5_dft - f5_v3 over five folds,
+  TL2 +0.00011 [-0.00001, +0.00023], p = 0.0615; pooled +0.00003, p = 0.051; non-TL2 rows unchanged by
+  construction. Stage B (continued boosting on cash & bureau_balance rows) added 0 / 2 / 131 / 149 / 0
+  trees in folds 1-5: stage A already sits at its inner-holdout optimum on the target rows.
+- Kaggle-only linkage member ko_f5_link (results/push/analysis/KO_link.json): pooled +0.00098 [+0.00053,
+  +0.00143], p = 1.8e-5, but TL2 +0.00006 (p = 0.87); the gain is on non-TL2 rows (+0.00137, p = 6.9e-7).
+  Not deployable (partner labels can postdate the application).
+- Input rounding (bin63, results/push/analysis/bin63_fold1.json): s_y_bin63 - s_y_ll2 fold 1, TL2
+  -0.00150 [-0.00394, +0.00094], p = 0.23; pooled -0.00059: not continued (rule: >= +0.0008, p < 0.05).
+- ricl (TabICL retrieval member): fold 1 AUROC 0.76450 (inner diagnostic 0.75152), about 80 min per fold.
+- Kaggle (descriptive; tables/kaggle_submissions.csv): f5_dft 0.80178 / 0.80051, f5_v3aff 0.80185 / 0.80036,
+  ko_f5_link 0.80358 / 0.80282 (Kaggle-only), tg1 0.80320 / 0.80224 (public / private; f5_v3 0.80166 /
+  0.80030). kaggle_watch fix: the CLI's "outdated version" warning on stdout broke the CSV header, so
+  scored submissions looked unscored and were re-uploaded on the next pass (identical duplicates: f5_dft
+  60326215, f5_v3aff 60326689, tg1 60327583; earliest refs recorded). The watcher now skips lines before
+  the header and adopts an already-scored submission with the same file name and description.

@@ -107,22 +107,41 @@ def build(kind, name, seeds):
     raise ValueError(kind)
 
 
+def _submissions():
+    """Parsed `kaggle competitions submissions --csv`; skips any lines printed before the CSV header
+    (e.g. the CLI's 'outdated kaggle version' warning, which goes to stdout)."""
+    r = subprocess.run([KAGGLE, "competitions", "submissions", "-c", COMP, "--csv"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = r.stdout.splitlines()
+    start = next((i for i, ln in enumerate(lines) if ln.startswith("ref,")), None)
+    if start is None:
+        raise RuntimeError("cannot parse kaggle submissions: " + (r.stdout + r.stderr)[-300:])
+    return list(csv.DictReader(lines[start:]))
+
+
+def _scored(f, desc):
+    """Earliest COMPLETE submission of this file name with this exact description, else None."""
+    done = [x for x in _submissions() if x.get("fileName") == f.name
+            and (x.get("description") or "").strip() == desc.strip() and "COMPLETE" in (x.get("status") or "")]
+    return min(done, key=lambda x: int(x["ref"])) if done else None
+
+
 def submit(f, desc):
     sub = pd.read_csv(f)
     assert sub.shape == (48744, 2) and sub.TARGET.notna().all(), "bad submission shape"
+    row = _scored(f, desc)  # already uploaded and scored (e.g. an earlier pass timed out): no re-upload
+    if row:
+        return row
     r = subprocess.run([KAGGLE, "competitions", "submit", "-c", COMP, "-f", str(f), "-m", desc],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if "Successfully" not in r.stdout + r.stderr:
         raise RuntimeError((r.stdout + r.stderr)[-400:])
-    for _ in range(30):
-        time.sleep(20)
-        r = subprocess.run([KAGGLE, "competitions", "submissions", "-c", COMP, "--csv"],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-        rows = list(csv.DictReader(r.stdout.splitlines()))
-        mine = [x for x in rows if x.get("fileName") == f.name]
-        if mine and "COMPLETE" in mine[0].get("status", ""):
-            return mine[0]
-    raise RuntimeError("scoring timed out")
+    for _ in range(60):
+        time.sleep(30)
+        row = _scored(f, desc)
+        if row:
+            return row
+    raise RuntimeError("scoring timed out (no re-upload next pass: _scored adopts it once complete)")
 
 
 def record(name, cv, row, f, desc):

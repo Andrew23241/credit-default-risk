@@ -182,5 +182,33 @@
   "private": "0.80256",
   "ref": "60278358",
   "cv": 0.804953575575928
+ },
+ "f5_dft@5": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5_dft\\submission_f5_dft.csv",
+  "public": "0.80178",
+  "private": "0.80051",
+  "ref": "60322411",
+  "cv": 0.8036828105847148
+ },
+ "f5_v3aff@5": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\f5_v3aff\\submission_f5_v3aff.csv",
+  "public": "0.80185",
+  "private": "0.80036",
+  "ref": "60323051",
+  "cv": 0.8039601153369784
+ },
+ "ko_f5_link@5": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\runs\\ko_f5_link\\submission_ko_f5_link.csv",
+  "public": "0.80358",
+  "private": "0.80282",
+  "ref": "60327140",
+  "cv": 0.80462823486272
+ },
+ "stack:tg1@1798006157": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\push\\stack\\tg1\\submission_tg1.csv",
+  "public": "0.80320",
+  "private": "0.80224",
+  "ref": "60323668",
+  "cv": 0.8050010056386229
  }
 }
