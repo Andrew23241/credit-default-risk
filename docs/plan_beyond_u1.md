@@ -429,3 +429,26 @@ hardness.json, embedding_residual.csv}, results/push/stack/tg1/summary.json.
   model stays st7 / st8.
 - st8 candidates: f5_v3aff (if C1 keeps aff), f5_dft (if D1 keeps it), f5m_ricl, f5m_proto; st8 vs st7
   on TL2, p < 0.05 (rule above). C2 (haz) builds overnight after everything else.
+
+### External data and feature-engineering probe (2026-12-23, user: "any direction of finding external data? or feature engineering?")
+
+`scripts/push/probe_residual.py` -> `results/push/analysis/probe_residual.json` (diagnostic, hypothesis
+generation). Each family enters a level-2 logistic regression next to logit(st7 OOF), cross-fitted over
+the five outer folds, vs the same LR on logit(st7) alone (paired DeLong; reference AUROC pooled 0.80493,
+TL2 0.80045; TL2 = 91,849 rows, 7,497 defaults).
+
+| family | pooled delta [95% CI], p | TL2 delta [95% CI], p |
+|---|---|---|
+| ext_te: nested OOF residual target encoding (y - p_st7) of occupation, organisation, region id (REGION_POPULATION_RELATIVE), region rating and 3 crosses | -0.00013 [-0.00022, -0.00005], 0.0027 | -0.00020 [-0.00036, -0.00004], 0.016 |
+| ext_ty: same keys, plain target encoding | -0.00005 [-0.00010, -0.00000], 0.035 | -0.00006 [-0.00015, +0.00003], 0.20 |
+| peer: label-free peer-relative income / credit / annuity / term / EXT_SOURCE_2-3 (6 peer groups, medians from outer-train rows) | -0.00003 [-0.00017, +0.00011], 0.66 | +0.00013 [-0.00013, +0.00039], 0.32 |
+| round: amount roundness (cents, trailing zeros, multiples of 4,500 / 22,500, credit above goods price) | -0.00005 [-0.00014, +0.00003], 0.23 | +0.00001 [-0.00013, +0.00014], 0.93 |
+| all four | -0.00020 [-0.00040, +0.00000], 0.053 | -0.00008 [-0.00046, +0.00029], 0.65 |
+
+Reading: the data are anonymised, so an external table can only be joined on keys that are already model
+inputs and is therefore a function f(key). The per-key mean residual of st7 is the best such f for
+correcting st7, and it adds nothing (slightly negative: noise). Together with the earlier external
+ablation (rebuilt minus internal +0.00005, p = 0.86), external data keyed on these columns is closed.
+Peer-relative and roundness features carry no main-effect information st7 lacks. Limit: a linear level-2
+probe cannot see interactions a GBDT might build from these columns; not screened at level 1 because
+the probe is null and the queue is busy (a fold-1 screen would be the next step if wanted).
