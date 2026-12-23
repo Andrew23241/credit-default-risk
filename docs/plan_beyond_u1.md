@@ -461,3 +461,8 @@ cache as s_y_fe; it also checks that the rebuilt cache reproduces s_y_ll2, which
 assumes). Continue to five-fold only if the fold-1 TL2 delta is >= +0.0008 with p < 0.05; then
 f5_v3fe = f5_v3 inputs + fe (LR 0.02) is kept only if its TL2 AUROC on folds 2-5 beats f5_v3 with
 p < 0.05. Queue10 starts after queue9 ends (after C2).
+
+C1 result (results/push/analysis/C1_aff_folds2-5.json, results/push_cmp_C1_aff.txt): aff NOT kept.
+f5_v3aff - f5_v3 on folds 2-5: TL2 +0.00013 [-0.00072, +0.00098], p = 0.761; pooled +0.00033, p = 0.135.
+All five folds: TL2 +0.00015 (p = 0.694), pooled +0.00031 (p = 0.114); f5_v3aff pooled OOF 0.80396.
+The fold-1 TL2 signal (+0.00305, p = 0.028) did not replicate on the confirmation folds.
