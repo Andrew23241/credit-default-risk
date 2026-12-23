@@ -62,11 +62,18 @@ def tl2_mask(ids, test_ids):
     return tl
 
 
-def load_app(ids):
-    cols = ["SK_ID_CURR", "OCCUPATION_TYPE", "ORGANIZATION_TYPE", "REGION_POPULATION_RELATIVE",
+APP_COLS = ["SK_ID_CURR", "OCCUPATION_TYPE", "ORGANIZATION_TYPE", "REGION_POPULATION_RELATIVE",
             "REGION_RATING_CLIENT_W_CITY", "AMT_INCOME_TOTAL", "AMT_CREDIT", "AMT_ANNUITY",
             "AMT_GOODS_PRICE", "EXT_SOURCE_2", "EXT_SOURCE_3", "DAYS_BIRTH", "CODE_GENDER"]
-    a = pd.read_csv(RAW / "application_train.csv", usecols=cols).set_index("SK_ID_CURR").loc[ids]
+
+
+def load_app(ids, csv="application_train.csv"):
+    a = pd.read_csv(RAW / csv, usecols=APP_COLS).set_index("SK_ID_CURR").loc[ids]
+    return derive(a)
+
+
+def derive(a):
+    """Raw application columns (indexed by SK_ID_CURR) -> (peer keys, peer variables, roundness)."""
     k = pd.DataFrame(index=a.index)
     k["OCC"] = a.OCCUPATION_TYPE.fillna("NA").astype(str)
     k["ORG"] = a.ORGANIZATION_TYPE.fillna("NA").astype(str)

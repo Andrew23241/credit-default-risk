@@ -452,3 +452,12 @@ ablation (rebuilt minus internal +0.00005, p = 0.86), external data keyed on the
 Peer-relative and roundness features carry no main-effect information st7 lacks. Limit: a linear level-2
 probe cannot see interactions a GBDT might build from these columns; not screened at level 1 because
 the probe is null and the queue is busy (a fold-1 screen would be the next step if wanted).
+
+Pre-registered (2026-12-23, user: "yes queue the screen"; written before the run): block `fe`
+(`scripts/push/build_fe.py`, 54 label-free columns = the probe's peer and round families; peer medians
+from each fold's fit rows; missing values kept as NaN) is screened at level 1 on fold 1:
+s_y_fe = s_y_ll2 inputs + fe (LR 0.05, seed 42) vs a same-day rerun of the reference, s_y_ll2r (same
+cache as s_y_fe; it also checks that the rebuilt cache reproduces s_y_ll2, which the bin63 screen
+assumes). Continue to five-fold only if the fold-1 TL2 delta is >= +0.0008 with p < 0.05; then
+f5_v3fe = f5_v3 inputs + fe (LR 0.02) is kept only if its TL2 AUROC on folds 2-5 beats f5_v3 with
+p < 0.05. Queue10 starts after queue9 ends (after C2).
