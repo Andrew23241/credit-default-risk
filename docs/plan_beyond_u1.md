@@ -484,3 +484,38 @@ Queue9 results so far (2026-12-23 evening):
   scored submissions looked unscored and were re-uploaded on the next pass (identical duplicates: f5_dft
   60326215, f5_v3aff 60326689, tg1 60327583; earliest refs recorded). The watcher now skips lines before
   the header and adopts an already-scored submission with the same file name and description.
+
+### O6: errors-in-variables (EIV) correction of the stacker, pre-registered (2026-12-23, before any run)
+
+Problem: st7's c_lr is fitted on OOF member logits that each come from ONE fold model, but applied to
+Kaggle test logits averaged over 5 fold models (less noise). Weights fitted on noisy inputs are
+attenuated for the noisiest members (MLP, DAE, TabM), so they are not optimal for averaged inputs.
+Method (regression calibration, Rosner et al. 1989; `scripts/push/stack_eiv.py`): with Sigma_Z the
+covariance of the fitting inputs and Sigma the covariance of their model noise, weights for inputs whose
+noise is r * Sigma are beta_r = (Sigma_Z - (1 - r) Sigma)^-1 Sigma_Z beta_fit (intercept re-centred).
+- Proxy test on OOF (decides whether the correction is validated): for the four 3-seed members use seed
+  42 alone as the fitting inputs and the 3-seed means as the application inputs (r = 1/3 for their seed
+  noise, Sigma from the per-row seed spread, label-free); other members unchanged. Cross-fitted over
+  the 5 outer folds: EIV-corrected vs uncorrected weights, both fitted on single-seed inputs and
+  scored on the 3-seed inputs. Validated if EIV beats uncorrected on pooled AUROC with paired DeLong
+  p < 0.05 (TL2 reported); the weights fitted directly on 3-seed inputs (st7) are the ceiling.
+- Test-time variant eiv1 (Kaggle, descriptive): st7 members and inputs; Sigma = fold-model noise
+  covariance estimated from the spread of the 5 fold models' predictions on the Kaggle test rows
+  (label-free, as the test-likeness weights of sh1 / sh2), r = 1/5. Submitted as a descriptive Kaggle
+  entry; st7 stays the deployable final model (OOF cannot score test-time noise levels).
+
+O6 EIV result (results/push/stack/eiv1/summary.json): NOT validated.
+- Proxy (single-seed fit -> 3-seed application, r = 1/3; seed-noise SD of the logits: LightGBM 0.108,
+  XGBoost 0.199, CatBoost 0.144, TabM 0.367): uncorrected 0.80490, EIV 0.80485, ceiling (fit on 3-seed
+  inputs) 0.80500. EIV - uncorrected -0.00005 [-0.00018, +0.00008], p = 0.44 (TL2 +0.00001, p = 0.96);
+  ceiling - uncorrected only +0.00010 (p = 0.076). Less noisy inputs already help with the
+  uncorrected weights (0.80457 on single-seed inputs -> 0.80490 on 3-seed inputs); reweighting adds
+  nothing. Sanity: on the single-seed inputs it was fitted for, EIV is worse (-0.00075, p = 1.8e-14),
+  as it should be.
+- Test-time variant eiv1 (fold-model noise SD on test rows: DAE 0.664, MLP 0.523, linear 0.306, others
+  0.16-0.22): the correction is ill-conditioned for these highly correlated members (min eigenvalue
+  0.0023): weights swing and change sign (LightGBM-lpd +0.126 -> -0.174, CatBoost +0.077 -> -0.100;
+  f5_v3 +0.258 -> +0.522; MLP +0.044 -> +0.110). Test-prediction Spearman vs c_lr 0.9991. OOF of the
+  submitted weights on single-model inputs 0.80354 (vs c_lr 0.80500; expected to be lower on noisier
+  inputs). Kaggle descriptive only.
+Conclusion for O6: the OOF / test noise mismatch is real but small at level 2 (<= +0.0001 in the proxy).
