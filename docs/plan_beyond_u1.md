@@ -413,3 +413,19 @@ hardness.json, embedding_residual.csv}, results/push/stack/tg1/summary.json.
 | O6 | OOF = single model, Kaggle test = 5-fold average: unstable members under-rated in OOF (MLP/DAE +0.01 on Kaggle), seed-bag OOF gains mostly do not transfer, stacker weights attenuated for noisy members | equal-bag comparisons; regression calibration / SIMEX for errors-in-variables in the stacker; more seeds for unstable members | to build (cheap) |
 | O7 | Measurement: private LB ~39k rows cannot resolve < ~0.001; many screens (forking paths) | pre-registered TL2 lens with DeLong; generate-on-fold-1 / confirm-on-folds-2-5 | in place |
 | O8 | Ceiling: 0.81 is +0.0043 above the 2018 winner (0.80570); our test-like OOF is ~0.800 | only new information moves it (O2, O5, O1 adaptation) | realistic target: top-10 (>= 0.80354) |
+
+### Next round, pre-registered (2026-12-23, user: "do the kaggle-only linkage track, build domain fine-tuning")
+
+- Rounding the predictions cannot raise AUROC (ranks only; ties lose): st7 OOF 0.80500 unrounded,
+  0.80498 at 3 decimals, 0.80437 at 2 decimals, 0.80344 in 20 rank bins (TL2 0.80053 / 0.80051 /
+  0.79976 / 0.79900). Rounding the INPUTS is tested as coarser LightGBM binning: fold-1 screen
+  s_y_bin63 (max_bin 63, else as s_y_ll2) vs s_y_ll2 on TL2 (hypothesis generation: five-fold only if
+  delta >= +0.0008 and p < 0.05).
+- D1 domain fine-tuning (scripts/push/run_domain_ft.py, tag f5_dft, inputs as f5_v3): keep if its
+  TL2 AUROC over all five folds beats f5_v3's (same seed) with paired DeLong p < 0.05.
+- Kaggle-only linkage track (prefix ko_, never the deployable final model): ko_f5_link = f5_v3 inputs +
+  linky (partner labels from outer-train rows only); stack ko_st_link = final deployable stack members +
+  ko_f5_link. Reported with pooled, TL2 and linked-row AUROC; Kaggle descriptive; the deployable final
+  model stays st7 / st8.
+- st8 candidates: f5_v3aff (if C1 keeps aff), f5_dft (if D1 keeps it), f5m_ricl, f5m_proto; st8 vs st7
+  on TL2, p < 0.05 (rule above). C2 (haz) builds overnight after everything else.
