@@ -104,7 +104,7 @@ drawn with dashed borders.
 
 \todo{At the experiment freeze, redraw the dashed boxes (rebuilt external sources, medoid explanations) as solid only if audit/STATUS.md marks them implemented and evaluated.}
 
-Fig.~\ref{fig:ipo-final} narrows the same view to the \emph{final version}: stack st4, a cross-fitted logistic combiner over ten level-1 learners, which has the highest pooled OOF AUROC of all our models and is therefore the final model under the pre-registered rule (\cref{sec:res-push}). % SRC: results/push/stack/st4/summary.json: rule, chosen c_lr; docs/plan_beyond_u1.md: "Under the pre-registered selection rule (highest pooled OOF AUROC) the final model becomes st4"
+Fig.~\ref{fig:ipo-final} narrows the same view to the \emph{final version}: stack st7, a cross-fitted logistic combiner over eleven level-1 learners, which has the highest pooled OOF AUROC of all our models and is therefore the final model under the pre-registered rule (\cref{sec:res-push}). % SRC: results/push/stack/st7/summary.json: rule, members (11), chosen c_lr; docs/plan_beyond_u1.md: "Final model under the pre-registered rule: st7 (c_lr), OOF 0.80500"
 Its feature matrix extends that of U1, the tuned LightGBM 3-seed bag that was the final model at the experiment freeze (OOF AUROC 0.79056, Kaggle private 0.79078; \cref{sec:methods-u1}). U1 remains the single-model reference, and the calibration, threshold, subgroup and SHAP analyses of \cref{sec:res-beyond} refer to U1. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563; tables/kaggle_submissions.csv: LightGBM tuned U1, 3-seed bag private_lb 0.79078
 Prototype and rebuilt external-source branches are left out because the final model does not use them; the legacy external columns are still in the U1 feature matrix, but they had no measurable effect (\cref{sec:res-external}). % SRC: src/predict_kaggle.py: _load_frames (add_external_features on train and test)
 
@@ -138,27 +138,28 @@ Prototype and rebuilt external-source branches are left out because the final mo
         U1 features with fold-local encoding;\\
         \textbf{v2}: 790 label-free aggregates of all tables;\\
         \textbf{ll}: loan-level scores, cross-fitted inside\\ the outer-train rows (grouped by applicant);\\
-        \textbf{lpd}: lender-policy models (term, yield,\\ refusal) on past contracts, no TARGET}; % SRC: results/push/runs/f5_v2lllpd_lr02/metrics.csv: n_features 1519; docs/plan_beyond_u1.md: Methods 1 (790 columns), 2 (inner 5 folds grouped by applicant), New methods 1 (LPD); scripts/push/build_lpd.py: docstring (no TARGET; outer-train applicants' previous applications)
-    \node[ipobox=2.6cm, minimum height=3.3cm, below=of ffeat.south west, anchor=north west] (fsame)
-        {\textbf{2a. Learners on}\\ \textbf{the matrix} (all\\ or top columns)\\ LightGBM (U1\\ protocol), XGBoost,\\ CatBoost, TabM,\\ MLP, swap-noise\\ DAE, scorecard LR}; % SRC: results/push/stack/st4/summary.json: members f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm, f5m_mlp, f5m_dae, f5m_lin; docs/plan_beyond_u1.md: members table (inputs)
-    \node[ipobox=2.6cm, minimum height=3.3cm, below=of ffeat.south east, anchor=north east] (fview)
-        {\textbf{2b. Input views}\\ LightGBM without\\ EXT\_SOURCE;\\ history-only\\ LightGBM; SEQ-MIL\\ net on raw monthly\\ sequences}; % SRC: results/push/stack/st4/summary.json: members f5v_noext, f5v_hist, nn; docs/plan_beyond_u1.md: members table (inputs)
+        \textbf{lpd}: lender-policy models (term, yield,\\ refusal) on past contracts, no TARGET;\\
+        \textbf{ll2} (one member only, 1{,}531 columns):\\ loan-level scores on card and instalment\\ sequences, cross-fitted like ll}; % SRC: results/push/runs/f5_v2lllpd_lr02/metrics.csv: n_features 1519; results/push/runs/f5_v3/metrics.csv: n_features 1531; results/push/runs/f5_v3/info.json: blocks base, v2, ll, lpd, ll2; src/loan_level2.py: docstring (card and inst contract tables, same protocol as src.loan_level); docs/plan_beyond_u1.md: Methods 1 (790 columns), 2 (inner 5 folds grouped by applicant), New methods 1 (LPD); scripts/push/build_lpd.py: docstring (no TARGET; outer-train applicants' previous applications)
+    \node[ipobox=2.6cm, minimum height=5.3cm, below=of ffeat.south west, anchor=north west] (fsame)
+        {\textbf{2a. Learners on}\\ \textbf{the matrix} (all\\ or top columns)\\ LightGBM (U1\\ protocol): without\\ ll2$^\dagger$ and with ll2;\\ XGBoost$^\dagger$, TabM$^\dagger$,\\ CatBoost$^\dagger$, MLP,\\ swap-noise DAE,\\ scorecard LR;\\ $^\dagger$3-seed bags\\ (seeds 42, 1, 2)}; % SRC: results/push/stack/st7/summary.json: members f5_v2lllpd_lr02, f5_v3, f5m_xgb, f5m_cat, f5m_tabm, f5m_mlp, f5m_dae, f5m_lin; member_folds (seeds [1, 2, 42] for f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm; [42] for the others); docs/plan_beyond_u1.md: members table (inputs)
+    \node[ipobox=2.6cm, minimum height=5.3cm, below=of ffeat.south east, anchor=north east] (fview)
+        {\textbf{2b. Input views}\\ LightGBM without\\ EXT\_SOURCE;\\ history-only\\ LightGBM; SEQ-MIL\\ net on raw monthly\\ sequences}; % SRC: results/push/stack/st7/summary.json: members f5v_noext, f5v_hist, nn; docs/plan_beyond_u1.md: members table (inputs)
     \node[ipobox=5.6cm, below=of fsame.south west, anchor=north west] (fl2)
         {\textbf{3. Level-2 stacker}\\
-        L2 logistic regression ($C=1$) on the ten\\ standardised member logits; for fold $k$\\ fitted on the other four folds' OOF rows;\\
-        test: refit on all OOF rows, applied to the\\ fold-averaged member test predictions}; % SRC: scripts/push/stack_multi.py: docstring (c_lr, outer cross-fit, test = mean over fold test probabilities then logit); results/push/stack/st4/summary.json: C 1.0, chosen c_lr, all_rows_fit.c_lr
+        L2 logistic regression ($C=1$) on the\\ eleven standardised member logits; for\\ fold $k$ fitted on the other four folds'\\ OOF rows; test: refit on all OOF rows,\\
+        applied to the fold-averaged member\\ test predictions}; % SRC: scripts/push/stack_multi.py: docstring (c_lr, outer cross-fit, test = mean over fold test probabilities then logit); results/push/stack/st7/summary.json: C 1.0, members (11), chosen c_lr, all_rows_fit.c_lr
     \node[ipobox=5.6cm, below=of fl2] (fsel)
         {\textbf{4. Selection rule} (fixed in advance)\\
-        stack only if it beats the best member,\\ $p<0.05$: $+0.00112$, $p=2.2\times10^{-8}$}; % SRC: results/push/stack/st4/summary.json: rule; chosen_reason "c_lr beats best single member: delta +0.00112, p 2.18e-08"
+        stack only if it beats the best member,\\ $p<0.05$: $+0.00132$, $p=3.3\times10^{-13}$}; % SRC: results/push/stack/st7/summary.json: rule; chosen_reason "c_lr beats best single member: delta +0.00132, p 3.3e-13"
     \node[ipogrp, fit=(ffeat)(fsame)(fview)(fl2)(fsel)] (fgproc) {};
     \node[ipohead] at (fgproc.north) {Process};
 
     % ---------------- Output ----------------
     \node[ipobox=4.4cm, right=of ffeat] (fprob) {\textbf{Default probability} $\hat p(\mathbf{x})$\\
-        pooled OOF AUROC 0.8041;\\ $+0.0135$ vs.\ U1 ($p=9.8\times10^{-127}$)}; % SRC: results/push/stack/st4/summary.json: combiners.c_lr.auroc 0.804107; combiners.c_lr.vs_u1 delta 0.01354, p 9.8e-127 (table.md)
+        pooled OOF AUROC 0.8050;\\ $+0.0144$ vs.\ U1 ($p=4.6\times10^{-144}$)}; % SRC: results/push/stack/st7/summary.json: combiners.c_lr.auroc 0.805004; combiners.c_lr.vs_u1 delta 0.014440, p 4.62e-144
     \node[ipobox=4.4cm, below=of fprob] (fsub) {\textbf{Kaggle submission}\\
-        public 0.80369, private 0.80233\\ (descriptive, not used for selection)}; % SRC: tables/kaggle_submissions.csv: st4,push (public_lb 0.80369, private_lb 0.80233); results/push/kaggle_submitted.json: stack:st4
-    \node[ipobox=4.4cm, ipoplanned, below=of fsub] (fnot) {\textbf{Not evaluated for st4}\\
+        public 0.80330, private 0.80217\\ (descriptive, not used for selection)}; % SRC: tables/kaggle_submissions.csv: st7,push (public_lb 0.80330, private_lb 0.80217); results/push/kaggle_submitted.json: stack:st7
+    \node[ipobox=4.4cm, ipoplanned, below=of fsub] (fnot) {\textbf{Not evaluated for st7}\\
         calibration (ECE), 80\,\% approval\\ cut-off, SHAP attributions: so far\\ computed for U1 only (\cref{sec:res-beyond})};
     \node[ipogrp, fit=(fprob)(fsub)(fnot)] (fgout) {};
     \node[ipohead] at (fgout.north) {Output};
@@ -174,7 +175,7 @@ Prototype and rebuilt external-source branches are left out because the final mo
     \draw[ipoflow] (fgproc.east |- fsub) -- (fsub.west);
     \draw[ipoflow, dashed] (fgproc.east |- fnot) -- (fnot.west);
   \end{tikzpicture}}
-  \caption{IPO view of the \textbf{final version} (stack st4). Every fitted step (encoders, loan-level and lender-policy models, the ten level-1 learners, the level-2 stacker) is fitted separately in each outer fold on the outer-training rows only; the stacker for fold $k$ sees only the other four folds' out-of-fold member scores. Out-of-fold predictions give the evaluation numbers. The dashed box marks analyses that exist for the single-model reference U1 but not for st4.}
+  \caption{IPO view of the \textbf{final version} (stack st7). Every fitted step (encoders, loan-level and lender-policy models, the eleven level-1 learners, the level-2 stacker) is fitted separately in each outer fold on the outer-training rows only; the stacker for fold $k$ sees only the other four folds' out-of-fold member scores. Out-of-fold predictions give the evaluation numbers. The dashed box marks analyses that exist for the single-model reference U1 but not for st7.}
   \label{fig:ipo-final}
 \end{figure*}
 

@@ -1,0 +1,10 @@
+[f5m_cat] cat fold 1 seed 1: AUROC 0.79919 features 1519 best 1186 refit 1318 inner 0.80743 662s
+[f5m_cat] cat fold 1 seed 2: AUROC 0.79905 features 1519 best 1841 refit 2046 inner 0.80082 925s
+[f5m_cat] cat fold 2 seed 1: AUROC 0.80731 features 1519 best 1146 refit 1273 inner 0.79825 338s
+[f5m_cat] cat fold 2 seed 2: AUROC 0.80847 features 1519 best 2524 refit 2804 inner 0.79672 1638s
+[f5m_cat] cat fold 3 seed 1: AUROC 0.79555 features 1519 best 1312 refit 1458 inner 0.80891 797s
+[f5m_cat] cat fold 3 seed 2: AUROC 0.79661 features 1519 best 1719 refit 1910 inner 0.80163 667s
+[f5m_cat] cat fold 4 seed 1: AUROC 0.80266 features 1519 best 905 refit 1006 inner 0.79951 226s
+[f5m_cat] cat fold 4 seed 2: AUROC 0.80427 features 1519 best 2334 refit 2593 inner 0.79822 542s
+[f5m_cat] cat fold 5 seed 1: AUROC 0.79707 features 1519 best 1298 refit 1442 inner 0.80048 321s
+[f5m_cat] cat fold 5 seed 2: AUROC 0.79739 features 1519 best 1677 refit 1863 inner 0.79709 412s

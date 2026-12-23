@@ -36,7 +36,7 @@ U1 = ROOT / "results/runs/20261205T174713Z_predict_kaggle_u1"
 
 # (label, file, column, R1 fold_metrics model name or None)
 MODELS = [
-    ("U1 tuned LightGBM, 3-seed bag (final)", U1 / "kaggle_oof_predictions.csv", "u1_bag3", None),
+    ("U1 3-seed bag (single-model reference)", U1 / "kaggle_oof_predictions.csv", "u1_bag3", None),
     ("U1 tuned LightGBM, seed 42", R1 / "oof/lightgbm_tuned_u1_all_features.csv", "PREDICTION",
      "LightGBM tuned (U1) (All Features)"),
     ("Stacked L2 (R6)", R6 / "kaggle_oof_predictions.csv", "stacked", None),

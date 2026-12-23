@@ -1,0 +1,44 @@
+| c_lr (chosen) | 0.80442 | +0.00074 | 1.77e-05 | +0.01386 | 7.09e-134 | 0.81315 |
+| d_nonneg | 0.80418 | +0.00050 | 0.00148 | +0.01362 | 3.65e-124 | 0.81299 |
+chosen: **c_lr** (c_lr beats best single member: delta +0.00074, p 1.77e-05)
+11:27 start v3
+11:27 build fold1
+11:41 screen lpd2
+  s_y_lpd2 - s_x_lpd: +0.00018 [-0.00111, +0.00148] p=0.781
+11:43 screen ll2
+  s_y_ll2 - s_x_lpd: +0.00138 [+0.00002, +0.00274] p=0.0468
+11:44 screen knn2
+  s_y_knn2 - s_x_lpd: +0.00029 [-0.00111, +0.00170] p=0.682
+11:45 survivors: [ll2]
+11:45 build folds 2-5 ll2
+11:51 five-fold LightGBM
+  f5_v3 - f5_v2lllpd_lr02: -0.00003 [-0.00043, +0.00036] p=0.87
+12:23 done
+12:23 end v3
+12:23 start cat (try 1)
+14:12 end cat rc=0
+[f5m_cat] cat fold 1 seed 1: AUROC 0.79919 features 1519 best 1186 refit 1318 inner 0.80743 662s
+[f5m_cat] cat fold 1 seed 2: AUROC 0.79905 features 1519 best 1841 refit 2046 inner 0.80082 925s
+[f5m_cat] cat fold 2 seed 1: AUROC 0.80731 features 1519 best 1146 refit 1273 inner 0.79825 338s
+[f5m_cat] cat fold 2 seed 2: AUROC 0.80847 features 1519 best 2524 refit 2804 inner 0.79672 1638s
+[f5m_cat] cat fold 3 seed 1: AUROC 0.79555 features 1519 best 1312 refit 1458 inner 0.80891 797s
+[f5m_cat] cat fold 3 seed 2: AUROC 0.79661 features 1519 best 1719 refit 1910 inner 0.80163 667s
+[f5m_cat] cat fold 4 seed 1: AUROC 0.80266 features 1519 best 905 refit 1006 inner 0.79951 226s
+[f5m_cat] cat fold 4 seed 2: AUROC 0.80427 features 1519 best 2334 refit 2593 inner 0.79822 542s
+[f5m_cat] cat fold 5 seed 1: AUROC 0.79707 features 1519 best 1298 refit 1442 inner 0.80048 321s
+[f5m_cat] cat fold 5 seed 2: AUROC 0.79739 features 1519 best 1677 refit 1863 inner 0.79709 412s
+14:12 start tabm (try 1)
+21:04 end tabm rc=0
+[f5m_tabm] tabm fold 1 seed 1: AUROC 0.79925 features 1519 best 10 refit 10 inner 0.80743 2321s
+[f5m_tabm] tabm fold 1 seed 2: AUROC 0.79764 features 1519 best 9 refit 9 inner 0.80005 2485s
+[f5m_tabm] tabm fold 2 seed 1: AUROC 0.80577 features 1519 best 9 refit 9 inner 0.79960 1825s
+[f5m_tabm] tabm fold 2 seed 2: AUROC 0.80660 features 1519 best 11 refit 11 inner 0.79670 2056s
+[f5m_tabm] tabm fold 3 seed 1: AUROC 0.79626 features 1519 best 6 refit 6 inner 0.80766 1526s
+[f5m_tabm] tabm fold 3 seed 2: AUROC 0.79600 features 1519 best 9 refit 9 inner 0.80325 3049s
+[f5m_tabm] tabm fold 4 seed 1: AUROC 0.80257 features 1519 best 7 refit 7 inner 0.80220 2523s
+[f5m_tabm] tabm fold 4 seed 2: AUROC 0.80158 features 1519 best 9 refit 9 inner 0.79674 2944s
+[f5m_tabm] tabm fold 5 seed 1: AUROC 0.79538 features 1519 best 10 refit 10 inner 0.80227 3076s
+[f5m_tabm] tabm fold 5 seed 2: AUROC 0.79736 features 1519 best 9 refit 9 inner 0.79748 2886s
+| c_lr (chosen) | 0.80476 | +0.00108 | 1.94e-09 | +0.01420 | 8.09e-140 | 0.81346 |
+| d_nonneg | 0.80456 | +0.00088 | 1.37e-07 | +0.01399 | 2.08e-130 | 0.81333 |
+chosen: **c_lr** (c_lr beats best single member: delta +0.00108, p 1.94e-09)

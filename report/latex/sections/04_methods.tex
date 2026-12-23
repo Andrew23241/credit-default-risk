@@ -534,8 +534,8 @@ The final model was picked by one pre-registered rule: the highest pooled out-of
 the full training data (Section~\ref{sec:exp-protocol}). The Kaggle leaderboard plays no part in
 the choice. Under this rule the pick at the experiment freeze was the U1 3-seed bag, with pooled OOF AUROC 0.79056 % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
 (Section~\ref{sec:res-all_metrics}). The same rule, applied after the later push experiments,
-picks stack st4, a cross-fitted logistic combiner over ten level-1 learners whose LightGBM member
-follows the U1 protocol, with pooled OOF AUROC 0.80411 (\cref{sec:res-push}, Fig.~\ref{fig:ipo-final}); % SRC: results/push/stack/st4/summary.json: chosen c_lr, combiners.c_lr.auroc 0.804107; docs/plan_beyond_u1.md: members table ("LightGBM U1 protocol LR 0.02")
+picks stack st7, a cross-fitted logistic combiner over eleven level-1 learners whose two LightGBM
+members follow the U1 protocol, with pooled OOF AUROC 0.80500 (\cref{sec:res-push}, Fig.~\ref{fig:ipo-final}); % SRC: results/push/stack/st7/summary.json: members (11), chosen c_lr, combiners.c_lr.auroc 0.805004; docs/plan_beyond_u1.md: members table ("LightGBM U1 protocol LR 0.02"), "f5_v3 (base + v2 + ll + lpd + ll2, LR 0.02, seed 42)"
 U1 remains the single-model reference.
 
 \subsubsection{Ablation ladder E0--E9 and geometry add-ons G1--G3}
@@ -701,7 +701,8 @@ The standalone balanced-prototype classifiers on full data (run R2) also stay be
     Dual-manifold prototype classifier & C1, C3 & \evaluated{} (R6) \\
     Hybrid prototype--GBDT with calibrated stacker & C1, C2, C3 & \evaluated{} (R6) \\
     U1 tuned LightGBM and 3-seed bag (\texttt{TunedLightGBMClassifier}) & C1 & \evaluated{} (R1; bag: single-model reference, pick at the freeze) \\
-    Push, added after 2026-12-06: v2, loan-level and lender-policy blocks (\texttt{features\_v2.py}, \texttt{loan\_level.py}, \texttt{lender\_policy.py}); ten level-1 learners; cross-fitted level-2 stack st4 (\texttt{scripts/push/stack\_multi.py}) & C2 & \evaluated{} (\cref{sec:res-push}; st4: final pick) \\
+    Push, added after 2026-12-06: v2, loan-level (ll, ll2) and lender-policy blocks (\texttt{features\_v2.py}, \texttt{loan\_level.py}, \texttt{loan\_level2.py}, \texttt{lender\_policy.py}); eleven level-1 learners, four as 3-seed bags; cross-fitted level-2 stack st7 (\texttt{scripts/push/stack\_multi.py}) & C2 & \evaluated{} (\cref{sec:res-push}; st7: final pick) \\ % SRC: results/push/stack/st7/summary.json: members (11), member_folds (seeds [1, 2, 42] for f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm), chosen c_lr
+    Push, tried and not adopted: lender-policy v2, neighbour target means, bureau-contract loan-level block ll3 (\texttt{lender\_policy2.py}, \texttt{knn\_spaces.py}, \texttt{loan\_level3.py}); importance-weighted level-2 stack (\texttt{scripts/push/stack\_shift.py}) & C2 & \evaluated{} (\cref{sec:res-push}; fail the fold-1 screen or the pre-registered rule) \\ % SRC: results/push_cmp_s_y_lpd2.txt, results/push_cmp_s_y_knn2.txt, results/push_cmp_s_z_ll3.txt (fold-1 screens, kill); results/push/stack/sh1/summary.json: chosen unweighted; results/push/stack/sh2/summary.json: rule_choice unweighted
     Ablation E0--E9, G1--G3 with cross-fitted blocks & all & \evaluated{} (R4; E3--E5, G1 also with U1) \\
     Matched-$K$ E4, leave-one-out ablations, behavioural prototypes & C1, C2 & \planned{} \\
     \bottomrule

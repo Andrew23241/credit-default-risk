@@ -276,7 +276,7 @@ the other items name their run.
         stage comes from averaging LightGBM, XGBoost and CatBoost (E8, % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E8 delta_AUROC 0.001056, delong_p 3.70e-18
         $+0.0011$); cross-fitted stacking adds nothing further ($p=0.27$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, delong_p 0.2690
         \evaluated{} (Section~\ref{sec:res-ablation}).
-  \item \textbf{A tuned LightGBM, bagged over three seeds, is the single-model reference; a stack of ten input-diverse learners is the final model.}
+  \item \textbf{A tuned LightGBM, bagged over three seeds, is the single-model reference; a stack of eleven input-diverse learners is the final model.}
         In run R1 the tuned LightGBM U1 (seed~42) reaches pooled OOF AUROC % SRC: tables/main_metrics_full.csv: source of "U1 tuned LightGBM, seed 42" = results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv (run R1, audit/checkpoint_c.md)
         0.7899, against 0.7844 for the default LightGBM. % SRC: tables/main_metrics_full.csv: U1 tuned LightGBM seed 42 AUROC 0.789878; LightGBM (default) AUROC 0.784356
         Averaging U1 over seeds 42, 1 and 2 gives 0.7906, a small but % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]; oof_auroc_u1_bag3 0.790563
@@ -295,14 +295,15 @@ the other items name their run.
         \evaluated{} (Sections~\ref{sec:res-all_metrics} and~\ref{sec:res-kaggle}).
         A later round of experiments extends the features with label-free
         aggregates, cross-fitted loan-level scores and lender-policy models,
-        and stacks ten learners that differ in inputs or inductive bias
+        and stacks eleven learners that differ in inputs or inductive bias
         (GBDTs, neural and linear models, history-only and no-\texttt{EXT\_SOURCE}
-        views) with a cross-fitted logistic regression. This stack, st4, reaches % SRC: results/push/stack/st4/summary.json: members (10), chosen c_lr
-        pooled OOF AUROC 0.80411, $+0.01354$ over U1 on the same rows % SRC: results/push/stack/st4/summary.json: combiners.c_lr.auroc 0.804107; vs_u1 delta 0.01354
-        ($p=9.8\times10^{-127}$), and is the final model under the same rule; % SRC: results/push/stack/st4/summary.json: combiners.c_lr.vs_u1 p 9.8e-127 (table.md)
-        on Kaggle it scores 0.80233 private (descriptive). Unlike the % SRC: tables/kaggle_submissions.csv: st4,push private_lb 0.80233
-        three-GBDT stacker E9, it beats its best member ($+0.00112$, % SRC: results/push/stack/st4/summary.json: combiners.c_lr.vs_best_member delta 0.001122
-        $p=2.2\times10^{-8}$). \evaluated{} (\cref{sec:res-push}). % SRC: results/push/stack/st4/summary.json: combiners.c_lr.vs_best_member p 2.18e-8
+        views; four of them bagged over three seeds) with a cross-fitted logistic % SRC: results/push/stack/st7/summary.json: member_folds (f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm seeds [1, 2, 42])
+        regression. This stack, st7, reaches % SRC: results/push/stack/st7/summary.json: members (11), chosen c_lr
+        pooled OOF AUROC 0.80500, $+0.01444$ over U1 on the same rows % SRC: results/push/stack/st7/summary.json: combiners.c_lr.auroc 0.805004; combiners.c_lr.vs_u1 delta 0.014440
+        ($p=4.6\times10^{-144}$), and is the final model under the same rule; % SRC: results/push/stack/st7/summary.json: combiners.c_lr.vs_u1 p 4.62e-144
+        on Kaggle it scores 0.80217 private (descriptive). Unlike the % SRC: tables/kaggle_submissions.csv: st7,push private_lb 0.80217
+        three-GBDT stacker E9, it beats its best member ($+0.00132$, % SRC: results/push/stack/st7/summary.json: combiners.c_lr.vs_best_member delta 0.001323
+        $p=3.3\times10^{-13}$). \evaluated{} (\cref{sec:res-push}). % SRC: results/push/stack/st7/summary.json: combiners.c_lr.vs_best_member p 3.30e-13
   \item \textbf{Rebuilt external data adds nothing measurable (negative
         finding, C2, C3).} In run R3 neither the legacy nor the rebuilt
         external features change AUROC: legacy minus internal-only is

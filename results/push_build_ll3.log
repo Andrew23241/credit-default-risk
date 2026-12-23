@@ -1,0 +1,4 @@
+bur contract table built: (1716428, 63), 305811 applicants, 52s, rss 0.75 GB peak 4.01 GB
+fold 1 bur: 61 contract features, contracts fit/valid/test 1170959/294366/251103, 240s | outer-train inner-OOF AUROC contract 0.6545, applicant mean 0.6819 max 0.6735 | coverage fit/valid/test 0.857/0.857/0.868 | rss 0.78 GB peak 4.01 GB
+fold 1: 6 ll3 columns -> C:\Users\andrew\Desktop\credit-default-risk\results\push\ll3, 240s
+done in 292s, rss 0.79 GB, peak 4.01 GB

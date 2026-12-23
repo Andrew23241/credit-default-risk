@@ -1,0 +1,11 @@
+21:07 build ll3 fold1
+21:12 screen ll3
+  s_z_ll3 - s_y_ll2: -0.00040 [-0.00170, +0.00090] p=0.548
+21:16 ll3 keep: no
+21:16 stack st7
+| c_lr (chosen) | 0.80500 | +0.00132 | 3.3e-13 | +0.01444 | 4.62e-144 | 0.81380 |
+chosen: **c_lr** (c_lr beats best single member: delta +0.00132, p 3.3e-13)
+21:17 stack sh2
+  "share_positive": 0.212
+ "chosen": "weighted_c_lr (submitted variant; pre-registered rule picks unweighted)",
+21:20 done

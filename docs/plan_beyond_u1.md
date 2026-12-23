@@ -302,3 +302,37 @@ against the current application; same cross-fit and aggregation as ll2. Pilot (s
 applicants, fold 1): 61 contract features, outer-train inner-OOF applicant AUROC (mean logit) 0.6265.
 Queued after TabM / st6 (results/push/queue6.sh): fold-1 screen vs s_y_ll2 with the same rule;
 survivor -> five-fold f5_v4 -> stacks st7 (all members incl. f5_v3) and sh2.
+
+### Final round (2026-12-22): 3-seed members, ll3 screen, st6 / st7, sh2
+
+Sources: results/push/runs/<tag>/oof_summary.json, results/push/stack/{st6,st7,sh2}/,
+results/push_cmp_s_z_ll3.txt, results/push_build_ll3.log, tables/kaggle_submissions.csv.
+
+3-seed bags (seeds 42, 1, 2), pooled OOF / Kaggle public / private (seed-42 value in brackets):
+
+| member | OOF 3-seed | Kaggle 3-seed | OOF seed 42 | Kaggle seed 42 |
+|---|---|---|---|---|
+| LightGBM f5_v2lllpd_lr02 | 0.80368 | 0.80138 / 0.80008 | 0.80298 | 0.80090 / 0.79992 |
+| XGBoost f5m_xgb | 0.80308 | 0.80218 / 0.80066 | 0.80103 | 0.80241 / 0.80014 |
+| CatBoost f5m_cat | 0.80195 | 0.80101 / 0.80029 | 0.80059 | 0.80035 / 0.80019 |
+| TabM f5m_tabm | 0.80199 | 0.79894 / 0.79898 | 0.79797 | 0.79925 / 0.79956 |
+
+ll3 (bureau contracts) fold-1 screen vs s_y_ll2: -0.00040 [-0.00170, +0.00090], p = 0.548 -> kill
+(contract model alone: outer-train inner-OOF applicant AUROC 0.6819 (mean logit), 1,170,959 fit
+contracts; the bureau signal is already carried by ll).
+
+| stack | members | OOF c_lr | vs best single (3-seed LightGBM 0.80368) | vs U1 | test-like top quintile | Kaggle public / private |
+|---|---|---|---|---|---|---|
+| st6 | st5 with CatBoost and TabM also 3-seed | 0.80476 | +0.00108, p = 1.9e-9 | +0.01420 | 0.81346 | 0.80328 / 0.80212 |
+| **st7** | st6 + f5_v3 (11 members) | **0.80500** | +0.00132, p = 3.3e-13 | +0.01444, p = 4.6e-144 | 0.81380 | 0.80330 / 0.80217 |
+| sh2 | st7, importance-weighted c_lr | 0.80495 | rule keeps unweighted (wins 21.2 %, IW delta -0.00007 [-0.00025, +0.00011]; DeLong p = 0.36) | | 0.81374 | 0.80383 / 0.80256 |
+
+**Final model under the pre-registered rule: st7 (c_lr), OOF 0.80500.** c_lr coefficients (raw logit
+scale): TabM 0.319, f5_v3 0.258, XGBoost 0.166, LightGBM (v2+ll+lpd) 0.126, SEQ-MIL 0.113, no-EXT view
+0.080, CatBoost 0.077, MLP 0.044, scorecard -0.005, DAE -0.005, history view -0.138.
+
+Observation (descriptive): from st4 to st7 the OOF AUROC rose by +0.00090 (0.804107 -> 0.805004) while Kaggle private moved
+0.80233 -> 0.80217; the 3-seed bags raised member OOF (TabM +0.00402) without a matching Kaggle gain.
+Both importance-weighted variants scored higher on Kaggle than their unweighted twins (sh1 vs st5v3
++0.00040, sh2 vs st7 +0.00039 private) although the in-sample criteria cannot separate them; with two
+pairs this is suggestive only, and the leaderboard is not used for selection.

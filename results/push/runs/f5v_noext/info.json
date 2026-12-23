@@ -1,0 +1,45 @@
+{
+ "args": {
+  "tag": "f5v_noext",
+  "blocks": [
+   "base",
+   "v2",
+   "ll",
+   "lpd"
+  ],
+  "folds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "seeds": [
+   42
+  ],
+  "lr": 0.05,
+  "params": "",
+  "drop": [],
+  "exclude": "(?i)ext_source|neighbors_target|a2_ext",
+  "test": true,
+  "importance": false,
+  "n_jobs": 12
+ },
+ "folds": {
+  "1": {
+   "n_features": 1461
+  },
+  "2": {
+   "n_features": 1461
+  },
+  "3": {
+   "n_features": 1461
+  },
+  "4": {
+   "n_features": 1461
+  },
+  "5": {
+   "n_features": 1461
+  }
+ }
+}

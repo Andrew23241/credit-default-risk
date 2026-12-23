@@ -1,0 +1,112 @@
+{
+ "fold": 1,
+ "smoke": false,
+ "tables": {
+  "bur": {
+   "n_features": 61,
+   "n_contracts_fit": 1170959,
+   "n_contracts_valid": 294366,
+   "n_contracts_test": 251103,
+   "fit_contract_applicants_outside_fit": 0,
+   "inner_oof_contract_auroc": 0.6544565507733843,
+   "inner_oof_applicant_auroc_mean": 0.681940733998917,
+   "inner_oof_applicant_auroc_max": 0.6734930943981668,
+   "fit_contract_default_rate": 0.0780924011856948,
+   "seconds": 239.7,
+   "coverage": {
+    "fit": 0.8568,
+    "valid": 0.8572,
+    "test": 0.8682
+   },
+   "contract_features": [
+    "r_days_credit",
+    "r_credit_day_overdue",
+    "r_days_credit_enddate",
+    "r_days_enddate_fact",
+    "r_amt_credit_max_overdue",
+    "r_cnt_credit_prolong",
+    "r_amt_credit_sum",
+    "r_amt_credit_sum_debt",
+    "r_amt_credit_sum_limit",
+    "r_amt_credit_sum_overdue",
+    "r_days_credit_update",
+    "r_amt_annuity",
+    "r_credit_active",
+    "r_credit_currency",
+    "r_credit_type",
+    "d_planned_len",
+    "d_actual_len",
+    "d_early_close",
+    "d_update_lag",
+    "d_elapsed_share",
+    "q_debt_ratio",
+    "q_limit_ratio",
+    "q_overdue_ratio",
+    "q_maxover_ratio",
+    "q_annuity_ratio",
+    "q_debt_per_day_left",
+    "b_months",
+    "b_first_mb",
+    "b_last_mb",
+    "b_gaps",
+    "b_dpd_share",
+    "b_c_share",
+    "b_x_share",
+    "b_status_last",
+    "b_status_last_known",
+    "b_worst",
+    "b_worst_last6",
+    "b_worst_last12",
+    "b_worst_first6",
+    "b_dpd_last12",
+    "b_dpd_streak",
+    "b_dpd_trail",
+    "b_x_trail",
+    "b_dpd_onsets",
+    "b_since_dpd",
+    "b_bucket_slope",
+    "b_closed_months",
+    "b_bucket_mean",
+    "has_bb",
+    "x_n_contracts",
+    "x_rank_open",
+    "x_rrank_open",
+    "x_prev_gap",
+    "x_next_gap",
+    "x_open_90",
+    "x_open_365",
+    "x_open_at_start",
+    "x_debt_share",
+    "c_sum_income",
+    "c_annuity_income",
+    "c_debt_credit"
+   ]
+  }
+ },
+ "names": [
+  "ll3_bur_mean",
+  "ll3_bur_max",
+  "ll3_bur_min",
+  "ll3_bur_std",
+  "ll3_bur_count",
+  "ll3_bur_last"
+ ],
+ "shapes": [
+  [
+   246008,
+   6
+  ],
+  [
+   61503,
+   6
+  ],
+  [
+   48744,
+   6
+  ]
+ ],
+ "seconds_total": 239.7,
+ "rss_gb": 0.79,
+ "peak_gb": 4.01,
+ "n_jobs": 12
+}

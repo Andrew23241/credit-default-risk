@@ -1,0 +1,44 @@
+Exception in thread Thread-4 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045, in _bootstrap_inner
+    self.run()
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1597, in _readerthread
+    buffer.append(fh.read())
+                  ^^^^^^^^^
+UnicodeDecodeError: 'cp950' codec can't decode byte 0xe2 in position 103: illegal multibyte sequence
+22:30 failed f5m_xgb@5 can only concatenate str (not "NoneType") to str
+Exception in thread Thread-6 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045, in _bootstrap_inner
+    self.run()
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\andrew\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1597, in _readerthread
+    buffer.append(fh.read())
+                  ^^^^^^^^^
+UnicodeDecodeError: 'cp950' codec can't decode byte 0xe2 in position 49: illegal multibyte sequence
+22:31 failed nn@5 can only concatenate str (not "NoneType") to str
+22:35 submitted f5m_cat@5 public 0.80035 private 0.80019
+22:41 submitted f5m_lin@5 public 0.79197 private 0.78732
+22:41 submitted stack:st2@1797863726 public 0.80275 private 0.80125
+22:47 submitted f5v_hist@5 public 0.75428 private 0.74988
+22:52 submitted stack:st3@1797864409 public 0.80313 private 0.80110
+23:08 submitted f5v_noext@5 public 0.79082 private 0.79116
+00:49 submitted f5m_dae@5 public 0.79683 private 0.79455
+05:15 submitted f5m_tabm@5 public 0.79925 private 0.79956
+05:40 submitted f5m_mlp@5 public 0.79486 private 0.79145
+05:46 submitted stack:st4@1797889257 public 0.80369 private 0.80233
+08:47 submitted f5_v2lllpd_lr02@6 public 0.80108 private 0.79994
+09:58 submitted f5_v2lllpd_lr02@15 public 0.80138 private 0.80008
+11:28 submitted f5m_xgb@15 public 0.80218 private 0.80066
+11:29 submitted stack:st5@1797910067 public 0.80374 private 0.80226
+12:25 submitted f5_v3@5 public 0.80166 private 0.80030
+12:30 submitted stack:st5v3@1797913701 public 0.80376 private 0.80233
+14:16 submitted f5m_cat@15 public 0.80101 private 0.80029
+14:31 submitted stack:sh1@1797920907 public 0.80437 private 0.80273
+21:07 submitted f5m_tabm@15 public 0.79894 private 0.79898
+21:08 submitted stack:st6@1797944797 public 0.80328 private 0.80212
+21:18 submitted stack:st7@1797945472 public 0.80330 private 0.80217
+21:24 submitted stack:sh2@1797945631 public 0.80383 private 0.80256
