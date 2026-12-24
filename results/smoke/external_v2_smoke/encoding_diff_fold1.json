@@ -1,0 +1,236 @@
+{
+ "B_legacy": {
+  "raw_external_in_frame": [
+   "ext_occ_wage_index",
+   "ext_occ_wage_volatility",
+   "applicant_income_to_ext_occ_ratio",
+   "ext_source_mean_x_occ_wage_ratio"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 684,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 670,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.08624836802482605
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.10221308469772339
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.009335935115814209
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.03608161211013794
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_imputed",
+    "max_abs_diff": 0.019540786743164062
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_residual",
+    "max_abs_diff": 0.031076043844223022
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 8,
+  "external_equal_raw": 8
+ },
+ "B_rebuilt": {
+  "raw_external_in_frame": [
+   "ext2_occ_wage_rel_cze",
+   "ext2_occ_wage_rel_logchange_cze",
+   "ext2_occ_emp_share_cze",
+   "ext2_occ_wage_rel_us",
+   "ext2_log_income_minus_log_occ_wage_rel_cze"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 686,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 670,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.10746940970420837
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.10577830672264099
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.018346160650253296
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.04562544822692871
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_imputed",
+    "max_abs_diff": 0.01866587996482849
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_residual",
+    "max_abs_diff": 0.02379480004310608
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 10,
+  "external_equal_raw": 10
+ },
+ "C_legacy": {
+  "raw_external_in_frame": [
+   "net_disposable_income_after_col",
+   "annuity_to_net_disposable_income"
+  ],
+  "raw_external_dropped_constant": [
+   "ext_oecd_annual_wage_benchmark"
+  ],
+  "encoded_columns": 680,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 670,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.03553581237792969
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.052367061376571655
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.017404943704605103
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.06334948539733887
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_imputed",
+    "max_abs_diff": 0.018506139516830444
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_residual",
+    "max_abs_diff": 0.02165660262107849
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 4,
+  "external_equal_raw": 4
+ },
+ "C_rebuilt": {
+  "raw_external_in_frame": [
+   "ext2_scn_region_disp_income_rel"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 678,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 676,
+  "internal_differing": [],
+  "internal_unmatched": [],
+  "external_columns": 2,
+  "external_equal_raw": 2
+ },
+ "All_legacy": {
+  "raw_external_in_frame": [
+   "ext_occ_wage_index",
+   "ext_occ_wage_volatility",
+   "applicant_income_to_ext_occ_ratio",
+   "ext_source_mean_x_occ_wage_ratio",
+   "net_disposable_income_after_col",
+   "annuity_to_net_disposable_income"
+  ],
+  "raw_external_dropped_constant": [
+   "ext_cpi_mean",
+   "ext_cpi_volatility",
+   "ext_macro_stress_index",
+   "ext_oecd_annual_wage_benchmark"
+  ],
+  "encoded_columns": 688,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 670,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.08445292711257935
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.10112187266349792
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.014269888401031494
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.061291009187698364
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_imputed",
+    "max_abs_diff": 0.019540786743164062
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_residual",
+    "max_abs_diff": 0.031076043844223022
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 12,
+  "external_equal_raw": 12
+ },
+ "All_rebuilt": {
+  "raw_external_in_frame": [
+   "ext2_occ_wage_rel_cze",
+   "ext2_occ_wage_rel_logchange_cze",
+   "ext2_occ_emp_share_cze",
+   "ext2_occ_wage_rel_us",
+   "ext2_log_income_minus_log_occ_wage_rel_cze",
+   "ext2_scn_region_disp_income_rel"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 688,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 670,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.10746940970420837
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.10577830672264099
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.018346160650253296
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.04562544822692871
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_imputed",
+    "max_abs_diff": 0.01866587996482849
+   },
+   {
+    "column": "EXT_SOURCE_3_oof_residual",
+    "max_abs_diff": 0.02379480004310608
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 12,
+  "external_equal_raw": 12
+ }
+}

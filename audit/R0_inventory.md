@@ -67,7 +67,10 @@ Every number below names its source file.
 - **Legacy A drops out.** With row-constant columns removed (as the plan requires), A keeps no column, so arm `I+A` is identical to `I`.
 - **Legacy C carries no external content.** Its two varying columns are internal income/annuity columns shifted by a scalar, so `I+C_legacy` tests feature engineering, not external content. The rebuilt counterpart of C is the 3-valued regional proxy `ext2_scn_region_disp_income_rel`.
 - **External content sits in B only.** It is in B_legacy (3 skill buckets), B_rebuilt (13–18 occupation levels; CZE and US), and the rebuilt regional proxy. All of it is a function of `OCCUPATION_TYPE` (or region), so the R2.4 placebo tests are the decisive check.
-- **Proposed arms:**
+- **The rebuilt regional proxy adds nothing for a tree model.** `ext2_scn_region_disp_income_rel` is an exact one-to-one decreasing relabelling of `REGION_RATING_CLIENT` (rating 1/2/3 ↔ 0.965/0.936/0.905; Spearman −1.0; `results/revision/r0_external_keys.json`).
+- **`ext2_occ_missing_kind` is internal only.** It codes 0 = occupation present, 1 = occupation missing and pensioner (55,357 train rows), 2 = occupation missing and not pensioner (41,034) (same file).
+- **Decision (user, 2026-12-24):** drop `I+A`, split C into legacy and rebuilt, and run the revision runs before refit Phase 2 and the cf screen.
+- **Arms:**
   - `I`
   - `I+B_legacy`
   - `I+B_rebuilt`
@@ -137,7 +140,14 @@ Occupation benchmarks exist for CZE (ILOSTAT) and the US (BLS) only. The World B
 
 ## 2. Literature baselines (FB3)
 
-### 2.1 `src/reproduce_papers.py` (246 lines). Never run: no run directory in `results/runs/` or `results/smoke/`.
+### 2.1 `src/reproduce_papers.py` (246 lines)
+
+**Run status (corrected 2026-12-24).** A full run exists, but it is pre-audit and therefore UNVERIFIED under the hard rules.
+- Outputs: `results/paper_oof_predictions/` (18 OOF CSVs, written 2026-12-02 21:00 "without external" and 2026-12-03 00:10 "with external"), `results/paper_reproduction_comparison.csv` and `results/paper_thin_file_audit.csv`. All are byte-identical to the copies in `results_backup_pre_p0/`.
+- That run predates the OC-SVM held-out boundary fix (commit 2ec38a0, 2026-12-05, P0-03).
+- It used an inline `StratifiedKFold(5, shuffle, seed 42)`. `src/folds.py` / `folds.csv` arrived later (commit 9ea4277, 2026-12-03 14:19), so fold identity is unconfirmed.
+- Pre-audit AUROC without external data (`paper_reproduction_comparison.csv`, fold mean ± SD): P1 OC-SVM 0.554…; P2 RU-BMA-LGB 0.7732; P3 XGBoost + SMOTE 0.7745 ± 0.0042; P4 class-weighted LightGBM 0.7727 ± 0.0045; P4 SMOTE GB 0.7446; P5 SMOTE RF 0.7391; P5 SMOTE DT 0.5444; P5 SMOTE XGBoost 0.7650.
+- The post-fix rerun (R5) was dropped on 2026-12-05 and is reopened by FB3. No run directory exists under `results/runs/` or `results/smoke/`.
 
 **9 configurations:**
 - P1 Song 2023: OC-SVM + adaptive boundary
@@ -205,7 +215,7 @@ Hardware per `run_meta.json`: i7-12700, 12 cores / 20 threads, 39.65 GB RAM.
 - **(A)** R3 arm I over 5 folds, with encoder, fit and predict timed separately per fold, plus a parity check against R3 arm I's OOF.
 - **(B)** One fold of U1 on the cached U1 matrix, plus a parity check against the U1 seed-42 OOF.
 
-It is queued as `results/push/queue_r0.sh` to run alone right after refit Phase 1. Refit Phase 2 and the cf screen were re-chained after it.
+It is queued as `results/push/queue_r0.sh` to run alone right after refit Phase 1. The user decided that revision runs go first, so the refit Phase 2 and cf-screen waiters (queue15, queue16) were stopped (`results/push_queue15.log`, `results/push_queue16.log`). They will be re-chained after R1.
 
 Output:
 - `results/runs/<stamp>_r0_timing/` (`timing.json`, `run_meta.json`);
@@ -231,7 +241,10 @@ These paths exist; their content was not re-checked in R0.
 3. **`reports/external_data_audit.md` §8 is stale** (the comparison ran on 2026-12-05).
 4. **The plan's estimate of "3–4 min per default-LightGBM 5-fold run"** holds only if the encoded matrices are cached per arm and fold. The R3 history with the encoder included was 23–38 min per arm. The fresh timing will settle it.
 5. **CPU is booked.** Refit Phase 2 (~5 h, only if Phase 1 passes) and the cf screen (~40 min) are queued after the timing, so revision runs would start after them unless re-prioritised.
-6. **R5 was dropped on 2026-12-05** (the teammate's suite was used instead). FB3 reopens it.
+6. **R5 was dropped on 2026-12-05** (the teammate's suite was used instead). FB3 reopens it. The pre-audit paper outputs in `results/` must not be cited as results; R5.3 reruns them.
+7. **Disk: C: has 7.3 GB free (97 % used).** `results/` is 11 GB, of which `results/push/cache` is 4.7 GB. R1 therefore keeps encoded matrices in memory one fold at a time rather than caching them. Refit Phase 2 and the cf screen also write fold matrices. Any cleanup needs the user's approval.
+8. **The deployed models already contain the legacy external columns.** `src/predict_kaggle.py:376-377` calls `add_external_features` with its default sources (A, B, C; the run log records `external_sources="A,B,C"`). The push cache that every st7 LightGBM member starts from (`results/push/cache/fold1_names.json`, 696 columns) holds all 10 legacy columns and their `is_missing_` flags. So U1, f5_v3 and st7 are "I + All_legacy" models, not internal-only. The report's external-data wording must say this. Also, R1.4's st7 re-stack (f5_v3 inputs + All_rebuilt block) measures rebuilt data *on top of* legacy data.
+9. **The encoder's EXT_SOURCE imputers read every numeric column** (`src/preprocessing.py`, `_regression_predictors`). Adding external columns therefore also changes `EXT_SOURCE_{1,2,3}_oof_imputed` and `_oof_residual`: 6 of 676 internal columns in the 2 % smoke, `results/smoke/external_v2_smoke/verify_fold1.json`. External data has an indirect channel. R1 now encodes every arm in full (config amendment 1).
 
 ## 6. Decisions needed at Checkpoint R0
 

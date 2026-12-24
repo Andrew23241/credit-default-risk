@@ -1,0 +1,141 @@
+# Pre-registration for Phase R1 (docs/CLAUDE_CODE_REVISION_PLAN.md), written 2026-12-24 BEFORE any R1 run.
+# Read by scripts/revision/r1_external_ablation.py. Any later change must be committed before the run that
+# uses it and listed under `amendments`.
+
+created: "2026-12-24"
+status: >
+  pre-registered (no R1 result exists). Amendments 1 and 2 (2026-12-24, both before any R1 fit on real data)
+  replace features.external_block and learner_dependence.logistic; the original texts are kept below for the
+  record.
+question: >
+  Does adding external-data columns to the internal feature set change pooled out-of-fold AUROC, and if not,
+  is the change smaller than the margin delta (evidence of absence rather than absence of evidence)?
+
+margin:
+  delta_auroc: 0.001          # equivalence margin, fixed before running
+  alpha: 0.05                 # TOST = two one-sided tests at alpha -> 90 % CI inside [-delta, +delta]
+
+data:
+  folds: data/processed/folds.csv       # fixed outer folds, SHA-256 checked by src.folds
+  rows: all 307,511 training rows (pooled OOF over the 5 outer folds)
+
+features:
+  internal: >
+    Arm I of R3 (scripts/external/compare_legacy_vs_rebuilt.py): application table with
+    add_external_features(sources=()), src.predict_kaggle._features, FoldCategoricalEncoder(n_splits=5,
+    random_state=42) fitted per outer fold on outer-train rows only (676 encoded columns in R3).
+  external_block: >
+    Each raw external column enters exactly as the encoder would encode a numeric column: its float32 value
+    (inf -> NaN) and is_missing_<column>. The block is appended after the internal columns. Equivalence with
+    a full re-encoding of the All_legacy and All_rebuilt frames is checked on fold 1 before any fit.
+  drop_constant: >
+    In every arm and fold, columns with fewer than 2 distinct finite values on the outer-train rows are
+    dropped before fitting (internal and external alike), so constant columns cannot shift column sampling.
+
+arms:   # raw external columns added to I; decision 2026-12-24: drop I+A (all constant), split C
+  I: []
+  B_legacy: [ext_occ_wage_index, ext_occ_wage_volatility, applicant_income_to_ext_occ_ratio,
+             ext_source_mean_x_occ_wage_ratio]
+  B_rebuilt: [ext2_occ_wage_rel_cze, ext2_occ_wage_rel_logchange_cze, ext2_occ_emp_share_cze,
+              ext2_occ_wage_rel_us, ext2_log_income_minus_log_occ_wage_rel_cze]
+  C_legacy: [ext_oecd_annual_wage_benchmark, net_disposable_income_after_col, annuity_to_net_disposable_income]
+  C_rebuilt: [ext2_scn_region_disp_income_rel]
+  All_legacy: [ext_cpi_mean, ext_cpi_volatility, ext_macro_stress_index, ext_occ_wage_index,
+               ext_occ_wage_volatility, applicant_income_to_ext_occ_ratio, ext_source_mean_x_occ_wage_ratio,
+               ext_oecd_annual_wage_benchmark, net_disposable_income_after_col, annuity_to_net_disposable_income]
+  All_rebuilt: [ext2_occ_wage_rel_cze, ext2_occ_wage_rel_logchange_cze, ext2_occ_emp_share_cze,
+                ext2_occ_wage_rel_us, ext2_log_income_minus_log_occ_wage_rel_cze, ext2_scn_region_disp_income_rel]
+  notes:
+    - >
+      ext2_occ_missing_kind (in R3 arms R and Ro) is excluded from every arm, because it is built from
+      internal columns only (occupation missing x pensioner; results/revision/r0_external_keys.json).
+    - >
+      The constant columns listed in C_legacy and All_legacy are removed by drop_constant; they are listed
+      so the arm matches the source definition in src/external_data.py.
+
+learner_main:
+  model: src.traditional_models.lightgbm   # default LightGBM, 300 trees, LR 0.05, colsample 0.8 (R3 config)
+  seeds: [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]    # LightGBM random_state; the encoder seed stays 42 for all
+  n_jobs: 16                                # fixed for every arm and seed
+
+primary_metric: pooled OOF AUROC (all rows)
+secondary_descriptive: [TL2 AUROC (cash loans with bureau_balance), fold-mean AUROC]
+
+analysis:   # every arm vs I, same seeds
+  seed_paired: >
+    Delta_s = AUROC(arm, s) - AUROC(I, s) for each seed s; report mean, SD and t-intervals (df = 9) at 95 %
+    and 90 %; report each arm's seed SD of AUROC (noise floor).
+  delong_primary: >
+    Paired DeLong on the seed-averaged OOF probabilities (mean over the 10 seeds) of arm vs I: Delta, SE,
+    95 % CI, 90 % CI (Delta +/- 1.645 SE), two-sided p. Holm adjustment over the 6 arm-vs-I comparisons.
+  tost: p_TOST = max(1 - Phi((Delta + delta)/SE), Phi((Delta - delta)/SE)), from the DeLong Delta and SE.
+labels:     # from the primary (DeLong, seed-averaged) analysis
+  helps: Holm-adjusted p < 0.05 and Delta > 0
+  hurts: Holm-adjusted p < 0.05 and Delta < 0
+  equivalent: p_TOST < 0.05 (90 % CI inside [-delta, +delta]); may be combined with helps/hurts ("helps, < delta")
+  inconclusive: none of the above
+  seed_check: flag "seed-unstable" if the seed-paired 90 % CI is not inside [-delta, +delta] while the DeLong one is
+
+learner_dependence:   # R1.4, I vs All_rebuilt only, same folds, same labels (Holm over the learners run)
+  logistic: >
+    src.traditional_models.logistic (deterministic lbfgs, so 1 run per arm), with fold-local median
+    imputation and robust scaling fitted on outer-train rows.
+  woe_scorecard: >
+    The woe_oof scorecard of scripts/pilots/f4_interpretability_cost.py (deterministic, so 1 run per arm),
+    in two variants. (a) top-30 by free-LightGBM gain with the external columns in the candidate pool;
+    (b) the arm-I top-30 plus the external columns forced in.
+  u1: >
+    TunedLightGBMClassifier defaults, seed 42 only (time), on the E2 matrices of the two arms.
+  st7_restack: >
+    Push-pipeline member with the f5_v3 inputs plus the All_rebuilt external block (LR 0.02, seed 42,
+    5 folds). Report st7 + member vs st7, and st7 with f5_v3 replaced by the member; pooled and TL2,
+    paired DeLong.
+
+parity_checks:
+  - Arm I with seed 42 is compared with R3 arm I OOF (results/runs/20261205T105017Z_external_legacy_vs_rebuilt/oof_predictions.csv, column oof_I); max |diff| reported.
+
+outputs:
+  - results/external_v2/  (per arm and seed OOF, per-fold timing, summary.json)
+  - tables/external_per_source.csv
+  - tables/external_tost.csv
+  - figures/external_forest_plot.pdf
+
+amendments:
+  - id: 1
+    date: "2026-12-24"
+    before_any_result: true    # only the 2 % smoke run (code path) existed; no R1 fit on real data
+    replaces: features.external_block
+    change: >
+      Every arm is encoded in full per outer fold, as in R3: the arm frame is the arm-I frame plus the arm's
+      raw external columns, and FoldCategoricalEncoder is fitted on it (outer-train rows only). Raw external
+      columns that are fully constant on the fold's fit rows (every value identical, NaN counted as a value)
+      are left out of the arm frame; drop_constant still applies to the encoded columns. The encoding is
+      reused for the 10 learner seeds. The fold-1 equivalence check is replaced by an informational
+      comparison of each arm's encoding with arm I's on fold 1 (results/external_v2/encoding_diff_fold1.json).
+    reason: >
+      The pre-registered fold-1 check failed in the 2 % smoke run
+      (results/smoke/external_v2_smoke/verify_fold1.json). The external columns matched bit for bit
+      (20/20 for All_legacy, 12/12 for All_rebuilt), but 6 of the 676 internal columns did not:
+      EXT_SOURCE_{1,2,3}_oof_imputed and EXT_SOURCE_{1,2,3}_oof_residual, max |diff| up to 0.107. The
+      encoder's out-of-fold EXT_SOURCE imputers (src/preprocessing.py, _regression_predictors and
+      _fit_ext_regressor) use every numeric column, external ones included, as predictors, so appending a
+      block to the arm-I encoding would not reproduce what the pipeline computes when external data is present.
+    consequence: >
+      An arm's effect includes this indirect channel (external columns -> EXT_SOURCE imputations), as in R3.
+      Cost: 35 encodings (7 arms x 5 folds) instead of 5.
+  - id: 2
+    date: "2026-12-24"
+    before_any_result: true    # only the 2 % smoke runs (code path) existed; no R1 fit on real data
+    replaces: learner_dependence.logistic
+    change: >
+      The R1.4 logistic regression (src.traditional_models.logistic) is fitted on the E2 matrix of each arm:
+      the full encoder output passed through LeakFreePreprocessor with the config.yaml settings
+      (winsorisation at the 1st/99th percentiles, median imputation, robust scaling), fitted on outer-train
+      rows only. This is the same matrix U1 gets and the pipeline of the project's "Logistic Regression
+      (All Features)" baseline.
+    reason: >
+      The pre-registered variant (median imputation and robust scaling, no winsorisation) did not converge in
+      the 2 % smoke run: 1,500 lbfgs iterations with converged = False for both arms
+      (results/smoke/external_v2_smoke/fits.jsonl). The E2 logistic is the project's reference logistic
+      (fold-mean AUROC 0.7767 in results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv).
+      Convergence is logged per fit.

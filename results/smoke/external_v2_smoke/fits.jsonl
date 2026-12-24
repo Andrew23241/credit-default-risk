@@ -1,0 +1,28 @@
+{"fold": 1, "arm": "I_r3exact", "seed": 42, "n_features": 676, "n_external_encoded": 0, "fit_s": 60.5, "predict_s": 0.04, "encoder_s": 49.3, "fold_auroc": 0.7508120519713262}
+{"fold": 1, "arm": "I", "seed": 42, "n_features": 608, "n_external_encoded": 0, "fit_s": 9.88, "predict_s": 0.04, "encoder_s": 49.3, "fold_auroc": 0.7508120519713262}
+{"fold": 1, "arm": "I", "seed": 1, "n_features": 608, "n_external_encoded": 0, "fit_s": 20.89, "predict_s": 0.05, "encoder_s": 49.3, "fold_auroc": 0.7483012246117084}
+{"fold": 1, "arm": "B_legacy", "seed": 42, "n_features": 613, "n_external_encoded": 5, "fit_s": 60.58, "predict_s": 0.09, "encoder_s": 35.5, "fold_auroc": 0.7586432198327361}
+{"fold": 1, "arm": "B_legacy", "seed": 1, "n_features": 613, "n_external_encoded": 5, "fit_s": 70.22, "predict_s": 0.07, "encoder_s": 35.5, "fold_auroc": 0.7402740442054958}
+{"fold": 1, "arm": "B_rebuilt", "seed": 42, "n_features": 618, "n_external_encoded": 10, "fit_s": 69.45, "predict_s": 0.06, "encoder_s": 32.1, "fold_auroc": 0.7485999103942652}
+{"fold": 1, "arm": "B_rebuilt", "seed": 1, "n_features": 618, "n_external_encoded": 10, "fit_s": 31.96, "predict_s": 0.06, "encoder_s": 32.1, "fold_auroc": 0.7484505675029869}
+{"fold": 1, "arm": "C_legacy", "seed": 42, "n_features": 611, "n_external_encoded": 3, "fit_s": 53.37, "predict_s": 0.09, "encoder_s": 31.3, "fold_auroc": 0.7511387395459976}
+{"fold": 1, "arm": "C_legacy", "seed": 1, "n_features": 611, "n_external_encoded": 3, "fit_s": 61.83, "predict_s": 0.06, "encoder_s": 31.3, "fold_auroc": 0.7373805256869773}
+{"fold": 1, "arm": "C_rebuilt", "seed": 42, "n_features": 609, "n_external_encoded": 1, "fit_s": 42.51, "predict_s": 0.06, "encoder_s": 34.3, "fold_auroc": 0.7451743578255675}
+{"fold": 1, "arm": "C_rebuilt", "seed": 1, "n_features": 609, "n_external_encoded": 1, "fit_s": 73.75, "predict_s": 0.09, "encoder_s": 34.3, "fold_auroc": 0.7524174880525687}
+{"fold": 1, "arm": "All_legacy", "seed": 42, "n_features": 616, "n_external_encoded": 8, "fit_s": 11.61, "predict_s": 0.04, "encoder_s": 35.0, "fold_auroc": 0.7489359318996416}
+{"fold": 1, "arm": "All_legacy", "seed": 1, "n_features": 616, "n_external_encoded": 8, "fit_s": 37.58, "predict_s": 0.04, "encoder_s": 35.0, "fold_auroc": 0.7625634707287934}
+{"fold": 1, "arm": "All_rebuilt", "seed": 42, "n_features": 619, "n_external_encoded": 11, "fit_s": 96.04, "predict_s": 0.08, "encoder_s": 19.1, "fold_auroc": 0.7346736857825567}
+{"fold": 1, "arm": "All_rebuilt", "seed": 1, "n_features": 619, "n_external_encoded": 11, "fit_s": 73.4, "predict_s": 0.09, "encoder_s": 19.1, "fold_auroc": 0.7401433691756273}
+{"fold": 1, "key": "u1|I", "arm": "I", "learner": "u1_seed42", "best_iteration": 116, "refit_n_estimators": 129, "inner_auc": 0.7724669603524229, "inner_auc_curve_argmax": 116, "es_metrics_tracked": "auc", "inner_split_seed": 43, "inner_fit_rows": 4444, "inner_holdout_rows": 494, "preprocess_s": 32.2, "u1_fit_s": 11.0, "n_features": 676, "encoder_s": 33.9, "fold_auroc": 0.759567278972521}
+{"fold": 1, "key": "I_gainrefit|42", "arm": "I_gainrefit", "seed": 42, "n_features": 608, "n_external_encoded": 0, "fit_s": 25.58, "predict_s": 0.05, "encoder_s": 33.9, "fold_auroc": 0.7508120519713262}
+{"fold": 1, "key": "woe|I", "arm": "I", "learner": "woe", "n_variables": 30, "n_forced_external": 0, "fit_s": 0.1, "encoder_s": 33.9, "fold_auroc": 0.7467984617682197}
+{"fold": 1, "key": "logistic|I", "arm": "I", "learner": "logistic", "n_features": 608, "fit_s": 7.4, "n_iter": 1500, "converged": false, "encoder_s": 33.9, "fold_auroc": 0.6225265083632019}
+{"fold": 1, "key": "u1|All_rebuilt", "arm": "All_rebuilt", "learner": "u1_seed42", "best_iteration": 11, "refit_n_estimators": 12, "inner_auc": 0.7619493392070484, "inner_auc_curve_argmax": 11, "es_metrics_tracked": "auc", "inner_split_seed": 43, "inner_fit_rows": 4444, "inner_holdout_rows": 494, "preprocess_s": 31.4, "u1_fit_s": 4.7, "n_features": 688, "encoder_s": 24.5, "fold_auroc": 0.7385939366786141}
+{"fold": 1, "key": "All_rebuilt_gainrefit|42", "arm": "All_rebuilt_gainrefit", "seed": 42, "n_features": 619, "n_external_encoded": 11, "fit_s": 39.12, "predict_s": 0.07, "encoder_s": 24.5, "fold_auroc": 0.7346736857825567}
+{"fold": 1, "key": "woe_a|All_rebuilt", "arm": "All_rebuilt", "learner": "woe_a", "n_variables": 30, "n_forced_external": 0, "fit_s": 0.1, "encoder_s": 24.5, "fold_auroc": 0.7566644265232975}
+{"fold": 1, "key": "woe_b|All_rebuilt", "arm": "All_rebuilt", "learner": "woe_b", "n_variables": 36, "n_forced_external": 6, "fit_s": 0.1, "encoder_s": 24.5, "fold_auroc": 0.7504480286738351}
+{"fold": 1, "key": "logistic|All_rebuilt", "arm": "All_rebuilt", "learner": "logistic", "n_features": 619, "fit_s": 8.1, "n_iter": 1500, "converged": false, "encoder_s": 24.5, "fold_auroc": 0.6256067054958184}
+{"fold": 1, "key": "u1|I", "arm": "I", "learner": "u1_seed42", "n_features": 676, "e2_s": 31.0, "best_iteration": 116, "refit_n_estimators": 129, "inner_auc": 0.77247, "u1_fit_s": 40.4, "encoder_s": 38.5, "fold_auroc": 0.759567278972521}
+{"fold": 1, "key": "logistic|I", "arm": "I", "learner": "logistic_e2", "n_features": 676, "e2_s": 31.0, "fit_s": 2.3, "n_iter": 400, "converged": true, "encoder_s": 38.5, "fold_auroc": 0.7002594832735962}
+{"fold": 1, "key": "u1|All_rebuilt", "arm": "All_rebuilt", "learner": "u1_seed42", "n_features": 688, "e2_s": 32.0, "best_iteration": 11, "refit_n_estimators": 12, "inner_auc": 0.76195, "u1_fit_s": 10.3, "encoder_s": 40.6, "fold_auroc": 0.7385939366786141}
+{"fold": 1, "key": "logistic|All_rebuilt", "arm": "All_rebuilt", "learner": "logistic_e2", "n_features": 688, "e2_s": 32.0, "fit_s": 1.8, "n_iter": 413, "converged": true, "encoder_s": 40.6, "fold_auroc": 0.691532258064516}
