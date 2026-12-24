@@ -8,6 +8,9 @@ status: >
   replace features.external_block and learner_dependence.logistic; the original texts are kept below for the
   record. Amendment 3 (2026-12-24, analysis and presentation only, before the analyse stage and before any
   st7 re-stack existed) changes the stack comparison, Holm bookkeeping, coverage handling and the outputs.
+  Post-run note (2026-12-25): R1 ran to completion. Amendment 3 was committed after the analyse stage that
+  used it, and its results_seen text is incomplete; see amendments[id 3].post_run_note. No analysis setting
+  was changed after the run.
 question: >
   Does adding external-data columns to the internal feature set change pooled out-of-fold AUROC, and if not,
   is the change smaller than the margin delta (evidence of absence rather than absence of evidence)?
@@ -186,3 +189,18 @@ amendments:
     consequence: >
       One extra stack (st7ctl, about 2 min, no new member fit). Its submission file is submitted to Kaggle as
       a descriptive record, like every new prediction. Labels for the arms are computed exactly as before.
+    post_run_note: >
+      Added 2026-12-25, after the R1 run. It corrects this amendment's record and changes nothing in the
+      analysis. (a) Timing. The amended analyse() was in the working tree when the analyse stage ran
+      (2026-12-25 02:14-02:16; results/revision_r1_analyse.log prints the amended row labels, e.g. "vs st7ctl").
+      It was committed only afterwards (a0dcb7b, 02:27:48), which breaks this file's rule that a change is
+      committed before the run that uses it. The analyse() and this config as committed in a0dcb7b, run on the
+      same fit output, reproduce tables/external_per_source.csv, tables/external_tost.csv and
+      results/external_v2/summary.json byte for byte (scripts/revision/r1_repro_check.py;
+      results/revision/r1_followup/repro_check_a0dcb7b.json). (b) results_seen is incomplete. Before this
+      amendment was written, the code review had computed pooled comparisons on folds 1-2 (123,005 rows, 40 %)
+      for the arms, the WoE scorecards (a) and (b) and U1, and projected some of them to the full data
+      (audit/R1_code_review_raw_20261224.txt). The authors saw these partial numbers. None of changes (1)-(7)
+      alters the margin, the arms, the label rules or the Holm family sizes. Change (1) replaces the tested stack
+      contrast with a same-size control; it was motivated by the review's replica on stacks and members that
+      existed before R1 (st7, f5_v3haz), not by an R1 comparison.
