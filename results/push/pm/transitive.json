@@ -1,0 +1,27 @@
+{
+ "pilot": true,
+ "n_pairs_file": 10107,
+ "n_accepted": 10096,
+ "n_components": 9783,
+ "component_sizes": {
+  "2": 9630,
+  "3": 152,
+  "5": 1
+ },
+ "pairs_implied_by_components": 10096,
+ "transitive_only_pairs": 0,
+ "low_w_pairs": 11,
+ "low_w_pairs_inside_components": 0,
+ "rows_with_direct_earlier_labelled_partner": {
+  "test": 4066,
+  "train": 6456
+ },
+ "rows_gaining_earlier_labelled_member_only_via_transitivity": {
+  "test": 0,
+  "train": 0
+ },
+ "rows_with_direct_partner_gaining_extra_labelled_members": {
+  "test": 0,
+  "train": 0
+ }
+}

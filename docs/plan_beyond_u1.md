@@ -672,3 +672,33 @@ configuration read from its info.json; feature counts in smoke equal the five-fo
 stack_multi; reproduces submission_st7.csv to max |diff| 1.7e-16 before any replacement). Queues:
 queue14 runs Phase 1 after queue13; queue15 runs Phase 2 after queue14 only if refit_proxy.json says
 "Phase 2 runs".
+
+### Hierarchical / correlation clustering: what was tried (2026-12-24, user question)
+
+Already done at Checkpoint C (E2 encoder-only matrix, 696 columns, baseline LightGBM; audit/checkpoint_c.md):
+- C1 feature correlation clustering (KwikCluster pivot vs agglomerative complete / average linkage on
+  1 - |Spearman|, tau 0.7 / 0.8 / 0.9): 272 clusters at tau 0.8 (seed ARI 0.94). One-representative-per-
+  cluster models all below the full model (0.78512), from -0.00049 (hier. complete tau 0.9, p 0.083) to
+  -0.00225 (pivot tau 0.7, p 1.5e-10); the other 8 sets significant (results/findings/c1_full_pooled/
+  pooled_delong.csv). Grouped permutation: the EXT_SOURCE cluster drop is several times its best member's.
+- C2 defaulter archetypes: kNN-graph Louvain (19 archetypes) plus correlation clustering of defaulters at
+  tau 0.5 (134 clusters, ARI vs Louvain 0.21; results/findings/c2_defaulter_archetypes_full/summary.json).
+  Descriptive only (where recall is lost), no model change.
+
+New pilots today (both labelled pilot; neither changes st7):
+- Person-level entity clustering (`scripts/push/pm_transitive.py` -> results/push/pm/transitive.json): the
+  10,096 accepted person-match pairs form 9,783 components (9,630 pairs, 152 triples, 1 of size 5) and the
+  components imply exactly 10,096 pairs, i.e. the match graph is already transitively closed. 0 transitive-
+  only pairs, 0 low-posterior pairs inside a component, 0 test and 0 train rows gain an earlier labelled
+  member through clustering. Correlation clustering of persons would add nothing to the pm block.
+- Stack-level hierarchical clustering of st7's 11 members (`scripts/push/stack_hier.py` ->
+  results/push/analysis/stack_hier.json; cross-fitted over the 5 outer folds exactly like stack_multi;
+  rule stated in the script: replace c_lr only if TL2 delta > 0, p < 0.05, pooled delta >= 0). c_lr
+  reproduces st7 (0.80500 pooled, 0.80053 TL2). Cluster-mean-then-LR at dendrogram cuts 0.02 / 0.05 /
+  0.10 / 0.20: TL2 -0.00008 (p 0.12) / -0.00016 (p 0.096) / -0.00040 (p 0.025) / -0.00093 (p 0.0009);
+  Hierarchical Risk Parity weights on member errors -0.00338 (p 6e-11); minimum-variance weights -0.00002
+  (p 0.75); equal-weight -0.00203. No arm passes; the flat c_lr is not hurt by member collinearity (the
+  four GBDT members merge below distance 0.02, 300k rows for 11 coefficients).
+Not tried: adding cluster-aggregate features (per-cluster mean / first PC of correlated f5_v3 columns) to
+the GBDT. Prior is low (C1: the extra correlated columns are worth a little, not noise; EDFD found no
+signal for hidden defaulters in existing raw statistics), so it is not queued unless asked.
