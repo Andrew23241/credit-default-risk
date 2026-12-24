@@ -1,0 +1,224 @@
+{
+ "max_levels": 30,
+ "columns": {
+  "bureau.CREDIT_ACTIVE": {
+   "rows": 1716428,
+   "rows_train_applicants": 1465325,
+   "levels_all": 4,
+   "levels_train_applicants": 4,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "bureau.CREDIT_TYPE": {
+   "rows": 1716428,
+   "rows_train_applicants": 1465325,
+   "levels_all": 15,
+   "levels_train_applicants": 15,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "bureau.CREDIT_CURRENCY": {
+   "rows": 1716428,
+   "rows_train_applicants": 1465325,
+   "levels_all": 4,
+   "levels_train_applicants": 4,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_CONTRACT_TYPE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 4,
+   "levels_train_applicants": 4,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_CONTRACT_STATUS": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 4,
+   "levels_train_applicants": 4,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_PAYMENT_TYPE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 4,
+   "levels_train_applicants": 4,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.CODE_REJECT_REASON": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 9,
+   "levels_train_applicants": 9,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_CLIENT_TYPE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 4,
+   "levels_train_applicants": 4,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_GOODS_CATEGORY": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 28,
+   "levels_train_applicants": 27,
+   "top_set_identical": false,
+   "in_features_v2_not_in_train_only_selection": [
+    "House Construction"
+   ],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [
+    "House Construction"
+   ],
+   "rows_of_those_levels": 1
+  },
+  "previous_application.NAME_PORTFOLIO": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 5,
+   "levels_train_applicants": 5,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_PRODUCT_TYPE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 3,
+   "levels_train_applicants": 3,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.CHANNEL_TYPE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 8,
+   "levels_train_applicants": 8,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_SELLER_INDUSTRY": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 11,
+   "levels_train_applicants": 11,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_YIELD_GROUP": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 5,
+   "levels_train_applicants": 5,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.PRODUCT_COMBINATION": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 18,
+   "levels_train_applicants": 18,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_CASH_LOAN_PURPOSE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 25,
+   "levels_train_applicants": 25,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "previous_application.NAME_TYPE_SUITE": {
+   "rows": 1670214,
+   "rows_train_applicants": 1413701,
+   "levels_all": 8,
+   "levels_train_applicants": 8,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "POS_CASH_balance.NAME_CONTRACT_STATUS": {
+   "rows": 10001358,
+   "rows_train_applicants": 8543375,
+   "levels_all": 9,
+   "levels_train_applicants": 9,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  },
+  "credit_card_balance.NAME_CONTRACT_STATUS": {
+   "rows": 3840312,
+   "rows_train_applicants": 3227965,
+   "levels_all": 7,
+   "levels_train_applicants": 7,
+   "top_set_identical": true,
+   "in_features_v2_not_in_train_only_selection": [],
+   "in_train_only_selection_not_in_features_v2": [],
+   "levels_only_in_non_train_applicants": [],
+   "rows_of_those_levels": 0
+  }
+ },
+ "summary": {
+  "columns_checked": 19,
+  "columns_with_different_top_set": 1,
+  "columns_with_non_train_only_levels": 1,
+  "non_train_only_levels_total": 1
+ }
+}

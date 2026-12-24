@@ -236,7 +236,12 @@ These paths exist; their content was not re-checked in R0.
 
 ## 5. Open risks
 
-1. **`src/features_v2.py` (line 53) uses test applicants' rows.** It picks the category-share levels by frequency over the relational rows of train **and** test applicants. This is label-free, but test rows influence which columns exist, while the docstring says "no cross-applicant statistics". It touches every st7 member that uses v2. A cheap check (count the levels that change under train-only selection) should come before any wording about "test set never used".
+1. **`src/features_v2.py` (line 53) uses test applicants' rows.** It picks the category-share levels by frequency over the relational rows of train **and** test applicants. This is label-free, but test rows influence which columns exist, while the docstring says "no cross-applicant statistics". It touches every st7 member that uses v2. **Checked 2026-12-24** (`scripts/revision/r0_features_v2_levels.py` → `results/revision/r0_features_v2_levels.json`):
+   - All 19 categorical columns have at most 28 levels, so the top-30 cut never changes.
+   - 18 of 19 columns have identical level sets under train-only selection.
+   - The one difference is `previous_application.NAME_GOODS_CATEGORY = 'House Construction'`, which occurs in 1 row, belonging to a non-train applicant. It creates the dummy `p2_NAME_GOODS_CATEGORY_House_Construction`, which is 0 for all 307,511 training applicants and non-zero for 1 test applicant (`results/push/features_v2.parquet`).
+   - A column that is constant on the training rows cannot be used by any fitted split, so no test information enters any model. The only effect is one extra column, which can shift column sampling (seed-like noise).
+   - Report wording: "test rows were never used for fitting; one all-zero dummy column exists because category levels were listed over train and test rows".
 2. **Two Python environments.** The `src/` pipeline and R3 used `.venv` (3.14.0, scikit-learn 1.9.1, numpy 2.5.5); the push pipeline and st7 used system Python (3.11.7, scikit-learn 1.9.0, numpy 2.3.5). Both have LightGBM 4.7.0. Runs log their environment through `make_run_dir`.
 3. **`reports/external_data_audit.md` §8 is stale** (the comparison ran on 2026-12-05).
 4. **The plan's estimate of "3–4 min per default-LightGBM 5-fold run"** holds only if the encoded matrices are cached per arm and fold. The R3 history with the encoder included was 23–38 min per arm. The fresh timing will settle it.
