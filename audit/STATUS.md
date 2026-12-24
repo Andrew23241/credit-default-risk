@@ -1,8 +1,19 @@
 # STATUS — running checklist
 
-Last update: 2026-12-05 (Checkpoint C approved; R4 done; R6/R3/R1 running) · Branch `final-upgrade` · Schedule: ahead of plan (Phase 0 and Phase 1 both done on 12/3)
+Last update: 2026-12-24 (post-Q&A revision plan R0–R7; Checkpoint R1 approved, R1 queued) · Branch `final-upgrade`
 
-## Phases
+## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
+- [ ] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen. Still open: fresh timing (`scripts/revision/r0_timing.py`, queued after refit Phase 1) and §3.2 of the inventory.
+- [ ] **R1 external ablation + TOST** (FB1). Pre-registration `configs/external_equivalence.yaml` (δ = 0.001 AUROC). Amendments 1–2 were made before any real run (7ba1c60). Code: `scripts/revision/r1_external_ablation.py`, `r1_build_ext2_block.py`, `r1_gate.py`. Checkpoint R1 approved by the user (start after the timing, keep U1, 13 h ceiling): `results/push/queue_r1.sh` armed (a84db54). Outputs pending: `tables/external_per_source.csv`, `tables/external_tost.csv`, `figures/external_forest_plot.pdf`.
+- [ ] R2 where/why external data could matter (learning curve, subgroups, external TE prior, placebo tests, validity table) — not started
+- [ ] R3 macro scenario overlay (IFRS 9 style) — not started; needs the NPL and unemployment series
+- [ ] R4 IPO diagram (FB2) — not started
+- [ ] R5 paper baselines (FB3) — needs P1–P5 PDFs (or approval to look them up online) and the teammate's OOF + folds; checkpoint before runs
+- [ ] R6 new methods N1–N7 — not started
+- [ ] R7 report clean-up — not started
+- Open risks: [R0_inventory.md](R0_inventory.md) §5. In particular, U1/f5_v3/st7 already contain the 10 legacy external columns (risk 8), and `features_v2` picks levels using test applicants' rows (risk 1).
+
+## Phases (FINAL_PLAN; this list was last updated 2026-12-05, kept as history)
 - [x] Phase 0: Reconnaissance → [00_repo_map.md](00_repo_map.md) (Checkpoint A presented)
 - [x] Phase 1: Audit → [01_audit_report.md](01_audit_report.md), [external_data_validity.md](external_data_validity.md) (Checkpoint B presented, **awaiting approval**)
 - [ ] Phase 2: Fixes and upgrades (P0 code done 2026-12-05; pilots done; Checkpoint C **approved by the user 2026-12-05** → [checkpoint_c.md](checkpoint_c.md); full-data runs in progress, see below)
