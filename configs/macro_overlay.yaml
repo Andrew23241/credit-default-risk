@@ -1,0 +1,85 @@
+# Pre-specification for Phase R3 (docs/CLAUDE_CODE_REVISION_PLAN.md), written 2026-12-25 BEFORE any R3 series was
+# downloaded and before any satellite model was fitted. Read by src/macro_overlay.py. Any later change must be
+# committed before the run that uses it and listed under `amendments`.
+
+created: "2026-12-25"
+status: pre-specified (no R3 series downloaded, no satellite fitted, no overlay computed)
+purpose: >
+  A forward-looking PD overlay in the spirit of IFRS 9 expected credit losses (paragraph 5.5.17, quoted from a
+  public source in the R3 outputs). It is a labelled scenario module, NOT a model feature. Home Credit rows carry
+  no date and no country, so macro series cannot be joined to applicants, and the overlay cannot be validated
+  against Home Credit labels.
+
+countries:
+  baseline: CZE                               # the project's assumed country (reports/external_data_audit.md)
+  sensitivity: [USA, RUS, KAZ, SVK, POL]      # the R2.4 (b) candidate pool (configs/external_r2.yaml, r24_placebo)
+
+series:
+  source: World Bank World Development Indicators, API v2, annual
+  download_dir: data/external/macro_r3/       # new directory, manifest with URL, access date and SHA-256
+  npl: FS.AST.NPER.ZS                         # bank nonperforming loans to total gross loans (%)
+  unemployment: SL.UEM.TOTL.ZS                # unemployment, total (% of total labor force), modeled ILO estimate
+  inflation: FP.CPI.TOTL.ZG                   # inflation, consumer prices (annual %)
+  years: every year in which the series a model needs are all present, through the latest available year
+
+satellite:
+  response: logit(NPL / 100)
+  primary: "logit(NPL) ~ 1 + unemployment"                  # one regressor
+  secondary: "logit(NPL) ~ 1 + unemployment + inflation"    # sensitivity, two regressors
+  estimation: >
+    OLS per country. Report the number of years and the year range, coefficients with OLS SE and Newey-West
+    (HAC, 1 lag) SE, R^2, adjusted R^2, Durbin-Watson and leave-one-year-out RMSE on the logit scale. No model
+    selection on fit: the primary model drives the headline numbers whatever its fit, and the secondary model is
+    reported next to it.
+  minimum_years: 10                           # a country/model with fewer complete years is reported as skipped
+
+scenarios:
+  rule: >
+    Per country, from its own history. A scenario value enters only through its difference to the baseline value.
+  baseline: mean of the 2014-2018 annual values (the window the project uses for its macro scenario constants)
+  adverse: baseline + 1 SD (SD of the annual level over the years used to fit the satellite)
+  severe: baseline + 2 SD
+  inflation_in_secondary: held at its baseline value in every scenario (it only adjusts the unemployment slope)
+  portfolio_rate: >
+    pi'_s = logistic(logit(pi) + b_u * (u_s - u_base)), with pi = 24,825 / 307,511 = 0.0807 (observed training
+    default rate) and b_u the satellite unemployment slope, so baseline = 8.07 % by construction.
+  weights: {baseline: 0.6, adverse: 0.3, severe: 0.1}   # ILLUSTRATIVE assumption, for a probability-weighted ECL
+
+pd_overlay:
+  scores: >
+    st7 cross-fitted OOF probabilities (results/push/stack/st7/oof.npy), aligned to applicants by
+    results/push/cache/meta.json train_ids; the alignment is checked against sigmoid(c_lr) in
+    results/push/stack/st7/oof_combiners.npz.
+  shift: "logit p' = logit p + logit pi'_s - logit pi  (the I8 prior-shift correction, scripts/findings/i8_prior_shift.py)"
+  sensitivity_scores: >
+    U1 3-seed bag OOF, column u1_bag3 of results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv
+    (aligned by SK_ID_CURR), CZE only, descriptive
+
+ecl:
+  formula: "ECL_s = sum_i PD'_i * LGD * EAD_i, with EAD_i = AMT_CREDIT (data/raw/application_train.csv, read-only)"
+  lgd: [0.45, 0.75]                           # U8 cells (scripts/findings/u8_profit_curve.py)
+  margin: [0.05, 0.15]                        # U8 cells, for the break-even rule
+  assumptions: >
+    Single period, PD read as a one-period default probability; no IFRS 9 staging, no lifetime PD, no discounting,
+    no prepayment, EAD = AMT_CREDIT, LGD constant. These are assumptions, written into every output.
+
+decisions:
+  break_even: >
+    Approve if PD' < margin / (margin + LGD). Report the approval rate, the expected default rate among approved
+    (mean PD') and the realised OOF default rate among approved, per scenario and U8 cell.
+  cutoff_80: >
+    (i) the PD' value at the 80 % approval quantile in each scenario (the ranking is unchanged by the shift);
+    (ii) the approval rate when the baseline 80 % PD cut-off is held fixed.
+
+outputs:
+  module: src/macro_overlay.py
+  table: tables/macro_scenarios.csv
+  figure: figures/macro_scenario_ecl.pdf (and .png)
+  summary: results/revision/r3_macro/summary.json
+
+limitations: >
+  No date and no country key in the Home Credit data, so the overlay cannot be validated against its labels. The
+  bank-system NPL ratio is a stock measure for all bank loans, not this portfolio's PD. The shift assumes a pure
+  prior shift (P(x | y) unchanged). The satellite rests on 10-30 annual points and is not a forecast model.
+
+amendments: []
