@@ -1,0 +1,97 @@
+{
+ "checked_local": "2026-12-24T14:17:59",
+ "manifest": "data/external/integrity/preexisting_files_sha256.json",
+ "manifest_recorded_utc": "2026-12-05T05:52:26Z",
+ "n_files": 22,
+ "n_match": 22,
+ "files": [
+  {
+   "path": "data/external/ilostat_occupational_wages.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/czso_010022_cpi.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/czso_010022_schema.json",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_C_A_2250_CZK_N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_R_A_2250_CZK_N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2B_A_R_A_2250_CZK_P.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2C_A_C_A_2250_CZK_N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/ecb_MIR_M_CZ_B_A2C_A_R_A_2250_CZK_N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/fred_CP0000CZM086NEST.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/fred_CPALTT01CZM657N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/fred_CPALTT01CZM659N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/fred_CZECPIALLMINMEI.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/fred_IR3TIB01CZM156N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/fred_IRSTCI01CZM156N.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/worldbank_CZE_FP.CPI.TOTL.ZG.json",
+   "match": true
+  },
+  {
+   "path": "data/external/macro_cze/raw/worldbank_CZE_FR.INR.LEND.json",
+   "match": true
+  },
+  {
+   "path": "data/external/Metadata_Country_API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/Metadata_Indicator_API_FP.CPI.TOTL.ZG_DS2_en_csv_v2_64135.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/occupation_mapping/mappings/home_credit_to_isco08.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/occupation_mapping/mappings/home_credit_to_soc.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/oecd_regional_annual_wages.csv",
+   "match": true
+  },
+  {
+   "path": "data/external/world_bank_macro_cpi.csv",
+   "match": true
+  }
+ ]
+}
