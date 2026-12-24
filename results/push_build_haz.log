@@ -14,3 +14,35 @@ fold 1: 15 haz features, 8906s (fit 1471s, score 7433s) | transition holdout mlo
   model inner_for1: {'n_rows': 1236407, 'n_holdout': 133621, 'holdout_mlogloss': 0.18185899556315183, 'best_iter': 595, 'seconds': 171.3}
   score pos: {'n_trans': 9016860, 'n_running': 154513, 'n_backtest': 30000, 'lift_s': 1496.9, 'project_s': 1219.3, 'backtest_s': 119.1}
   score cc: {'n_trans': 3620370, 'n_running': 84450, 'n_backtest': 30000, 'lift_s': 545.3, 'project_s': 625.4, 'backtest_s': 112.1}
+panel pos: 9016860 transitions, 154513 running loans, 337252 applicants, 14s
+panel cc: 3620370 transitions, 84450 running loans, 103558 applicants, 6s
+panel bu: 6816788 transitions, 172883 running loans, 134542 applicants, 15s
+panels built in 38s, rss 3.4 GB
+  model full: {'n_rows': 2468716, 'n_holdout': 271896, 'holdout_mlogloss': 0.18351958891595788, 'best_iter': 600, 'seconds': 192.0}
+  model inner_for0: {'n_rows': 1232309, 'n_holdout': 138275, 'holdout_mlogloss': 0.1871911477715768, 'best_iter': 550, 'seconds': 102.4}
+  model inner_for1: {'n_rows': 1236407, 'n_holdout': 133621, 'holdout_mlogloss': 0.18186910452006783, 'best_iter': 587, 'seconds': 104.9}
+  score pos: {'n_trans': 9016860, 'n_running': 154513, 'n_backtest': 30000, 'lift_s': 1291.0, 'project_s': 1098.6, 'backtest_s': 102.2}
+  score cc: {'n_trans': 3620370, 'n_running': 84450, 'n_backtest': 30000, 'lift_s': 474.2, 'project_s': 561.2, 'backtest_s': 98.2}
+  score bu: {'n_trans': 6816788, 'n_running': 172883, 'n_backtest': 30000, 'lift_s': 954.3, 'project_s': 1192.2, 'backtest_s': 104.5}
+fold 2: 15 haz features, 6279s (fit 402s, score 5876s) | transition holdout mlogloss 0.1835 @600 | 6m back-test AUROC 0.9540 pred 0.0246 obs 0.0260 (from current: AUROC 0.8398 pred 0.0063 obs 0.0069) | coverage valid any 0.961 running 0.595 | rss 3.4 GB
+  model full: {'n_rows': 2466663, 'n_holdout': 272678, 'holdout_mlogloss': 0.1830637026400163, 'best_iter': 599, 'seconds': 192.0}
+  model inner_for0: {'n_rows': 1234350, 'n_holdout': 136616, 'holdout_mlogloss': 0.1845664919875938, 'best_iter': 588, 'seconds': 107.8}
+  model inner_for1: {'n_rows': 1232313, 'n_holdout': 136062, 'holdout_mlogloss': 0.18348073289485664, 'best_iter': 569, 'seconds': 104.4}
+  score pos: {'n_trans': 9016860, 'n_running': 154513, 'n_backtest': 30000, 'lift_s': 1249.9, 'project_s': 1062.9, 'backtest_s': 101.8}
+  score cc: {'n_trans': 3620370, 'n_running': 84450, 'n_backtest': 30000, 'lift_s': 477.5, 'project_s': 589.1, 'backtest_s': 99.3}
+  score bu: {'n_trans': 6816788, 'n_running': 172883, 'n_backtest': 30000, 'lift_s': 948.4, 'project_s': 1175.4, 'backtest_s': 101.7}
+fold 3: 15 haz features, 6214s (fit 408s, score 5806s) | transition holdout mlogloss 0.1831 @599 | 6m back-test AUROC 0.9520 pred 0.0242 obs 0.0261 (from current: AUROC 0.8346 pred 0.0060 obs 0.0069) | coverage valid any 0.961 running 0.596 | rss 3.4 GB
+  model full: {'n_rows': 2475197, 'n_holdout': 270135, 'holdout_mlogloss': 0.1828542039818246, 'best_iter': 600, 'seconds': 192.5}
+  model inner_for0: {'n_rows': 1240582, 'n_holdout': 132351, 'holdout_mlogloss': 0.18295282769738813, 'best_iter': 598, 'seconds': 103.5}
+  model inner_for1: {'n_rows': 1234615, 'n_holdout': 137784, 'holdout_mlogloss': 0.18479042100076942, 'best_iter': 600, 'seconds': 104.0}
+  score pos: {'n_trans': 9016860, 'n_running': 154513, 'n_backtest': 30000, 'lift_s': 1279.4, 'project_s': 560.1, 'backtest_s': 103.4}
+  score cc: {'n_trans': 3620370, 'n_running': 84450, 'n_backtest': 30000, 'lift_s': 688.2, 'project_s': 657.6, 'backtest_s': 116.2}
+  score bu: {'n_trans': 6816788, 'n_running': 172883, 'n_backtest': 30000, 'lift_s': 697.5, 'project_s': 395.3, 'backtest_s': 32.2}
+fold 4: 15 haz features, 4934s (fit 403s, score 4530s) | transition holdout mlogloss 0.1829 @600 | 6m back-test AUROC 0.9524 pred 0.0236 obs 0.0254 (from current: AUROC 0.8320 pred 0.0057 obs 0.0067) | coverage valid any 0.960 running 0.598 | rss 3.4 GB
+  model full: {'n_rows': 2467717, 'n_holdout': 270237, 'holdout_mlogloss': 0.1842325883203476, 'best_iter': 600, 'seconds': 114.8}
+  model inner_for0: {'n_rows': 1237937, 'n_holdout': 135884, 'holdout_mlogloss': 0.18557971533678086, 'best_iter': 545, 'seconds': 70.3}
+  model inner_for1: {'n_rows': 1229780, 'n_holdout': 134353, 'holdout_mlogloss': 0.18488771392381348, 'best_iter': 554, 'seconds': 73.8}
+  score pos: {'n_trans': 9016860, 'n_running': 154513, 'n_backtest': 30000, 'lift_s': 358.3, 'project_s': 568.7, 'backtest_s': 113.1}
+  score cc: {'n_trans': 3620370, 'n_running': 84450, 'n_backtest': 30000, 'lift_s': 532.5, 'project_s': 571.7, 'backtest_s': 99.7}
+  score bu: {'n_trans': 6816788, 'n_running': 172883, 'n_backtest': 30000, 'lift_s': 991.3, 'project_s': 1162.9, 'backtest_s': 104.3}
+fold 5: 15 haz features, 4765s (fit 262s, score 4502s) | transition holdout mlogloss 0.1842 @600 | 6m back-test AUROC 0.9550 pred 0.0236 obs 0.0257 (from current: AUROC 0.8543 pred 0.0061 obs 0.0072) | coverage valid any 0.962 running 0.595 | rss 3.4 GB
