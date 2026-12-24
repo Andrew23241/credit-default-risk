@@ -42,3 +42,22 @@ UnicodeDecodeError: 'cp950' codec can't decode byte 0xe2 in position 49: illegal
 21:08 submitted stack:st6@1797944797 public 0.80328 private 0.80212
 21:18 submitted stack:st7@1797945472 public 0.80330 private 0.80217
 21:24 submitted stack:sh2@1797945631 public 0.80383 private 0.80256
+16:04 failed f5_dft@5 scoring timed out
+16:16 failed f5_v3aff@5 scoring timed out
+16:27 failed stack:tg1@1798006157 scoring timed out
+17:18 failed f5_dft@5 scoring timed out
+17:29 failed f5_v3aff@5 scoring timed out
+17:41 failed ko_f5_link@5 scoring timed out
+17:52 failed stack:tg1@1798006157 scoring timed out
+20:22 submitted f5_dft@5 public 0.80178 private 0.80051
+20:23 submitted f5_v3aff@5 public 0.80185 private 0.80036
+20:23 submitted ko_f5_link@5 public 0.80358 private 0.80282
+20:23 submitted stack:tg1@1798006157 public 0.80320 private 0.80224
+20:29 submitted stack:eiv1@1798028912 public 0.80304 private 0.80221
+01:01 submitted f5m_proto@5 public 0.79599 private 0.79318
+01:02 submitted f5m_ricl@5 public 0.76780 private 0.77142
+01:07 submitted stack:ko_st_link@1798045600 public 0.80463 private 0.80421
+01:08 submitted stack:st8@1798045471 public 0.80361 private 0.80225
+12:07 submitted f5_v3haz@5 public 0.80226 private 0.80038
+12:44 submitted ko_f5_pm@5 public 0.80220 private 0.80249
+12:45 submitted stack:ko_st_pm@1798087423 public 0.80387 private 0.80411

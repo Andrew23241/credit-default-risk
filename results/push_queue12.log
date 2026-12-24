@@ -52,3 +52,10 @@ s_y_fe - s_y_ll2r [tl2   ] folds [1]: -0.00072 [-0.00319, +0.00175] p=0.568  (0.
 s_y_fe - s_y_ll2r [rest  ] folds [1]: -0.00014 [-0.00171, +0.00143] p=0.861  (0.80474 vs 0.80488)
 05:23 fe fold-1 rule (TL2 >= +0.0008, p < 0.05): no
 05:23 C2 haz build folds 2-5 (overnight)
+f5_v3haz - f5_v3 [pooled] folds [2, 3, 4, 5]: -0.00001 [-0.00045, +0.00042] p=0.96  (0.80395 vs 0.80396)
+f5_v3haz - f5_v3 [tl2   ] folds [2, 3, 4, 5]: -0.00078 [-0.00165, +0.00008] p=0.0745  (0.79894 vs 0.79973)
+f5_v3haz - f5_v3 [rest  ] folds [2, 3, 4, 5]: +0.00032 [-0.00018, +0.00082] p=0.209  (0.80598 vs 0.80566)
+01:07 submitted stack:ko_st_link@1798045600 public 0.80463 private 0.80421
+01:08 submitted stack:st8@1798045471 public 0.80361 private 0.80225
+12:07 submitted f5_v3haz@5 public 0.80226 private 0.80038
+12:07 done

@@ -718,3 +718,19 @@ Rule (same as the fe screen): continue only if fold-1 TL2 delta >= +0.0008 with 
 2-5, five-fold f5_v3cf (LR 0.02, seed 42, test) and keep cf only if f5_v3cf - f5_v3 on folds 2-5 TL2 > 0
 with p < 0.05. A kept cf would enter a stack comparison vs st7 under the st8 rule; Kaggle descriptive only.
 Also reported: cf share of fold-1 LightGBM gain and top cf columns (results/push_cf_importance.txt).
+
+### Results 2026-12-24 afternoon: C2 (haz) and the person-matching member
+
+C2 haz (results/push_queue12.log, lens_compare f5_v3haz vs f5_v3, folds 2-5, seed 42): TL2 -0.00078
+[-0.00165, +0.00008], p 0.0745 (0.79894 vs 0.79973); pooled -0.00001, p 0.96; rest +0.00032, p 0.21.
+Rule (TL2 > 0, p < 0.05): haz NOT kept. Kaggle f5_v3haz (descriptive): 0.80226 public / 0.80038 private.
+
+Person matching (results/push_queue13.log): ko_f5_pm OOF 0.80482 vs ko_f5_link 0.80463, pooled +0.00019
+[-0.00018, +0.00056], p 0.316; TL2 +0.00048, p 0.195. Rule (pooled p < 0.05): ko_f5_link stays the
+Kaggle-only member. On linked rows the new matcher is better: rows linked by either matcher (n 5,740)
++0.00403 [+0.00087, +0.00718], p 0.012; rows linked only by pm (n 369) +0.02082, p 0.023; unlinked rows
++0.00009, p 0.62. Linked rows are 1.9 % of OOF rows but 8.6 % of Kaggle test rows (pm 8.35 %, linky 6.22 %),
+so the pooled OOF test has little power for the part that matters on Kaggle. ko_f5_pm vs f5_v3: pooled
++0.00117, p 5.6e-07. Stack ko_st_pm (st7 members + ko_f5_pm) c_lr OOF 0.80598 (ko_st_link 0.80582; not
+tested). Kaggle (descriptive): ko_f5_pm 0.80220 / 0.80249, ko_st_pm 0.80387 / 0.80411; ko_f5_link 0.80358 /
+0.80282 and ko_st_link 0.80463 / 0.80421 remain the best Kaggle-only scores.

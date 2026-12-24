@@ -1,0 +1,26 @@
+12:07 queue12 ended
+12:07 five-fold ko_f5_pm
+[ko_f5_pm] fold 1 seed 42: AUROC 0.80446 features 1541 trees 2128 412s
+[ko_f5_pm] fold 2 seed 42: AUROC 0.81074 features 1541 trees 1547 319s
+[ko_f5_pm] fold 3 seed 42: AUROC 0.79978 features 1541 trees 1786 357s
+[ko_f5_pm] fold 4 seed 42: AUROC 0.80745 features 1541 trees 2763 510s
+[ko_f5_pm] fold 5 seed 42: AUROC 0.80192 features 1541 trees 2032 396s
+ko_f5_pm - ko_f5_link [pooled] folds [1, 2, 3, 4, 5]: +0.00019 [-0.00018, +0.00056] p=0.316  (0.80482 vs 0.80463)
+ko_f5_pm - ko_f5_link [tl2   ] folds [1, 2, 3, 4, 5]: +0.00048 [-0.00025, +0.00120] p=0.195  (0.79950 vs 0.79902)
+ko_f5_pm - ko_f5_link [rest  ] folds [1, 2, 3, 4, 5]: +0.00007 [-0.00036, +0.00050] p=0.744  (0.80699 vs 0.80692)
+ko_f5_pm - f5_v3 [pooled] folds [1, 2, 3, 4, 5]: +0.00117 [+0.00071, +0.00163] p=5.6e-07  (0.80482 vs 0.80365)
+ko_f5_pm - f5_v3 [tl2   ] folds [1, 2, 3, 4, 5]: +0.00054 [-0.00028, +0.00137] p=0.198  (0.79950 vs 0.79895)
+ko_f5_pm - f5_v3 [rest  ] folds [1, 2, 3, 4, 5]: +0.00144 [+0.00089, +0.00199] p=2.93e-07  (0.80699 vs 0.80556)
+ko_f5_pm - ko_f5_link [linked_either] n=  5740: +0.00403 [+0.00087, +0.00718] p=0.0123  (0.83829 vs 0.83426)
+ko_f5_pm - ko_f5_link [pm_only      ] n=   369: +0.02082 [+0.00290, +0.03875] p=0.0228  (0.78237 vs 0.76155)
+ko_f5_pm - ko_f5_link [both         ] n=  4734: +0.00238 [-0.00078, +0.00553] p=0.14  (0.85173 vs 0.84936)
+ko_f5_pm - ko_f5_link [unlinked     ] n=301771: +0.00009 [-0.00028, +0.00047] p=0.624  (0.80406 vs 0.80396)
+linked share OOF {'pm': 0.0166, 'linky': 0.0175, 'either': 0.0187} test {'pm': 0.0835, 'linky': 0.0622, 'either': 0.0855}
+12:41 Kaggle-only member (rule: pooled OOF vs ko_f5_link, p < 0.05): ko_f5_link
+12:41 Kaggle-only stack ko_st_pm
+| c_lr (chosen) | 0.80598 | +0.00117 | 4.6e-13 | +0.01542 | 7.11e-152 | 0.81372 |
+chosen: **c_lr** (c_lr beats best single member: delta +0.00117, p 4.6e-13)
+12:07 submitted f5_v3haz@5 public 0.80226 private 0.80038
+12:44 submitted ko_f5_pm@5 public 0.80220 private 0.80249
+12:45 submitted stack:ko_st_pm@1798087423 public 0.80387 private 0.80411
+12:45 done
