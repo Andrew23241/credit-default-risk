@@ -508,7 +508,7 @@ def _fits(out, folds):
         for line in p.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                if int(r["fold"]) in folds:
+                if "key" in r and "fold" in r and int(r["fold"]) in folds:   # early smoke logs have no key
                     last[(int(r["fold"]), r["key"])] = r
     by_key = {}
     for (_, key), r in sorted(last.items()):
@@ -713,6 +713,7 @@ def forest_plot(df, delta_m, fig_dir, holm_m=None):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
+    from matplotlib.ticker import FuncFormatter, MaxNLocator
 
     holm_m = holm_m or {}
     fig_dir.mkdir(parents=True, exist_ok=True)
@@ -736,11 +737,10 @@ def forest_plot(df, delta_m, fig_dir, holm_m=None):
     for x in (-delta_m, delta_m):
         ax.axvline(x, color=INK2, lw=0.8, ls=(0, (3, 3)), zorder=1)
     ax.axvline(0, color=AXIS, lw=1, zorder=1)
-    ends = [delta_m]
+    ends, headers = [delta_m], []
     for kind, r, yv in layout:
         if kind == "header":
-            ax.text(-0.01, yv, r, transform=ax.get_yaxis_transform(), ha="right", va="center",
-                    fontsize=8.5, color=INK, fontweight="bold")
+            headers.append((r, yv))          # drawn after the layout, so they do not widen the margin
             continue
         has_seed = bool(np.isfinite(r["seed_ci95_low"]))
         yd = yv - 0.13 if has_seed else yv
@@ -765,6 +765,9 @@ def forest_plot(df, delta_m, fig_dir, holm_m=None):
                 fontsize=8, color=INK2)
     span = max(1.5 * delta_m, 1.15 * max(ends))
     ax.set_xlim(-span, span)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 5, 10]))
+    ax.xaxis.set_major_formatter(FuncFormatter(
+        lambda v, _: "0" if abs(v) < 1e-12 else f"{v:+.4f}".rstrip("0").replace("-", "\u2212")))
     ax.set_yticks(ypos)
     ax.set_yticklabels(ylab, fontsize=8.5, color=INK)
     ax.set_ylim(y0 - 0.4, -0.6)
@@ -784,6 +787,12 @@ def forest_plot(df, delta_m, fig_dir, holm_m=None):
     ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1,
               frameon=False, fontsize=7.5, labelcolor=INK2)
     fig.tight_layout()
+    fig.canvas.draw()                        # family headers start where the row labels start
+    x_lab = min(t.get_window_extent().x0 for t in ax.get_yticklabels())
+    x_ax = ax.transAxes.inverted().transform((x_lab, 0))[0]
+    for title, yv in headers:
+        ax.text(x_ax, yv, title, transform=ax.get_yaxis_transform(), ha="left", va="center",
+                fontsize=8.5, color=INK, fontweight="bold").set_in_layout(False)
     for ext_ in ("pdf", "png"):
         fig.savefig(fig_dir / f"external_forest_plot.{ext_}", dpi=200, bbox_inches="tight")
     plt.close(fig)
