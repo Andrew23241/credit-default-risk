@@ -1,0 +1,40 @@
+{
+ "config": "configs\\external_r2.yaml",
+ "amendments": 0,
+ "learning_curve_rows": 8,
+ "subgroup_rows": null,
+ "full": {
+  "n_folds": 1,
+  "rows": 1212,
+  "te_prior": {
+   "seeds": [
+    42,
+    1
+   ],
+   "arm_I_source": "r2",
+   "auc1": 0.7587458930704898,
+   "auc2": 0.7508120519713262,
+   "delta": 0.007933841099163619,
+   "se": 0.009772275126278037,
+   "z": 0.8118724653821099,
+   "p": 0.4168648154527854,
+   "ci_low": -0.011219466195357942,
+   "ci_high": 0.02708714839368518,
+   "ci90_low": -0.008141551483563752,
+   "ci90_high": 0.02400923368189099,
+   "p_tost": 0.7610059475998256,
+   "seed_paired_mean": null,
+   "seed_paired_ci95": [
+    NaN,
+    NaN
+   ]
+  },
+  "placebo": {
+   "delta_real": 0.002902852449223392,
+   "n_perm": 3,
+   "perm_p_one_sided": 0.5,
+   "perm_delta_mean": -0.0017392224213461278,
+   "perm_delta_sd": 0.011474283942165903
+  }
+ }
+}

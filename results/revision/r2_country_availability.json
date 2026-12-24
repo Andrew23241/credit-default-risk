@@ -1,0 +1,45 @@
+{
+ "dataset": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+ "candidates_in_order": [
+  "RUS",
+  "KAZ",
+  "SVK",
+  "POL"
+ ],
+ "used_besides_cze_usa": [
+  "RUS",
+  "KAZ"
+ ],
+ "countries": [
+  {
+   "country": "CZE",
+   "available": true,
+   "source": "BB:301",
+   "years": "2014;2015;2016;2017;2018"
+  },
+  {
+   "country": "RUS",
+   "available": true,
+   "source": "DA:122",
+   "years": "2015;2017"
+  },
+  {
+   "country": "KAZ",
+   "available": true,
+   "source": "FK:613",
+   "years": "2015;2016;2017"
+  },
+  {
+   "country": "SVK",
+   "available": true,
+   "source": "BB:560",
+   "years": "2014;2015;2016;2017"
+  },
+  {
+   "country": "POL",
+   "available": true,
+   "source": "BB:13355",
+   "years": "2014;2015;2016;2017;2018"
+  }
+ ]
+}

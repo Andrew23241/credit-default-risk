@@ -1,0 +1,111 @@
+{
+  "source": "ilostat_multi",
+  "user_agent": "credit-default-risk-research-script/1.0",
+  "entries": {
+    "ear_emta_rus": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+        "format": ".csv",
+        "ref_area": "RUS"
+      },
+      "filters": {
+        "ref_area": "RUS",
+        "dataset": "EAR_EMTA_SEX_OCU_CUR_NB_A"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "R2.4 (b) country sensitivity (configs/external_r2.yaml)",
+      "expected_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_RUS.csv",
+      "access_date_utc": "2026-12-24T13:41:47Z",
+      "local_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_RUS.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_CUR_NB_A&format=.csv&ref_area=RUS",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "724ce6c7e1c34d3e65d4b6ce8fab8628b4286c5a5e6f1e3ef708c55568280f59",
+      "bytes": 86397,
+      "last_action": "downloaded"
+    },
+    "ear_emta_kaz": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+        "format": ".csv",
+        "ref_area": "KAZ"
+      },
+      "filters": {
+        "ref_area": "KAZ",
+        "dataset": "EAR_EMTA_SEX_OCU_CUR_NB_A"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "R2.4 (b) country sensitivity (configs/external_r2.yaml)",
+      "expected_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_KAZ.csv",
+      "access_date_utc": "2026-12-24T13:41:49Z",
+      "local_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_KAZ.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_CUR_NB_A&format=.csv&ref_area=KAZ",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "e2b1a9edcd78193522781d46a2e7c9cc2b5c0ea40ee4806faa735fea990f4c3b",
+      "bytes": 81983,
+      "last_action": "downloaded"
+    },
+    "ear_emta_svk": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+        "format": ".csv",
+        "ref_area": "SVK"
+      },
+      "filters": {
+        "ref_area": "SVK",
+        "dataset": "EAR_EMTA_SEX_OCU_CUR_NB_A"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "R2.4 (b) country sensitivity (configs/external_r2.yaml)",
+      "expected_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_SVK.csv",
+      "access_date_utc": "2026-12-24T13:41:50Z",
+      "local_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_SVK.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_CUR_NB_A&format=.csv&ref_area=SVK",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "b9e51ba6ef161720ef17d6b82ac8551fd312275768e4073d60c0727e212d5e3a",
+      "bytes": 312669,
+      "last_action": "downloaded"
+    },
+    "ear_emta_pol": {
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_OCU_CUR_NB_A",
+        "format": ".csv",
+        "ref_area": "POL"
+      },
+      "filters": {
+        "ref_area": "POL",
+        "dataset": "EAR_EMTA_SEX_OCU_CUR_NB_A"
+      },
+      "licence": "ILOSTAT data: reuse with attribution per ILO terms of use (stated by provider; not re-verified by script)",
+      "licence_url": "https://ilostat.ilo.org/about/terms-of-use/",
+      "notes": "R2.4 (b) country sensitivity (configs/external_r2.yaml)",
+      "expected_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_POL.csv",
+      "access_date_utc": "2026-12-24T13:41:51Z",
+      "local_path": "data/external/ilostat_multi/raw/ilostat_EAR_EMTA_SEX_OCU_CUR_NB_A_POL.csv",
+      "http_status": 200,
+      "final_url": "https://rplumber.ilo.org/data/indicator/?id=EAR_EMTA_SEX_OCU_CUR_NB_A&format=.csv&ref_area=POL",
+      "content_type": "application/octet-stream",
+      "status": "ok",
+      "message": "downloaded",
+      "sha256": "5f01fc4a26ed0bde9f35b8380e94de9c057d6bfe4674fad2d5b97ca1feb638b4",
+      "bytes": 346854,
+      "last_action": "downloaded"
+    }
+  },
+  "last_updated_utc": "2026-12-24T13:41:53Z"
+}

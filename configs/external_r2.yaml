@@ -1,0 +1,186 @@
+# Pre-registration for Phase R2 (docs/CLAUDE_CODE_REVISION_PLAN.md, "where and why external data could matter"),
+# written 2026-12-24 BEFORE any R2 run and before the R1 analysis was run (R1 fits were still in progress).
+# Read by scripts/revision/r2_external_where.py. Any later change must be committed before the run that uses it
+# and listed under `amendments`.
+
+created: "2026-12-24"
+status: pre-registered (no R2 result exists; no R1 result has been read)
+question: >
+  The full-data effect of external data on AUROC may be null (R1). Does external data matter where labels are
+  weak: (R2.1) few training labels, (R2.2) rare or missing categories and applicants without credit history,
+  (R2.3) as the prior of the occupation target encoding? (R2.4) Is any effect specific to the external content,
+  or would any relabelling of occupation do the same? (R2.5) Validity table of the rebuilt features.
+
+common:
+  folds: data/processed/folds.csv                 # fixed outer folds, SHA-256 checked by src.folds
+  internal_frame: arm I of R1 (configs/external_equivalence.yaml)
+  encoder: >
+    FoldCategoricalEncoder(n_splits=5, random_state=42), fitted on the training rows of each fit only
+    (the outer-training rows, or the R2.1 subsample of them), as in R1.
+  learner: src.traditional_models.lightgbm (default LightGBM, 300 trees; R1 learner_main), n_jobs 16
+  drop_constant: as R1 (encoded columns with < 2 distinct finite values on the training rows are dropped)
+  external_block: >
+    All_rebuilt of R1 (6 raw columns). Raw columns fully constant on the training rows are left out of the frame
+    (R1 amendment 1).
+  appended_protocol: >
+    "_app" arms skip re-encoding: arm I's encoding plus the raw external columns, each as float32 value
+    (inf -> NaN) and is_missing_<column>, appended after the internal columns. This isolates the direct channel.
+    The full protocol (re-encode the arm frame) also includes the indirect channel through the encoder's
+    EXT_SOURCE imputers (R1 amendment 1). Both are reported where both are run; they are never mixed in one
+    comparison.
+  metric: >
+    pooled OOF AUROC over the 5 outer folds; every outer-valid row is scored by the model of its own fold.
+  tl2: not used in R2 (pooled only)
+
+r21_learning_curve:
+  fractions: [0.005, 0.01, 0.02, 0.05, 0.10, 0.25]
+  subsamples_per_fraction: 5
+  subsample_rule: >
+    Stratified by TARGET. For outer fold k (1..5), fraction index i (0..5) and subsample s (0..4):
+    rng = numpy.random.default_rng(20261224 + 1000*k + 100*i + s); round(f * n_pos) positives and
+    round(f * n_neg) negatives are drawn without replacement from fold k's outer-training rows. The encoder and
+    the learner are fitted on the subsample only. Evaluation: the complete outer-valid fold of k.
+  arms:
+    I: arm-I frame, encoded on the subsample
+    R: arm-I frame + All_rebuilt raw columns, encoded in full on the subsample (R1 protocol)
+    R_app: arm I's encoding + All_rebuilt block appended (appended_protocol)
+    T: arm I's encoding with OCCUPATION_TYPE__target_mean replaced by the external-prior encoding (r23_te_prior)
+  learner_seed: 42      # the subsample is the replication unit
+  reference_full_data: >
+    The 100 % point is taken from R1 (I vs All_rebuilt, LightGBM default; seed 42 and the 10-seed average).
+    It is reported next to the curve, not re-run.
+  comparisons:
+    primary: R - I
+    secondary: [T - I, R_app - I, R - R_app]
+  analysis: >
+    For fraction f, comparison A - B and subsample s: Delta_s = pooled AUROC(A, s) - pooled AUROC(B, s).
+    Report the mean over s, the SD over s, and the subsample-paired 95 % t-interval (df = 4).
+    Validation-row uncertainty: the DeLong standard error of the contrast mean_s[AUC(A, s) - AUC(B, s)],
+    computed from the joint DeLong covariance of the 10 prediction vectors on the same rows (SE_DeLong).
+    Combined SE = sqrt(SD_s^2 / 5 + SE_DeLong^2). This is conservative: part of the validation noise is in both
+    terms. 95 % CI = mean +/- t(0.975, 4) * combined SE; two-sided p from t(4) = mean / combined SE.
+    Holm adjustment over the 6 fractions, within each comparison.
+  labels:
+    helps: Holm-adjusted p < 0.05 and mean Delta > 0
+    hurts: Holm-adjusted p < 0.05 and mean Delta < 0
+    not_significant: otherwise
+  pattern_statement: >
+    "External data substitutes for labels" is written only if R - I is labelled helps at >= 1 of the 3 smallest
+    fractions AND the full-data R1 result (All_rebuilt vs I) is not labelled helps. Otherwise the curve is
+    described as it is.
+  gate: >
+    The runner projects the total time after fold 1 (all fractions) from the measured times and stops if the
+    projection exceeds the ceiling approved by the user. The ceiling is written in the run's log before the start.
+
+r22_subgroups:
+  source: >
+    R1 seed-averaged OOF predictions (results/external_v2): every R1 arm vs I, LightGBM default. Also
+    R2.3 full-data T vs I (r23_te_prior) and, descriptively, the R1.4 learners (single runs).
+  subsets: >
+    Label-free definitions, fixed on all 307,511 training rows before any R2 result. The row counts
+    were computed from application_train.csv (TARGET not used) and from
+    results/findings/qa_thin_file/20261214T000000Z/groups.csv.
+    rare_occupation: OCCUPATION_TYPE level with < 1 % of rows (7 levels, 9,238 rows)
+    rare_organization: ORGANIZATION_TYPE level with < 500 rows (17 levels, 3,972 rows)
+    occ_missing_pensioner: OCCUPATION_TYPE missing and NAME_INCOME_TYPE = Pensioner (55,357 rows)
+    occ_missing_unreported: OCCUPATION_TYPE missing, every other income type (41,034 rows)
+    no_history: no row in any of the six relational tables (scripts/qa/thin_file.py; 2,200 rows)
+    thin_1_2: 1-2 bureau + previous-application rows (scripts/qa/thin_file.py; 30,179 rows)
+    thin_ext: >= 2 of the 3 EXT_SOURCE scores missing (F2 definition; 36,909 rows)
+  test: paired DeLong on the rows of the subset (seed-averaged probabilities)
+  multiplicity: Holm over the 7 subsets within each comparison
+  primary_comparisons: [All_rebuilt - I, B_rebuilt - I, T - I]
+  descriptive: the other R1 arms, the R1.4 learners, and every subset's n and number of defaults
+  labels: as r21_learning_curve.labels (Holm over subsets)
+
+r23_te_prior:
+  column: OCCUPATION_TYPE__target_mean of FoldCategoricalEncoder (smoothing alpha = 20)
+  formula: TE(v) = (s_v + alpha * p_ext(v)) / (n_v + alpha), the encoder's formula with the global mean replaced
+  prior: >
+    p_ext(v) = sigmoid(a + b * x_v), with x_v = log(ext2_occ_wage_rel_cze of occupation v) (the CZE relative wage,
+    isco_wage_rel_mean_2014_2018 in data/external/occupation_wages/processed/home_credit_occupation_wages.csv).
+    a and b come from an unpenalised logistic regression of TARGET on x over the training rows with a mapped
+    occupation. Missing occupation (no benchmark): prior = the training mean, exactly as in arm I.
+  cross_fitting: >
+    Training rows get out-of-fold values from the encoder's own inner splits
+    (StratifiedKFold(5, shuffle=True, random_state=42) over the training rows, the same call as the encoder).
+    In each inner split, a, b, s_v and n_v come from the inner-training rows only. Outer-valid rows use a, b,
+    s_v, n_v from all training rows. An occupation unseen in training gets p_ext(v).
+  check: >
+    With p_ext(v) set to the training mean, the replacement column must reproduce the encoder's
+    OCCUPATION_TYPE__target_mean (max |diff| reported, threshold 1e-6).
+  full_data: >
+    5 folds x the 10 R1 seeds (42, 1, ..., 9), T vs I, seed-paired with R1's arm-I fits. Parity check: the
+    re-encoded arm I with seed 42 must reproduce R1's I|42 OOF (max |diff| reported).
+    Same analysis and labels as R1 (DeLong on seed-averaged OOF, seed-paired intervals, TOST at delta 0.001;
+    a family of 1, so no Holm).
+  in_r21: arm T
+  in_r22: the T - I comparison
+
+r24_placebo:
+  protocol: >
+    Full data, 5 folds, appended_protocol, seed 42 for every variant. The arm-I encodings are shared with
+    r23 full_data.
+  block: >
+    The occupation benchmark B_rebuilt (5 raw columns: ext2_occ_wage_rel_cze, ext2_occ_wage_rel_logchange_cze,
+    ext2_occ_emp_share_cze, ext2_occ_wage_rel_us, ext2_log_income_minus_log_occ_wage_rel_cze).
+  variants:
+    real: B_rebuilt as built (B_app)
+    permutation: >
+      j = 1..20: numpy.random.default_rng(1000 + j).permutation over the 18 occupation levels (sorted by name).
+      Occupation v gets the four occupation-level benchmark values of occupation perm(v). The row-level ratio is
+      recomputed as log(AMT_INCOME_TOTAL) - log(permuted ext2_occ_wage_rel_cze). Missing occupation stays NaN.
+    country: >
+      A 2-column block [occ_wage_rel_c, log_income_minus_log_occ_wage_rel_c] per country c. The occupation's
+      relative wage is the mapping-weighted mean of ISCO-08 major-group relative wages (major group = first digit
+      of each code in data/external/occupation_mapping/mappings/home_credit_to_isco08.csv). A major group's relative
+      wage = its mean monthly earnings / the all-occupations mean, ILOSTAT EAR_EMTA_SEX_OCU_CUR_NB_A, both sexes,
+      local currency, averaged over the available years 2014-2018.
+      Countries:
+        - CZE: rebuilt this way at major-group level from the existing download.
+        - USA: the existing BLS OEWS 2023 column ext2_occ_wage_rel_us.
+        - Up to two more: the first two of RUS, KAZ, SVK, POL for which ILOSTAT has major-group earnings in
+          2014-2018. They are downloaded to a new directory data/external/ilostat_multi/ with a manifest (URL,
+          access date, SHA-256). If none is available, this is reported and the variant is skipped.
+    random_mapping: >
+      j = 1..5: numpy.random.default_rng(2000 + j) maps each of the 18 occupations to a uniformly random ISCO-08
+      major group (1-9). The CZE major-group relative wage of that group feeds the same 2-column block.
+    noise: >
+      j = 1..5: numpy.random.default_rng(3000 + j) draws one U(0, 1) value per OCCUPATION_TYPE level (19 levels,
+      missing included). That gives a single random 19-level column mapped to occupation (plan R2.4 (c)).
+  statistic: Delta_v = pooled AUROC(I + variant) - pooled AUROC(I), seed 42, with its paired DeLong CI
+  tests: >
+    Permutation p = (1 + #{j : Delta_perm_j >= Delta_real}) / 21 (one-sided). Country, random-mapping and noise
+    variants are descriptive: each Delta with its DeLong CI, shown next to the real Delta and the permutation
+    distribution.
+  protocol_check: >
+    B_app with seed 42 vs R1's B_rebuilt|42 (full protocol): the indirect-channel difference at full data,
+    descriptive.
+  conditional_small_n: >
+    If R - I or R_app - I is labelled helps at any fraction in R2.1, the permutation placebo (20 permutations,
+    All_rebuilt block with the occupation part permuted, appended_protocol) is also run at the smallest such
+    fraction, with the 5 subsamples of R2.1. The test is the same permutation p, on the subsample-mean Delta.
+    This needs a separate approval if it costs more than 30 min.
+
+r25_validity:
+  features: the 6 All_rebuilt columns (+ ext2_occ_missing_kind, listed because it exists, marked internal)
+  columns: >
+    Computed with the helpers of the legacy audit (scripts/audit_external_validity.py), so both halves of the
+    merged table are computed the same way: distinct values (train), coverage % (train, test), mutual
+    information with TARGET (the audit's 100,000-row stratified subsample), univariate AUROC_max on non-missing
+    rows, the internal base and its AUROC_max (categorical base OCCUPATION_TYPE scored by the audit's 5-fold OOF
+    target rate, seed 42), Spearman with the base, the functional-dependency flag, and the ISCO join confidence
+    (isco08_confidence_min in home_credit_occupation_wages.csv). Bases: OCCUPATION_TYPE for the four
+    occupation-level columns, AMT_INCOME_TOTAL for the income ratio, REGION_RATING_CLIENT for the regional proxy.
+  merge: one table with the 10 legacy features (results/external_validity.csv) and the rebuilt ones
+
+outputs:
+  - results/revision/r2/  (per-fold predictions, fits.jsonl, summary.json)
+  - tables/external_learning_curve.csv
+  - tables/external_subgroups.csv
+  - tables/external_placebo.csv
+  - tables/external_validity_merged.csv
+  - figures/external_learning_curve.pdf
+  - figures/external_placebo.pdf
+
+amendments: []

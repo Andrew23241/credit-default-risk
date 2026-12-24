@@ -1,0 +1,86 @@
+Relational tables:   0%|          | 0/6 [00:00<?, ?table/s]Relational tables:   0%|          | 0/6 [00:00<?, ?table/s, bureau]Relational tables:  17%|█▋        | 1/6 [00:02<00:13,  2.73s/table, bureau]Relational tables:  17%|█▋        | 1/6 [00:02<00:13,  2.73s/table, bureau_balance]Relational tables:  33%|███▎      | 2/6 [00:12<00:27,  6.92s/table, bureau_balance]Relational tables:  33%|███▎      | 2/6 [00:12<00:27,  6.92s/table, previous_application]Relational tables:  50%|█████     | 3/6 [00:37<00:45, 15.18s/table, previous_application]Relational tables:  50%|█████     | 3/6 [00:37<00:45, 15.18s/table, POS_CASH_balance]    Relational tables:  67%|██████▋   | 4/6 [00:47<00:25, 12.99s/table, POS_CASH_balance]Relational tables:  67%|██████▋   | 4/6 [00:47<00:25, 12.99s/table, installments_payments]Relational tables:  83%|████████▎ | 5/6 [01:04<00:14, 14.57s/table, installments_payments]Relational tables:  83%|████████▎ | 5/6 [01:04<00:14, 14.57s/table, credit_card_balance]  Relational tables: 100%|██████████| 6/6 [01:11<00:00, 12.11s/table, credit_card_balance]Relational tables: 100%|██████████| 6/6 [01:11<00:00, 11.99s/table, credit_card_balance]
+data loaded in 77s; rows 6150
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]OOF neighbor target folds:  33%|███▎      | 1/3 [00:00<00:00,  3.21fold/s]OOF neighbor target folds:  67%|██████▋   | 2/3 [00:00<00:00,  3.42fold/s]OOF neighbor target folds: 100%|██████████| 3/3 [00:00<00:00,  3.48fold/s]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:08<00:16,  8.02s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [00:12<00:05,  5.69s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [00:23<00:00,  8.43s/feature]                                                                           [full] fold 1 I|42: n_features 608, fit_s 32.61, encoder_s 27.8, parity_vs_r1_max_abs_diff None, AUROC 0.75081
+[full] fold 1 T|42: seed 42, n_features 608, fit_s 30.92, te_check 0.0, AUROC 0.75789
+[full] fold 1 T|1: seed 1, n_features 608, fit_s 66.77, te_check 0.0, AUROC 0.75012
+[full] fold 1 B_app|42: n_features 618, fit_s 31.01, n_block 5, AUROC 0.75371
+[full] fold 1 perm1|42: n_features 618, fit_s 26.47, n_block 5, AUROC 0.74702
+[full] fold 1 perm2|42: n_features 618, fit_s 30.34, n_block 5, AUROC 0.76143
+[full] fold 1 perm3|42: n_features 618, fit_s 41.59, n_block 5, AUROC 0.73876
+[full] fold 1 country_CZE|42: n_features 612, fit_s 31.82, n_block 2, AUROC 0.75174
+[full] fold 1 country_USA|42: n_features 612, fit_s 44.92, n_block 2, AUROC 0.75959
+[full] fold 1 country_RUS|42: n_features 612, fit_s 43.44, n_block 2, AUROC 0.76730
+[full] fold 1 country_KAZ|42: n_features 612, fit_s 41.05, n_block 2, AUROC 0.74864
+[full] fold 1 randmap1|42: n_features 612, fit_s 39.99, n_block 2, AUROC 0.75355
+[full] fold 1 randmap2|42: n_features 612, fit_s 33.28, n_block 2, AUROC 0.74540
+[full] fold 1 randmap3|42: n_features 612, fit_s 47.59, n_block 2, AUROC 0.75228
+[full] fold 1 randmap4|42: n_features 612, fit_s 20.8, n_block 2, AUROC 0.74668
+[full] fold 1 randmap5|42: n_features 612, fit_s 11.69, n_block 2, AUROC 0.74263
+[full] fold 1 noise1|42: n_features 609, fit_s 9.75, n_block 1, AUROC 0.75038
+[full] fold 1 noise2|42: n_features 609, fit_s 9.9, n_block 1, AUROC 0.74928
+[full] fold 1 noise3|42: n_features 609, fit_s 9.73, n_block 1, AUROC 0.75832
+[full] fold 1 noise4|42: n_features 609, fit_s 10.01, n_block 1, AUROC 0.74311
+[full] fold 1 noise5|42: n_features 609, fit_s 10.23, n_block 1, AUROC 0.75128
+comparison  fraction  delta_mean   ci_low  ci_high  p_holm           label
+     R - I      0.05     0.00119 -0.08697  0.08936 0.89144 not significant
+     T - I      0.05     0.00097 -0.12084  0.12278 1.00000 not significant
+ R_app - I      0.05     0.00380 -0.08625  0.09385 1.00000 not significant
+ R - R_app      0.05    -0.00261 -0.09818  0.09296 1.00000 not significant
+     R - I      0.25     0.01098 -0.10198  0.12395 0.86653 not significant
+     T - I      0.25     0.00628 -0.10979  0.12236 1.00000 not significant
+ R_app - I      0.25     0.00585 -0.09109  0.10279 1.00000 not significant
+ R - R_app      0.25     0.00513 -0.09173  0.10200 1.00000 not significant
+[analyse] subgroups skipped (needs subsets.parquet and the full R1 predictions)
+    variant           kind   auroc  auroc_I    delta      se   ci_low  ci_high       p
+      B_app           real 0.75371  0.75081  0.00290 0.00909 -0.01491  0.02071 0.74940
+country_CZE        country 0.75174  0.75081  0.00092 0.01022 -0.01910  0.02095 0.92794
+country_KAZ        country 0.74864  0.75081 -0.00217 0.01113 -0.02398  0.01963 0.84501
+country_RUS        country 0.76730  0.75081  0.01648 0.01026 -0.00363  0.03660 0.10822
+country_USA        country 0.75959  0.75081  0.00877 0.01113 -0.01305  0.03059 0.43063
+     noise1          noise 0.75038  0.75081 -0.00043 0.00974 -0.01952  0.01866 0.96484
+     noise2          noise 0.74928  0.75081 -0.00153 0.01081 -0.02272  0.01966 0.88741
+     noise3          noise 0.75832  0.75081  0.00750 0.01038 -0.01285  0.02786 0.46984
+     noise4          noise 0.74311  0.75081 -0.00770 0.01097 -0.02919  0.01379 0.48251
+     noise5          noise 0.75128  0.75081  0.00047 0.01045 -0.02001  0.02094 0.96436
+      perm1    permutation 0.74702  0.75081 -0.00379 0.01210 -0.02751  0.01993 0.75417
+      perm2    permutation 0.76143  0.75081  0.01062 0.00911 -0.00724  0.02849 0.24388
+      perm3    permutation 0.73876  0.75081 -0.01205 0.01006 -0.03176  0.00766 0.23086
+   randmap1 random_mapping 0.75355  0.75081  0.00273 0.00961 -0.01610  0.02157 0.77600
+   randmap2 random_mapping 0.74540  0.75081 -0.00541 0.01211 -0.02915  0.01832 0.65480
+   randmap3 random_mapping 0.75228  0.75081  0.00147 0.00929 -0.01675  0.01968 0.87470
+   randmap4 random_mapping 0.74668  0.75081 -0.00413 0.01121 -0.02611  0.01784 0.71224
+   randmap5 random_mapping 0.74263  0.75081 -0.00819 0.01075 -0.02926  0.01289 0.44644
+{
+ "n_folds": 1,
+ "te_prior": {
+  "seeds": [
+   42,
+   1
+  ],
+  "arm_I_source": "r2",
+  "auc1": 0.7587458930704898,
+  "auc2": 0.7508120519713262,
+  "delta": 0.007933841099163619,
+  "se": 0.009772275126278037,
+  "z": 0.8118724653821099,
+  "p": 0.4168648154527854,
+  "ci_low": -0.011219466195357942,
+  "ci_high": 0.02708714839368518,
+  "ci90_low": -0.008141551483563752,
+  "ci90_high": 0.02400923368189099,
+  "p_tost": 0.7610059475998256,
+  "seed_paired_mean": null,
+  "seed_paired_ci95": [
+   NaN,
+   NaN
+  ]
+ },
+ "placebo": {
+  "delta_real": 0.002902852449223392,
+  "n_perm": 3,
+  "perm_p_one_sided": 0.5,
+  "perm_delta_mean": -0.0017392224213461278,
+  "perm_delta_sd": 0.011474283942165903
+ }
+}
+exit 0
