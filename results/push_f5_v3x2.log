@@ -1,0 +1,5 @@
+[f5_v3x2] fold 1 seed 42: AUROC 0.80262 features 1543 trees 2532 479s
+[f5_v3x2] fold 2 seed 42: AUROC 0.81002 features 1543 trees 1689 360s
+[f5_v3x2] fold 3 seed 42: AUROC 0.79940 features 1543 trees 2058 408s
+[f5_v3x2] fold 4 seed 42: AUROC 0.80672 features 1543 trees 2251 433s
+[f5_v3x2] fold 5 seed 42: AUROC 0.80016 features 1543 trees 2679 523s

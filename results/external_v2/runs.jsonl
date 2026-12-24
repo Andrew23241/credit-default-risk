@@ -1,0 +1,1 @@
+{"run_dir": "results\\runs\\20261224T091404Z_r1_external_ablation", "stage": "fit", "n_jobs": 16, "seeds": [42, 1, 2, 3, 4, 5, 6, 7, 8, 9], "folds": [1, 2, 3, 4, 5], "amendments": 2}

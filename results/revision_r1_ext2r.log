@@ -1,0 +1,57 @@
+{
+ "columns": [
+  "ext2_occ_wage_rel_cze",
+  "ext2_occ_wage_rel_logchange_cze",
+  "ext2_occ_emp_share_cze",
+  "ext2_occ_wage_rel_us",
+  "ext2_log_income_minus_log_occ_wage_rel_cze",
+  "ext2_scn_region_disp_income_rel"
+ ],
+ "names": [
+  "ext2_occ_wage_rel_cze",
+  "is_missing_ext2_occ_wage_rel_cze",
+  "ext2_occ_wage_rel_logchange_cze",
+  "is_missing_ext2_occ_wage_rel_logchange_cze",
+  "ext2_occ_emp_share_cze",
+  "is_missing_ext2_occ_emp_share_cze",
+  "ext2_occ_wage_rel_us",
+  "is_missing_ext2_occ_wage_rel_us",
+  "ext2_log_income_minus_log_occ_wage_rel_cze",
+  "is_missing_ext2_log_income_minus_log_occ_wage_rel_cze",
+  "ext2_scn_region_disp_income_rel",
+  "is_missing_ext2_scn_region_disp_income_rel"
+ ],
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "train_rows": 307511,
+ "test_rows": 48744,
+ "missing_share_train": {
+  "ext2_occ_wage_rel_cze": 0.31345545362604915,
+  "ext2_occ_wage_rel_logchange_cze": 0.31345545362604915,
+  "ext2_occ_emp_share_cze": 0.31345545362604915,
+  "ext2_occ_wage_rel_us": 0.31345545362604915,
+  "ext2_log_income_minus_log_occ_wage_rel_cze": 0.31345545362604915,
+  "ext2_scn_region_disp_income_rel": 0.0
+ },
+ "missing_share_test": {
+  "ext2_occ_wage_rel_cze": 0.32014196619071067,
+  "ext2_occ_wage_rel_logchange_cze": 0.32014196619071067,
+  "ext2_occ_emp_share_cze": 0.32014196619071067,
+  "ext2_occ_wage_rel_us": 0.32014196619071067,
+  "ext2_log_income_minus_log_occ_wage_rel_cze": 0.32014196619071067,
+  "ext2_scn_region_disp_income_rel": 0.0
+ },
+ "distinct_train": {
+  "ext2_occ_wage_rel_cze": 13,
+  "ext2_occ_wage_rel_logchange_cze": 13,
+  "ext2_occ_emp_share_cze": 18,
+  "ext2_occ_wage_rel_us": 18,
+  "ext2_log_income_minus_log_occ_wage_rel_cze": 4151,
+  "ext2_scn_region_disp_income_rel": 3
+ }
+}

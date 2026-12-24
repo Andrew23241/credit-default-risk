@@ -61,3 +61,7 @@ UnicodeDecodeError: 'cp950' codec can't decode byte 0xe2 in position 49: illegal
 12:07 submitted f5_v3haz@5 public 0.80226 private 0.80038
 12:44 submitted ko_f5_pm@5 public 0.80220 private 0.80249
 12:45 submitted stack:ko_st_pm@1798087423 public 0.80387 private 0.80411
+02:17 submitted f5_v3x2@5 public 0.80209 private 0.80017
+02:17 submitted stack:st7ctl@1798122518 public 0.80336 private 0.80214
+02:18 submitted stack:st7x2add@1798135986 public 0.80332 private 0.80210
+02:19 submitted stack:st7x2rep@1798136091 public 0.80339 private 0.80214
