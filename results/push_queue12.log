@@ -1,0 +1,54 @@
+00:42 f5m_ricl process ended
+[f5m_ricl] ricl fold 1 seed 42: AUROC 0.76450 features 1519 best 1 refit 1 inner 0.75152 4976s
+[f5m_ricl] ricl fold 2 seed 42: AUROC 0.77178 features 1519 best 1 refit 1 inner 0.75219 4550s
+[f5m_ricl] ricl fold 3 seed 42: AUROC 0.75511 features 1519 best 1 refit 1 inner 0.74010 5008s
+[f5m_ricl] ricl fold 4 seed 42: AUROC 0.76984 features 1519 best 1 refit 1 inner 0.77101 4649s
+[f5m_ricl] ricl fold 5 seed 42: AUROC 0.76106 features 1519 best 1 refit 1 inner 0.76276 4810s
+f5m_ricl - f5_v3 [pooled] folds [1, 2, 3, 4, 5]: -0.03920 [-0.04098, -0.03743] p=0  (0.76445 vs 0.80365)
+f5m_ricl - f5_v3 [tl2   ] folds [1, 2, 3, 4, 5]: -0.04144 [-0.04473, -0.03816] p=1.01e-134  (0.75751 vs 0.79895)
+f5m_ricl - f5_v3 [rest  ] folds [1, 2, 3, 4, 5]: -0.03796 [-0.04006, -0.03586] p=3.66e-274  (0.76760 vs 0.80556)
+00:42 smoke proto
+[smoke_proto] proto fold 1 seed 42: AUROC 0.74212 features 1519 best 2 refit 2 inner 0.78935 36s
+00:43 five-fold proto
+[f5m_proto] proto fold 1 seed 42: AUROC 0.79033 features 1519 best 5 refit 5 inner 0.78936 249s
+[f5m_proto] proto fold 2 seed 42: AUROC 0.79747 features 1519 best 6 refit 6 inner 0.79769 236s
+[f5m_proto] proto fold 3 seed 42: AUROC 0.78711 features 1519 best 5 refit 5 inner 0.79184 168s
+[f5m_proto] proto fold 4 seed 42: AUROC 0.79162 features 1519 best 2 refit 2 inner 0.79284 144s
+[f5m_proto] proto fold 5 seed 42: AUROC 0.78742 features 1519 best 3 refit 3 inner 0.79871 153s
+f5m_proto - f5_v3 [pooled] folds [1, 2, 3, 4, 5]: -0.01305 [-0.01419, -0.01191] p=2.23e-111  (0.79060 vs 0.80365)
+f5m_proto - f5_v3 [tl2   ] folds [1, 2, 3, 4, 5]: -0.01096 [-0.01305, -0.00887] p=9.76e-25  (0.78799 vs 0.79895)
+f5m_proto - f5_v3 [rest  ] folds [1, 2, 3, 4, 5]: -0.01353 [-0.01488, -0.01218] p=3.7e-86  (0.79203 vs 0.80556)
+20:29 submitted stack:eiv1@1798028912 public 0.80304 private 0.80221
+01:01 submitted f5m_proto@5 public 0.79599 private 0.79318
+01:02 submitted f5m_ricl@5 public 0.76780 private 0.77142
+01:02 st8 candidates: [ f5m_ricl f5m_proto]
+01:02 stack st8
+| c_lr (chosen) | 0.80500 | +0.00131 | 2.73e-12 | +0.01443 | 1.45e-141 | 0.81383 |
+chosen: **c_lr** (c_lr beats best single member: delta +0.00131, p 2.73e-12)
+st8 - st7 [pooled]: -0.00001 [-0.00009, +0.00008] p=0.847
+st8 - st7 [tl2]: -0.00007 [-0.00023, +0.00009] p=0.384
+rule (TL2, p<0.05): st7 stays final
+01:04 deployable final: st7
+01:04 Kaggle-only stack ko_st_link
+| c_lr (chosen) | 0.80582 | +0.00120 | 2.6e-13 | +0.01526 | 1.15e-149 | 0.81428 |
+chosen: **c_lr** (c_lr beats best single member: delta +0.00120, p 2.6e-13)
+01:02 submitted f5m_ricl@5 public 0.76780 private 0.77142
+01:07 submitted stack:ko_st_link@1798045600 public 0.80463 private 0.80421
+01:08 submitted stack:st8@1798045471 public 0.80361 private 0.80225
+01:08 person-matching member ko_f5_pm (waits for results/push/pm/READY, at most 4 h)
+05:08 pm block not READY: ko_f5_pm skipped
+05:08 ceiling test: learning curve (fold 1, s_y_ll2 inputs)
+[lc] frac 1.0000 n 246008: AUROC 0.80227 TL2 0.79611 trees 821 189s
+[lc] fit_pooled: asymptote a = 0.92582 (se 0.20758); 2x rows 0.80759; 10x rows 0.81914
+[lc] fit_tl2: asymptote a = 0.99999 (se 0.91747); 2x rows 0.80130; 10x rows 0.81435
+05:16 fe screen (was queue10)
+05:16 reference rerun s_y_ll2r
+s_y_ll2 vs rerun: max |diff| 0, identical=True
+05:19 screen s_y_fe
+results/push_scr_s_y_ll2r.log:[s_y_ll2r] fold 1 seed 42: AUROC 0.80227 features 1531 trees 821 188s
+results/push_scr_s_y_fe.log:[s_y_fe] fold 1 seed 42: AUROC 0.80198 features 1585 trees 840 202s
+s_y_fe - s_y_ll2r [pooled] folds [1]: -0.00029 [-0.00161, +0.00103] p=0.668  (0.80198 vs 0.80227)
+s_y_fe - s_y_ll2r [tl2   ] folds [1]: -0.00072 [-0.00319, +0.00175] p=0.568  (0.79539 vs 0.79611)
+s_y_fe - s_y_ll2r [rest  ] folds [1]: -0.00014 [-0.00171, +0.00143] p=0.861  (0.80474 vs 0.80488)
+05:23 fe fold-1 rule (TL2 >= +0.0008, p < 0.05): no
+05:23 C2 haz build folds 2-5 (overnight)

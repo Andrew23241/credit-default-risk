@@ -1,0 +1,11 @@
+[pm 09:21:07] rows 356255 prev fingerprints 1596063 bureau fingerprints 1637956 contracts 1333445
+[pm 09:23:38] real candidates 4751138
+[pm 09:23:38] decoy candidates 19110009 patterns 29253 scaled 4777502
+[pm 09:23:40] EM iterations 4 pi 0.002125 pi_decoy -0.005549
+[pm 09:23:54] {"n_real": 4751138, "n_decoy": 19110009, "pi": 0.0021250242998621326, "fdr": [{"threshold": 0.1, "real": 10099, "expected_false": 2.5, "fdr": 0.0002}, {"threshold": 0.5, "real": 10096, "expected_false": 0.8, "fdr": 0.0001}, {"threshold": 0.9, "real": 10095, "expected_false": 0.5, "fdr": 0.0}, {"threshold": 0.99, "real": 10092, "expected_false": 0.2, "fdr": 0.0}, {"threshold": 0.999, "real": 10088, "expected_false": 0.2, "fdr": 0.0}], "accepted_w05": 10096, "accepted_by_key": {"k1=0,k2=0": 27, "k1=0,k2=1": 230, "k1=1,k2=0": 640, "k1=1,k2=1": 9199}, "old_key_pairs_le365": 10368, "old_key_pairs_le365_rejected": 1169, "old_key_pairs_gt365": 3916, "old_key_pairs_gt365_accepted": 0, "test_rows_with_earlier_partner": 4074, "test_rows_with_labelled_earlier_partner": 4066, "fold1_label_diagnostic": [{"w": "[0.01, 0.5)", "pairs": 5, "P(y=1|partner y=1)": null, "P(y=1|partner y=0)": 0.0, "n_partner_y1": 0}, {"w": "[0.9, 0.99)", "pairs": 2, "P(y=1|partner y=1)": 1.0, "P(y=1|partner y=0)": 0.0, "n_partner_y1": 1}, {"w": "[0.99, 1)", "pairs": 4189, "P(y=1|partner y=1)": 0.8205, "P(y=1|partner y=0)": 0.064, "n_partner_y1": 156}]}
+[pm 09:23:55] fold 1: rows with a labelled partner {'fit': 4168, 'valid': 992, 'test': 4068}
+[pm 09:23:56] fold 2: rows with a labelled partner {'fit': 4161, 'valid': 988, 'test': 4068}
+[pm 09:23:56] fold 3: rows with a labelled partner {'fit': 4103, 'valid': 1030, 'test': 4068}
+[pm 09:23:57] fold 4: rows with a labelled partner {'fit': 4194, 'valid': 1011, 'test': 4068}
+[pm 09:23:58] fold 5: rows with a labelled partner {'fit': 4174, 'valid': 1082, 'test': 4068}
+[pm 09:23:58] done

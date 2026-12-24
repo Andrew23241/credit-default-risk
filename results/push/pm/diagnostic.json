@@ -1,0 +1,112 @@
+{
+ "old_key_le365_rejected": 1169,
+ "old_key_le365_accepted": 9199,
+ "decoy_expected_chance_key_le365": 823.5,
+ "rejected_levels": {
+  "prev": {
+   "0": 1057,
+   "3": 112
+  },
+  "bur": {
+   "0": 828,
+   "3": 341
+  },
+  "dir": {
+   "0": 1166,
+   "3": 3
+  },
+  "k3": {
+   "0": 1074,
+   "2": 95
+  },
+  "k4": {
+   "0": 1169
+  },
+  "lag": {
+   "0": 3,
+   "1": 99,
+   "2": 457,
+   "3": 610
+  }
+ },
+ "fold1_label_link": {
+  "old key rejected": [
+   {
+    "band": "lag 0",
+    "pairs": 4,
+    "n_partner_y1": 0,
+    "P(y=1|partner y=1)": null,
+    "P(y=1|partner y=0)": 0.0
+   },
+   {
+    "band": "lag 1-180",
+    "pairs": 286,
+    "n_partner_y1": 28,
+    "P(y=1|partner y=1)": 0.1071,
+    "P(y=1|partner y=0)": 0.1047
+   },
+   {
+    "band": "lag 181-365",
+    "pairs": 313,
+    "n_partner_y1": 21,
+    "P(y=1|partner y=1)": 0.0476,
+    "P(y=1|partner y=0)": 0.0959
+   }
+  ],
+  "old key accepted": [
+   {
+    "band": "lag 0",
+    "pairs": 756,
+    "n_partner_y1": 72,
+    "P(y=1|partner y=1)": 0.7778,
+    "P(y=1|partner y=0)": 0.0234
+   },
+   {
+    "band": "lag 1-180",
+    "pairs": 2125,
+    "n_partner_y1": 73,
+    "P(y=1|partner y=1)": 0.8767,
+    "P(y=1|partner y=0)": 0.0585
+   },
+   {
+    "band": "lag 181-365",
+    "pairs": 983,
+    "n_partner_y1": 6,
+    "P(y=1|partner y=1)": 0.5,
+    "P(y=1|partner y=0)": 0.1024
+   }
+  ],
+  "new (not exact key)": [
+   {
+    "band": "lag 0",
+    "pairs": 10,
+    "n_partner_y1": 0,
+    "P(y=1|partner y=1)": null,
+    "P(y=1|partner y=0)": 0.0
+   },
+   {
+    "band": "lag 1-180",
+    "pairs": 186,
+    "n_partner_y1": 5,
+    "P(y=1|partner y=1)": 1.0,
+    "P(y=1|partner y=0)": 0.0608
+   },
+   {
+    "band": "lag 181-365",
+    "pairs": 131,
+    "n_partner_y1": 1,
+    "P(y=1|partner y=1)": 1.0,
+    "P(y=1|partner y=0)": 0.0846
+   }
+  ],
+  "old key > 365 d": [
+   {
+    "band": "lag > 365",
+    "pairs": 1924,
+    "n_partner_y1": 159,
+    "P(y=1|partner y=1)": 0.1258,
+    "P(y=1|partner y=0)": 0.0793
+   }
+  ]
+ }
+}

@@ -562,3 +562,75 @@ of p < 0.05: 2.9 % (A), 2.0 % (B). Multivariate case-vs-control AUROC: LightGBM 
 0.5047, A + B 0.4977; logistic pool B 0.5000. Detectable single-statistic shift about 0.035 SD. Anywhere
 on the score range, at equal st7 score, defaulters and non-defaulters do not differ on any existing or
 new statistic: the deployable signal in these tables is exhausted at st7's level.
+
+### Person-matching model, Kaggle-only track (pre-registered 2026-12-24 00:30, before the full build; user: "yes build the person-matching model for kaggle")
+
+Pilots (labelled pilot, scratchpad only; all-application previous_application contracts matched to
+application rows by gender, AMT_CREDIT and age in days at the decision): real direct links appear only at
+shift 0 (about 9,400 above the shift-null rate); the old exact key (age at ID issue, age at registration)
+recovers 8,591 of about 9,480 of them (91 %): 639 agree on the ID duration only, 226 on the registration
+duration only. Shared previous applications (same amounts, weekday, hour, at the same age in days) link
+about 10,100 same-person pairs vs a shifted null (29,445 at >= 1 shared vs about 19,350; 8,359 at >= 2 vs
+about 115), about 1,100 of them without exact key agreement; shared bureau credits add a few hundred.
+Reverse direction left out: earlier rows with a later application default at 2.6 % (8.1 % overall), but
+only 53 test rows are such earlier rows, so later-partner features would raise OOF with no Kaggle
+counterpart; the repayment of the earlier loan seen in the later row's installments is weak (AUROC
+0.55-0.58 for the earlier row's TARGET).
+
+Method (`src/person_match.py`, `scripts/push/build_pm.py`; tests `tests/test_person_match.py`):
+Fellegi-Sunter record linkage over four channels (key, direct contract, shared previous applications,
+shared bureau credits) plus comparison-only fields (age at employment start and at last phone change,
+lag bucket, education, family status, children, occupation, region, EXT_SOURCE_1, income). Candidate
+blocking: key groups (gender + one duration) of at most 60 rows, larger groups need a second duration to
+agree; any shared history fingerprint; any direct contract match. Non-match side: decoy copies with every
+person-anchored duration moved by 2 and 3 days (same blocking, chance agreements only); match side by EM
+(conditional independence); match share fixed by the decoy count. Target-decoy FDR by threshold reported.
+Block `pm` (10 columns): weighted partner count, max posterior, lag to the nearest earlier partner,
+same-day duplicates, and the posterior-weighted TARGET of earlier / same-day partners (overall, nearest,
+lag <= 180 d, > 180 d). Partner labels for fit / valid rows from the fold's outer-train rows only; for
+test rows from all train rows (differs from linky, which used the fold's pool for test too; this affects
+Kaggle predictions only, not OOF).
+
+Rule (fixed now): ko_f5_pm = f5_v3 inputs (base v2 ll lpd ll2) + pm, LR 0.02, seed 42, five folds.
+It replaces ko_f5_link as the Kaggle-only member if its five-fold pooled OOF AUROC beats ko_f5_link
+with paired DeLong p < 0.05. Also reported: TL2, rest, AUROC on rows with a labelled earlier partner under
+either matcher, and ko_f5_pm vs f5_v3. Kaggle-only stack ko_st_pm = final deployable members + ko_f5_pm.
+Kaggle scores are descriptive. Never part of the deployable model (partner labels can postdate the
+application).
+
+Person-matching build result (results/push/pm/report.json, results/push/pm/diagnostic.json from
+`scripts/push/pm_diagnostic.py`, results/push_build_pm.log; 2026-12-24 09:23):
+4,751,138 real candidate pairs, 19,110,009 ordered decoy pairs (deltas 2 and 3 days; scaled 4,777,502).
+The decoy COUNT cannot fix the match share (it over-counts chance agreements by about 0.6 %, more than
+the ~0.2 % of candidates that are matches), so the match share is estimated by EM (pi = 0.002125;
+converged: 4 and 400 iterations give the same accepted set, max posterior difference 2e-7). Accepted
+(posterior >= 0.5): 10,096 pairs, target-decoy expected false matches 0.8 (FDR about 0.01 %); 9,199 agree on
+the old exact key, 640 on the ID duration only, 230 on the registration duration only, 27 on neither; accepted
+lags 0-332 days. Of the old exact-key pairs with lag <= 365 d (10,368), 1,169 are rejected: the decoy expects
+824 chance pairs with exact key agreement and lag <= 365 d, and in fold-1 outer-train the rejected pairs show
+no label link (default rate 0.107 if the partner defaulted vs 0.105 if not, lag 1-180 d), while accepted
+old-key pairs do (0.877 vs 0.058, lag 1-180 d; 0.778 vs 0.023 same day). All 3,916 old-key pairs beyond 365 d
+are rejected (0.126 vs 0.079: mostly chance). Match profile (m): exact ID duration 0.974, exact registration
+duration 0.934, >= 2 shared previous applications 0.816, strong direct contract 0.932. Coverage: 4,074 test
+rows have an earlier partner (4,066 labelled; linky ~3.0k with its fold pools); fit / valid rows with a
+labelled partner ~4,100-4,200 / ~990-1,080 per fold (linky ~4.4k / ~1.1k, which included the chance pairs);
+only 9 test rows have a later partner (not used). Fixed during the build (before any model run): a raw-hour
+comparison bug in the direct channel (application hours were factor codes); rebuild changed the accepted
+set by one pair. queue12 skipped ko_f5_pm (block not ready within its 4 h wait); queue13 runs it after C2.
+
+queue12 results (2026-12-24 night; results/push_queue12.log):
+- f5m_ricl (TabICL retrieval member) five-fold OOF 0.76445 (f5_v3 - 0.03920, p ~ 0; TL2 -0.04144); f5m_proto
+  0.79060 (-0.01305; TL2 -0.01096). st8 = st7 members + both: OOF 0.80500; st8 - st7 TL2 -0.00007
+  [-0.00023, +0.00009], p = 0.384, pooled -0.00001 (p = 0.847): **st7 stays the deployable final model**.
+- Kaggle (descriptive): f5m_proto 0.79599 / 0.79318, f5m_ricl 0.76780 / 0.77142, st8 0.80361 / 0.80225,
+  Kaggle-only stack ko_st_link (st7 members + ko_f5_link; OOF 0.80582) **0.80463 / 0.80421** (public / private).
+- Determinism: s_y_ll2r reproduces s_y_ll2 exactly (max |diff| 0), so the bin63 comparison stands.
+- fe screen (peer + roundness block, fold 1): s_y_fe - s_y_ll2r TL2 -0.00072 [-0.00319, +0.00175], p = 0.568;
+  pooled -0.00029 (p = 0.668): rule not met, not continued.
+- Ceiling test (results/push/analysis/learning_curve.json; fold 1, s_y_ll2 inputs, LR 0.05): AUROC at 1/16,
+  1/8, 1/4, 1/2, 3/4, all fit rows = 0.77860, 0.78398, 0.79094, 0.79751, 0.79930, 0.80227 (TL2 0.77096,
+  0.77529, 0.78269, 0.79061, 0.79164, 0.79611). The curve has not flattened (half -> all rows: +0.00476
+  pooled, +0.00550 TL2); the power-law asymptote is not identified (a = 0.926, se 0.208; TL2 se 0.917).
+  Extrapolations (unreliable beyond the data): 2x rows 0.80759 pooled / 0.80130 TL2. Together with the
+  EDFD null, the binding constraint is the number of labelled applicants, not missing features.
+- C2 haz build folds 2-5 running (about 1 h 45 min per fold).
