@@ -15,13 +15,17 @@ Stages
            WoE scorecard (a) and (b), U1 seed 42 on the E2 matrix (--dep all | fast (no U1) | none).
            Predictions go to <out>/fold{k}_preds.npz after every arm (resumable); fits.jsonl logs times.
   analyse  pooled OOF AUROC per arm and seed; seed-paired and DeLong (seed-averaged) differences vs I;
-           Holm over arms; TOST with the configured margin; labels; TL2 AUROC (descriptive).
-           Writes tables/external_per_source.csv, tables/external_tost.csv,
+           Holm over arms; TOST with the configured margin; labels; TL2 and fold-mean AUROC (descriptive).
+           R1.4 rows in capacity order; stacks per amendment 3 (st7x2rep vs st7, st7x2add vs the control
+           stack st7ctl, two descriptive stack rows). On real data it stops (exit 2) unless every fold and
+           prediction key is present. Writes tables/external_per_source.csv, tables/external_tost.csv,
            figures/external_forest_plot.{pdf,png} and <out>/summary.json.
 Usage
   .venv/Scripts/python.exe scripts/revision/r1_external_ablation.py --stage all --n-jobs 16
   smoke (code path only; 2 % rows, fold 1, seeds 42 and 1; everything under results/smoke/external_v2_smoke):
   .venv/Scripts/python.exe scripts/revision/r1_external_ablation.py --stage all --smoke --n-jobs 2
+  labelled partial analysis of incomplete output (writes only under <out>/partial):
+  .venv/Scripts/python.exe scripts/revision/r1_external_ablation.py --stage analyse --out DIR --allow-partial
 """
 from __future__ import annotations
 
@@ -172,10 +176,10 @@ def encoding_diff(ref, cur, raw, ext, tr, va):
 
 DEP_ARMS = ("I", "All_rebuilt")       # learner_dependence in the config: I vs All_rebuilt only
 WOE_TOP_K = 30
-DEP_LEARNERS = [                      # (table label, All_rebuilt key, I key)
-    ("Logistic regression (E2 matrix)", "logistic|All_rebuilt", "logistic|I"),
+DEP_LEARNERS = [                      # (table label, All_rebuilt key, I key), capacity order (amendment 3)
     ("WoE scorecard (a): top-30 by gain, external in pool", "woe_a|All_rebuilt", "woe|I"),
     ("WoE scorecard (b): arm-I top-30 + external forced in", "woe_b|All_rebuilt", "woe|I"),
+    ("Logistic regression (E2 matrix)", "logistic|All_rebuilt", "logistic|I"),
     ("U1 tuned LightGBM, seed 42", "u1|All_rebuilt", "u1|I"),
 ]
 
@@ -402,10 +406,26 @@ def _tl2_mask(ids):
     return cov["cash"].to_numpy() & cov["bb"].to_numpy()
 
 
-STACKS = [   # (table label, results/push/stack/<name>); compared with st7 (c_lr, cross-fitted OOF)
-    ("st7 + external member (f5_v3 inputs + All_rebuilt block)", "st7x2add"),
-    ("st7 with f5_v3 replaced by the external member", "st7x2rep"),
+FAM_ARMS, FAM_DEP, FAM_DESC = "arms (LightGBM default)", "learners (R1.4)", "stack contrasts (descriptive)"
+# Amendment 3: (table label, stack, reference stack, family); results/push/stack/<name>, cross-fitted c_lr OOF.
+# st7ctl = st7's members + f5_v3haz (f5_v3 inputs + the haz block), the same member count as st7x2add.
+STACKS = [
+    ("Stack: f5_v3 replaced by f5_v3 + All rebuilt (vs st7)", "st7x2rep", "st7", FAM_DEP),
+    ("Stack: + f5_v3 with All rebuilt (vs + control member)", "st7x2add", "st7ctl", FAM_DEP),
+    ("Stack: + f5_v3 with All rebuilt (vs st7, raw)", "st7x2add", "st7", FAM_DESC),
+    ("Stack: + control member (st7ctl vs st7)", "st7ctl", "st7", FAM_DESC),
 ]
+STACK_NOTE = ("reference contains the 10 legacy external columns (f5_v3 inputs, push base cache); the All_rebuilt "
+              "block is appended to the cached encoding: direct channel only, EXT_SOURCE imputers not refitted")
+CTL_NOTE = "st7ctl = st7 members + f5_v3haz (f5_v3 inputs + haz block; haz not kept by its screen)"
+HOLM_M_DEP = len(DEP_LEARNERS) + sum(1 for st in STACKS if st[3] == FAM_DEP)   # pre-registered: 4 + 2
+TABLE_COLS = ["learner", "arm", "reference", "holm_family", "n_rows", "n_seeds", "n_raw_external", "capacity",
+              "auroc_mean", "auroc_seed_sd", "auroc_ref_mean", "auroc_ref_seed_sd",
+              "auroc_foldmean", "auroc_foldmean_ref", "delta_foldmean",
+              "delta_seed_mean", "delta_seed_sd", "seed_ci95_low", "seed_ci95_high", "seed_ci90_low",
+              "seed_ci90_high", "delong_auroc", "delong_auroc_ref", "delong_delta", "delong_se",
+              "delong_ci95_low", "delong_ci95_high", "delong_ci90_low", "delong_ci90_high", "delong_p", "p_tost",
+              "holm_m", "holm_p", "label", "seed_check", "tl2_auroc", "tl2_auroc_ref", "tl2_delta", "tl2_p", "note"]
 
 
 def _stack_scores(name, ids):
@@ -420,13 +440,27 @@ def _stack_scores(name, ids):
     return s.reindex(ids).to_numpy()
 
 
-def _holm(p):
+def _stack_info(name):
+    """Members and chosen combiner of a push stack (from its summary.json), None if absent."""
+    p = ROOT / "results" / "push" / "stack" / name / "summary.json"
+    if not p.exists():
+        return None
+    s = json.loads(p.read_text(encoding="utf-8"))
+    return {"members": list(s.get("members") or []), "chosen": s.get("chosen"), "n_rows": s.get("n_rows")}
+
+
+def _holm(p, m=None):
+    """Step-down Holm over a family of size m (default len(p)). Comparisons of the family that could not be
+    computed count as p = 1: they sort last, so the others keep their pre-registered multipliers."""
     p = np.asarray(p, float)
+    m = len(p) if m is None else int(m)
+    if m < len(p):
+        raise ValueError(f"Holm family size {m} < {len(p)} p-values")
     order = np.argsort(p)
     adj = np.empty_like(p)
     run = 0.0
     for r, i in enumerate(order):
-        run = max(run, (len(p) - r) * p[i])
+        run = max(run, (m - r) * p[i])
         adj[i] = min(1.0, run)
     return adj
 
@@ -439,103 +473,210 @@ def _t_ci(x, level):
     return float(x.mean() - h), float(x.mean() + h)
 
 
-def analyse(cfg, arms, seeds, out, tables_dir, fig_dir, learner="LightGBM default (300 trees), 10 seeds"):
+def _sd(v):
+    return float(np.std(v, ddof=1)) if len(v) > 1 else float("nan")
+
+
+def _fold_mean(yv, p, fold_of):
+    """Mean of the per-fold AUROC over the outer folds present (secondary metric, descriptive)."""
+    return float(np.mean([roc_auc_score(yv[fold_of == k], p[fold_of == k]) for k in np.unique(fold_of)]))
+
+
+def _delong_fields(yy, tl, pa, pr, delta_m):
+    """Paired DeLong of pa vs pr on all rows (95 % and 90 % CI, p, TOST) and on TL2 rows (descriptive)."""
+    dl = delong_test(yy, pa, pr)
+    d, se = float(dl["delta"]), float(dl["se"])
+    dtl = delong_test(yy[tl], pa[tl], pr[tl])
+    z90 = float(norm.ppf(0.95))
+    # config formula max(1 - Phi((D + d)/SE), Phi((D - d)/SE)); 1 - Phi via the survival function (amendment 3)
+    p_tost = max(norm.sf((d + delta_m) / se), norm.cdf((d - delta_m) / se)) if se > 0 else float("nan")
+    return {"delong_auroc": float(dl["auc1"]), "delong_auroc_ref": float(dl["auc2"]),
+            "delong_delta": d, "delong_se": se,
+            "delong_ci95_low": float(dl["ci_low"]), "delong_ci95_high": float(dl["ci_high"]),
+            "delong_ci90_low": d - z90 * se, "delong_ci90_high": d + z90 * se,
+            "delong_p": float(dl["p"]), "p_tost": float(p_tost),
+            "tl2_auroc": float(dtl["auc1"]), "tl2_auroc_ref": float(dtl["auc2"]),
+            "tl2_delta": float(dtl["delta"]), "tl2_p": float(dtl["p"])}
+
+
+def _fits(out, folds):
+    """fits.jsonl of the given folds grouped by key, last record per (fold, key) (a resumed fit can log a key
+    twice)."""
+    last = {}
+    p = out / "fits.jsonl"
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                if int(r["fold"]) in folds:
+                    last[(int(r["fold"]), r["key"])] = r
+    by_key = {}
+    for (_, key), r in sorted(last.items()):
+        by_key.setdefault(key, []).append(r)
+    return by_key
+
+
+def _span(vals):
+    v = sorted({int(x) for x in vals if x is not None})
+    return "n/a" if not v else (f"{v[0]:,}" if len(v) == 1 else f"{v[0]:,}-{v[-1]:,}")
+
+
+def _capacity(fits, key):
+    """Model size from fits.jsonl, over the outer folds (range if it varies)."""
+    rr = fits.get(key, [])
+    if key.startswith("woe"):
+        return f"{_span(r.get('n_variables') for r in rr)} binned variables"
+    if key.startswith("logistic"):
+        return f"linear on {_span(r.get('n_features') for r in rr)} E2 columns"
+    if key.startswith("u1"):
+        return (f"{_span(r.get('refit_n_estimators') for r in rr)} trees on "
+                f"{_span(r.get('n_features') for r in rr)} E2 columns")
+    return f"300 trees on {_span(r.get('n_features') for r in rr)} columns"
+
+
+def _woe_selection(out, arms):
+    """WoE scorecard (a) disclosure (amendment 3): per fold, All_rebuilt's top-30 vs arm I's
+    (woe_top30_fold{k}.json): external columns selected, columns that left or entered, OCCUPATION_TYPE__* lost."""
+    ext = set(arms.get("All_rebuilt", []))
+    ext |= {f"is_missing_{c}" for c in ext}
+    per = {}
+    for p in sorted(out.glob(f"woe_top{WOE_TOP_K}_fold*.json")):
+        t = json.loads(p.read_text(encoding="utf-8"))
+        if "I" not in t or "All_rebuilt" not in t:
+            continue
+        n_i, n_a = [x[0] for x in t["I"]], [x[0] for x in t["All_rebuilt"]]
+        per[int(p.stem.rsplit("fold", 1)[1])] = {
+            "external_selected": [n for n in n_a if n in ext],
+            "left_vs_I": [n for n in n_i if n not in n_a], "entered_vs_I": [n for n in n_a if n not in n_i],
+            "occupation_left": [n for n in n_i if n.startswith("OCCUPATION_TYPE") and n not in n_a]}
+    if not per:
+        return per, ""
+    ks = sorted(per)
+    note = (f"top-{WOE_TOP_K} vs arm I, folds {','.join(map(str, ks))}: external columns selected "
+            f"{','.join(str(len(per[k]['external_selected'])) for k in ks)}; an OCCUPATION_TYPE__* column left "
+            f"the list in {sum(bool(per[k]['occupation_left']) for k in ks)}/{len(ks)} folds")
+    return per, note
+
+
+def analyse(cfg, arms, seeds, out, tables_dir, fig_dir, require_complete=True, summary_path=None):
+    """Pre-registered analysis (configs/external_equivalence.yaml, amendments 1-3). Returns the summary, or
+    None if require_complete and the fit output is incomplete (nothing is written to tables/ or figures/)."""
     ids, y = np.load(out / "ids.npy"), np.load(out / "y.npy")
-    preds, covered = {}, np.zeros(len(y), bool)
+    preds, covered, fold_of = {}, np.zeros(len(y), bool), np.zeros(len(y), np.int64)
     for pf in sorted(out.glob("fold*_preds.npz")):
         dd = np.load(pf)
         va = dd["valid_idx"]
         covered[va] = True
+        fold_of[va] = int(pf.stem.split("_")[0][4:])
         for key in dd.files:
             if key != "valid_idx":
                 preds.setdefault(key, np.full(len(y), np.nan))[va] = dd[key]
-    rows = covered
+    expected = ([f"{a}|{s}" for a in arms for s in seeds] + [R3_KEY]
+                + [x for a in arms for x in dep_keys(a, "all")])
+    missing = [x for x in expected if x not in preds]
+    partial = [x for x in expected if x in preds and not np.isfinite(preds[x][covered]).all()]
+    complete = bool(covered.all()) and not missing and not partial
+    coverage = {"complete": complete, "folds_present": sorted(int(k) for k in np.unique(fold_of[covered])),
+                "n_rows_covered": int(covered.sum()), "n_rows_total": int(len(y)),
+                "missing_keys": missing, "partial_keys": partial}
+    if not complete:
+        print(f"PARTIAL: folds {coverage['folds_present']}, {coverage['n_rows_covered']}/{len(y)} rows; "
+              f"missing keys {missing}; partial keys {partial}", flush=True)
+        if require_complete:
+            (out / "coverage_failure.json").write_text(json.dumps(coverage, indent=1), encoding="utf-8")
+            print("analyse stopped: incomplete fit output, no table or figure written (rerun the fit stage, "
+                  "or use --allow-partial for a labelled partial analysis)", flush=True)
+            return None
+    rows = covered.copy()                    # partial runs: rows where every prediction present is finite
+    for x in expected:
+        if x in preds:
+            rows &= np.isfinite(preds[x])
     seeds = [s for s in seeds if all(f"{a}|{s}" in preds for a in arms)]
-    yy = y[rows]
+    yy, fo, n_rows = y[rows], fold_of[rows], int(rows.sum())
     tl = _tl2_mask(ids)[rows]
     delta_m = float(cfg["margin"]["delta_auroc"])
+    fits = _fits(out, set(int(k) for k in np.unique(fo)))
+    learner = f"LightGBM default (300 trees), {len(seeds)} seeds"
+    nan = float("nan")
     auc = {a: {s: float(roc_auc_score(yy, preds[f"{a}|{s}"][rows])) for s in seeds} for a in arms}
+    fmean = {a: {s: _fold_mean(yy, preds[f"{a}|{s}"][rows], fo) for s in seeds} for a in arms}
     pbar = {a: np.mean([preds[f"{a}|{s}"][rows] for s in seeds], axis=0) for a in arms}
-    recs = []
+    recs, skipped = [], []
     for a in arms:
         if a == "I":
             continue
         dlt = np.array([auc[a][s] - auc["I"][s] for s in seeds])
-        dl95 = delong_test(yy, pbar[a], pbar["I"])
-        se = float(dl95["se"])
-        dtl = delong_test(yy[tl], pbar[a][tl], pbar["I"][tl])
-        p_tost = max(1 - norm.cdf((dl95["delta"] + delta_m) / se), norm.cdf((dl95["delta"] - delta_m) / se)) \
-            if se > 0 else float("nan")
         s95, s90 = _t_ci(dlt, 0.95), _t_ci(dlt, 0.90)
-        recs.append({"learner": learner, "arm": a, "n_raw_external": len(arms[a]), "n_seeds": len(seeds),
-                     "auroc_mean": float(np.mean(list(auc[a].values()))),
-                     "auroc_seed_sd": float(np.std(list(auc[a].values()), ddof=1)) if len(seeds) > 1 else float("nan"),
-                     "auroc_I_mean": float(np.mean(list(auc["I"].values()))),
-                     "auroc_I_seed_sd": float(np.std(list(auc["I"].values()), ddof=1)) if len(seeds) > 1 else float("nan"),
-                     "delta_seed_mean": float(dlt.mean()),
-                     "delta_seed_sd": float(dlt.std(ddof=1)) if len(dlt) > 1 else float("nan"),
+        recs.append({"learner": learner, "arm": a, "reference": "I", "holm_family": FAM_ARMS, "n_rows": n_rows,
+                     "n_seeds": len(seeds), "n_raw_external": len(arms[a]), "capacity": _capacity(fits, f"{a}|42"),
+                     "auroc_mean": float(np.mean(list(auc[a].values()))), "auroc_seed_sd": _sd(list(auc[a].values())),
+                     "auroc_ref_mean": float(np.mean(list(auc["I"].values()))),
+                     "auroc_ref_seed_sd": _sd(list(auc["I"].values())),
+                     "auroc_foldmean": float(np.mean(list(fmean[a].values()))),
+                     "auroc_foldmean_ref": float(np.mean(list(fmean["I"].values()))),
+                     "delta_foldmean": float(np.mean([fmean[a][s] - fmean["I"][s] for s in seeds])),
+                     "delta_seed_mean": float(dlt.mean()), "delta_seed_sd": _sd(dlt),
                      "seed_ci95_low": s95[0], "seed_ci95_high": s95[1],
                      "seed_ci90_low": s90[0], "seed_ci90_high": s90[1],
-                     "delong_delta": float(dl95["delta"]), "delong_se": se,
-                     "delong_ci95_low": float(dl95["ci_low"]), "delong_ci95_high": float(dl95["ci_high"]),
-                     "delong_ci90_low": float(dl95["delta"] - norm.ppf(0.95) * se),
-                     "delong_ci90_high": float(dl95["delta"] + norm.ppf(0.95) * se),
-                     "delong_p": float(dl95["p"]), "p_tost": float(p_tost),
-                     "tl2_delta": float(dtl["delta"]), "tl2_p": float(dtl["p"])})
-    for r in recs:
-        r["holm_family"] = "arms (LightGBM default)"
-    # R1.4 learner dependence: I vs All_rebuilt, one run per learner (no seed interval); own Holm family
-    pairs = [(lab_, preds.get(k_arm, np.full(len(y), np.nan))[rows], preds.get(k_i, np.full(len(y), np.nan))[rows])
-             for lab_, k_arm, k_i in DEP_LEARNERS]
-    st7 = _stack_scores("st7", ids[rows])
-    for lab_, name in STACKS:
-        s = _stack_scores(name, ids[rows])
-        if s is not None and st7 is not None:
-            pairs.append((lab_, s, st7))
-    for lab_, pa, pi in pairs:
-        if not (np.isfinite(pa).all() and np.isfinite(pi).all()):
+                     **_delong_fields(yy, tl, pbar[a], pbar["I"], delta_m), "note": ""})
+    # R1.4 learner dependence, one run per learner (amendment 2), in capacity order; then the stacks
+    singles = []   # (label, arm, reference, family, scores, reference scores, capacity, note, seed_check)
+    woe_sel, woe_note = _woe_selection(out, arms)
+    for lab_, k_arm, k_ref in DEP_LEARNERS:
+        gone = [k for k in (k_arm, k_ref) if k not in preds]
+        if gone:
+            skipped.append({"comparison": lab_, "family": FAM_DEP, "reason": f"prediction keys missing: {gone}"})
             continue
-        dl = delong_test(yy, pa, pi)
-        se = float(dl["se"])
-        dtl = delong_test(yy[tl], pa[tl], pi[tl])
-        p_tost = max(1 - norm.cdf((dl["delta"] + delta_m) / se), norm.cdf((dl["delta"] - delta_m) / se)) \
-            if se > 0 else float("nan")
-        nan = float("nan")
-        recs.append({"learner": lab_, "arm": "All_rebuilt", "n_raw_external": len(arms["All_rebuilt"]),
-                     "n_seeds": 1, "auroc_mean": float(dl["auc1"]), "auroc_seed_sd": nan,
-                     "auroc_I_mean": float(dl["auc2"]), "auroc_I_seed_sd": nan,
+        singles.append((lab_, "All_rebuilt", "I (same learner)", FAM_DEP, preds[k_arm][rows], preds[k_ref][rows],
+                        f"{_capacity(fits, k_arm)} (I: {_capacity(fits, k_ref)})",
+                        woe_note if k_arm.startswith("woe_a") else "",
+                        "single run (selection: seed-42 gain)" if k_arm.startswith("woe") else "single run"))
+    names = list(dict.fromkeys(n for _, s, r, _ in STACKS for n in (s, r)))
+    scores = {n: _stack_scores(n, ids[rows]) for n in names}
+    stack_info = {n: _stack_info(n) for n in names}
+    for lab_, s, r, fam in STACKS:
+        bad = [n for n in (s, r) if scores[n] is None or not np.isfinite(scores[n]).all()]
+        if bad:
+            skipped.append({"comparison": lab_, "family": fam, "reason": f"stack missing or incomplete: {bad}"})
+            continue
+        size = {n: len(stack_info[n]["members"]) if stack_info[n] else "n/a" for n in (s, r)}
+        note = CTL_NOTE if s == "st7ctl" else STACK_NOTE + ("; " + CTL_NOTE if r == "st7ctl" else "")
+        singles.append((lab_, "none (control)" if s == "st7ctl" else "All_rebuilt", r, fam, scores[s], scores[r],
+                        f"{size[s]} members ({r}: {size[r]})", note, "single run"))
+    for lab_, arm, ref, fam, pa, pr, cap, note, chk in singles:
+        fa, fr = _fold_mean(yy, pa, fo), _fold_mean(yy, pr, fo)
+        recs.append({"learner": lab_, "arm": arm, "reference": ref, "holm_family": fam, "n_rows": n_rows,
+                     "n_seeds": 1, "n_raw_external": len(arms["All_rebuilt"]) if arm == "All_rebuilt" else 0,
+                     "capacity": cap, "auroc_mean": float(roc_auc_score(yy, pa)), "auroc_seed_sd": nan,
+                     "auroc_ref_mean": float(roc_auc_score(yy, pr)), "auroc_ref_seed_sd": nan,
+                     "auroc_foldmean": fa, "auroc_foldmean_ref": fr, "delta_foldmean": fa - fr,
                      "delta_seed_mean": nan, "delta_seed_sd": nan, "seed_ci95_low": nan, "seed_ci95_high": nan,
                      "seed_ci90_low": nan, "seed_ci90_high": nan,
-                     "delong_delta": float(dl["delta"]), "delong_se": se,
-                     "delong_ci95_low": float(dl["ci_low"]), "delong_ci95_high": float(dl["ci_high"]),
-                     "delong_ci90_low": float(dl["delta"] - norm.ppf(0.95) * se),
-                     "delong_ci90_high": float(dl["delta"] + norm.ppf(0.95) * se),
-                     "delong_p": float(dl["p"]), "p_tost": float(p_tost),
-                     "tl2_delta": float(dtl["delta"]), "tl2_p": float(dtl["p"]),
-                     "holm_family": "learners (R1.4)"})
-    for fam in dict.fromkeys(r["holm_family"] for r in recs):
+                     **_delong_fields(yy, tl, pa, pr, delta_m), "note": note, "seed_check": chk})
+    holm_m = {FAM_ARMS: len(arms) - 1, FAM_DEP: HOLM_M_DEP}
+    for fam, m in holm_m.items():
         sub = [r for r in recs if r["holm_family"] == fam]
-        for r, h in zip(sub, _holm([r["delong_p"] for r in sub])):
-            r["holm_p"] = float(h)
+        for r, h in zip(sub, _holm([r["delong_p"] for r in sub], m) if sub else []):
+            r["holm_m"], r["holm_p"] = m, float(h)
     for r in recs:
-        h = r["holm_p"]
+        if r["holm_family"] == FAM_DESC:
+            r["holm_m"], r["holm_p"], r["label"] = 0, nan, "descriptive"
+            continue
         eq = r["p_tost"] < cfg["margin"]["alpha"]
-        lab = ("helps" if r["delong_delta"] > 0 else "hurts") if h < 0.05 else None
+        lab = ("helps" if r["delong_delta"] > 0 else "hurts") if r["holm_p"] < 0.05 else None
         if lab and eq:
             lab = f"{lab}, < delta"
         r["label"] = lab or ("equivalent" if eq else "inconclusive")
         if r["n_seeds"] > 1:
             seed_in = (r["seed_ci90_low"] > -delta_m) and (r["seed_ci90_high"] < delta_m)
             r["seed_check"] = "seed-unstable" if (eq and not seed_in) else "ok"
-        else:
-            r["seed_check"] = "single run"
     tables_dir.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(recs)
+    df = df[[c for c in TABLE_COLS if c in df.columns] + [c for c in df.columns if c not in TABLE_COLS]]
     df.to_csv(tables_dir / "external_per_source.csv", index=False)
-    df[["learner", "arm", "delong_delta", "delong_ci90_low", "delong_ci90_high", "seed_ci90_low",
-        "seed_ci90_high", "p_tost", "holm_family", "holm_p", "label", "seed_check"]].assign(
-        delta_margin=delta_m).to_csv(
-        tables_dir / "external_tost.csv", index=False)
+    df[["learner", "arm", "reference", "n_rows", "delong_delta", "delong_ci90_low", "delong_ci90_high",
+        "seed_ci90_low", "seed_ci90_high", "p_tost", "holm_family", "holm_m", "holm_p", "label",
+        "seed_check"]].assign(delta_margin=delta_m).to_csv(tables_dir / "external_tost.csv", index=False)
     parity = {}
     if R3_KEY in preds and R3_OOF.exists() and rows.all():
         r3 = pd.read_csv(R3_OOF, usecols=["SK_ID_CURR", "oof_I"]).set_index("SK_ID_CURR")["oof_I"]
@@ -545,30 +686,42 @@ def analyse(cfg, arms, seeds, out, tables_dir, fig_dir, learner="LightGBM defaul
                 parity[key] = {"max_abs_diff_vs_r3_arm_I": float(np.nanmax(np.abs(preds[key] - ref))),
                                "auroc": float(roc_auc_score(y, preds[key])),
                                "r3_auroc": float(roc_auc_score(y, ref))}
-    summary = {"config": str(CFG_PATH.relative_to(ROOT)), "n_rows": int(rows.sum()), "n_tl2": int(tl.sum()),
-               "seeds": seeds, "delta_margin": delta_m, "auroc_per_seed": auc, "comparisons": recs,
-               "parity": parity}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    forest_plot(df, delta_m, fig_dir)
+    summary = {"config": str(CFG_PATH.relative_to(ROOT)), "amendments": len(cfg.get("amendments") or []),
+               "complete": complete, "coverage": coverage, "n_rows": n_rows, "n_tl2": int(tl.sum()),
+               "seeds": seeds, "delta_margin": delta_m, "holm_family_size": holm_m,
+               "auroc_per_seed": auc, "fold_mean_auroc_per_seed": fmean, "comparisons": recs,
+               "skipped": skipped, "woe_a_selection": woe_sel, "stacks": stack_info, "parity": parity}
+    sp = summary_path or out / "summary.json"
+    sp.parent.mkdir(parents=True, exist_ok=True)
+    sp.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    forest_plot(df, delta_m, fig_dir, holm_m)
     for r in recs:
-        print(f"{r['learner'][:30]:30s} {r['arm']:12s} delta {r['delong_delta']:+.5f} 90% [{r['delong_ci90_low']:+.5f}, "
-              f"{r['delong_ci90_high']:+.5f}] p {r['delong_p']:.3g} holm {r['holm_p']:.3g} "
-              f"TOST {r['p_tost']:.3g} | seed mean {r['delta_seed_mean']:+.5f} sd {r['delta_seed_sd']:.5f} "
+        print(f"{r['learner'][:52]:52s} {r['arm'][:14]:14s} vs {r['reference'][:16]:16s} delta "
+              f"{r['delong_delta']:+.5f} 90% [{r['delong_ci90_low']:+.5f}, {r['delong_ci90_high']:+.5f}] "
+              f"p {r['delong_p']:.3g} holm {r['holm_p']:.3g} TOST {r['p_tost']:.3g} | seed mean "
+              f"{r['delta_seed_mean']:+.5f} sd {r['delta_seed_sd']:.5f} | TL2 {r['tl2_delta']:+.5f} "
               f"-> {r['label']} ({r['seed_check']})", flush=True)
-    print("parity:", parity)
+    for sk in skipped:
+        print("SKIPPED:", sk, flush=True)
+    print(f"rows {n_rows} ({'complete' if complete else 'PARTIAL'}); parity: {parity}", flush=True)
     return summary
 
 
-def forest_plot(df, delta_m, fig_dir):
+def forest_plot(df, delta_m, fig_dir, holm_m=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
 
+    holm_m = holm_m or {}
     fig_dir.mkdir(parents=True, exist_ok=True)
-    fam_title = {"arms (LightGBM default)": f"{df['learner'].iloc[0]}: each arm vs I",
-                 "learners (R1.4)": "Learner dependence: I + All rebuilt vs I"}
+    arm_rows = df[df["holm_family"] == FAM_ARMS]
+    lead = arm_rows["learner"].iloc[0] if len(arm_rows) else "LightGBM default"
+    fam_title = {FAM_ARMS: f"{lead}: each arm vs I (Holm over {holm_m.get(FAM_ARMS, '?')})",
+                 FAM_DEP: f"Learner dependence, All rebuilt (Holm over {holm_m.get(FAM_DEP, '?')}): "
+                          "vs I, stacks vs the stack named",
+                 FAM_DESC: "Stack contrasts, descriptive (no test)"}
     ylab, ypos, y0 = [], [], 0.0
     layout = []
     for g in dict.fromkeys(df["holm_family"]):
@@ -577,33 +730,40 @@ def forest_plot(df, delta_m, fig_dir):
         for _, r in df[df["holm_family"] == g].iterrows():
             layout.append(("row", r, y0))
             y0 += 1
-    fig_h = 0.42 * len(layout) + 1.1
+    fig_h = 0.42 * len(layout) + 1.3
     fig, ax = plt.subplots(figsize=(7.6, fig_h))
     ax.axvspan(-delta_m, delta_m, color=BAND, zorder=0, lw=0)
+    for x in (-delta_m, delta_m):
+        ax.axvline(x, color=INK2, lw=0.8, ls=(0, (3, 3)), zorder=1)
     ax.axvline(0, color=AXIS, lw=1, zorder=1)
-    lo_all, hi_all = [-delta_m], [delta_m]
+    ends = [delta_m]
     for kind, r, yv in layout:
         if kind == "header":
             ax.text(-0.01, yv, r, transform=ax.get_yaxis_transform(), ha="right", va="center",
                     fontsize=8.5, color=INK, fontweight="bold")
             continue
-        ax.plot([r["delong_ci95_low"], r["delong_ci95_high"]], [yv - 0.12] * 2, color=SLOT1, lw=2,
+        has_seed = bool(np.isfinite(r["seed_ci95_low"]))
+        yd = yv - 0.13 if has_seed else yv
+        ax.plot([r["delong_ci95_low"], r["delong_ci95_high"]], [yd] * 2, color=SLOT1, lw=1,
+                solid_capstyle="butt", zorder=3)
+        ax.plot([r["delong_ci90_low"], r["delong_ci90_high"]], [yd] * 2, color=SLOT1, lw=3.2,
                 solid_capstyle="round", zorder=3)
-        ax.plot(r["delong_delta"], yv - 0.12, "o", ms=6, color=SLOT1, mec="white", mew=1, zorder=4)
-        if np.isfinite(r["seed_ci95_low"]):
-            ax.plot([r["seed_ci95_low"], r["seed_ci95_high"]], [yv + 0.14] * 2, color=SLOT2, lw=2,
+        ax.plot(r["delong_delta"], yd, "o", ms=6, color=SLOT1, mec="white", mew=1, zorder=4)
+        ends += [abs(r["delong_ci95_low"]), abs(r["delong_ci95_high"])]
+        if has_seed:
+            ys = yv + 0.15
+            ax.plot([r["seed_ci95_low"], r["seed_ci95_high"]], [ys] * 2, color=SLOT2, lw=1,
+                    solid_capstyle="butt", zorder=3)
+            ax.plot([r["seed_ci90_low"], r["seed_ci90_high"]], [ys] * 2, color=SLOT2, lw=3.2,
                     solid_capstyle="round", zorder=3)
-            ax.plot(r["delta_seed_mean"], yv + 0.14, "D", ms=5, color=SLOT2, mec="white", mew=1, zorder=4)
-            lo_all.append(r["seed_ci95_low"])
-            hi_all.append(r["seed_ci95_high"])
-        lo_all.append(r["delong_ci95_low"])
-        hi_all.append(r["delong_ci95_high"])
-        ylab.append("I + " + ARM_LABEL.get(r["arm"], r["arm"]) if r["holm_family"].startswith("arms")
+            ax.plot(r["delta_seed_mean"], ys, "D", ms=5, color=SLOT2, mec="white", mew=1, zorder=4)
+            ends += [abs(r["seed_ci95_low"]), abs(r["seed_ci95_high"])]
+        ylab.append("I + " + ARM_LABEL.get(r["arm"], r["arm"]) if r["holm_family"] == FAM_ARMS
                     else r["learner"])
         ypos.append(yv)
         ax.text(1.01, yv, r["label"], transform=ax.get_yaxis_transform(), ha="left", va="center",
                 fontsize=8, color=INK2)
-    span = max(abs(min(lo_all)), abs(max(hi_all))) * 1.15
+    span = max(1.5 * delta_m, 1.15 * max(ends))
     ax.set_xlim(-span, span)
     ax.set_yticks(ypos)
     ax.set_yticklabels(ylab, fontsize=8.5, color=INK)
@@ -614,12 +774,13 @@ def forest_plot(df, delta_m, fig_dir):
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(AXIS)
-    ax.set_xlabel("Δ pooled OOF AUROC vs internal only (I)", fontsize=8.5, color=INK2)
-    handles = [Line2D([0], [0], color=SLOT1, lw=2, marker="o", ms=6, mec="white",
-                      label="DeLong 95% CI, seed-averaged predictions"),
-               Line2D([0], [0], color=SLOT2, lw=2, marker="D", ms=5, mec="white",
-                      label="seed-paired 95% CI (mean over seeds)"),
-               Patch(color=BAND, label=f"equivalence margin ±{delta_m:g}")]
+    ax.set_xlabel("Δ pooled OOF AUROC vs reference (I; stack rows: the stack named)", fontsize=8.5, color=INK2)
+    handles = [Line2D([0], [0], color=SLOT1, lw=3.2, marker="o", ms=6, mec="white",
+                      label="DeLong, seed-averaged predictions: 90% CI (thick, TOST decision), 95% CI (thin)"),
+               Line2D([0], [0], color=SLOT2, lw=3.2, marker="D", ms=5, mec="white",
+                      label="seed-paired t over seeds: 90% CI (thick), 95% CI (thin)"),
+               Patch(facecolor=BAND, edgecolor=INK2, ls=(0, (3, 3)), lw=0.8,
+                     label=f"equivalence margin ±{delta_m:g}")]
     ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1,
               frameon=False, fontsize=7.5, labelcolor=INK2)
     fig.tight_layout()
@@ -638,7 +799,13 @@ def main(argv=None):
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--dep", choices=["all", "fast", "none"], default="all",
                     help="R1.4 learners on I and All_rebuilt: all = logistic + WoE (a)/(b) + U1; fast = no U1")
+    ap.add_argument("--out", default=None,
+                    help="analyse only: directory with the fold predictions (default results/external_v2)")
+    ap.add_argument("--allow-partial", action="store_true",
+                    help="analyse only: analyse incomplete fit output; everything goes to <out>/partial")
     a = ap.parse_args(argv)
+    if (a.out or a.allow_partial) and a.stage != "analyse":
+        ap.error("--out and --allow-partial are for --stage analyse only")
     cfg, arms = load_cfg()
     seeds = list(cfg["learner_main"]["seeds"])
     n_jobs = a.n_jobs or int(cfg["learner_main"]["n_jobs"])
@@ -650,6 +817,12 @@ def main(argv=None):
         frac, folds = 1.0, a.folds or [1, 2, 3, 4, 5]
         out = ROOT / "results" / "external_v2"
         tables_dir, fig_dir = ROOT / "tables", ROOT / "figures"
+    summary_path = None
+    if a.out:
+        out = Path(a.out)
+    if a.allow_partial:
+        tables_dir, fig_dir = out / "partial" / "tables", out / "partial" / "figures"
+        summary_path = out / "partial" / "summary.json"
     out.mkdir(parents=True, exist_ok=True)
     if a.stage in ("fit", "all"):
         run_dir = make_run_dir("r1_external_ablation", sample_frac=frac, smoke=a.smoke,
@@ -664,7 +837,9 @@ def main(argv=None):
         print(f"data loaded in {time.perf_counter() - t0:.0f}s; rows {len(d['y'])}", flush=True)
         fit(d, arms, seeds, folds, n_jobs, out, smoke=a.smoke, dep=a.dep)
     if a.stage in ("analyse", "all"):
-        analyse(cfg, arms, seeds, out, tables_dir, fig_dir)
+        if analyse(cfg, arms, seeds, out, tables_dir, fig_dir, require_complete=not (a.smoke or a.allow_partial),
+                   summary_path=summary_path) is None:
+            return 2
     return 0
 
 

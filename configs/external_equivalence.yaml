@@ -6,7 +6,8 @@ created: "2026-12-24"
 status: >
   pre-registered (no R1 result exists). Amendments 1 and 2 (2026-12-24, both before any R1 fit on real data)
   replace features.external_block and learner_dependence.logistic; the original texts are kept below for the
-  record.
+  record. Amendment 3 (2026-12-24, analysis and presentation only, before the analyse stage and before any
+  st7 re-stack existed) changes the stack comparison, Holm bookkeeping, coverage handling and the outputs.
 question: >
   Does adding external-data columns to the internal feature set change pooled out-of-fold AUROC, and if not,
   is the change smaller than the margin delta (evidence of absence rather than absence of evidence)?
@@ -139,3 +140,49 @@ amendments:
       (results/smoke/external_v2_smoke/fits.jsonl). The E2 logistic is the project's reference logistic
       (fold-mean AUROC 0.7767 in results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv).
       Convergence is logged per fit.
+  - id: 3
+    date: "2026-12-24"
+    before_any_result: false   # see results_seen
+    results_seen: >
+      Made while the fit stage was in fold 3, before the analyse stage and before the member f5_v3x2 and the
+      stacks st7x2add/st7x2rep existed. Per-fold AUROCs of folds 1-3 had been logged (results/external_v2/
+      fits.jsonl) and were visible to the authors and to the code review (audit/R1_code_review.md). No pooled
+      comparison had been computed when this text was written. Before it was committed, the amended analyse()
+      was tested on a scratch copy of folds 1-2 (40 % of rows, labelled partial, outside the repository); that
+      test printed partial comparisons, which are not used anywhere, and nothing in this amendment was changed
+      after it except restricting the capacity column to the folds analysed. The control stack st7ctl was built
+      before the commit (results/push_stack_st7ctl.log). The fit stage is unchanged.
+    replaces: learner_dependence.st7_restack (the "st7 + member vs st7" test) and parts of analysis/outputs
+    change: >
+      (1) Stack test. "st7 + member" (st7x2add) is tested against a control stack with the same member count,
+      st7ctl = st7's members + f5_v3haz (f5_v3 inputs + the haz block, seed 42, LR 0.02, 5 folds; haz was not
+      kept by its own screen, docs/plan_beyond_u1.md "Results 2026-12-24 afternoon"). This contrast takes the
+      place of "st7 + member vs st7" in the R1.4 Holm family, so the family size stays 6 (4 learners + 2 stack
+      contrasts). "st7 + member vs st7" and "st7ctl vs st7" are reported as descriptive rows without a label.
+      The swap design (st7 with f5_v3 replaced by the member, vs st7) is unchanged and is listed first.
+      (2) Stack labels name the reference stack and state that st7's f5_v3 inputs already contain the 10 legacy
+      external columns (results/push/cache/fold1_names.json) and that the All_rebuilt block is appended to the
+      cached encoding, so the stack rows carry the direct channel only (EXT_SOURCE imputers not refitted;
+      the arms and the other R1.4 learners include the indirect channel, amendment 1).
+      (3) Holm uses the pre-registered family sizes (6 arms; 6 learner/stack contrasts). A comparison that
+      cannot be computed counts as p = 1 and is listed under "skipped" in summary.json.
+      (4) Coverage. On real data, analyse stops (exit 2, no table or figure written, coverage_failure.json)
+      if a fold, a seed key, the R3 parity key or an R1.4 key is missing or non-finite. A labelled partial
+      analysis is possible only with --allow-partial, which writes to <out>/partial/.
+      (5) The pre-registered secondary descriptive metrics are added: fold-mean AUROC (per arm and seed,
+      learner and stack, over the outer folds), AUROC levels on TL2, and AUROC of the seed-averaged predictions.
+      (6) p_TOST is evaluated with the normal survival function (same formula; 1 - Phi no longer rounds to 0).
+      (7) Presentation. The forest plot draws the DeLong 90 % CI (the TOST decision interval) as the thick bar
+      and the 95 % CI as a thin whisker, with dashed lines at +/- delta. R1.4 rows are ordered by model
+      capacity (WoE scorecards, logistic, U1, stacks) with a capacity column read from fits.jsonl and the stack
+      summaries. The WoE (a) row carries a note on its top-30 relative to arm I (external columns selected;
+      OCCUPATION_TYPE__* columns that left the list; results/external_v2/woe_top30_fold*.json).
+    reason: >
+      Code review of the R1 scripts on 2026-12-24 (audit/R1_code_review.md). The main one: an extra stack member
+      that is a near-twin of f5_v3 raises the cross-fitted c_lr AUROC by itself. In the review's read-only
+      replica of stack_multi (it reproduced st7's c_lr exactly), st7 + f5_v3haz vs st7 gave +0.000077
+      (SE 0.000032, p 0.015), while swapping f5_v3 for f5_v3haz gave +0.000012 (p 0.81). A comparison of
+      st7 + member against st7 would credit that member-count gain to the external block.
+    consequence: >
+      One extra stack (st7ctl, about 2 min, no new member fit). Its submission file is submitted to Kaggle as
+      a descriptive record, like every new prediction. Labels for the arms are computed exactly as before.
