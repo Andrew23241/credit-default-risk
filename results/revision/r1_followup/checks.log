@@ -1,0 +1,138 @@
+exploratory, post hoc, not pre-registered; saved predictions only (no model refit); sections 9-10 are a second-stage proxy, not a refit of the WoE scorecard
+rows 307511, TL2 rows 91849, seeds [42, 1, 2, 3, 4, 5, 6, 7, 8, 9], arms ['B_legacy', 'B_rebuilt', 'C_legacy', 'C_rebuilt', 'All_legacy', 'All_rebuilt'], margin 0.001
+
+[1] DeLong check against src.metrics.delong_test (All_rebuilt bag vs I bag)
+  src delta 0.0000100181 se 0.0001014060 | fast delta 0.0000100181 se 0.0001014060
+
+[2] seed-bag effect (AUROC of the seed-averaged prediction minus the mean per-seed AUROC)
+  I            mean single 0.784912  bag 0.786309  bag-single +0.001396
+  B_legacy     mean single 0.784968  bag 0.786375  bag-single +0.001408
+  B_rebuilt    mean single 0.784949  bag 0.786350  bag-single +0.001401
+  C_legacy     mean single 0.784894  bag 0.786306  bag-single +0.001413
+  C_rebuilt    mean single 0.784891  bag 0.786278  bag-single +0.001387
+  All_legacy   mean single 0.784990  bag 0.786385  bag-single +0.001395
+  All_rebuilt  mean single 0.784915  bag 0.786319  bag-single +0.001403
+
+[3] single-seed DeLong (arm|s vs I|s), and a combined SE for the seed-averaged delta
+           arm  seed_delta_min  seed_delta_max  seed_delta_sd  single_se_mean  n_single_p_lt_05  single_p_min    bag_delta      bag_se     comb_se  comb_ci90_lo  comb_ci90_hi   comb_tost  ratio_seed_sd_to_single_se  single_total_se  single_total_over_delong
+0     B_legacy    -0.000305182     0.000389653     0.00023557     0.000267068                 0      0.147464  6.67909e-05 9.97135e-05 0.000124467   -0.00013794   0.000271521 3.24927e-14                     0.88206      0.000356126                   1.33347
+1    B_rebuilt    -0.000582279     0.000335279    0.000307669     0.000267091                 1     0.0297903      4.1e-05 0.000102097 0.000141031  -0.000190976   0.000272976 5.23443e-12                     1.15193      0.000407433                   1.52545
+2     C_legacy     -0.00051361     0.000422416    0.000291209     0.000261758                 0     0.0520891 -2.37856e-06 8.38867e-05 0.000124568  -0.000207275   0.000202518 5.79928e-16                     1.11251      0.000391564                    1.4959
+3    C_rebuilt    -0.000374188      0.00052421    0.000310142     0.000259613                 1     0.0453198 -3.09671e-05  8.2747e-05 0.000128319  -0.000242034     0.0001801  2.1477e-14                     1.19463      0.000404463                   1.55795
+4   All_legacy    -0.000592793     0.000397015    0.000335056     0.000265892                 1     0.0263977  7.67328e-05 0.000100757 0.000146213  -0.000163766   0.000317232 1.35492e-10                     1.26012      0.000427742                    1.6087
+5  All_rebuilt    -0.000333402     0.000323296    0.000234431     0.000267081                 0      0.209257  1.00181e-05 0.000101406 0.000125614  -0.000196599   0.000216635 1.62225e-15                    0.877754      0.000355377                    1.3306
+  combined-SE 90 % CIs span [-0.000242, +0.000317]; max comb TOST p 1.35e-10
+
+[4] TL2 rows (n=91849): delta, SE, 90% CI, p, TOST p (descriptive; TL2 was not pre-registered for TOST)
+               row    auroc  auroc_ref        delta          se      ci90_lo     ci90_hi           p        tost
+0     arm B_legacy 0.781564   0.781385   0.00017911 0.000186464 -0.000127596 0.000485817    0.336773 5.35309e-06
+1    arm B_rebuilt 0.781432   0.781385  4.68716e-05 0.000193444 -0.000271315 0.000365058    0.808547  4.1717e-07
+2     arm C_legacy 0.781477   0.781385  9.18093e-05 0.000159478 -0.000170508 0.000354127    0.564826 6.17641e-09
+3    arm C_rebuilt 0.781379   0.781385 -6.05642e-06 0.000154385 -0.000259997 0.000247884    0.968708 6.04973e-11
+4   arm All_legacy 0.781493   0.781385  0.000108468 0.000191076 -0.000205824 0.000422761    0.570259 1.53682e-06
+5  arm All_rebuilt 0.781513   0.781385  0.000127779 0.000191578 -0.000187338 0.000442897    0.504782 2.64646e-06
+6            woe_a 0.758096   0.757732  0.000363589 0.000397006 -0.000289428  0.00101661    0.359757   0.0544644
+7            woe_b 0.759016   0.757732   0.00128432 0.000275823   0.00083063  0.00173801 3.21915e-06    0.848683
+8         logistic  0.77229   0.772142  0.000148734  0.00011341 -3.78084e-05 0.000335277    0.189697 3.04564e-14
+9               u1 0.785975   0.785428  0.000547497 0.000401295 -0.000112575  0.00120757    0.172465    0.129743
+
+[5] per-fold AUROC deltas
+                    fold1     fold2     fold3     fold4     fold5  n_pos_folds
+arm B_legacy    +0.000354 -0.000362 -0.000095 +0.000330 +0.000114            3
+arm B_rebuilt   +0.000284 -0.000092 -0.000216 +0.000015 +0.000233            3
+arm C_legacy    +0.000053 -0.000369 -0.000036 +0.000193 +0.000135            3
+arm C_rebuilt   +0.000065 -0.000387 -0.000003 +0.000106 +0.000047            3
+arm All_legacy  +0.000273 -0.000187 -0.000020 +0.000143 +0.000174            3
+arm All_rebuilt +0.000372 -0.000324 -0.000080 -0.000090 +0.000186            2
+woe_a           -0.000101 -0.000468 +0.000197 +0.000160 +0.001311            3
+woe_b           +0.000719 +0.000510 +0.001277 +0.001083 +0.000998            5
+logistic        -0.000097 -0.000083 -0.000096 +0.000231 -0.000180            1
+u1              +0.000546 +0.000467 -0.000004 +0.000680 -0.000245            3
+
+[6] U1 single-run delta with the seed SD of the default-LightGBM arm deltas added
+  U1 delta +0.000298 DeLong SE 0.000210; + All_rebuilt seed SD 0.000234 -> total SE 0.000315, 90% CI [-0.000220, +0.000816], TOST 0.0129
+  U1 delta +0.000298 DeLong SE 0.000210; + max arm seed SD 0.000335 -> total SE 0.000396, 90% CI [-0.000353, +0.000949], TOST 0.038
+
+[7] member level vs f5_v3 (seed-42 push members; all rows and TL2)
+     member    auroc  auroc_ref       delta          se        p    tl2_delta    tl2_p  corr_with_f5_v3
+0   f5_v3x2 0.803726   0.803648 7.82528e-05 0.000193412 0.685778 -0.000308035 0.417162         0.990987
+1  f5_v3haz 0.803657   0.803648  8.4954e-06 0.000199869 0.966096 -0.000644782 0.100888         0.990234
+2  f5_v3aff  0.80396   0.803648 0.000312053 0.000197542 0.114181   0.00015127 0.694195         0.990507
+
+[8] stacks (cross-fitted c_lr OOF): null-block swap control
+  st7: chosen c_lr; members f5_v3, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_lin, f5v_hist, f5v_noext, f5m_dae, f5m_tabm, f5m_mlp, nn
+  st7hazswap: chosen c_lr; members f5_v3haz, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_lin, f5v_hist, f5v_noext, f5m_dae, f5m_tabm, f5m_mlp, nn
+  st7x2rep: chosen c_lr; members f5_v3x2, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_lin, f5v_hist, f5v_noext, f5m_dae, f5m_tabm, f5m_mlp, nn
+  st7hazswap vs st7       : AUROC 0.805015 vs 0.805004, delta +0.000012 SE 0.000050 90% [-0.000070, +0.000094] p 0.812 TOST 2.53e-88 | TL2 -0.000163 p 0.0958
+  st7x2rep   vs st7hazswap: AUROC 0.805016 vs 0.805015, delta +0.000001 SE 0.000048 90% [-0.000078, +0.000080] p 0.985 TOST 3.78e-96 | TL2 +0.000080 p 0.398
+  st7x2rep   vs st7       : AUROC 0.805016 vs 0.805004, delta +0.000013 SE 0.000048 90% [-0.000066, +0.000092] p 0.79 TOST 1.36e-94 | TL2 -0.000083 p 0.381
+
+[9] WoE scorecard (b): second-stage proxy (exploratory; NOT a refit of the scorecard)
+  rows with occupation missing: 0.3135
+  ext2_occ_wage_rel_cze: distinct values per occupation max 1, distinct overall 13; NaN share occupation missing 1.0000, present 0.0000
+  ext2_occ_wage_rel_logchange_cze: distinct values per occupation max 1, distinct overall 13; NaN share occupation missing 1.0000, present 0.0000
+  ext2_occ_emp_share_cze: distinct values per occupation max 1, distinct overall 18; NaN share occupation missing 1.0000, present 0.0000
+  ext2_occ_wage_rel_us: distinct values per occupation max 1, distinct overall 18; NaN share occupation missing 1.0000, present 0.0000
+  ext2_log_income_minus_log_occ_wage_rel_cze - (log income - log ext2_occ_wage_rel_cze): min +0.000e+00 max +0.000e+00 on 211120 rows (constant -> the placebo rebuild of this column is exact up to a shift)
+  region column: distinct per rating {1: 1, 2: 1, 3: 1} ratings per value {0.9050280598838736: 1, 0.935686605700632: 1, 0.9649457228799456: 1}
+                           n  default_rate  in_top9
+OCCUPATION_TYPE                                    
+Laborers               55186        0.1058     True
+Sales staff            32102        0.0963     True
+Core staff             27570        0.0630     True
+Managers               21371        0.0621     True
+Drivers                18603        0.1133     True
+High skill tech staff  11380        0.0616     True
+Accountants             9813        0.0483     True
+Medicine staff          8537        0.0670     True
+Security staff          6721        0.1074     True
+Cooking staff           5946        0.1044    False
+Cleaning staff          4653        0.0961    False
+Private service staff   2652        0.0660    False
+Low-skill Laborers      2093        0.1715    False
+Waiters/barmen staff    1348        0.1128    False
+Secretaries             1305        0.0705    False
+Realty agents            751        0.0786    False
+HR staff                 563        0.0639    False
+IT staff                 526        0.0646    False
+  pooled 'other' default rate 0.0996, missing-occupation default rate 0.0651
+  S0 base(woe|I)                                             pooled AUROC 0.761744  (36s)
+  S1 +ext6                                                   pooled AUROC 0.762322  (40s)
+  S1r +ext5 (B_rebuilt only)                                 pooled AUROC 0.761848  (43s)
+  S1g +region ext column only                                pooled AUROC 0.762233  (44s)
+  S7 +REGION_RATING_CLIENT                                   pooled AUROC 0.762233  (46s)
+  S8 +AMT_INCOME_TOTAL                                       pooled AUROC 0.761714  (47s)
+  S5 +OCCUPATION_TYPE top9                                   pooled AUROC 0.761738  (49s)
+  S6 +OCCUPATION_TYPE all levels                             pooled AUROC 0.761769  (50s)
+  S2 +int4 (occ all, region, income, income-vs-occ mean)     pooled AUROC 0.762358  (54s)
+  S3 +int4 +ext6                                             pooled AUROC 0.762322  (60s)
+  S9 +occ all +ext4 occ lookups                              pooled AUROC 0.761803  (64s)
+  T0 base(woe_b)                                             pooled AUROC 0.762665  (65s)
+  T2 woe_b +int4                                             pooled AUROC 0.762636  (69s)
+  reference: saved woe|I 0.761783, saved woe_b 0.762701, saved delta +0.000918
+  S1 +ext6                                       - S0 base(woe|I)                : delta +0.000578 SE 0.000135 p 1.75e-05
+  S1r +ext5 (B_rebuilt only)                     - S0 base(woe|I)                : delta +0.000104 SE 0.000066 p 0.114
+  S1g +region ext column only                    - S0 base(woe|I)                : delta +0.000489 SE 0.000121 p 5.43e-05
+  S7 +REGION_RATING_CLIENT                       - S0 base(woe|I)                : delta +0.000489 SE 0.000121 p 5.43e-05
+  S8 +AMT_INCOME_TOTAL                           - S0 base(woe|I)                : delta -0.000031 SE 0.000036 p 0.39
+  S5 +OCCUPATION_TYPE top9                       - S0 base(woe|I)                : delta -0.000007 SE 0.000027 p 0.811
+  S6 +OCCUPATION_TYPE all levels                 - S0 base(woe|I)                : delta +0.000025 SE 0.000036 p 0.488
+  S2 +int4 (occ all, region, income, income-vs-o - S0 base(woe|I)                : delta +0.000613 SE 0.000137 p 7.98e-06
+  S3 +int4 +ext6                                 - S2 +int4 (occ all, region, inc: delta -0.000036 SE 0.000032 p 0.256
+  S9 +occ all +ext4 occ lookups                  - S6 +OCCUPATION_TYPE all levels: delta +0.000034 SE 0.000044 p 0.44
+  T2 woe_b +int4                                 - T0 base(woe_b)                : delta -0.000030 SE 0.000026 p 0.244
+  S1 - S0 reproduces 63.0% of the saved woe_b - woe|I delta
+  placebo (20 occupation permutations) S4 - S0: mean +0.000610 sd 0.000054 min +0.000489 max +0.000715; real S1 - S0 +0.000578; rank of real among 21 = 16 from top
+
+[10] TL2 and per-fold deltas of the proxy contrasts (exploratory)
+  S1 +ext6                       - S0 base(woe|I) TL2 delta +0.000783 SE 0.000245 p 0.00138 | per fold +0.000434 +0.000276 +0.000901 +0.000872 +0.000379
+  S1g +region ext column only    - S0 base(woe|I) TL2 delta +0.000603 SE 0.000221 p 0.00629 | per fold +0.000450 +0.000360 +0.000597 +0.000805 +0.000206
+  S1r +ext5 (B_rebuilt only)     - S0 base(woe|I) TL2 delta +0.000201 SE 0.000119 p 0.0903 | per fold +0.000016 -0.000082 +0.000327 +0.000078 +0.000168
+  S2 +int4 (occ all, region, inc - S0 base(woe|I) TL2 delta +0.000898 SE 0.000250 p 0.000328 | per fold +0.000472 +0.000380 +0.000972 +0.000806 +0.000401
+  S3 +int4 +ext6                 - S2 +int4 (occ  TL2 delta -0.000071 SE 0.000057 p 0.213 | per fold +0.000016 -0.000128 -0.000087 +0.000024 +0.000004
+  saved woe_b - woe|I on TL2: +0.001284 (p 3.22e-06)
+  all {1: (32197, 0.0482), 2: (226984, 0.0789), 3: (48330, 0.111)}
+  TL2 {1: (9583, 0.052), 2: (68083, 0.0794), 3: (14183, 0.1122)}
+  not TL2 {1: (22614, 0.0466), 2: (158901, 0.0787), 3: (34147, 0.1106)}
+
+wrote C:\Users\andrew\Desktop\credit-default-risk\results\revision\r1_followup\checks.json (152s)

@@ -1,0 +1,210 @@
+config: delta 0.001 alpha 0.05 seeds [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+rows 307511 positives 24825 keys 78
+TL2 independent: cash 278232 bb 92231 tl2 91849 (5.4s)
+{
+ "n_tl2_independent": 91849,
+ "n_tl2_covariates": 91849,
+ "n_tl2_npz": 91849,
+ "independent_eq_covariates": true,
+ "independent_eq_npz": true,
+ "covariates_eq_npz": true,
+ "n_cash": 278232,
+ "n_bb": 92231,
+ "cash_eq_cov": true,
+ "bb_eq_cov": true
+}
+TL2 rows 91849
+fields compared: 476  disagreements: 0
+max abs diff over abs-rule fields: 3.3306690738754696e-16
+max rel diff over p-value fields: 7.634580469309063e-10
+Empty DataFrame
+Columns: [table_row, row, field, table, mine, abs_diff, rel_diff, rule, agree]
+Index: []
+                     n  n_agree       max_abs       max_rel
+field                                                      
+auroc_foldmean      14       14  1.110223e-16  1.414444e-16
+auroc_foldmean_ref  14       14  2.220446e-16  2.757932e-16
+auroc_mean          14       14  2.220446e-16  2.828629e-16
+auroc_ref_mean      14       14  1.110223e-16  1.457400e-16
+auroc_ref_seed_sd   14       14  2.713216e-17  1.559537e-13
+auroc_seed_sd       14       14  3.138765e-17  1.951459e-13
+delong_auroc        14       14  2.220446e-16  2.758262e-16
+delong_auroc_ref    14       14  1.110223e-16  1.457400e-16
+delong_ci90_high    14       14  2.327240e-16  2.492859e-12
+delong_ci90_low     14       14  2.560343e-16  3.386486e-12
+delong_ci95_high    14       14  2.347840e-16  2.151100e-12
+delong_ci95_low     14       14  2.625667e-16  5.264673e-12
+delong_delta        14       14  2.220446e-16  9.335238e-11
+delong_p            14       14  3.552381e-12  5.745934e-12
+delong_se           14       14  2.066760e-17  6.716624e-13
+delta_foldmean      14       14  2.220446e-16  1.360098e-11
+delta_seed_mean     14       14  3.330872e-17  7.178400e-12
+delta_seed_sd       14       14  2.867715e-17  1.072959e-13
+holm_m              14       14  0.000000e+00           NaN
+holm_p              14       14  1.088019e-14  2.527889e-12
+label               14       14           NaN           NaN
+n_raw_external      14       14  0.000000e+00           NaN
+n_rows              14       14  0.000000e+00           NaN
+n_seeds             14       14  0.000000e+00           NaN
+p_tost              14       14  2.650102e-13  7.634580e-10
+seed_check          14       14           NaN           NaN
+seed_ci90_high      14       14  4.293441e-17  2.648325e-13
+seed_ci90_low       14       14  2.775558e-17  2.927338e-13
+seed_ci95_high      14       14  4.515702e-17  2.353511e-13
+seed_ci95_low       14       14  3.163160e-17  1.901650e-13
+tl2_auroc           14       14  2.220446e-16  2.841702e-16
+tl2_auroc_ref       14       14  1.110223e-16  1.420840e-16
+tl2_delta           14       14  3.330669e-16  5.499404e-11
+tl2_p               14       14  2.586265e-12  3.839932e-12
+{
+ "summary_auroc_per_seed_max_abs_diff": 1.1102230246251565e-16,
+ "summary_fold_mean_auroc_per_seed_max_abs_diff": 2.220446049250313e-16,
+ "n_tl2": 91849,
+ "summary_n_tl2": 91849,
+ "alt_definitions_arm_rows": [
+  {
+   "row": "B_legacy vs I",
+   "tl2_auroc_table_minus_seedavgpred": 0.0,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0015171790137400443,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014102792358252625
+  },
+  {
+   "row": "B_rebuilt vs I",
+   "tl2_auroc_table_minus_seedavgpred": 2.220446049250313e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0014941875523605264,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014048096582689462
+  },
+  {
+   "row": "C_legacy vs I",
+   "tl2_auroc_table_minus_seedavgpred": 1.1102230246251565e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.001513769866823833,
+   "foldmean_table_minus_meanofseed": -1.1102230246251565e-16,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014129951595768242
+  },
+  {
+   "row": "C_rebuilt vs I",
+   "tl2_auroc_table_minus_seedavgpred": 2.220446049250313e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0014913519466968062,
+   "foldmean_table_minus_meanofseed": 1.1102230246251565e-16,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0013846002296447057
+  },
+  {
+   "row": "All_legacy vs I",
+   "tl2_auroc_table_minus_seedavgpred": 1.1102230246251565e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0015016818563541312,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0013958567059492166
+  },
+  {
+   "row": "All_rebuilt vs I",
+   "tl2_auroc_table_minus_seedavgpred": 0.0,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0015053459104937827,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014072420233595118
+  }
+ ],
+ "z90_exact": 1.6448536269514722,
+ "ci90_low_maxabsdiff_if_literal_z": {
+  "1.6449": 1.002470213161107e-08,
+  "1.645": 3.164222043817956e-08
+ },
+ "own_auc_vs_sklearn_max_abs": 1.1102230246251565e-16,
+ "eq_ci90_vs_ptost_consistent_all_rows": true,
+ "distinct_scores": {
+  "woe_a|All_rebuilt": 307511,
+  "woe_b|All_rebuilt": 307511,
+  "woe|I": 307511,
+  "logistic|I": 304727,
+  "u1|I": 307511,
+  "pbar_I": 307511,
+  "pbar_B_legacy": 307511,
+  "pbar_B_rebuilt": 307511,
+  "pbar_C_legacy": 307511,
+  "pbar_C_rebuilt": 307511,
+  "pbar_All_legacy": 307511,
+  "pbar_All_rebuilt": 307511,
+  "st7": 307511,
+  "st7ctl": 307511,
+  "st7x2add": 307511,
+  "st7x2rep": 307511
+ },
+ "holm": {
+  "B_legacy vs I": {
+   "p": 0.5029677413282623,
+   "holm_p": 1.0
+  },
+  "B_rebuilt vs I": {
+   "p": 0.687994062579391,
+   "holm_p": 1.0
+  },
+  "C_legacy vs I": {
+   "p": 0.9773794306221166,
+   "holm_p": 1.0
+  },
+  "C_rebuilt vs I": {
+   "p": 0.708227140289847,
+   "holm_p": 1.0
+  },
+  "All_legacy vs I": {
+   "p": 0.4463224706706902,
+   "holm_p": 1.0
+  },
+  "All_rebuilt vs I": {
+   "p": 0.9213031962794219,
+   "holm_p": 1.0
+  },
+  "woe_a|All_rebuilt vs woe|I": {
+   "p": 0.2989295662278785,
+   "holm_p": 1.0
+  },
+  "woe_b|All_rebuilt vs woe|I": {
+   "p": 8.538853629816754e-10,
+   "holm_p": 5.123312177890053e-09
+  },
+  "logistic|All_rebuilt vs logistic|I": {
+   "p": 0.49492781869657365,
+   "holm_p": 1.0
+  },
+  "u1|All_rebuilt vs u1|I": {
+   "p": 0.15639170223113621,
+   "holm_p": 0.781958511155681
+  },
+  "st7x2rep vs st7": {
+   "p": 0.7904749695159288,
+   "holm_p": 1.0
+  },
+  "st7x2add vs st7ctl": {
+   "p": 0.881493200272455,
+   "holm_p": 1.0
+  }
+ },
+ "parity": {
+  "I_r3exact|42": {
+   "max_abs_diff": 1.1102230246251565e-16,
+   "n_exact_equal": 172995,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  },
+  "I|42": {
+   "max_abs_diff": 1.1102230246251565e-16,
+   "n_exact_equal": 172995,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  },
+  "I_r3exact|42 vs I|42 max_abs": 0.0
+ },
+ "summary_parity": {
+  "I_r3exact|42": {
+   "max_abs_diff_vs_r3_arm_I": 1.1102230246251565e-16,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  },
+  "I|42": {
+   "max_abs_diff_vs_r3_arm_I": 1.1102230246251565e-16,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  }
+ }
+}

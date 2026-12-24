@@ -1,0 +1,152 @@
+{
+ "summary_auroc_per_seed_max_abs_diff": 1.1102230246251565e-16,
+ "summary_fold_mean_auroc_per_seed_max_abs_diff": 2.220446049250313e-16,
+ "n_tl2": 91849,
+ "summary_n_tl2": 91849,
+ "alt_definitions_arm_rows": [
+  {
+   "row": "B_legacy vs I",
+   "tl2_auroc_table_minus_seedavgpred": 0.0,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0015171790137400443,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014102792358252625
+  },
+  {
+   "row": "B_rebuilt vs I",
+   "tl2_auroc_table_minus_seedavgpred": 2.220446049250313e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0014941875523605264,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014048096582689462
+  },
+  {
+   "row": "C_legacy vs I",
+   "tl2_auroc_table_minus_seedavgpred": 1.1102230246251565e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.001513769866823833,
+   "foldmean_table_minus_meanofseed": -1.1102230246251565e-16,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014129951595768242
+  },
+  {
+   "row": "C_rebuilt vs I",
+   "tl2_auroc_table_minus_seedavgpred": 2.220446049250313e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0014913519466968062,
+   "foldmean_table_minus_meanofseed": 1.1102230246251565e-16,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0013846002296447057
+  },
+  {
+   "row": "All_legacy vs I",
+   "tl2_auroc_table_minus_seedavgpred": 1.1102230246251565e-16,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0015016818563541312,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0013958567059492166
+  },
+  {
+   "row": "All_rebuilt vs I",
+   "tl2_auroc_table_minus_seedavgpred": 0.0,
+   "tl2_auroc_table_minus_meanofseedTL2": 0.0015053459104937827,
+   "foldmean_table_minus_meanofseed": 0.0,
+   "foldmean_table_minus_foldmean_of_pbar": -0.0014072420233595118
+  }
+ ],
+ "z90_exact": 1.6448536269514722,
+ "ci90_low_maxabsdiff_if_literal_z": {
+  "1.6449": 1.002470213161107e-08,
+  "1.645": 3.164222043817956e-08
+ },
+ "own_auc_vs_sklearn_max_abs": 1.1102230246251565e-16,
+ "eq_ci90_vs_ptost_consistent_all_rows": true,
+ "distinct_scores": {
+  "woe_a|All_rebuilt": 307511,
+  "woe_b|All_rebuilt": 307511,
+  "woe|I": 307511,
+  "logistic|I": 304727,
+  "u1|I": 307511,
+  "pbar_I": 307511,
+  "pbar_B_legacy": 307511,
+  "pbar_B_rebuilt": 307511,
+  "pbar_C_legacy": 307511,
+  "pbar_C_rebuilt": 307511,
+  "pbar_All_legacy": 307511,
+  "pbar_All_rebuilt": 307511,
+  "st7": 307511,
+  "st7ctl": 307511,
+  "st7x2add": 307511,
+  "st7x2rep": 307511
+ },
+ "holm": {
+  "B_legacy vs I": {
+   "p": 0.5029677413282623,
+   "holm_p": 1.0
+  },
+  "B_rebuilt vs I": {
+   "p": 0.687994062579391,
+   "holm_p": 1.0
+  },
+  "C_legacy vs I": {
+   "p": 0.9773794306221166,
+   "holm_p": 1.0
+  },
+  "C_rebuilt vs I": {
+   "p": 0.708227140289847,
+   "holm_p": 1.0
+  },
+  "All_legacy vs I": {
+   "p": 0.4463224706706902,
+   "holm_p": 1.0
+  },
+  "All_rebuilt vs I": {
+   "p": 0.9213031962794219,
+   "holm_p": 1.0
+  },
+  "woe_a|All_rebuilt vs woe|I": {
+   "p": 0.2989295662278785,
+   "holm_p": 1.0
+  },
+  "woe_b|All_rebuilt vs woe|I": {
+   "p": 8.538853629816754e-10,
+   "holm_p": 5.123312177890053e-09
+  },
+  "logistic|All_rebuilt vs logistic|I": {
+   "p": 0.49492781869657365,
+   "holm_p": 1.0
+  },
+  "u1|All_rebuilt vs u1|I": {
+   "p": 0.15639170223113621,
+   "holm_p": 0.781958511155681
+  },
+  "st7x2rep vs st7": {
+   "p": 0.7904749695159288,
+   "holm_p": 1.0
+  },
+  "st7x2add vs st7ctl": {
+   "p": 0.881493200272455,
+   "holm_p": 1.0
+  }
+ },
+ "parity": {
+  "I_r3exact|42": {
+   "max_abs_diff": 1.1102230246251565e-16,
+   "n_exact_equal": 172995,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  },
+  "I|42": {
+   "max_abs_diff": 1.1102230246251565e-16,
+   "n_exact_equal": 172995,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  },
+  "I_r3exact|42 vs I|42 max_abs": 0.0
+ },
+ "summary_parity": {
+  "I_r3exact|42": {
+   "max_abs_diff_vs_r3_arm_I": 1.1102230246251565e-16,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  },
+  "I|42": {
+   "max_abs_diff_vs_r3_arm_I": 1.1102230246251565e-16,
+   "auroc": 0.7847898435436629,
+   "r3_auroc": 0.7847898435436629
+  }
+ }
+}

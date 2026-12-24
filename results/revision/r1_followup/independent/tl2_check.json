@@ -1,0 +1,12 @@
+{
+ "n_tl2_independent": 91849,
+ "n_tl2_covariates": 91849,
+ "n_tl2_npz": 91849,
+ "independent_eq_covariates": true,
+ "independent_eq_npz": true,
+ "covariates_eq_npz": true,
+ "n_cash": 278232,
+ "n_bb": 92231,
+ "cash_eq_cov": true,
+ "bb_eq_cov": true
+}

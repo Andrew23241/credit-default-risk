@@ -1,0 +1,27 @@
+{
+ "commit": "a0dcb7ba44e84c3eec27cd47c8c9ea362d57096c",
+ "script": "scripts/revision/r1_external_ablation.py",
+ "config": "configs/external_equivalence.yaml",
+ "config_at_commit_equals_working_tree": true,
+ "files": {
+  "external_per_source.csv": {
+   "committed": "tables\\external_per_source.csv",
+   "sha256_committed": "3afdcd9e33b6b69daa8d3e86fc0325ed3f3f859c4db4abf5a5683f6c8f83f18e",
+   "sha256_reproduced": "3afdcd9e33b6b69daa8d3e86fc0325ed3f3f859c4db4abf5a5683f6c8f83f18e",
+   "identical": true
+  },
+  "external_tost.csv": {
+   "committed": "tables\\external_tost.csv",
+   "sha256_committed": "cb81222878d415db00be9722c9a4fafac8f236b2f7a573cb69a33ba0abdf837f",
+   "sha256_reproduced": "cb81222878d415db00be9722c9a4fafac8f236b2f7a573cb69a33ba0abdf837f",
+   "identical": true
+  },
+  "summary.json": {
+   "committed": "results\\external_v2\\summary.json",
+   "sha256_committed": "9d287860b3258d96a5cae30c26ebb48ef4f301f749c5926c954eb79a182c41b8",
+   "sha256_reproduced": "9d287860b3258d96a5cae30c26ebb48ef4f301f749c5926c954eb79a182c41b8",
+   "identical": true
+  }
+ },
+ "all_identical": true
+}
