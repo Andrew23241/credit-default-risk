@@ -634,3 +634,31 @@ queue12 results (2026-12-24 night; results/push_queue12.log):
   Extrapolations (unreliable beyond the data): 2x rows 0.80759 pooled / 0.80130 TL2. Together with the
   EDFD null, the binding constraint is the number of labelled applicants, not missing features.
 - C2 haz build folds 2-5 running (about 1 h 45 min per fold).
+
+### Full-data refit of st7, pre-registered 2026-12-24 (user: "yes pre-register the full-data refit for st7"; written before any run)
+
+Motivation (results/push/analysis/learning_curve.json): fold-1 AUROC still rises with training rows (half ->
+all fit rows +0.00476 pooled, +0.00550 TL2). Today every member's Kaggle prediction is the average of the 5
+outer-fold models, each trained on 80 % of the labelled rows; refitting on all rows uses the other 20 %.
+Model definition (inputs, learners, hyperparameters, U1 protocol, stacker weights) does not change, only
+the rows used to fit the members for the test prediction.
+
+Phase 1, proxy test (decides; `scripts/push/refit_proxy.py`): the Kaggle-time choice is simulated inside
+each outer fold k = 1..5 on f5_v3 inputs (base v2 ll lpd ll2, cached fold-k matrices, LR 0.02, U1
+protocol), scored on fold k's outer-valid rows:
+- A (current practice): mean probability of 5 models, each fitted on 4/5 of fold k's fit rows (stratified
+  inner 5-fold split, random_state 0), seed 42.
+- B: one model on all fit rows, seed 42 (= the existing f5_v3 fold model).
+- C: mean of 3 models on all fit rows, seeds 42, 1, 2.
+Primary: C - A on TL2 rows pooled over folds 1-5, paired DeLong. Rule: Phase 2 runs only if C - A > 0 with
+p < 0.05. Reported: C - A pooled, B - A (TL2, pooled), C - B. Caveat: A reproduces the training-row diversity
+of the 5-fold average, not the per-fold feature preprocessing diversity.
+
+Phase 2 (only if the rule is met): full-data blocks (base FoldFeatures, ll, lpd, ll2 fitted with all
+train labels, cross-fitted for train rows exactly as within a fold; v2 is label-free) and full-data refits,
+seeds 42, 1, 2, of the tree and linear members of st7 (f5_v3, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_lin,
+f5v_hist, f5v_noext). The neural members (f5m_dae, f5m_tabm, f5m_mlp, nn) keep their 5-fold-average test
+inputs (fold-noise on test is largest for them, O6 analysis). Test input of a refitted member = logit of
+the mean probability of its 3 full-data seeds; st7's c_lr weights unchanged. Submission st7f is then the
+deployable final test-time procedure; its Kaggle score is descriptive only. The Kaggle-only stack gets the
+same treatment afterwards (descriptive).
