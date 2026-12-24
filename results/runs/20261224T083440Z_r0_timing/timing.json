@@ -1,0 +1,83 @@
+{
+ "n_jobs": 16,
+ "smoke": false,
+ "sample_frac": 1.0,
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "A_default_lgbm_r3_config": {
+  "load_and_features_s": 605.9,
+  "per_fold": [
+   {
+    "fold": 1,
+    "encoder_s": 267.0,
+    "fit_s": 39.8,
+    "predict_s": 0.6,
+    "n_features": 676,
+    "fit_rows": 246008,
+    "valid_rows": 61503
+   },
+   {
+    "fold": 2,
+    "encoder_s": 275.6,
+    "fit_s": 39.5,
+    "predict_s": 0.6,
+    "n_features": 676,
+    "fit_rows": 246009,
+    "valid_rows": 61502
+   },
+   {
+    "fold": 3,
+    "encoder_s": 276.8,
+    "fit_s": 42.0,
+    "predict_s": 0.6,
+    "n_features": 676,
+    "fit_rows": 246009,
+    "valid_rows": 61502
+   },
+   {
+    "fold": 4,
+    "encoder_s": 272.2,
+    "fit_s": 47.6,
+    "predict_s": 0.7,
+    "n_features": 676,
+    "fit_rows": 246009,
+    "valid_rows": 61502
+   },
+   {
+    "fold": 5,
+    "encoder_s": 262.9,
+    "fit_s": 39.2,
+    "predict_s": 0.6,
+    "n_features": 676,
+    "fit_rows": 246009,
+    "valid_rows": 61502
+   }
+  ],
+  "total_encoder_s": 1354.5,
+  "total_fit_s": 208.1,
+  "total_predict_s": 3.1,
+  "pooled_auroc": 0.7847898435436629,
+  "parity_vs_r3_arm_I": {
+   "max_abs_diff": 1.1102230246251565e-16,
+   "r3_auroc": 0.7847898435436629
+  }
+ },
+ "B_u1_one_fold": {
+  "fit_s": 168.2,
+  "predict_s": 3.1,
+  "n_features": 696,
+  "fit_rows": 246008,
+  "refit_n_estimators": 1989,
+  "fold1_auroc": 0.7865119225572677,
+  "parity_vs_u1_seed42": {
+   "max_abs_diff": 9.974659986866641e-17,
+   "u1_fold1_auroc": 0.7865119225572677
+  }
+ },
+ "wall_s": 2345.5
+}

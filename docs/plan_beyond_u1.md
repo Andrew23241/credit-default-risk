@@ -734,3 +734,26 @@ so the pooled OOF test has little power for the part that matters on Kaggle. ko_
 +0.00117, p 5.6e-07. Stack ko_st_pm (st7 members + ko_f5_pm) c_lr OOF 0.80598 (ko_st_link 0.80582; not
 tested). Kaggle (descriptive): ko_f5_pm 0.80220 / 0.80249, ko_st_pm 0.80387 / 0.80411; ko_f5_link 0.80358 /
 0.80282 and ko_st_link 0.80463 / 0.80421 remain the best Kaggle-only scores.
+
+### Result 2026-12-24: full-data refit Phase 1 (proxy test)
+
+Source: results/push_refit_proxy.log, results/push/analysis/refit_proxy.json. Paired DeLong over folds 1-5 on
+f5_v3 inputs, 307,511 OOF rows, 91,849 of them TL2.
+
+| Comparison | TL2 | Pooled |
+|---|---|---|
+| C - A (primary) | +0.00022 [-0.00022, +0.00065], p 0.325 (0.79962 vs 0.79940) | +0.00037 [+0.00014, +0.00059], p 0.0014 |
+| B - A | -0.00045 [-0.00105, +0.00015], p 0.144 | -0.00042 [-0.00073, -0.00011], p 0.0071 |
+| C - B | +0.00066 [+0.00023, +0.00110], p 0.0030 | +0.00079 [+0.00056, +0.00101], p 5.4e-12 |
+
+Rule (C - A on TL2 > 0 with p < 0.05) not met: **Phase 2 does not run.** st7's test-time procedure stays the
+average of the 5 outer-fold models.
+
+What the three numbers say:
+- One full-data model (B) scores below the 5-model average (A), significantly on pooled rows.
+- Three full-data seeds (C) beat one seed (B) on both lenses.
+- So averaging matters more than the extra 20 % of rows: one full-data model loses to the 5-model average,
+  and three full-data seeds only match it on TL2. Only the pooled C - A gain is significant; it is
+  reported, not used.
+
+queue15 (Phase 2) exits at its rule check when it is re-chained after R1 (`results/push/queue_r1.sh`).

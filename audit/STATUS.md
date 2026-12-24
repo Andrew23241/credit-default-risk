@@ -1,10 +1,13 @@
 # STATUS — running checklist
 
-Last update: 2026-12-24 (post-Q&A revision plan R0–R7; Checkpoint R1 approved, R1 queued) · Branch `final-upgrade`
+Last update: 2026-12-24 21:40 (post-Q&A revision plan R0–R7; R0 done; R1 running since 17:14) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
-- [ ] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen. Still open: fresh timing (`scripts/revision/r0_timing.py`, queued after refit Phase 1) and §3.2 of the inventory.
-- [ ] **R1 external ablation + TOST** (FB1). Pre-registration `configs/external_equivalence.yaml` (δ = 0.001 AUROC). Amendments 1–2 were made before any real run (7ba1c60). Code: `scripts/revision/r1_external_ablation.py`, `r1_build_ext2_block.py`, `r1_gate.py`. Checkpoint R1 approved by the user (start after the timing, keep U1, 13 h ceiling): `results/push/queue_r1.sh` armed (a84db54). Outputs pending: `tables/external_per_source.csv`, `tables/external_tost.csv`, `figures/external_forest_plot.pdf`.
+- [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
+  - Fresh timing done (§3.2, `results/runs/20261224T083440Z_r0_timing/timing.json`): encoder 270.9 s per fold, default fit 41.6 s per fold, U1 fold 1 168.2 s. Both parity checks are exact to 1e-16.
+  - features_v2 level check done (risk 1, 5e32ccc).
+  - Refit Phase 1 decided that Phase 2 does not run (C − A on TL2 +0.00022, p 0.325, `results/push/analysis/refit_proxy.json`; recorded in `docs/plan_beyond_u1.md`).
+- [ ] **R1 external ablation + TOST** (FB1). Pre-registration `configs/external_equivalence.yaml` (δ = 0.001 AUROC). Amendments 1–2 were made before any real run (7ba1c60). Code: `scripts/revision/r1_external_ablation.py`, `r1_build_ext2_block.py`, `r1_gate.py`. Checkpoint R1 approved by the user (start after the timing, keep U1, 13 h ceiling): `results/push/queue_r1.sh` armed (a84db54). Running since 17:14: folds 1–2 done at 18:58 and 20:36. Outputs pending: `tables/external_per_source.csv`, `tables/external_tost.csv`, `figures/external_forest_plot.pdf`.
 - [ ] R2 where/why external data could matter (learning curve, subgroups, external TE prior, placebo tests, validity table) — not started
 - [ ] R3 macro scenario overlay (IFRS 9 style) — not started; needs the NPL and unemployment series
 - [ ] R4 IPO diagram (FB2) — not started

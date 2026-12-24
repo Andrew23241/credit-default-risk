@@ -1,0 +1,196 @@
+{
+ "B_legacy": {
+  "raw_external_in_frame": [
+   "ext_occ_wage_index",
+   "ext_occ_wage_volatility",
+   "applicant_income_to_ext_occ_ratio",
+   "ext_source_mean_x_occ_wage_ratio"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 684,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 672,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.06580784916877747
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.0688575804233551
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.013829469680786133
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.022823095321655273
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 8,
+  "external_equal_raw": 8
+ },
+ "B_rebuilt": {
+  "raw_external_in_frame": [
+   "ext2_occ_wage_rel_cze",
+   "ext2_occ_wage_rel_logchange_cze",
+   "ext2_occ_emp_share_cze",
+   "ext2_occ_wage_rel_us",
+   "ext2_log_income_minus_log_occ_wage_rel_cze"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 686,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 672,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.08962532877922058
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.08935260772705078
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.016023069620132446
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.022490471601486206
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 10,
+  "external_equal_raw": 10
+ },
+ "C_legacy": {
+  "raw_external_in_frame": [
+   "net_disposable_income_after_col",
+   "annuity_to_net_disposable_income"
+  ],
+  "raw_external_dropped_constant": [
+   "ext_oecd_annual_wage_benchmark"
+  ],
+  "encoded_columns": 680,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 672,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.002836167812347412
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.002836167812347412
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.0014513731002807617
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.0025423169136047363
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 4,
+  "external_equal_raw": 4
+ },
+ "C_rebuilt": {
+  "raw_external_in_frame": [
+   "ext2_scn_region_disp_income_rel"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 678,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 676,
+  "internal_differing": [],
+  "internal_unmatched": [],
+  "external_columns": 2,
+  "external_equal_raw": 2
+ },
+ "All_legacy": {
+  "raw_external_in_frame": [
+   "ext_occ_wage_index",
+   "ext_occ_wage_volatility",
+   "applicant_income_to_ext_occ_ratio",
+   "ext_source_mean_x_occ_wage_ratio",
+   "net_disposable_income_after_col",
+   "annuity_to_net_disposable_income"
+  ],
+  "raw_external_dropped_constant": [
+   "ext_cpi_mean",
+   "ext_cpi_volatility",
+   "ext_macro_stress_index",
+   "ext_oecd_annual_wage_benchmark"
+  ],
+  "encoded_columns": 688,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 672,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.06580784916877747
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.0688575804233551
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.013829469680786133
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.022823095321655273
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 12,
+  "external_equal_raw": 12
+ },
+ "All_rebuilt": {
+  "raw_external_in_frame": [
+   "ext2_occ_wage_rel_cze",
+   "ext2_occ_wage_rel_logchange_cze",
+   "ext2_occ_emp_share_cze",
+   "ext2_occ_wage_rel_us",
+   "ext2_log_income_minus_log_occ_wage_rel_cze",
+   "ext2_scn_region_disp_income_rel"
+  ],
+  "raw_external_dropped_constant": [],
+  "encoded_columns": 688,
+  "arm_I_columns": 676,
+  "internal_columns": 676,
+  "internal_identical": 672,
+  "internal_differing": [
+   {
+    "column": "EXT_SOURCE_1_oof_imputed",
+    "max_abs_diff": 0.08962532877922058
+   },
+   {
+    "column": "EXT_SOURCE_1_oof_residual",
+    "max_abs_diff": 0.08935260772705078
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_imputed",
+    "max_abs_diff": 0.016023069620132446
+   },
+   {
+    "column": "EXT_SOURCE_2_oof_residual",
+    "max_abs_diff": 0.022490471601486206
+   }
+  ],
+  "internal_unmatched": [],
+  "external_columns": 12,
+  "external_equal_raw": 12
+ }
+}

@@ -94,6 +94,21 @@ Source of truth: `audit/checkpoint_c.md` (every full-data result with its run di
 - **External data**: decision option (c), with fallback (a). The full-data rebuild (R3) adds no detectable signal: rebuilt − internal-only +0.00005 AUROC (DeLong p=0.86), legacy − internal-only +0.00033 (p=0.21) (`results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json`). It is reported as a negative result. Macro and regional series enter only as labelled scenario/proxy features. There is no regional join and no calendar date derived from `DAYS_*` columns.
 - Kaggle leaderboard scores are reported for reference only and are never used for model selection.
 
+### Post-Q&A revision (started 2026-12-24)
+
+Plan: `docs/CLAUDE_CODE_REVISION_PLAN.md` (phases R0–R7; checkpoints R0, R1, R5). Running checklist: `audit/STATUS.md`. Instructor/TA feedback items: `report/FEEDBACK_LOG.md` (FB1–FB3).
+
+- **Current final model.** After 2026-12-06 the push track (`docs/plan_beyond_u1.md`) produced **st7**, a cross-fitted logistic stack of 11 members. Its pooled OOF AUROC is 0.80500 (`results/push/stack/st7/summary.json`). Kaggle: 0.80330 public / 0.80217 private, descriptive only (`tables/kaggle_submissions.csv`).
+- **R0 read-only inventory: done** (`audit/R0_inventory.md`). Three findings change the report's wording:
+  - U1, f5_v3 and st7 already contain the 10 legacy external columns, because `src/predict_kaggle.py` uses the default sources A, B and C. They are "internal + legacy external" models.
+  - The encoder's EXT_SOURCE imputers read every numeric column. External columns therefore also change internal columns: on full-data fold 1, 4 of 676 (`EXT_SOURCE_{1,2}_oof_imputed` / `_oof_residual`) in every arm except C_rebuilt (`results/external_v2/encoding_diff_fold1.json`). This is why pre-registration amendment 1 encodes every arm in full.
+  - `src/features_v2.py` lists category levels over train and test rows. The only effect is one extra column that is all-zero on training rows (`results/revision/r0_features_v2_levels.json`).
+- **Fresh timing.** One default-LightGBM 5-fold arm takes 26 min with its own encoding and 3.5 min without it (`results/runs/20261224T083440Z_r0_timing/timing.json`).
+- **R1 external-data ablation: running since 2026-12-24 17:14.** It fits 7 arms × 10 seeds of default LightGBM and tests TOST equivalence at δ = 0.001 AUROC. It also checks learner dependence: logistic regression, WoE scorecard, U1, and a st7 re-stack.
+  - Pre-registration: `configs/external_equivalence.yaml`; amendments 1–2 were made before any real fit.
+  - Outputs: `tables/external_per_source.csv`, `tables/external_tost.csv`, `figures/external_forest_plot.pdf`.
+- **Full-data refit of st7: not done.** The pre-registered proxy test failed its rule: C − A on TL2 was +0.00022, p 0.325 (`results/push/analysis/refit_proxy.json`). st7's test prediction stays the average of the 5 outer-fold models.
+
 ### Method status
 
 | Component | Status |

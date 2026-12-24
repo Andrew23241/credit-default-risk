@@ -1,0 +1,43 @@
+[refit_proxy 12:53:15] fold 1 A0: rows 196806 trees 3157 469s
+[refit_proxy 12:58:02] fold 1 A1: rows 196806 trees 1784 287s
+[refit_proxy 13:02:45] fold 1 A2: rows 196806 trees 1801 283s
+[refit_proxy 13:08:14] fold 1 A3: rows 196807 trees 1910 329s
+[refit_proxy 13:13:09] fold 1 A4: rows 196807 trees 1827 295s
+[refit_proxy 13:18:50] fold 1 C seed 1: rows 246008 trees 1724 341s
+[refit_proxy 13:25:22] fold 1 C seed 2: rows 246008 trees 2040 393s
+[refit_proxy 13:30:43] fold 2 A0: rows 196807 trees 2019 318s
+[refit_proxy 13:34:52] fold 2 A1: rows 196807 trees 1461 249s
+[refit_proxy 13:39:23] fold 2 A2: rows 196807 trees 1618 271s
+[refit_proxy 13:46:06] fold 2 A3: rows 196807 trees 2666 403s
+[refit_proxy 13:50:47] fold 2 A4: rows 196808 trees 1730 281s
+[refit_proxy 13:57:54] fold 2 C seed 1: rows 246009 trees 2202 426s
+[refit_proxy 14:04:32] fold 2 C seed 2: rows 246009 trees 3110 399s
+[refit_proxy 14:09:52] fold 3 A0: rows 196807 trees 2008 318s
+[refit_proxy 14:16:54] fold 3 A1: rows 196807 trees 2221 422s
+[refit_proxy 14:23:56] fold 3 A2: rows 196807 trees 1603 421s
+[refit_proxy 14:27:00] fold 3 A3: rows 196807 trees 1359 185s
+[refit_proxy 14:39:03] fold 3 A4: rows 196808 trees 2236 723s
+[refit_proxy 14:49:17] fold 3 C seed 1: rows 246009 trees 2197 614s
+[refit_proxy 15:01:54] fold 3 C seed 2: rows 246009 trees 2344 757s
+[refit_proxy 15:13:27] fold 4 A0: rows 196807 trees 2329 685s
+[refit_proxy 15:22:08] fold 4 A1: rows 196807 trees 1739 521s
+[refit_proxy 15:28:00] fold 4 A2: rows 196807 trees 1668 352s
+[refit_proxy 15:33:43] fold 4 A3: rows 196807 trees 2141 343s
+[refit_proxy 15:39:41] fold 4 A4: rows 196808 trees 2164 358s
+[refit_proxy 15:48:31] fold 4 C seed 1: rows 246009 trees 2690 531s
+[refit_proxy 15:56:41] fold 4 C seed 2: rows 246009 trees 2551 490s
+[refit_proxy 16:02:04] fold 5 A0: rows 196807 trees 1852 317s
+[refit_proxy 16:07:54] fold 5 A1: rows 196807 trees 1706 350s
+[refit_proxy 16:12:51] fold 5 A2: rows 196807 trees 1607 297s
+[refit_proxy 16:16:32] fold 5 A3: rows 196807 trees 1160 222s
+[refit_proxy 16:21:19] fold 5 A4: rows 196808 trees 1627 287s
+[refit_proxy 16:28:44] fold 5 C seed 1: rows 246009 trees 2309 445s
+[refit_proxy 16:34:10] fold 5 C seed 2: rows 246009 trees 1551 327s
+[refit_proxy 16:34:19] C-A [tl2   ]: +0.00022 [-0.00022, +0.00065] p=0.325 (0.79962 vs 0.79940)
+[refit_proxy 16:34:21] C-A [pooled]: +0.00037 [+0.00014, +0.00059] p=0.00143 (0.80444 vs 0.80407)
+[refit_proxy 16:34:22] B-A [tl2   ]: -0.00045 [-0.00105, +0.00015] p=0.144 (0.79895 vs 0.79940)
+[refit_proxy 16:34:24] B-A [pooled]: -0.00042 [-0.00073, -0.00011] p=0.00711 (0.80365 vs 0.80407)
+[refit_proxy 16:34:24] C-B [tl2   ]: +0.00066 [+0.00023, +0.00110] p=0.00304 (0.79962 vs 0.79895)
+[refit_proxy 16:34:26] C-B [pooled]: +0.00079 [+0.00056, +0.00101] p=5.42e-12 (0.80444 vs 0.80365)
+[refit_proxy 16:34:26] rule (C - A on TL2 > 0, p < 0.05): Phase 2 does not run
+[refit_proxy 16:34:26] done

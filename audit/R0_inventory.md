@@ -209,7 +209,7 @@ Hardware per `run_meta.json`: i7-12700, 12 cores / 20 threads, 39.65 GB RAM.
 | U1-protocol LightGBM, cached push matrix, 1,531 cols, LR 0.05 | 16 | 187.6 s (fold 1) | – | `results/push/runs/s_y_ll2r/metrics.csv` | – |
 | Same, 1,541 cols, LR 0.02 | 16 | 319–510 s | – | `results/push_queue13.log` (ko_f5_pm) | – |
 
-### 3.2 Fresh timing on an idle machine (pending)
+### 3.2 Fresh timing, run alone (done 2026-12-24)
 
 `scripts/revision/r0_timing.py` measures two things:
 - **(A)** R3 arm I over 5 folds, with encoder, fit and predict timed separately per fold, plus a parity check against R3 arm I's OOF.
@@ -221,7 +221,25 @@ Output:
 - `results/runs/<stamp>_r0_timing/` (`timing.json`, `run_meta.json`);
 - `results/revision_r0_timing.log`.
 
-_Numbers to be filled in when the run finishes._
+Run `results/runs/20261224T083440Z_r0_timing/` (`timing.json`): n_jobs 16, 16:34–17:13 on 2026-12-24. No other job of ours was running; the user's app was. Wall time 2,345.5 s.
+
+| Step | Per fold | Total |
+|---|---|---|
+| Load + features (once) | – | 605.9 s |
+| (A) Encoder (FoldCategoricalEncoder + preprocessing), 676 cols | 262.9–276.8 s (mean 270.9) | 1,354.5 s |
+| (A) Default LightGBM fit (300 trees) | 39.2–47.6 s | 208.1 s |
+| (A) Predict | 0.6–0.7 s | 3.1 s |
+| (B) U1 fold 1 fit (696 cols, early stopping + refit, 1,989 trees) | 168.2 s | – |
+| (B) U1 fold 1 predict | 3.1 s | – |
+
+Parity (both exact up to float rounding):
+- (A) pooled AUROC 0.7847898 = R3 arm I; max |OOF diff| 1.1e-16.
+- (B) fold-1 AUROC 0.786512 = U1 seed 42; max |OOF diff| 1.0e-16.
+
+Consequences:
+- **Risk 4 is settled.** Five default fits take 3.5 min (208.1 s) once the encoded matrices exist. One arm with its own encoding takes about 26 min (1,565.7 s). R1 therefore encodes each arm once per fold and reuses the encoding for the 10 seeds.
+- **Gate.** `scripts/revision/r1_gate.py` projected R1 at 9.37 h against the 13 h ceiling and started it at 17:14 (`results/revision/r1_projection.json`, `results/revision_r1_gate.log`).
+- **Observed pace.** Loading ended at 17:25 (`results/external_v2/ids.npy`). Folds 1 and 2 finished at 18:58 and 20:36 (`results/external_v2/fold{1,2}_preds.npz`), so each fold took 1 h 33 min and 1 h 38 min. The projection allows 1 h 41 min per fold: encodings, default fits, R1.4 E2/U1/logistic and WoE add up to 30,413.8 s, divided by 5 folds. R1 is on track.
 
 ## 4. Existing assets for later phases
 
@@ -244,16 +262,16 @@ These paths exist; their content was not re-checked in R0.
    - Report wording: "test rows were never used for fitting; one all-zero dummy column exists because category levels were listed over train and test rows".
 2. **Two Python environments.** The `src/` pipeline and R3 used `.venv` (3.14.0, scikit-learn 1.9.1, numpy 2.5.5); the push pipeline and st7 used system Python (3.11.7, scikit-learn 1.9.0, numpy 2.3.5). Both have LightGBM 4.7.0. Runs log their environment through `make_run_dir`.
 3. **`reports/external_data_audit.md` §8 is stale** (the comparison ran on 2026-12-05).
-4. **The plan's estimate of "3–4 min per default-LightGBM 5-fold run"** holds only if the encoded matrices are cached per arm and fold. The R3 history with the encoder included was 23–38 min per arm. The fresh timing will settle it.
-5. **CPU is booked.** Refit Phase 2 (~5 h, only if Phase 1 passes) and the cf screen (~40 min) are queued after the timing, so revision runs would start after them unless re-prioritised.
+4. **The plan's estimate of "3–4 min per default-LightGBM 5-fold run"** holds only if the encoded matrices are cached per arm and fold. The R3 history with the encoder included was 23–38 min per arm. *Settled (§3.2):* 3.5 min of fitting, or about 26 min with the arm's own encoding.
+5. **CPU is booked.** Refit Phase 2 (~5 h, only if Phase 1 passes) and the cf screen (~40 min) are queued after the timing, so revision runs would start after them unless re-prioritised. *Resolved:* the user put the revision runs first. Refit Phase 1 then decided that Phase 2 does not run: C − A on TL2 was +0.00022 [−0.00022, +0.00065], p 0.325 (`results/push/analysis/refit_proxy.json`). queue15 will exit at its check, and the cf screen (queue16) runs after R1.
 6. **R5 was dropped on 2026-12-05** (the teammate's suite was used instead). FB3 reopens it. The pre-audit paper outputs in `results/` must not be cited as results; R5.3 reruns them.
 7. **Disk: C: has 7.3 GB free (97 % used).** `results/` is 11 GB, of which `results/push/cache` is 4.7 GB. R1 therefore keeps encoded matrices in memory one fold at a time rather than caching them. Refit Phase 2 and the cf screen also write fold matrices. Any cleanup needs the user's approval.
 8. **The deployed models already contain the legacy external columns.** `src/predict_kaggle.py:376-377` calls `add_external_features` with its default sources (A, B, C; the run log records `external_sources="A,B,C"`). The push cache that every st7 LightGBM member starts from (`results/push/cache/fold1_names.json`, 696 columns) holds all 10 legacy columns and their `is_missing_` flags. So U1, f5_v3 and st7 are "I + All_legacy" models, not internal-only. The report's external-data wording must say this. Also, R1.4's st7 re-stack (f5_v3 inputs + All_rebuilt block) measures rebuilt data *on top of* legacy data.
-9. **The encoder's EXT_SOURCE imputers read every numeric column** (`src/preprocessing.py`, `_regression_predictors`). Adding external columns therefore also changes `EXT_SOURCE_{1,2,3}_oof_imputed` and `_oof_residual`: 6 of 676 internal columns in the 2 % smoke, `results/smoke/external_v2_smoke/verify_fold1.json`. External data has an indirect channel. R1 now encodes every arm in full (config amendment 1).
+9. **The encoder's EXT_SOURCE imputers read every numeric column** (`src/preprocessing.py`, `_regression_predictors`). Adding external columns therefore also changes `EXT_SOURCE_{1,2,3}_oof_imputed` and `_oof_residual`: 6 of 676 internal columns in the 2 % smoke, `results/smoke/external_v2_smoke/verify_fold1.json`. External data has an indirect channel. R1 now encodes every arm in full (config amendment 1). On full-data fold 1 (`results/external_v2/encoding_diff_fold1.json`), 4 of 676 internal columns differ in every arm except C_rebuilt (676/676 identical): `EXT_SOURCE_{1,2}_oof_imputed` and `_oof_residual`. The largest max |diff| is 0.090 (B_rebuilt / All_rebuilt) and the smallest is 0.003 (C_legacy).
 
 ## 6. Decisions needed at Checkpoint R0
 
-1. **R1 arm list:** drop `I+A` (identical to `I` once constants are removed) and split C into legacy and rebuilt?
-2. **Priority:** revision runs before or after refit Phase 2 and the cf screen?
-3. **P1–P5 PDFs:** provide them, or approve looking up the references online. Paywalled full texts may not be reachable.
-4. **Teammate:** request their OOF predictions (`SK_ID_CURR, fold, oof`) and their fold assignment.
+1. **R1 arm list:** drop `I+A` (identical to `I` once constants are removed) and split C into legacy and rebuilt? *Decided:* yes ("yes revision runs first, drop I+A and split C"). The arms are I, B_legacy, B_rebuilt, C_legacy, C_rebuilt, All_legacy, All_rebuilt.
+2. **Priority:** revision runs before or after refit Phase 2 and the cf screen? *Decided:* revision runs first. At Checkpoint R1: "yes start R1 after the timing, keep U1".
+3. **P1–P5 PDFs:** provide them, or approve looking up the references online. Paywalled full texts may not be reachable. *Open.*
+4. **Teammate:** request their OOF predictions (`SK_ID_CURR, fold, oof`) and their fold assignment. *Open.*

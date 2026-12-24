@@ -1,0 +1,30 @@
+{
+ "timing_file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\runs\\20261224T083440Z_r0_timing\\timing.json",
+ "test_only": false,
+ "measured": {
+  "E_encoder_s": 270.9,
+  "F_default_fit_predict_s": 42.2,
+  "U_u1_fit_predict_s": 171.3,
+  "load_s": 605.9
+ },
+ "assumed": {
+  "e2_s": 240.0,
+  "logistic_s": 90.0,
+  "woe_s": 30.0,
+  "analysis_s": 300.0
+ },
+ "parts_s": {
+  "load_s": 727.1,
+  "encodings_s": 9955.6,
+  "default_fits_s": 14995.2,
+  "r14_e2_u1_logistic_s": 5013.0,
+  "r14_woe_s": 450.0,
+  "st7_member_s": 1845.5,
+  "st7_stacks_s": 429.8,
+  "analysis_s": 300.0
+ },
+ "total_h": 9.37,
+ "ceiling_h": 13.0,
+ "decision": "start",
+ "written": "2026-12-24 17:14:00"
+}

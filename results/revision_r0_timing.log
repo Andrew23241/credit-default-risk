@@ -1,0 +1,364 @@
+run dir: results\runs\20261224T083440Z_r0_timing
+Relational tables:   0%|          | 0/6 [00:00<?, ?table/s]Relational tables:   0%|          | 0/6 [00:00<?, ?table/s, bureau]Relational tables:  17%|█▋        | 1/6 [00:26<02:14, 26.99s/table, bureau]Relational tables:  17%|█▋        | 1/6 [00:26<02:14, 26.99s/table, bureau_balance]Relational tables:  33%|███▎      | 2/6 [02:29<05:32, 83.24s/table, bureau_balance]Relational tables:  33%|███▎      | 2/6 [02:29<05:32, 83.24s/table, previous_application]Relational tables:  50%|█████     | 3/6 [08:21<10:17, 205.82s/table, previous_application]Relational tables:  50%|█████     | 3/6 [08:21<10:17, 205.82s/table, POS_CASH_balance]    Relational tables:  67%|██████▋   | 4/6 [08:57<04:37, 138.74s/table, POS_CASH_balance]Relational tables:  67%|██████▋   | 4/6 [08:57<04:37, 138.74s/table, installments_payments]Relational tables:  83%|████████▎ | 5/6 [09:49<01:47, 107.62s/table, installments_payments]Relational tables:  83%|████████▎ | 5/6 [09:49<01:47, 107.62s/table, credit_card_balance]  Relational tables: 100%|██████████| 6/6 [09:55<00:00, 73.13s/table, credit_card_balance] Relational tables: 100%|██████████| 6/6 [09:55<00:00, 99.30s/table, credit_card_balance]
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:12,  1.57batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.58batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:11,  1.58batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:10,  1.57batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.58batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.58batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:08,  1.58batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.58batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.57batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:06,  1.57batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:06<00:06,  1.58batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.57batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.57batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:08<00:04,  1.57batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.57batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.57batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:10<00:02,  1.57batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:11<00:01,  1.58batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.58batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:12<00:00,  1.58batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:13<00:26, 13.47s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:12,  1.54batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.55batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:11,  1.55batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:10,  1.55batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.55batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.55batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.55batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.54batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.54batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.55batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.54batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.54batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.54batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.54batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.54batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.53batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.52batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:11<00:01,  1.51batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.51batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.52batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:27<00:13, 13.66s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:12,  1.66batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:11,  1.65batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:10,  1.65batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:10,  1.64batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:09,  1.65batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.65batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:08,  1.64batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:04<00:07,  1.64batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.65batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:06,  1.65batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:06<00:06,  1.64batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.64batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:07<00:04,  1.64batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:08<00:04,  1.64batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.64batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:09<00:03,  1.64batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:10<00:02,  1.64batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:10<00:01,  1.62batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:11<00:01,  1.60batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:12<00:00,  1.60batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:40<00:00, 13.36s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:47<01:35, 47.65s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [01:54<00:58, 58.94s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [02:56<00:00, 60.45s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:12,  1.17batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:11,  1.17batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:11,  1.18batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:03<00:10,  1.18batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:04<00:09,  1.17batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:05<00:08,  1.19batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:05<00:07,  1.18batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:06<00:06,  1.19batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:07<00:05,  1.21batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:08<00:04,  1.20batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:09<00:04,  1.20batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:10<00:03,  1.20batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:10<00:02,  1.19batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:11<00:01,  1.18batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:12<00:00,  1.18batch/s]                                                                           [A] fold 1: encoder 267s fit 40s predict 1s features 676
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.47batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.46batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.45batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.45batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.45batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.45batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.45batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.45batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.45batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.46batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.46batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.46batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.45batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.45batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.44batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.43batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.44batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.44batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.45batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.45batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:14<00:29, 14.70s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.48batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.45batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.45batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.44batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.44batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.43batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.43batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:09,  1.43batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.43batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.43batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:07,  1.43batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.42batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.42batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.42batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.42batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.42batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.42batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.42batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.42batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:14<00:00,  1.42batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:29<00:14, 14.78s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.45batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.49batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.48batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.48batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.45batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.43batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.43batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:09,  1.43batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.43batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.43batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:07,  1.43batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.42batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.42batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.42batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.43batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.43batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.43batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.43batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.44batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.44batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:44<00:00, 14.78s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:52<01:45, 52.68s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [02:01<01:02, 62.01s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [03:04<00:00, 62.62s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:10,  1.40batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:09,  1.42batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:09,  1.42batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:02<00:08,  1.42batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:03<00:07,  1.41batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:04<00:06,  1.46batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:04<00:06,  1.49batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:05<00:05,  1.51batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:06<00:04,  1.52batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:06<00:03,  1.53batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:07<00:03,  1.54batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:08<00:02,  1.54batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:08<00:01,  1.55batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:09<00:01,  1.55batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:10<00:00,  1.52batch/s]                                                                           [A] fold 2: encoder 276s fit 40s predict 1s features 676
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:12,  1.63batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:11,  1.63batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:11,  1.63batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:10,  1.63batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:09,  1.63batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.63batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:08,  1.62batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:04<00:08,  1.62batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.62batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:06,  1.63batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:06<00:06,  1.63batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.63batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:07<00:04,  1.63batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:08<00:04,  1.62batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.62batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:09<00:03,  1.62batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:10<00:02,  1.59batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:11<00:01,  1.56batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:11<00:01,  1.54batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:12<00:00,  1.52batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:13<00:26, 13.24s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.49batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.47batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.47batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.47batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.47batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.47batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.47batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.47batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.47batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.47batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.47batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.48batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.50batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.50batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.45batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.45batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.45batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.44batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.45batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.45batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:27<00:13, 13.97s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:14,  1.42batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.41batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.41batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:12,  1.41batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.41batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.41batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.41batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:09,  1.41batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.41batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:07<00:07,  1.41batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:07,  1.41batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.41batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.40batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.41batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.40batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.40batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:12<00:02,  1.40batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.40batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.40batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:14<00:00,  1.41batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:42<00:00, 14.47s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:52<01:45, 52.73s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [02:01<01:01, 61.99s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [03:04<00:00, 62.55s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:11,  1.30batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:10,  1.31batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:09,  1.30batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:03<00:09,  1.30batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:03<00:08,  1.30batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:04<00:07,  1.31batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:05<00:06,  1.31batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:06<00:06,  1.31batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:06<00:05,  1.31batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:07<00:04,  1.31batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:08<00:03,  1.30batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:09<00:03,  1.31batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:09<00:02,  1.32batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:10<00:01,  1.31batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:11<00:00,  1.30batch/s]                                                                           [A] fold 3: encoder 277s fit 42s predict 1s features 676
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.47batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.47batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.48batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.48batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.48batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.48batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.48batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.48batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.49batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.48batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.48batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.48batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.48batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.48batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.48batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.48batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.47batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.47batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.47batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.47batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:14<00:28, 14.47s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:14,  1.40batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.40batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.40batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:12,  1.40batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.40batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.39batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:05<00:10,  1.39batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:09,  1.39batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.40batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:07<00:07,  1.39batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:07,  1.39batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.39batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.39batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:10<00:05,  1.39batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.39batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.39batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:12<00:02,  1.39batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.40batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.39batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:14<00:00,  1.39batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:29<00:14, 14.91s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.49batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.48batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.48batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.45batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.46batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.49batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.48batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.49batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.48batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.49batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.48batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.48batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.48batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.49batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.47batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.48batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.48batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.48batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.48batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.49batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:44<00:00, 14.65s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:52<01:44, 52.48s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [01:59<01:00, 60.84s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [03:00<00:00, 60.94s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:11,  1.36batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:10,  1.36batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:09,  1.36batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:02<00:08,  1.36batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:03<00:08,  1.36batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:04<00:07,  1.36batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:05<00:06,  1.36batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:05<00:05,  1.36batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:06<00:05,  1.36batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:07<00:04,  1.35batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:08<00:03,  1.35batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:08<00:02,  1.36batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:09<00:02,  1.36batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:10<00:01,  1.36batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:11<00:00,  1.36batch/s]                                                                           [A] fold 4: encoder 272s fit 48s predict 1s features 676
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:14,  1.37batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.40batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.42batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.43batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.44batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.39batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.41batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:09,  1.42batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.43batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:07<00:07,  1.43batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.43batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.43batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.44batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.44batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.45batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.45batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.45batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.45batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.44batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.44batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:14<00:29, 14.78s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.52batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.53batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:11,  1.53batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.53batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.54batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.54batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.54batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.53batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.53batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.54batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.53batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.53batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.53batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.51batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.51batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.51batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.51batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:11<00:01,  1.50batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.50batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.51batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:28<00:14, 14.34s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.45batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.43batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.42batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.42batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:11,  1.42batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.42batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.41batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:09,  1.41batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.41batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:07<00:07,  1.42batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:07,  1.41batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.41batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.41batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.41batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.41batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.40batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:12<00:02,  1.41batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.41batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.40batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:14<00:00,  1.41batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:43<00:00, 14.67s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:52<01:45, 52.55s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [01:59<01:00, 60.77s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [02:53<00:00, 57.94s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:10,  1.40batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:10,  1.35batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:10,  1.30batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:03<00:09,  1.29batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:03<00:08,  1.33batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:04<00:07,  1.33batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:05<00:06,  1.30batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:06<00:06,  1.29batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:06<00:05,  1.32batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:07<00:04,  1.32batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:08<00:03,  1.30batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:09<00:03,  1.29batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:09<00:02,  1.31batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:10<00:01,  1.32batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:11<00:00,  1.31batch/s]                                                                           [A] fold 5: encoder 263s fit 39s predict 1s features 676
+[B] U1 fold 1: fit 168s predict 3s trees 1989 AUROC 0.78651
+{
+ "n_jobs": 16,
+ "smoke": false,
+ "sample_frac": 1.0,
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "B_u1_one_fold": {
+  "fit_s": 168.2,
+  "predict_s": 3.1,
+  "n_features": 696,
+  "fit_rows": 246008,
+  "refit_n_estimators": 1989,
+  "fold1_auroc": 0.7865119225572677,
+  "parity_vs_u1_seed42": {
+   "max_abs_diff": 9.974659986866641e-17,
+   "u1_fold1_auroc": 0.7865119225572677
+  }
+ },
+ "wall_s": 2345.5
+}
+A totals: {'load_and_features_s': 605.9, 'total_encoder_s': 1354.5, 'total_fit_s': 208.1, 'total_predict_s': 3.1, 'pooled_auroc': 0.7847898435436629, 'parity_vs_r3_arm_I': {'max_abs_diff': 1.1102230246251565e-16, 'r3_auroc': 0.7847898435436629}}
