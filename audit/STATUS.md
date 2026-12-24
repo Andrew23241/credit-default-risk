@@ -1,16 +1,47 @@
 # STATUS — running checklist
 
-Last update: 2026-12-24 21:40 (post-Q&A revision plan R0–R7; R0 done; R1 running since 17:14) · Branch `final-upgrade`
+Last update: 2026-12-25 03:45 (post-Q&A revision plan R0–R7; R0 and R1 done; R1 verified; R4 in progress; R2.1–R2.4 await the user's go) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
   - Fresh timing done (§3.2, `results/runs/20261224T083440Z_r0_timing/timing.json`): encoder 270.9 s per fold, default fit 41.6 s per fold, U1 fold 1 168.2 s. Both parity checks are exact to 1e-16.
   - features_v2 level check done (risk 1, 5e32ccc).
   - Refit Phase 1 decided that Phase 2 does not run (C − A on TL2 +0.00022, p 0.325, `results/push/analysis/refit_proxy.json`; recorded in `docs/plan_beyond_u1.md`).
-- [ ] **R1 external ablation + TOST** (FB1). Pre-registration `configs/external_equivalence.yaml` (δ = 0.001 AUROC). Amendments 1–2 were made before any real run (7ba1c60). Code: `scripts/revision/r1_external_ablation.py`, `r1_build_ext2_block.py`, `r1_gate.py`. Checkpoint R1 approved by the user (start after the timing, keep U1, 13 h ceiling): `results/push/queue_r1.sh` armed (a84db54). Running since 17:14: folds 1–2 done at 18:58 and 20:36. Outputs pending: `tables/external_per_source.csv`, `tables/external_tost.csv`, `figures/external_forest_plot.pdf`.
-- [ ] R2 where/why external data could matter (learning curve, subgroups, external TE prior, placebo tests, validity table) — not started
+- [x] **R1 external ablation + TOST** (FB1). **Done** 2026-12-25: the queue ran 2026-12-24 17:14 → 2026-12-25 02:25 with no retry (`results/push_queue_r1.log`). Pre-registration `configs/external_equivalence.yaml` (δ = 0.001 AUROC). Amendments 1–2 were made before any real run (7ba1c60). Amendment 3 (analysis and presentation only) was committed after the analyse stage that used it; see the disclosures below. Code: `scripts/revision/r1_external_ablation.py`, `r1_build_ext2_block.py`, `r1_gate.py`. Outputs (3cb06f5): `tables/external_per_source.csv`, `tables/external_tost.csv`, `figures/external_forest_plot.{pdf,png}`, `results/external_v2/summary.json`.
+  - **Arms** (default LightGBM, 10 seeds, DeLong on the seed-averaged OOF): all six are **equivalent**. Δ ranges from −0.000031 (C_rebuilt) to +0.000077 (All_legacy). Every 90 % CI lies inside [−0.000167, +0.000242]. TOST p ≤ 2.52e-20 and Holm p = 1 for all six. All six seed checks are ok.
+  - **R1.4 learners** (single runs, I + All_rebuilt vs I, same learner):
+    - WoE scorecard (a), top-30 by gain: +0.000225 (p 0.30), equivalent. No external column is selected in any fold.
+    - WoE scorecard (b), arm-I top-30 + 6 external columns forced in: +0.000918, 95 % CI [+0.00062, +0.00121], Holm p 5.1e-9. Labelled **helps**, not within δ (TOST p 0.29).
+    - Logistic regression: −0.000042 (p 0.49), equivalent.
+    - U1: +0.000298 (p 0.16, Holm 0.78), equivalent.
+  - **Stacks** (direct channel only):
+    - st7x2rep vs st7: +0.000013 (p 0.79), equivalent.
+    - st7x2add vs the same-size control st7ctl: −0.000005 (p 0.88), equivalent.
+    - Descriptive: st7x2add vs st7 is +0.000072 (p 0.016), no larger than st7ctl vs st7 (+0.000077, p 0.015).
+  - **Verification** ([R1_code_review.md](R1_code_review.md), "Post-run verification"):
+    - An independent recompute matches all 476 table fields (`results/revision/r1_followup/independent/`).
+    - The a0dcb7b code reproduces the committed tables byte for byte (`results/revision/r1_followup/repro_check_a0dcb7b.json`).
+    - Exploratory follow-ups are in `results/revision/r1_followup/checks.json`. Per a second-stage proxy (not a refit), the WoE (b) gain most likely comes from forcing in a REGION_RATING_CLIENT relabelling: the region column alone gives +0.000489, the same as REGION_RATING_CLIENT itself. The exact refit control is still to run.
+    - Null-swap control stack st7hazswap vs st7: +0.000012 (p 0.81).
+  - **Disclosures:**
+    - Amendment 3 was committed at 02:27 (a0dcb7b), after the analyse stage that used it (02:14–02:16).
+    - Its `results_seen` text left out the code review's folds 1–2 comparisons. A dated `post_run_note` now records this.
+    - Commit-message times are off: 16298e1 says "~02:40" (files: 02:31); a0dcb7b says st7ctl "about 22:27" (file: 22:28).
+    - R1.4 learners are single runs (amendment 2), while plan §R1.4 asked for 3 seeds.
+  - **Kaggle** (descriptive only; `tables/kaggle_submissions.csv`), public / private:
+    - f5_v3x2 0.80209 / 0.80017
+    - st7ctl 0.80336 / 0.80214
+    - st7x2add 0.80332 / 0.80210
+    - st7x2rep 0.80339 / 0.80214
+    - st7hazswap 0.80346 / 0.80220
+  - **Superseded claim:** the R3 single-seed "rebuilt − internal +0.00005, p 0.86" is replaced by the R1 equivalence result (README updated).
+  - **After R1 (push track, not FB1 evidence):** queue16 ran the cf screen, which failed its fold-1 rule (`docs/plan_beyond_u1.md`, "Result 2026-12-25: cf screen"; baa3426). Its 610 MB of cf matrices are local and uncommitted; deleting them needs the user's OK.
+- [ ] R2 where/why external data could matter. Pre-registered in `configs/external_r2.yaml` (ac8140a).
+  - Done: R2.5 validity table (`tables/external_validity_merged.csv`, 4551c07).
+  - R2.1 learning curve, R2.2 subgroups, R2.3 external TE prior and R2.4 placebo wait for the user's go and time ceiling (about 8 h).
+  - Optional: a pre-registered amendment adding the exact WoE (b) controls (about +6 min).
 - [ ] R3 macro scenario overlay (IFRS 9 style) — not started; needs the NPL and unemployment series
-- [ ] R4 IPO diagram (FB2) — not started
+- [ ] R4 IPO diagram (FB2) — in progress: one source script (`figures/src/ipo.py`) draws both IPO figures; review rounds running
 - [ ] R5 paper baselines (FB3) — needs P1–P5 PDFs (or approval to look them up online) and the teammate's OOF + folds; checkpoint before runs
 - [ ] R6 new methods N1–N7 — not started
 - [ ] R7 report clean-up — not started
