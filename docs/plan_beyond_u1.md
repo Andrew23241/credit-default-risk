@@ -702,3 +702,19 @@ New pilots today (both labelled pilot; neither changes st7):
 Not tried: adding cluster-aggregate features (per-cluster mean / first PC of correlated f5_v3 columns) to
 the GBDT. Prior is low (C1: the extra correlated columns are worth a little, not noise; EDFD found no
 signal for hidden defaulters in existing raw statistics), so it is not queued unless asked.
+
+### Pre-registration: correlation-cluster feature screen, block cf (2026-12-24, before any cf result)
+
+User asked to queue it. Block `cf` (`scripts/push/build_cf.py`, label-free, fit rows only): f5_v3 inputs
+(base v2 ll lpd ll2, 1531 columns) -> Spearman on 40,000 seeded fit rows -> average-linkage dendrogram on
+1 - |rho| cut at tau 0.7 -> for every cluster of >= 2 columns (capped at 40 members nearest the medoid):
+mean and SD of the sign-aligned fit-row ECDF ranks of its members. These are ADDED to all original
+columns (C1 tested pruning, which cost AUROC). One arm only (mean + SD, tau 0.7), no tuning.
+Smoke (5,000 rows, code path only): 212 clusters -> 424 columns; groups are e.g. the EXT_SOURCE_k
+variants, missing-indicator families, credit-card balance sums.
+Screen (queue16, after queue15): s_y_cf = blocks base v2 ll lpd ll2 cf, fold 1, LR 0.05, seed 42, vs the
+existing reference s_y_ll2r (same blocks without cf, same settings; reproduces s_y_ll2 exactly).
+Rule (same as the fe screen): continue only if fold-1 TL2 delta >= +0.0008 with p < 0.05; then build folds
+2-5, five-fold f5_v3cf (LR 0.02, seed 42, test) and keep cf only if f5_v3cf - f5_v3 on folds 2-5 TL2 > 0
+with p < 0.05. A kept cf would enter a stack comparison vs st7 under the st8 rule; Kaggle descriptive only.
+Also reported: cf share of fold-1 LightGBM gain and top cf columns (results/push_cf_importance.txt).
