@@ -757,3 +757,19 @@ What the three numbers say:
   reported, not used.
 
 queue15 (Phase 2) exits at its rule check when it is re-chained after R1 (`results/push/queue_r1.sh`).
+
+### Result 2026-12-25: cf screen (hierarchical correlation clusters)
+
+Source: results/push_queue16.log, results/push_cf_importance.txt, results/push/runs/s_y_cf/info.json,
+results/push/cf/fold1_clusters.json. Fold 1: 1,531 inputs (1,388 non-constant) grouped into 214 clusters of
+two or more columns (1,146 members; size median 3, max 40), giving 428 cf columns (a mean and an SD per
+cluster). s_y_cf (blocks base v2 ll lpd ll2 cf, fold 1, LR 0.05, seed 42) vs the reference s_y_ll2r:
+
+| Lens | Δ [95 % CI], p | AUROC |
+|---|---|---|
+| Pooled | -0.00104 [-0.00236, +0.00028], p 0.124 | 0.80123 vs 0.80227 |
+| TL2 | -0.00259 [-0.00519, +0.00001], p 0.0512 | 0.79352 vs 0.79611 |
+| Rest | -0.00038 [-0.00190, +0.00115], p 0.628 | 0.80451 vs 0.80488 |
+
+Rule (fold-1 TL2 >= +0.0008 with p < 0.05) not met: **cf is not kept**; folds 2-5 and f5_v3cf were not built.
+The cf columns took 23.8 % of the fold-1 gain (21 of the top 100 columns) without improving AUROC on any lens.

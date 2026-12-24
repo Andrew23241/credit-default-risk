@@ -1,0 +1,31 @@
+{
+ "args": {
+  "tag": "s_y_cf",
+  "blocks": [
+   "base",
+   "v2",
+   "ll",
+   "lpd",
+   "ll2",
+   "cf"
+  ],
+  "folds": [
+   1
+  ],
+  "seeds": [
+   42
+  ],
+  "lr": 0.05,
+  "params": "",
+  "drop": [],
+  "exclude": "",
+  "test": false,
+  "importance": true,
+  "n_jobs": 16
+ },
+ "folds": {
+  "1": {
+   "n_features": 1959
+  }
+ }
+}

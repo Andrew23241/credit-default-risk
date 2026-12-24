@@ -1,0 +1,21 @@
+14:25 queue15/queue16 waiters stopped (user: revision runs first); re-chain after the revision runs
+02:19 queue15 ended; cf build fold 1
+cf fold 1: 1531 inputs (1388 non-constant) -> 214 clusters of >=2 (members 1146, size median 3, max 40) -> 428 features; fit (246008, 428) valid (61503, 428) test (48744, 428); NaN share fit 0.140; corr 21s total 125s
+02:21 screen s_y_cf
+[s_y_cf] fold 1 seed 42: AUROC 0.80123 features 1959 trees 578 211s
+cf gain share 0.238; cf columns in top 100: 21
+cf089_n7__a2_ext_prod_mean                                     15006.901712
+cf208_n3__ll_bureau_max_mean                                    7403.652658
+cf213_n3__ll2_inst_mean_mean                                    4625.696441
+cf207_n2__ll_prev_mean_mean                                     4585.170806
+cf086_n2___gender_education_income_cohort__target_mean_mean     1709.354411
+cf087_n28__a2_credit_annuity_sd                                 1366.934778
+cf068_n2__applicant_income_to_ext_occ_ratio_sd                  1194.968942
+cf110_n5__b2_debt_credit_ratio_max_mean                          994.183146
+cf060_n2__downpayment_gap_mean                                   975.981790
+cf011_n4__EXT_SOURCE_1_sd                                        835.531187
+s_y_cf - s_y_ll2r [pooled] folds [1]: -0.00104 [-0.00236, +0.00028] p=0.124  (0.80123 vs 0.80227)
+s_y_cf - s_y_ll2r [tl2   ] folds [1]: -0.00259 [-0.00519, +0.00001] p=0.0512  (0.79352 vs 0.79611)
+s_y_cf - s_y_ll2r [rest  ] folds [1]: -0.00038 [-0.00190, +0.00115] p=0.628  (0.80451 vs 0.80488)
+02:25 cf fold-1 rule (TL2 >= +0.0008, p < 0.05): no
+02:25 done

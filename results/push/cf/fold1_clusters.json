@@ -1,0 +1,3802 @@
+{
+ "tau": 0.7,
+ "linkage": "average",
+ "distance": "1-|spearman|",
+ "corr_rows": 40000,
+ "n_input_columns": 1531,
+ "n_clustered_columns": 1388,
+ "n_clusters_ge2": 214,
+ "n_members_used": 1146,
+ "clusters": [
+  {
+   "medoid": "CNT_CHILDREN",
+   "members": [
+    "CNT_CHILDREN",
+    "CNT_FAM_MEMBERS",
+    "a2_children_ratio"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "AMT_INCOME_TOTAL",
+   "members": [
+    "AMT_INCOME_TOTAL",
+    "net_disposable_income_after_col",
+    "AMT_INCOME_TOTAL__log1p",
+    "a2_income_per_member"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "AMT_CREDIT",
+   "members": [
+    "AMT_CREDIT",
+    "AMT_ANNUITY",
+    "AMT_GOODS_PRICE",
+    "AMT_CREDIT__log1p",
+    "AMT_ANNUITY__log1p",
+    "AMT_GOODS_PRICE__log1p",
+    "AMT_CREDIT__group_diff"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "DAYS_BIRTH",
+   "members": [
+    "DAYS_BIRTH",
+    "DAYS_BIRTH__years",
+    "DAYS_BIRTH__months",
+    "EXT_SOURCE_1_oof_imputed"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "DAYS_EMPLOYED",
+   "members": [
+    "DAYS_EMPLOYED",
+    "days_employed_to_birth",
+    "DAYS_EMPLOYED__years",
+    "DAYS_EMPLOYED__months",
+    "a2_employed_birth"
+   ],
+   "signs": [
+    1,
+    -1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "DAYS_REGISTRATION",
+   "members": [
+    "DAYS_REGISTRATION",
+    "DAYS_REGISTRATION__years",
+    "DAYS_REGISTRATION__months",
+    "a2_registration_birth"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "DAYS_ID_PUBLISH",
+   "members": [
+    "DAYS_ID_PUBLISH",
+    "DAYS_ID_PUBLISH__years",
+    "DAYS_ID_PUBLISH__months",
+    "a2_id_birth"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "OWN_CAR_AGE",
+   "members": [
+    "OWN_CAR_AGE",
+    "a2_car_birth"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "REGION_RATING_CLIENT",
+   "members": [
+    "REGION_RATING_CLIENT",
+    "REGION_RATING_CLIENT_W_CITY"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "REG_REGION_NOT_WORK_REGION",
+   "members": [
+    "REG_REGION_NOT_WORK_REGION",
+    "LIVE_REGION_NOT_WORK_REGION"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "REG_CITY_NOT_WORK_CITY",
+   "members": [
+    "REG_CITY_NOT_WORK_CITY",
+    "LIVE_CITY_NOT_WORK_CITY"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "EXT_SOURCE_1",
+   "members": [
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_1__standardized",
+    "EXT_SOURCE_1__group_diff",
+    "EXT_SOURCE_1_oof_residual"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "EXT_SOURCE_2",
+   "members": [
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_2__standardized",
+    "EXT_SOURCE_2__group_diff",
+    "EXT_SOURCE_2_oof_imputed",
+    "EXT_SOURCE_2_oof_residual"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "EXT_SOURCE_3",
+   "members": [
+    "EXT_SOURCE_3",
+    "EXT_SOURCE_3__standardized",
+    "EXT_SOURCE_3__group_diff",
+    "EXT_SOURCE_3_oof_imputed",
+    "EXT_SOURCE_3_oof_residual"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "BASEMENTAREA_MEDI",
+   "members": [
+    "BASEMENTAREA_AVG",
+    "BASEMENTAREA_MODE",
+    "BASEMENTAREA_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "YEARS_BUILD_MEDI",
+   "members": [
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BUILD_AVG",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_MODE",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BUILD_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "COMMONAREA_MEDI",
+   "members": [
+    "COMMONAREA_AVG",
+    "COMMONAREA_MODE",
+    "COMMONAREA_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ENTRANCES_MEDI",
+   "members": [
+    "ENTRANCES_AVG",
+    "ENTRANCES_MODE",
+    "ENTRANCES_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "FLOORSMAX_MEDI",
+   "members": [
+    "ELEVATORS_AVG",
+    "FLOORSMAX_AVG",
+    "ELEVATORS_MODE",
+    "FLOORSMAX_MODE",
+    "ELEVATORS_MEDI",
+    "FLOORSMAX_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "FLOORSMIN_MEDI",
+   "members": [
+    "FLOORSMIN_AVG",
+    "FLOORSMIN_MODE",
+    "FLOORSMIN_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "LANDAREA_MEDI",
+   "members": [
+    "LANDAREA_AVG",
+    "LANDAREA_MODE",
+    "LANDAREA_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "LIVINGAPARTMENTS_MEDI",
+   "members": [
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAPARTMENTS_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "LIVINGAREA_MEDI",
+   "members": [
+    "APARTMENTS_AVG",
+    "LIVINGAREA_AVG",
+    "APARTMENTS_MODE",
+    "LIVINGAREA_MODE",
+    "APARTMENTS_MEDI",
+    "LIVINGAREA_MEDI",
+    "TOTALAREA_MODE"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "NONLIVINGAPARTMENTS_MEDI",
+   "members": [
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAPARTMENTS_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "NONLIVINGAREA_MEDI",
+   "members": [
+    "NONLIVINGAREA_AVG",
+    "NONLIVINGAREA_MODE",
+    "NONLIVINGAREA_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "OBS_30_CNT_SOCIAL_CIRCLE",
+   "members": [
+    "OBS_30_CNT_SOCIAL_CIRCLE",
+    "OBS_60_CNT_SOCIAL_CIRCLE"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "DEF_30_CNT_SOCIAL_CIRCLE",
+   "members": [
+    "DEF_30_CNT_SOCIAL_CIRCLE",
+    "DEF_60_CNT_SOCIAL_CIRCLE"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "DAYS_LAST_PHONE_CHANGE",
+   "members": [
+    "DAYS_LAST_PHONE_CHANGE",
+    "DAYS_LAST_PHONE_CHANGE__years",
+    "DAYS_LAST_PHONE_CHANGE__months",
+    "a2_phone_birth"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "members": [
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_WEEK__log1p"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "AMT_REQ_CREDIT_BUREAU_MON",
+   "members": [
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_MON__log1p"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "AMT_REQ_CREDIT_BUREAU_QRT",
+   "members": [
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_QRT__log1p"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "AMT_REQ_CREDIT_BUREAU_YEAR",
+   "members": [
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "AMT_REQ_CREDIT_BUREAU_YEAR__log1p"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_unemployed_pensioner",
+   "members": [
+    "FLAG_EMP_PHONE",
+    "is_unemployed_pensioner",
+    "is_missing_DAYS_EMPLOYED",
+    "is_missing_days_employed_to_birth"
+   ],
+   "signs": [
+    -1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "bureau_credit_limit",
+   "members": [
+    "bureau_credit_limit",
+    "is_missing_bureau_debt_to_credit",
+    "is_missing_bureau_active_debt_ratio",
+    "is_missing_bureau_active_debt_ratio_historical",
+    "b2_AMT_CREDIT_SUM_LIMIT_mean",
+    "b2_AMT_CREDIT_SUM_LIMIT_max",
+    "b2_AMT_CREDIT_SUM_LIMIT_sum"
+   ],
+   "signs": [
+    1,
+    -1,
+    -1,
+    -1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "bureau_debt_to_credit",
+   "members": [
+    "bureau_debt_to_credit",
+    "bureau_active_debt_ratio"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "bureau_active_debt_to_credit",
+   "members": [
+    "bureau_active_debt_to_credit",
+    "b2_active_debt_credit_ratio_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_refused_rate",
+   "members": [
+    "previous_refused_count",
+    "previous_refused_to_approved_ratio",
+    "previous_refused_rate",
+    "previous_last_3_refused_rate",
+    "previous_last_5_refused_rate",
+    "p2_NAME_CONTRACT_STATUS_Refused",
+    "p2_CODE_REJECT_REASON_HC",
+    "p2_CODE_REJECT_REASON_XAP"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "previous_last_1_cnt_payment_mean",
+   "members": [
+    "previous_last_1_cnt_payment_mean",
+    "p2_last_CNT_PAYMENT"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_last_1_effective_interest_rate_mean",
+   "members": [
+    "previous_last_1_effective_interest_rate_mean",
+    "p2_last_simple_rate"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_last_5_approved_rate",
+   "members": [
+    "previous_last_1_approved_rate",
+    "previous_last_3_approved_rate",
+    "previous_last_5_approved_rate",
+    "p2_NAME_CONTRACT_STATUS_Approved"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_first_2_amt_credit_mean",
+   "members": [
+    "previous_first_2_amt_credit_mean",
+    "previous_first_2_amt_annuity_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_credit_60d_mean",
+   "members": [
+    "previous_credit_60d_mean",
+    "previous_credit_90d_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_annuity_60d_mean",
+   "members": [
+    "previous_annuity_60d_mean",
+    "previous_annuity_90d_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "previous_refused_60d_rate",
+   "members": [
+    "previous_refused_60d_rate",
+    "previous_refused_90d_rate"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos_dpd_12m_mean",
+   "members": [
+    "pos_dpd_12m_mean",
+    "pos_dpd_def_12m_mean",
+    "pos_dpd_365d_mean",
+    "pos_dpd_def_365d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos_dpd_recent_minus_historical_trend",
+   "members": [
+    "pos_dpd_recent_minus_historical_trend",
+    "pos_dpd_def_recent_minus_historical_trend"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos_dpd_180d_mean",
+   "members": [
+    "pos_dpd_6m_mean",
+    "pos_dpd_3m_mean",
+    "pos_dpd_90d_mean",
+    "pos_dpd_180d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos_dpd_def_180d_mean",
+   "members": [
+    "pos_dpd_def_6m_mean",
+    "pos_dpd_def_3m_mean",
+    "pos_dpd_def_180d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_late_days_6m_mean",
+   "members": [
+    "installment_late_days_6m_mean",
+    "installment_dpd_60d_mean",
+    "installment_dpd_90d_mean",
+    "installment_dpd_180d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_underpayment_ratio_6m_mean",
+   "members": [
+    "installment_underpayment_ratio_6m_mean",
+    "installment_underpayment_amount_180d_mean",
+    "installment_underpayment_ratio_180d_mean",
+    "installment_payment_ratio_180d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "installment_late_days_recent_minus_historical_trend",
+   "members": [
+    "installment_late_days_recent_minus_historical_trend",
+    "installment_underpayment_ratio_recent_minus_historical_trend"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_dbd_60d_mean",
+   "members": [
+    "installment_dbd_60d_mean",
+    "installment_dbd_90d_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_underpayment_ratio_60d_mean",
+   "members": [
+    "installment_underpayment_amount_60d_mean",
+    "installment_underpayment_ratio_60d_mean",
+    "installment_payment_ratio_60d_mean",
+    "installment_underpayment_amount_90d_mean",
+    "installment_underpayment_ratio_90d_mean",
+    "installment_payment_ratio_90d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "installment_dbd_180d_mean",
+   "members": [
+    "installment_dbd_180d_mean",
+    "installment_dbd_365d_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_payment_ratio_365d_mean",
+   "members": [
+    "installment_payment_ratio_365d_mean",
+    "ins2_365d_pay_ratio_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_dbd_1000d_mean",
+   "members": [
+    "installment_dbd_1000d_mean",
+    "ins2_dbd_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_dpd_last_3_mean",
+   "members": [
+    "installment_dpd_last_2_mean",
+    "installment_dpd_last_3_mean",
+    "installment_dpd_last_5_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_dbd_last_3_mean",
+   "members": [
+    "installment_dbd_last_2_mean",
+    "installment_dbd_last_3_mean",
+    "installment_dbd_last_5_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "installment_underpayment_ratio_last_3_mean",
+   "members": [
+    "installment_underpayment_amount_last_2_mean",
+    "installment_underpayment_ratio_last_2_mean",
+    "installment_payment_ratio_last_2_mean",
+    "installment_underpayment_amount_last_3_mean",
+    "installment_underpayment_ratio_last_3_mean",
+    "installment_payment_ratio_last_3_mean",
+    "installment_underpayment_amount_last_5_mean",
+    "installment_underpayment_ratio_last_5_mean",
+    "installment_payment_ratio_last_5_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "card_dpd_6m_mean",
+   "members": [
+    "card_dpd_3m_mean",
+    "card_dpd_6m_mean",
+    "card_dpd_12m_mean",
+    "card_dpd_180d_mean",
+    "card_dpd_365d_mean",
+    "cc2_6m_dpd_pos_mean",
+    "cc2_6m_dpd_pos_max",
+    "cc2_12m_dpd_pos_mean",
+    "cc2_12m_dpd_pos_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "downpayment_gap",
+   "members": [
+    "downpayment_gap",
+    "a2_credit_goods"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "ext_source_std",
+   "members": [
+    "ext_source_std",
+    "a2_ext_std"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ext_source_max",
+   "members": [
+    "ext_source_max",
+    "a2_ext_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_FLOORSMAX_AVG",
+   "members": [
+    "is_missing_EMERGENCYSTATE_MODE",
+    "is_missing_TOTALAREA_MODE",
+    "is_missing_ENTRANCES_MODE",
+    "is_missing_FLOORSMAX_AVG",
+    "is_missing_YEARS_BEGINEXPLUATATION_AVG",
+    "is_missing_APARTMENTS_AVG",
+    "is_missing_ELEVATORS_AVG",
+    "is_missing_LIVINGAREA_AVG",
+    "is_missing_APARTMENTS_AVG",
+    "is_missing_BASEMENTAREA_AVG",
+    "is_missing_YEARS_BEGINEXPLUATATION_AVG",
+    "is_missing_ELEVATORS_AVG",
+    "is_missing_ENTRANCES_AVG",
+    "is_missing_FLOORSMAX_AVG",
+    "is_missing_LANDAREA_AVG",
+    "is_missing_LIVINGAREA_AVG",
+    "is_missing_NONLIVINGAREA_AVG",
+    "is_missing_APARTMENTS_MODE",
+    "is_missing_BASEMENTAREA_MODE",
+    "is_missing_YEARS_BEGINEXPLUATATION_MODE",
+    "is_missing_ELEVATORS_MODE",
+    "is_missing_ENTRANCES_MODE",
+    "is_missing_FLOORSMAX_MODE",
+    "is_missing_LANDAREA_MODE",
+    "is_missing_LIVINGAREA_MODE",
+    "is_missing_NONLIVINGAREA_MODE",
+    "is_missing_APARTMENTS_MEDI",
+    "is_missing_BASEMENTAREA_MEDI",
+    "is_missing_YEARS_BEGINEXPLUATATION_MEDI",
+    "is_missing_ELEVATORS_MEDI",
+    "is_missing_ENTRANCES_MEDI",
+    "is_missing_FLOORSMAX_MEDI",
+    "is_missing_LANDAREA_MEDI",
+    "is_missing_LIVINGAREA_MEDI",
+    "is_missing_NONLIVINGAREA_MEDI",
+    "is_missing_TOTALAREA_MODE"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_EXT_SOURCE_1",
+   "members": [
+    "ext_source_nan_count",
+    "is_missing_EXT_SOURCE_1",
+    "is_missing_EXT_SOURCE_1",
+    "is_missing_ext_source_1_2_product",
+    "is_missing_ext_source_1_2_ratio",
+    "is_missing_ext_source_1_3_product",
+    "is_missing_ext_source_1_3_ratio",
+    "a2_ext_nan"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_OWN_CAR_AGE",
+   "members": [
+    "is_missing_OWN_CAR_AGE",
+    "is_missing_OWN_CAR_AGE"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_OCCUPATION_TYPE",
+   "members": [
+    "is_missing_OCCUPATION_TYPE",
+    "OCCUPATION_TYPE__frequency"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ext_occ_wage_index",
+   "members": [
+    "ext_occ_wage_index",
+    "ext_occ_wage_volatility"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "applicant_income_to_ext_occ_ratio",
+   "members": [
+    "applicant_income_to_ext_occ_ratio",
+    "ext_source_mean_x_occ_wage_ratio"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_LIVINGAPARTMENTS_AVG",
+   "members": [
+    "is_missing_YEARS_BUILD_AVG",
+    "is_missing_COMMONAREA_AVG",
+    "is_missing_FLOORSMIN_AVG",
+    "is_missing_LIVINGAPARTMENTS_AVG",
+    "is_missing_NONLIVINGAPARTMENTS_AVG",
+    "is_missing_YEARS_BUILD_MODE",
+    "is_missing_COMMONAREA_MODE",
+    "is_missing_FLOORSMIN_MODE",
+    "is_missing_LIVINGAPARTMENTS_MODE",
+    "is_missing_NONLIVINGAPARTMENTS_MODE",
+    "is_missing_YEARS_BUILD_MEDI",
+    "is_missing_COMMONAREA_MEDI",
+    "is_missing_FLOORSMIN_MEDI",
+    "is_missing_LIVINGAPARTMENTS_MEDI",
+    "is_missing_NONLIVINGAPARTMENTS_MEDI"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_bureau_credit_count",
+   "members": [
+    "is_missing_EXT_SOURCE_3",
+    "is_missing_EXT_SOURCE_3",
+    "is_missing_AMT_REQ_CREDIT_BUREAU_HOUR",
+    "is_missing_AMT_REQ_CREDIT_BUREAU_DAY",
+    "is_missing_AMT_REQ_CREDIT_BUREAU_WEEK",
+    "is_missing_AMT_REQ_CREDIT_BUREAU_MON",
+    "is_missing_AMT_REQ_CREDIT_BUREAU_QRT",
+    "is_missing_AMT_REQ_CREDIT_BUREAU_YEAR",
+    "is_missing_bureau_credit_count",
+    "is_missing_bureau_debt",
+    "is_missing_bureau_credit_limit",
+    "is_missing_bureau_overdue_count",
+    "is_missing_bureau_balance_months",
+    "is_missing_bureau_balance_closed",
+    "is_missing_bureau_balance_dpd",
+    "is_missing_ext_source_2_3_product",
+    "is_missing_ext_source_2_3_ratio"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_bureau_active_most_recent_days_credit",
+   "members": [
+    "is_missing_bureau_active_debt_to_credit",
+    "is_missing_bureau_active_most_recent_days_credit",
+    "is_missing_bureau_active_overdue_flag"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_previous_refused_to_approved_ratio",
+   "members": [
+    "is_missing_previous_refused_to_approved_ratio",
+    "is_missing_installment_late_count",
+    "is_missing_installment_max_due",
+    "is_missing_installment_time_weighted_payment_ratio",
+    "is_missing_installment_payment_ratio_mean",
+    "is_missing_installment_dpd_mean",
+    "is_missing_installment_underpayment_ratio_mean",
+    "is_missing_previous_annuity_mean",
+    "is_missing_previous_yearly_effective_interest_mean",
+    "is_missing_annuity_to_max_installment",
+    "is_missing_installment_dpd_last_5_mean",
+    "is_missing_installment_dbd_last_5_mean",
+    "is_missing_installment_underpayment_amount_last_5_mean",
+    "is_missing_installment_underpayment_ratio_last_5_mean",
+    "is_missing_installment_payment_ratio_last_5_mean",
+    "is_missing_installment_dpd_last_3_mean",
+    "is_missing_installment_dbd_last_3_mean",
+    "is_missing_installment_underpayment_amount_last_3_mean",
+    "is_missing_installment_underpayment_ratio_last_3_mean",
+    "is_missing_installment_payment_ratio_last_3_mean",
+    "is_missing_installment_dpd_last_2_mean",
+    "is_missing_installment_dbd_last_2_mean",
+    "is_missing_installment_underpayment_amount_last_2_mean",
+    "is_missing_installment_underpayment_ratio_last_2_mean",
+    "is_missing_installment_payment_ratio_last_2_mean",
+    "is_missing_previous_first_2_amt_annuity_mean",
+    "is_missing_previous_first_2_cnt_payment_mean",
+    "is_missing_previous_application_count",
+    "is_missing_previous_approved_count",
+    "is_missing_previous_refused_count",
+    "is_missing_previous_credit_mean",
+    "is_missing_previous_days_decision_mean",
+    "is_missing_previous_refused_rate",
+    "is_missing_previous_last_1_amt_credit_mean",
+    "is_missing_previous_last_1_refused_rate",
+    "is_missing_previous_last_1_approved_rate",
+    "is_missing_previous_last_3_amt_credit_mean",
+    "is_missing_previous_last_3_refused_rate",
+    "is_missing_previous_last_3_approved_rate",
+    "is_missing_previous_last_5_amt_credit_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_previous_last_1_amt_annuity_mean",
+   "members": [
+    "previous_last_1_amt_credit_mean",
+    "is_missing_previous_last_1_amt_annuity_mean",
+    "is_missing_previous_last_1_cnt_payment_mean",
+    "is_missing_previous_last_1_effective_interest_rate_mean"
+   ],
+   "signs": [
+    -1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_previous_credit_60d_mean",
+   "members": [
+    "is_missing_previous_credit_60d_mean",
+    "is_missing_previous_refused_60d_rate",
+    "is_missing_previous_credit_90d_mean",
+    "is_missing_previous_refused_90d_rate"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_previous_annuity_60d_mean",
+   "members": [
+    "is_missing_previous_annuity_60d_mean",
+    "is_missing_previous_annuity_90d_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_previous_credit_180d_mean",
+   "members": [
+    "is_missing_previous_credit_180d_mean",
+    "is_missing_previous_annuity_180d_mean",
+    "is_missing_previous_refused_180d_rate"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_previous_credit_365d_mean",
+   "members": [
+    "is_missing_previous_credit_365d_mean",
+    "is_missing_previous_annuity_365d_mean",
+    "is_missing_previous_refused_365d_rate",
+    "p2_DAYS_DECISION_max",
+    "p2_last_DAYS_DECISION"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "medoid": "is_missing_pos_dpd_60d_mean",
+   "members": [
+    "is_missing_pos_dpd_60d_mean",
+    "is_missing_pos_dpd_def_60d_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_installment_late_days_12m_mean",
+   "members": [
+    "is_missing_pos_dpd_12m_mean",
+    "is_missing_pos_dpd_def_12m_mean",
+    "is_missing_pos_dpd_recent_minus_historical_trend",
+    "is_missing_pos_dpd_def_recent_minus_historical_trend",
+    "is_missing_pos_dpd_365d_mean",
+    "is_missing_pos_dpd_def_365d_mean",
+    "is_missing_installment_late_days_12m_mean",
+    "is_missing_installment_underpayment_ratio_12m_mean",
+    "is_missing_installment_late_days_recent_minus_historical_trend",
+    "is_missing_installment_underpayment_ratio_recent_minus_historical_trend",
+    "is_missing_installment_dpd_365d_mean",
+    "is_missing_installment_dbd_365d_mean",
+    "is_missing_installment_underpayment_amount_365d_mean",
+    "is_missing_installment_underpayment_ratio_365d_mean",
+    "is_missing_installment_payment_ratio_365d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_installment_late_days_historical_mean",
+   "members": [
+    "is_missing_pos_dpd_historical_mean",
+    "is_missing_pos_dpd_def_historical_mean",
+    "is_missing_installment_late_days_historical_mean",
+    "is_missing_installment_underpayment_ratio_historical_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_installment_dpd_90d_mean",
+   "members": [
+    "is_missing_pos_dpd_6m_mean",
+    "is_missing_pos_dpd_def_6m_mean",
+    "is_missing_pos_dpd_3m_mean",
+    "is_missing_pos_dpd_def_3m_mean",
+    "is_missing_pos_dpd_90d_mean",
+    "is_missing_pos_dpd_def_90d_mean",
+    "is_missing_pos_dpd_180d_mean",
+    "is_missing_pos_dpd_def_180d_mean",
+    "is_missing_pos_dpd_recent_minus_12m_trend",
+    "is_missing_installment_late_days_6m_mean",
+    "is_missing_installment_underpayment_ratio_6m_mean",
+    "is_missing_installment_dpd_60d_mean",
+    "is_missing_installment_dbd_60d_mean",
+    "is_missing_installment_underpayment_amount_60d_mean",
+    "is_missing_installment_underpayment_ratio_60d_mean",
+    "is_missing_installment_payment_ratio_60d_mean",
+    "is_missing_installment_dpd_90d_mean",
+    "is_missing_installment_dbd_90d_mean",
+    "is_missing_installment_underpayment_amount_90d_mean",
+    "is_missing_installment_underpayment_ratio_90d_mean",
+    "is_missing_installment_payment_ratio_90d_mean",
+    "is_missing_installment_dpd_180d_mean",
+    "is_missing_installment_dbd_180d_mean",
+    "is_missing_installment_underpayment_amount_180d_mean",
+    "is_missing_installment_underpayment_ratio_180d_mean",
+    "is_missing_installment_payment_ratio_180d_mean",
+    "pos2_MONTHS_BALANCE_max",
+    "pos2_loanlast_MONTHS_BALANCE_max",
+    "ins2_DAYS_INSTALMENT_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "medoid": "is_missing_installment_dpd_1000d_mean",
+   "members": [
+    "is_missing_installment_dpd_1000d_mean",
+    "is_missing_installment_dbd_1000d_mean",
+    "is_missing_installment_underpayment_amount_1000d_mean",
+    "is_missing_installment_underpayment_ratio_1000d_mean",
+    "is_missing_installment_payment_ratio_1000d_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_card_drawings_mean",
+   "members": [
+    "is_missing_card_utilization_mean",
+    "is_missing_card_drawings_mean",
+    "is_missing_card_dpd_mean",
+    "is_missing_card_utilization_6m_mean",
+    "is_missing_card_utilization_12m_mean",
+    "is_missing_card_utilization_3m_mean",
+    "is_missing_card_dpd_3m_mean",
+    "is_missing_card_dpd_6m_mean",
+    "is_missing_card_dpd_12m_mean",
+    "is_missing_card_utilization_90d_mean",
+    "is_missing_card_dpd_90d_mean",
+    "is_missing_card_utilization_180d_mean",
+    "is_missing_card_dpd_180d_mean",
+    "is_missing_card_utilization_365d_mean",
+    "is_missing_card_dpd_365d_mean",
+    "is_missing_card_utilization_recent_minus_all_trend"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_card_utilization_historical_mean",
+   "members": [
+    "is_missing_card_utilization_historical_mean",
+    "is_missing_card_utilization_recent_minus_historical_trend"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "is_missing_card_dpd_60d_mean",
+   "members": [
+    "is_missing_card_utilization_60d_mean",
+    "is_missing_card_dpd_60d_mean",
+    "cc2_MONTHS_BALANCE_max"
+   ],
+   "signs": [
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "_gender_education_income_cohort__target_mean",
+   "members": [
+    "_gender_education_income_cohort__target_mean",
+    "EXT_SOURCE_1__group_mean"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "a2_credit_annuity",
+   "members": [
+    "CREDIT_ANNUITY_RATIO",
+    "implicit_interest_growth_6m",
+    "implicit_interest_rate_6m",
+    "implicit_interest_growth_12m",
+    "implicit_interest_rate_12m",
+    "implicit_interest_growth_18m",
+    "implicit_interest_rate_18m",
+    "implicit_interest_growth_24m",
+    "implicit_interest_rate_24m",
+    "implicit_interest_growth_30m",
+    "implicit_interest_rate_30m",
+    "implicit_interest_growth_36m",
+    "implicit_interest_rate_36m",
+    "implicit_interest_growth_42m",
+    "implicit_interest_rate_42m",
+    "implicit_interest_growth_48m",
+    "implicit_interest_rate_48m",
+    "implicit_interest_growth_54m",
+    "implicit_interest_rate_54m",
+    "implicit_interest_growth_60m",
+    "implicit_interest_rate_60m",
+    "implicit_interest_rate_min_60m",
+    "implicit_interest_rate_max_60m",
+    "a2_credit_annuity",
+    "lpd_t_p_long",
+    "lpd_t_exp",
+    "lpd_t_argmax",
+    "lpd_y_p_high"
+   ],
+   "signs": [
+    1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    1,
+    1,
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "a2_annuity_income",
+   "members": [
+    "annuity_to_income",
+    "credit_to_income",
+    "annuity_to_income__group_diff",
+    "a2_annuity_income",
+    "a2_credit_income"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "a2_ext_prod",
+   "members": [
+    "ext_source_mean",
+    "ext_source_min",
+    "ext_source_2_3_product",
+    "neighbors_target_mean_500",
+    "a2_ext_prod",
+    "a2_ext_min",
+    "a2_ext_weighted"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_DAYS_CREDIT_min",
+   "members": [
+    "b2_DAYS_CREDIT_mean",
+    "b2_DAYS_CREDIT_min",
+    "b2_DAYS_CREDIT_ENDDATE_min",
+    "b2_DAYS_ENDDATE_FACT_mean",
+    "b2_DAYS_ENDDATE_FACT_min",
+    "b2_DAYS_CREDIT_UPDATE_mean",
+    "b2_DAYS_CREDIT_UPDATE_min",
+    "b2_bb_first_mean",
+    "b2_bb_first_min",
+    "b2_closed_DAYS_CREDIT_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_DAYS_CREDIT_sum",
+   "members": [
+    "bureau_credit_count",
+    "b2_DAYS_CREDIT_sum",
+    "b2_DAYS_ENDDATE_FACT_sum",
+    "b2_DAYS_CREDIT_UPDATE_sum",
+    "b2_closed_DAYS_CREDIT_sum",
+    "b2_closed_count",
+    "b2_count",
+    "ll_bureau_count"
+   ],
+   "signs": [
+    -1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "medoid": "b2_DAYS_CREDIT_ENDDATE_mean",
+   "members": [
+    "b2_DAYS_CREDIT_ENDDATE_mean",
+    "b2_DAYS_CREDIT_ENDDATE_sum"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_DAYS_CREDIT_ENDDATE_max",
+   "members": [
+    "b2_DAYS_CREDIT_ENDDATE_max",
+    "b2_duration_mean",
+    "b2_duration_max",
+    "b2_duration_sum",
+    "b2_active_DAYS_CREDIT_ENDDATE_mean",
+    "b2_active_DAYS_CREDIT_ENDDATE_max",
+    "b2_active_DAYS_CREDIT_ENDDATE_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_DAYS_ENDDATE_FACT_max",
+   "members": [
+    "b2_DAYS_ENDDATE_FACT_max",
+    "b2_closed_DAYS_CREDIT_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_AMT_CREDIT_MAX_OVERDUE_max",
+   "members": [
+    "b2_AMT_CREDIT_MAX_OVERDUE_mean",
+    "b2_AMT_CREDIT_MAX_OVERDUE_max",
+    "b2_AMT_CREDIT_MAX_OVERDUE_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_CNT_CREDIT_PROLONG_max",
+   "members": [
+    "b2_CNT_CREDIT_PROLONG_mean",
+    "b2_CNT_CREDIT_PROLONG_max",
+    "b2_CNT_CREDIT_PROLONG_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_AMT_CREDIT_SUM_DEBT_max",
+   "members": [
+    "bureau_debt",
+    "b2_AMT_CREDIT_SUM_DEBT_mean",
+    "b2_AMT_CREDIT_SUM_DEBT_max",
+    "b2_AMT_CREDIT_SUM_DEBT_sum",
+    "b2_active_AMT_CREDIT_SUM_DEBT_mean",
+    "b2_active_AMT_CREDIT_SUM_DEBT_max",
+    "b2_active_AMT_CREDIT_SUM_DEBT_sum",
+    "b2_365d_AMT_CREDIT_SUM_DEBT_mean",
+    "b2_365d_AMT_CREDIT_SUM_DEBT_sum",
+    "b2_730d_AMT_CREDIT_SUM_DEBT_mean",
+    "b2_730d_AMT_CREDIT_SUM_DEBT_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_AMT_CREDIT_SUM_DEBT_min",
+   "members": [
+    "b2_AMT_CREDIT_SUM_DEBT_min",
+    "b2_debt_credit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_AMT_CREDIT_SUM_OVERDUE_min",
+   "members": [
+    "b2_CREDIT_DAY_OVERDUE_min",
+    "b2_AMT_CREDIT_SUM_OVERDUE_min",
+    "b2_overdue_credit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_AMT_ANNUITY_min",
+   "members": [
+    "b2_AMT_ANNUITY_min",
+    "b2_annuity_credit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_AMT_ANNUITY_sum",
+   "members": [
+    "b2_AMT_ANNUITY_mean",
+    "b2_AMT_ANNUITY_max",
+    "b2_AMT_ANNUITY_sum",
+    "b2_annuity_credit_ratio_mean",
+    "b2_annuity_credit_ratio_max",
+    "b2_annuity_credit_ratio_sum",
+    "b2_closed_AMT_ANNUITY_mean",
+    "b2_closed_AMT_ANNUITY_max",
+    "b2_closed_AMT_ANNUITY_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_months_mean",
+   "members": [
+    "b2_bb_months_mean",
+    "b2_bb_months_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_months_sum",
+   "members": [
+    "bureau_balance_months",
+    "bureau_balance_closed",
+    "b2_bb_months_sum",
+    "b2_bb_first_sum",
+    "b2_bb_c_share_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    -1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_dpd_share_min",
+   "members": [
+    "b2_bb_dpd_share_min",
+    "b2_bb_worst_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_dpd2_share_max",
+   "members": [
+    "b2_bb_dpd2_share_mean",
+    "b2_bb_dpd2_share_max",
+    "b2_bb_dpd2_share_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_c_share_mean",
+   "members": [
+    "b2_bb_c_share_mean",
+    "b2_bb_c_share_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_x_share_max",
+   "members": [
+    "b2_bb_x_share_mean",
+    "b2_bb_x_share_max",
+    "b2_bb_x_share_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_worst_sum",
+   "members": [
+    "bureau_balance_dpd",
+    "b2_bb_dpd_share_mean",
+    "b2_bb_dpd_share_max",
+    "b2_bb_dpd_share_sum",
+    "b2_bb_worst_mean",
+    "b2_bb_worst_max",
+    "b2_bb_worst_sum",
+    "b2_closed_bb_dpd_share_mean",
+    "b2_closed_bb_dpd_share_max",
+    "b2_closed_bb_dpd_share_sum",
+    "b2_closed_bb_worst_mean",
+    "b2_closed_bb_worst_max",
+    "b2_closed_bb_worst_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_bb_worst_12m_mean",
+   "members": [
+    "b2_bb_dpd_share_12m_mean",
+    "b2_bb_dpd_share_12m_max",
+    "b2_bb_dpd_share_12m_sum",
+    "b2_bb_worst_12m_mean",
+    "b2_bb_worst_12m_max",
+    "b2_bb_worst_12m_sum",
+    "b2_active_bb_dpd_share_mean",
+    "b2_active_bb_dpd_share_max",
+    "b2_active_bb_dpd_share_sum",
+    "b2_active_bb_worst_mean",
+    "b2_active_bb_worst_max",
+    "b2_active_bb_worst_sum",
+    "b2_365d_bb_dpd_share_mean",
+    "b2_365d_bb_dpd_share_sum",
+    "b2_730d_bb_dpd_share_mean",
+    "b2_730d_bb_dpd_share_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_debt_credit_ratio_max",
+   "members": [
+    "b2_debt_credit_ratio_mean",
+    "b2_debt_credit_ratio_max",
+    "b2_debt_credit_ratio_sum",
+    "b2_active_debt_credit_ratio_max",
+    "b2_active_debt_credit_ratio_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_enddate_gap_mean",
+   "members": [
+    "b2_enddate_gap_mean",
+    "b2_enddate_gap_min",
+    "b2_enddate_gap_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_CREDIT_TYPE_Consumer_credit",
+   "members": [
+    "b2_CREDIT_TYPE_Consumer_credit",
+    "b2_CREDIT_TYPE_Credit_card"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "b2_CREDIT_CURRENCY_currency_1",
+   "members": [
+    "b2_CREDIT_CURRENCY_currency_1",
+    "b2_CREDIT_CURRENCY_currency_2"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "b2_active_DAYS_CREDIT_mean",
+   "members": [
+    "b2_active_DAYS_CREDIT_mean",
+    "b2_active_DAYS_CREDIT_sum"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_active_DAYS_CREDIT_max",
+   "members": [
+    "bureau_active_most_recent_days_credit",
+    "b2_DAYS_CREDIT_max",
+    "b2_bb_months_min",
+    "b2_bb_first_max",
+    "b2_active_DAYS_CREDIT_max"
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_active_AMT_CREDIT_SUM_max",
+   "members": [
+    "b2_AMT_CREDIT_SUM_mean",
+    "b2_AMT_CREDIT_SUM_max",
+    "b2_AMT_CREDIT_SUM_sum",
+    "b2_active_AMT_CREDIT_SUM_mean",
+    "b2_active_AMT_CREDIT_SUM_max",
+    "b2_active_AMT_CREDIT_SUM_sum",
+    "b2_365d_AMT_CREDIT_SUM_mean",
+    "b2_365d_AMT_CREDIT_SUM_sum",
+    "b2_730d_AMT_CREDIT_SUM_mean",
+    "b2_730d_AMT_CREDIT_SUM_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_active_AMT_CREDIT_SUM_OVERDUE_sum",
+   "members": [
+    "bureau_overdue_count",
+    "bureau_active_overdue_flag",
+    "b2_CREDIT_DAY_OVERDUE_mean",
+    "b2_CREDIT_DAY_OVERDUE_max",
+    "b2_CREDIT_DAY_OVERDUE_sum",
+    "b2_AMT_CREDIT_SUM_OVERDUE_mean",
+    "b2_AMT_CREDIT_SUM_OVERDUE_max",
+    "b2_AMT_CREDIT_SUM_OVERDUE_sum",
+    "b2_overdue_credit_ratio_mean",
+    "b2_overdue_credit_ratio_max",
+    "b2_overdue_credit_ratio_sum",
+    "b2_active_AMT_CREDIT_SUM_OVERDUE_mean",
+    "b2_active_AMT_CREDIT_SUM_OVERDUE_max",
+    "b2_active_AMT_CREDIT_SUM_OVERDUE_sum",
+    "b2_active_CREDIT_DAY_OVERDUE_mean",
+    "b2_active_CREDIT_DAY_OVERDUE_max",
+    "b2_active_CREDIT_DAY_OVERDUE_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_active_AMT_ANNUITY_max",
+   "members": [
+    "b2_active_AMT_ANNUITY_mean",
+    "b2_active_AMT_ANNUITY_max",
+    "b2_active_AMT_ANNUITY_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_closed_DAYS_CREDIT_ENDDATE_mean",
+   "members": [
+    "b2_closed_DAYS_CREDIT_ENDDATE_mean",
+    "b2_closed_DAYS_CREDIT_ENDDATE_sum"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_closed_AMT_CREDIT_SUM_max",
+   "members": [
+    "b2_closed_AMT_CREDIT_SUM_mean",
+    "b2_closed_AMT_CREDIT_SUM_max",
+    "b2_closed_AMT_CREDIT_SUM_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_closed_AMT_CREDIT_SUM_OVERDUE_max",
+   "members": [
+    "b2_closed_AMT_CREDIT_SUM_OVERDUE_mean",
+    "b2_closed_AMT_CREDIT_SUM_OVERDUE_max",
+    "b2_closed_AMT_CREDIT_SUM_OVERDUE_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_closed_debt_credit_ratio_mean",
+   "members": [
+    "bureau_closed_debt_to_credit",
+    "b2_closed_AMT_CREDIT_SUM_DEBT_mean",
+    "b2_closed_AMT_CREDIT_SUM_DEBT_max",
+    "b2_closed_AMT_CREDIT_SUM_DEBT_sum",
+    "b2_closed_debt_credit_ratio_mean",
+    "b2_closed_debt_credit_ratio_max",
+    "b2_closed_debt_credit_ratio_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_closed_CREDIT_DAY_OVERDUE_max",
+   "members": [
+    "b2_closed_CREDIT_DAY_OVERDUE_mean",
+    "b2_closed_CREDIT_DAY_OVERDUE_max",
+    "b2_closed_CREDIT_DAY_OVERDUE_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "b2_active_share",
+   "members": [
+    "b2_CREDIT_ACTIVE_Active",
+    "b2_CREDIT_ACTIVE_Closed",
+    "b2_active_share"
+   ],
+   "signs": [
+    1,
+    -1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_AMT_GOODS_PRICE_max",
+   "members": [
+    "previous_credit_mean",
+    "previous_annuity_mean",
+    "previous_last_3_amt_credit_mean",
+    "previous_last_3_amt_annuity_mean",
+    "previous_last_5_amt_credit_mean",
+    "previous_last_5_amt_annuity_mean",
+    "p2_AMT_ANNUITY_mean",
+    "p2_AMT_ANNUITY_max",
+    "p2_AMT_ANNUITY_sum",
+    "p2_AMT_APPLICATION_mean",
+    "p2_AMT_APPLICATION_max",
+    "p2_AMT_APPLICATION_sum",
+    "p2_AMT_CREDIT_mean",
+    "p2_AMT_CREDIT_max",
+    "p2_AMT_CREDIT_sum",
+    "p2_AMT_GOODS_PRICE_mean",
+    "p2_AMT_GOODS_PRICE_max",
+    "p2_AMT_GOODS_PRICE_sum",
+    "p2_approved_AMT_ANNUITY_mean",
+    "p2_approved_AMT_ANNUITY_max",
+    "p2_approved_AMT_CREDIT_mean",
+    "p2_approved_AMT_CREDIT_max",
+    "p2_approved_AMT_APPLICATION_mean",
+    "p2_approved_AMT_APPLICATION_max",
+    "p2_running_annuity_sum",
+    "p2_running_credit_sum",
+    "ins2_AMT_INSTALMENT_sum",
+    "ins2_AMT_PAYMENT_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_HOUR_APPR_PROCESS_START_mean",
+   "members": [
+    "p2_HOUR_APPR_PROCESS_START_mean",
+    "p2_HOUR_APPR_PROCESS_START_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_RATE_DOWN_PAYMENT_max",
+   "members": [
+    "p2_AMT_DOWN_PAYMENT_mean",
+    "p2_AMT_DOWN_PAYMENT_max",
+    "p2_AMT_DOWN_PAYMENT_sum",
+    "p2_RATE_DOWN_PAYMENT_mean",
+    "p2_RATE_DOWN_PAYMENT_max",
+    "p2_RATE_DOWN_PAYMENT_sum",
+    "p2_app_credit_ratio_max",
+    "p2_credit_goods_ratio_min",
+    "p2_down_goods_ratio_mean",
+    "p2_down_goods_ratio_max",
+    "p2_down_goods_ratio_sum",
+    "p2_approved_app_credit_ratio_max",
+    "p2_approved_RATE_DOWN_PAYMENT_mean",
+    "p2_approved_RATE_DOWN_PAYMENT_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_RATE_DOWN_PAYMENT_min",
+   "members": [
+    "p2_AMT_DOWN_PAYMENT_min",
+    "p2_RATE_DOWN_PAYMENT_min",
+    "p2_down_goods_ratio_min",
+    "p2_approved_RATE_DOWN_PAYMENT_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_CNT_PAYMENT_max",
+   "members": [
+    "p2_CNT_PAYMENT_max",
+    "p2_CNT_PAYMENT_sum",
+    "p2_annuity_credit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_CNT_PAYMENT_min",
+   "members": [
+    "p2_CNT_PAYMENT_min",
+    "p2_simple_rate_min",
+    "p2_NAME_CONTRACT_TYPE_Revolving_loans",
+    "p2_NAME_PORTFOLIO_Cards",
+    "p2_approved_CNT_PAYMENT_min",
+    "p2_approved_simple_rate_min"
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_DAYS_FIRST_DRAWING_mean",
+   "members": [
+    "p2_DAYS_FIRST_DRAWING_mean",
+    "p2_DAYS_FIRST_DRAWING_max",
+    "p2_DAYS_FIRST_DRAWING_min",
+    "p2_DAYS_FIRST_DRAWING_sum",
+    "cc2_MONTHS_BALANCE_mean",
+    "cc2_MONTHS_BALANCE_min",
+    "cc2_MONTHS_BALANCE_sum",
+    "cc2_CNT_INSTALMENT_MATURE_CUM_min",
+    "cc2_rows"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_DAYS_FIRST_DUE_max",
+   "members": [
+    "p2_DAYS_FIRST_DUE_max",
+    "p2_approved_DAYS_DECISION_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_DAYS_FIRST_DUE_min",
+   "members": [
+    "previous_days_decision_mean",
+    "p2_DAYS_DECISION_mean",
+    "p2_DAYS_DECISION_min",
+    "p2_DAYS_DECISION_sum",
+    "p2_DAYS_FIRST_DUE_mean",
+    "p2_DAYS_FIRST_DUE_min",
+    "p2_DAYS_FIRST_DUE_sum",
+    "p2_DAYS_LAST_DUE_1ST_VERSION_mean",
+    "p2_DAYS_LAST_DUE_1ST_VERSION_min",
+    "p2_DAYS_LAST_DUE_1ST_VERSION_sum",
+    "p2_DAYS_LAST_DUE_mean",
+    "p2_DAYS_LAST_DUE_min",
+    "p2_DAYS_LAST_DUE_sum",
+    "p2_DAYS_TERMINATION_mean",
+    "p2_DAYS_TERMINATION_min",
+    "p2_DAYS_TERMINATION_sum",
+    "p2_approved_DAYS_DECISION_mean",
+    "p2_approved_DAYS_DECISION_min",
+    "pos2_MONTHS_BALANCE_mean",
+    "pos2_MONTHS_BALANCE_min",
+    "pos2_MONTHS_BALANCE_sum",
+    "pos2_loanlast_MONTHS_BALANCE_mean",
+    "pos2_loanlast_MONTHS_BALANCE_sum",
+    "ins2_DAYS_INSTALMENT_mean",
+    "ins2_DAYS_INSTALMENT_min",
+    "ins2_DAYS_INSTALMENT_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_DAYS_LAST_DUE_1ST_VERSION_max",
+   "members": [
+    "p2_DAYS_LAST_DUE_1ST_VERSION_max",
+    "p2_running_remaining_amount_sum",
+    "p2_running_remaining_months_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_DAYS_LAST_DUE_max",
+   "members": [
+    "p2_DAYS_LAST_DUE_max",
+    "p2_DAYS_TERMINATION_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NFLAG_INSURED_ON_APPROVAL_max",
+   "members": [
+    "p2_NFLAG_INSURED_ON_APPROVAL_mean",
+    "p2_NFLAG_INSURED_ON_APPROVAL_max",
+    "p2_NFLAG_INSURED_ON_APPROVAL_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_SELLERPLACE_AREA_max",
+   "members": [
+    "p2_SELLERPLACE_AREA_mean",
+    "p2_SELLERPLACE_AREA_max",
+    "p2_SELLERPLACE_AREA_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_app_credit_ratio_mean",
+   "members": [
+    "p2_app_credit_ratio_mean",
+    "p2_credit_goods_ratio_mean",
+    "p2_approved_app_credit_ratio_mean"
+   ],
+   "signs": [
+    1,
+    -1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_app_credit_ratio_min",
+   "members": [
+    "p2_app_credit_ratio_min",
+    "p2_credit_goods_ratio_max",
+    "p2_approved_app_credit_ratio_min"
+   ],
+   "signs": [
+    1,
+    -1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_app_credit_ratio_sum",
+   "members": [
+    "previous_application_count",
+    "previous_approved_count",
+    "pos_completed_count",
+    "p2_HOUR_APPR_PROCESS_START_sum",
+    "p2_app_credit_ratio_sum",
+    "p2_credit_goods_ratio_sum",
+    "p2_annuity_credit_ratio_sum",
+    "p2_count",
+    "pos2_loans",
+    "ll_prev_count",
+    "ll2_inst_count"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_simple_rate_mean",
+   "members": [
+    "previous_yearly_effective_interest_mean",
+    "previous_last_3_effective_interest_rate_mean",
+    "previous_last_5_effective_interest_rate_mean",
+    "p2_simple_rate_mean",
+    "p2_simple_rate_sum",
+    "p2_approved_simple_rate_mean"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_simple_rate_max",
+   "members": [
+    "p2_simple_rate_max",
+    "p2_approved_simple_rate_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_annuity_credit_ratio_max",
+   "members": [
+    "p2_annuity_credit_ratio_mean",
+    "p2_annuity_credit_ratio_max",
+    "p2_planned_months_min"
+   ],
+   "signs": [
+    1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_last_due_shift_max",
+   "members": [
+    "p2_last_due_shift_max",
+    "p2_termination_shift_max",
+    "p2_approved_last_due_shift_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_last_due_shift_min",
+   "members": [
+    "installment_max_due",
+    "annuity_to_max_installment",
+    "p2_last_due_shift_mean",
+    "p2_last_due_shift_min",
+    "p2_last_due_shift_sum",
+    "p2_termination_shift_mean",
+    "p2_termination_shift_min",
+    "p2_termination_shift_sum",
+    "p2_approved_last_due_shift_mean",
+    "p2_approved_last_due_shift_min",
+    "ins2_AMT_INSTALMENT_max",
+    "ins2_AMT_PAYMENT_max"
+   ],
+   "signs": [
+    -1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_planned_months_mean",
+   "members": [
+    "previous_last_3_cnt_payment_mean",
+    "previous_last_5_cnt_payment_mean",
+    "p2_CNT_PAYMENT_mean",
+    "p2_planned_months_mean",
+    "p2_planned_months_max",
+    "p2_approved_CNT_PAYMENT_mean",
+    "p2_approved_CNT_PAYMENT_max",
+    "pos2_CNT_INSTALMENT_mean",
+    "pos2_CNT_INSTALMENT_max",
+    "pos2_CNT_INSTALMENT_FUTURE_mean",
+    "pos2_CNT_INSTALMENT_FUTURE_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_CONTRACT_TYPE_Consumer_loans",
+   "members": [
+    "p2_SELLERPLACE_AREA_min",
+    "p2_NAME_CONTRACT_TYPE_Cash_loans",
+    "p2_NAME_CONTRACT_TYPE_Consumer_loans",
+    "p2_NAME_GOODS_CATEGORY_XNA",
+    "p2_NAME_PORTFOLIO_Cash",
+    "p2_NAME_PORTFOLIO_POS",
+    "p2_NAME_PRODUCT_TYPE_XNA",
+    "p2_NAME_PRODUCT_TYPE_x-sell",
+    "p2_CHANNEL_TYPE_Credit_and_cash_offices",
+    "p2_NAME_SELLER_INDUSTRY_XNA",
+    "p2_NAME_CASH_LOAN_PURPOSE_XAP",
+    "p2_NAME_CASH_LOAN_PURPOSE_XNA"
+   ],
+   "signs": [
+    1,
+    -1,
+    1,
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    -1,
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_CONTRACT_TYPE_XNA",
+   "members": [
+    "p2_NAME_CONTRACT_TYPE_XNA",
+    "p2_PRODUCT_COMBINATION_nan"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_CONTRACT_STATUS_Unused_offer",
+   "members": [
+    "p2_NAME_CONTRACT_STATUS_Unused_offer",
+    "p2_CODE_REJECT_REASON_CLIENT"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_PAYMENT_TYPE_Cash_through_the_bank",
+   "members": [
+    "p2_NAME_PAYMENT_TYPE_Cash_through_the_bank",
+    "p2_NAME_PAYMENT_TYPE_XNA"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_CLIENT_TYPE_New",
+   "members": [
+    "p2_NAME_CLIENT_TYPE_New",
+    "p2_NAME_CLIENT_TYPE_Repeater"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_GOODS_CATEGORY_Clothing_and_Accessories",
+   "members": [
+    "p2_NAME_GOODS_CATEGORY_Clothing_and_Accessories",
+    "p2_NAME_SELLER_INDUSTRY_Clothing"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_GOODS_CATEGORY_Construction_Materials",
+   "members": [
+    "p2_NAME_GOODS_CATEGORY_Construction_Materials",
+    "p2_NAME_SELLER_INDUSTRY_Construction"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_GOODS_CATEGORY_Furniture",
+   "members": [
+    "p2_NAME_GOODS_CATEGORY_Furniture",
+    "p2_NAME_SELLER_INDUSTRY_Furniture"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_PORTFOLIO_Cars",
+   "members": [
+    "p2_NAME_PORTFOLIO_Cars",
+    "p2_CHANNEL_TYPE_Car_dealer"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_PORTFOLIO_XNA",
+   "members": [
+    "p2_AMT_APPLICATION_min",
+    "p2_AMT_CREDIT_min",
+    "p2_NAME_CONTRACT_STATUS_Canceled",
+    "p2_NAME_PORTFOLIO_XNA",
+    "p2_NAME_YIELD_GROUP_XNA",
+    "p2_PRODUCT_COMBINATION_Cash"
+   ],
+   "signs": [
+    -1,
+    -1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_SELLER_INDUSTRY_Connectivity",
+   "members": [
+    "p2_NAME_GOODS_CATEGORY_Mobile",
+    "p2_NAME_SELLER_INDUSTRY_Connectivity",
+    "p2_PRODUCT_COMBINATION_POS_mobile_with_interest"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_NAME_SELLER_INDUSTRY_Consumer_electronics",
+   "members": [
+    "p2_NAME_SELLER_INDUSTRY_Consumer_electronics",
+    "p2_PRODUCT_COMBINATION_POS_household_with_interest"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_approved_AMT_CREDIT_min",
+   "members": [
+    "p2_AMT_ANNUITY_min",
+    "p2_AMT_GOODS_PRICE_min",
+    "p2_approved_AMT_ANNUITY_min",
+    "p2_approved_AMT_CREDIT_min",
+    "p2_approved_AMT_APPLICATION_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_AMT_CREDIT_max",
+   "members": [
+    "p2_refused_AMT_ANNUITY_mean",
+    "p2_refused_AMT_ANNUITY_max",
+    "p2_refused_AMT_CREDIT_mean",
+    "p2_refused_AMT_CREDIT_max",
+    "p2_refused_AMT_APPLICATION_mean",
+    "p2_refused_AMT_APPLICATION_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_AMT_CREDIT_min",
+   "members": [
+    "p2_refused_AMT_CREDIT_min",
+    "p2_refused_AMT_APPLICATION_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_CNT_PAYMENT_max",
+   "members": [
+    "p2_refused_CNT_PAYMENT_mean",
+    "p2_refused_CNT_PAYMENT_max",
+    "p2_refused_simple_rate_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_DAYS_DECISION_mean",
+   "members": [
+    "previous_refused_365d_rate",
+    "p2_refused_DAYS_DECISION_mean",
+    "p2_refused_DAYS_DECISION_max",
+    "p2_refused_DAYS_DECISION_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_app_credit_ratio_mean",
+   "members": [
+    "p2_refused_app_credit_ratio_mean",
+    "p2_refused_app_credit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_simple_rate_min",
+   "members": [
+    "p2_refused_CNT_PAYMENT_min",
+    "p2_refused_simple_rate_mean",
+    "p2_refused_simple_rate_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_refused_RATE_DOWN_PAYMENT_mean",
+   "members": [
+    "p2_refused_app_credit_ratio_max",
+    "p2_refused_RATE_DOWN_PAYMENT_mean",
+    "p2_refused_RATE_DOWN_PAYMENT_max",
+    "p2_refused_RATE_DOWN_PAYMENT_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "p2_last_AMT_CREDIT",
+   "members": [
+    "p2_last_AMT_CREDIT",
+    "p2_last_AMT_ANNUITY"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_CNT_INSTALMENT_min",
+   "members": [
+    "pos2_CNT_INSTALMENT_min",
+    "ins2_loan_n_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_CNT_INSTALMENT_FUTURE_min",
+   "members": [
+    "pos2_CNT_INSTALMENT_FUTURE_min",
+    "pos2_future_share_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_SK_DPD_min",
+   "members": [
+    "pos2_SK_DPD_min",
+    "pos2_dpd_pos_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_SK_DPD_DEF_min",
+   "members": [
+    "pos2_SK_DPD_DEF_min",
+    "pos2_dpd_def_pos_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_dpd_pos_max",
+   "members": [
+    "pos_dpd_mean",
+    "pos_dpd_def_mean",
+    "pos_dpd_historical_mean",
+    "pos_dpd_def_historical_mean",
+    "pos2_SK_DPD_mean",
+    "pos2_SK_DPD_max",
+    "pos2_SK_DPD_sum",
+    "pos2_SK_DPD_DEF_mean",
+    "pos2_SK_DPD_DEF_max",
+    "pos2_SK_DPD_DEF_sum",
+    "pos2_dpd_pos_mean",
+    "pos2_dpd_pos_max",
+    "pos2_dpd_pos_sum",
+    "pos2_dpd_def_pos_mean",
+    "pos2_dpd_def_pos_max",
+    "pos2_dpd_def_pos_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_future_share_sum",
+   "members": [
+    "p2_planned_months_sum",
+    "pos2_CNT_INSTALMENT_sum",
+    "pos2_CNT_INSTALMENT_FUTURE_sum",
+    "pos2_future_share_sum",
+    "ins2_NUM_INSTALMENT_VERSION_sum",
+    "ins2_dbd_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_NAME_CONTRACT_STATUS_Active",
+   "members": [
+    "pos2_NAME_CONTRACT_STATUS_Active",
+    "pos2_NAME_CONTRACT_STATUS_Completed"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "pos2_loanlast_CNT_INSTALMENT_FUTURE_mean",
+   "members": [
+    "pos2_loanlast_CNT_INSTALMENT_FUTURE_mean",
+    "pos2_loanlast_CNT_INSTALMENT_FUTURE_max",
+    "pos2_loanlast_CNT_INSTALMENT_FUTURE_sum",
+    "pos2_loanlast_future_share_mean",
+    "pos2_loanlast_future_share_max",
+    "pos2_loanlast_future_share_sum",
+    "pos2_loanlast_active_mean",
+    "pos2_loanlast_active_max",
+    "pos2_loanlast_active_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "pos2_loanlast_SK_DPD_max",
+   "members": [
+    "pos2_loanlast_SK_DPD_mean",
+    "pos2_loanlast_SK_DPD_max",
+    "pos2_loanlast_SK_DPD_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_NUM_INSTALMENT_NUMBER_max",
+   "members": [
+    "ins2_NUM_INSTALMENT_NUMBER_mean",
+    "ins2_NUM_INSTALMENT_NUMBER_max",
+    "ins2_NUM_INSTALMENT_NUMBER_sum",
+    "ins2_pay_ratio_sum",
+    "ins2_loan_n_mean",
+    "ins2_loan_n_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_AMT_INSTALMENT_mean",
+   "members": [
+    "ins2_AMT_INSTALMENT_mean",
+    "ins2_AMT_PAYMENT_mean"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_pay_ratio_max",
+   "members": [
+    "ins2_pay_ratio_max",
+    "ins2_pay_diff_min",
+    "ins2_365d_pay_ratio_max",
+    "ins2_730d_pay_ratio_max",
+    "ins2_loan_paid_due_max"
+   ],
+   "signs": [
+    1,
+    -1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_pay_diff_mean",
+   "members": [
+    "installment_payment_ratio_mean",
+    "installment_payment_ratio_1000d_mean",
+    "installment_time_weighted_payment_ratio",
+    "ins2_pay_ratio_mean",
+    "ins2_pay_diff_mean",
+    "ins2_pay_diff_sum",
+    "ins2_730d_pay_ratio_mean",
+    "ins2_loan_paid_due_mean"
+   ],
+   "signs": [
+    -1,
+    -1,
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "medoid": "ins2_dpd_min",
+   "members": [
+    "ins2_dpd_min",
+    "ins2_late_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_dpd_sum",
+   "members": [
+    "installment_dpd_mean",
+    "installment_late_count",
+    "installment_underpayment_ratio_mean",
+    "installment_late_days_historical_mean",
+    "installment_underpayment_ratio_historical_mean",
+    "ins2_pay_ratio_min",
+    "ins2_pay_diff_max",
+    "ins2_dpd_mean",
+    "ins2_dpd_max",
+    "ins2_dpd_sum",
+    "ins2_late_mean",
+    "ins2_late_max",
+    "ins2_late_sum",
+    "ins2_under_mean",
+    "ins2_under_max",
+    "ins2_under_sum",
+    "ins2_dpd_var",
+    "ins2_loan_paid_due_min",
+    "ins2_loan_dpd_max_mean",
+    "ins2_loan_dpd_max_max",
+    "ins2_loan_late_share_mean",
+    "ins2_loan_late_share_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_late30_sum",
+   "members": [
+    "ins2_late30_mean",
+    "ins2_late30_max",
+    "ins2_late30_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_pay_ratio_var",
+   "members": [
+    "ins2_pay_ratio_var",
+    "ins2_pay_diff_var"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_365d_late30_mean",
+   "members": [
+    "ins2_365d_late30_mean",
+    "ins2_365d_late30_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_365d_dpd_mean",
+   "members": [
+    "installment_late_days_12m_mean",
+    "installment_underpayment_ratio_12m_mean",
+    "installment_dpd_365d_mean",
+    "installment_underpayment_amount_365d_mean",
+    "installment_underpayment_ratio_365d_mean",
+    "installment_dpd_1000d_mean",
+    "installment_underpayment_amount_1000d_mean",
+    "installment_underpayment_ratio_1000d_mean",
+    "ins2_365d_late_mean",
+    "ins2_365d_late_max",
+    "ins2_365d_under_mean",
+    "ins2_365d_under_max",
+    "ins2_365d_dpd_mean",
+    "ins2_365d_dpd_max",
+    "ins2_730d_late_mean",
+    "ins2_730d_late_max",
+    "ins2_730d_under_mean",
+    "ins2_730d_under_max",
+    "ins2_730d_dpd_mean",
+    "ins2_730d_dpd_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_730d_late30_mean",
+   "members": [
+    "ins2_730d_late30_mean",
+    "ins2_730d_late30_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_loan_dpd_max_min",
+   "members": [
+    "ins2_loan_dpd_max_min",
+    "ins2_loan_late_share_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ins2_loan_versions_max",
+   "members": [
+    "ins2_NUM_INSTALMENT_VERSION_max",
+    "ins2_loan_versions_mean",
+    "ins2_loan_versions_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_BALANCE_max",
+   "members": [
+    "card_drawings_mean",
+    "cc2_AMT_BALANCE_mean",
+    "cc2_AMT_BALANCE_max",
+    "cc2_AMT_DRAWINGS_CURRENT_mean",
+    "cc2_AMT_DRAWINGS_CURRENT_max",
+    "cc2_AMT_DRAWINGS_CURRENT_sum",
+    "cc2_AMT_INST_MIN_REGULARITY_mean",
+    "cc2_AMT_INST_MIN_REGULARITY_max",
+    "cc2_AMT_PAYMENT_CURRENT_mean",
+    "cc2_AMT_PAYMENT_TOTAL_CURRENT_mean",
+    "cc2_AMT_RECEIVABLE_PRINCIPAL_mean",
+    "cc2_AMT_RECEIVABLE_PRINCIPAL_max",
+    "cc2_AMT_RECIVABLE_mean",
+    "cc2_AMT_RECIVABLE_max",
+    "cc2_AMT_TOTAL_RECEIVABLE_mean",
+    "cc2_AMT_TOTAL_RECEIVABLE_max",
+    "cc2_CNT_DRAWINGS_CURRENT_mean",
+    "cc2_CNT_DRAWINGS_CURRENT_max",
+    "cc2_CNT_DRAWINGS_CURRENT_sum",
+    "cc2_draw_limit_ratio_mean",
+    "cc2_AMT_BALANCE_var"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_BALANCE_min",
+   "members": [
+    "cc2_AMT_BALANCE_min",
+    "cc2_AMT_RECEIVABLE_PRINCIPAL_min",
+    "cc2_AMT_RECIVABLE_min",
+    "cc2_AMT_TOTAL_RECEIVABLE_min",
+    "cc2_util_min",
+    "cc2_receivable_limit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_CREDIT_LIMIT_ACTUAL_mean",
+   "members": [
+    "cc2_AMT_CREDIT_LIMIT_ACTUAL_mean",
+    "cc2_AMT_CREDIT_LIMIT_ACTUAL_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_DRAWINGS_ATM_CURRENT_min",
+   "members": [
+    "cc2_AMT_DRAWINGS_ATM_CURRENT_min",
+    "cc2_CNT_DRAWINGS_ATM_CURRENT_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_DRAWINGS_ATM_CURRENT_sum",
+   "members": [
+    "cc2_AMT_DRAWINGS_ATM_CURRENT_mean",
+    "cc2_AMT_DRAWINGS_ATM_CURRENT_max",
+    "cc2_AMT_DRAWINGS_ATM_CURRENT_sum",
+    "cc2_CNT_DRAWINGS_ATM_CURRENT_mean",
+    "cc2_CNT_DRAWINGS_ATM_CURRENT_max",
+    "cc2_CNT_DRAWINGS_ATM_CURRENT_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_DRAWINGS_CURRENT_min",
+   "members": [
+    "cc2_AMT_DRAWINGS_CURRENT_min",
+    "cc2_CNT_DRAWINGS_CURRENT_min",
+    "cc2_draw_limit_ratio_min"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_DRAWINGS_OTHER_CURRENT_min",
+   "members": [
+    "cc2_AMT_DRAWINGS_OTHER_CURRENT_min",
+    "cc2_CNT_DRAWINGS_OTHER_CURRENT_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_DRAWINGS_OTHER_CURRENT_sum",
+   "members": [
+    "cc2_AMT_DRAWINGS_OTHER_CURRENT_mean",
+    "cc2_AMT_DRAWINGS_OTHER_CURRENT_max",
+    "cc2_AMT_DRAWINGS_OTHER_CURRENT_sum",
+    "cc2_CNT_DRAWINGS_OTHER_CURRENT_mean",
+    "cc2_CNT_DRAWINGS_OTHER_CURRENT_max",
+    "cc2_CNT_DRAWINGS_OTHER_CURRENT_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_DRAWINGS_POS_CURRENT_min",
+   "members": [
+    "cc2_AMT_DRAWINGS_POS_CURRENT_min",
+    "cc2_CNT_DRAWINGS_POS_CURRENT_min"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_AMT_PAYMENT_CURRENT_max",
+   "members": [
+    "cc2_AMT_PAYMENT_CURRENT_max",
+    "cc2_AMT_PAYMENT_TOTAL_CURRENT_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_CNT_DRAWINGS_POS_CURRENT_sum",
+   "members": [
+    "cc2_AMT_DRAWINGS_POS_CURRENT_mean",
+    "cc2_AMT_DRAWINGS_POS_CURRENT_max",
+    "cc2_AMT_DRAWINGS_POS_CURRENT_sum",
+    "cc2_CNT_DRAWINGS_POS_CURRENT_mean",
+    "cc2_CNT_DRAWINGS_POS_CURRENT_max",
+    "cc2_CNT_DRAWINGS_POS_CURRENT_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_util_sum",
+   "members": [
+    "card_utilization_mean",
+    "ins2_NUM_INSTALMENT_VERSION_min",
+    "cc2_AMT_BALANCE_sum",
+    "cc2_AMT_INST_MIN_REGULARITY_sum",
+    "cc2_AMT_PAYMENT_CURRENT_sum",
+    "cc2_AMT_PAYMENT_TOTAL_CURRENT_sum",
+    "cc2_AMT_RECEIVABLE_PRINCIPAL_sum",
+    "cc2_AMT_RECIVABLE_sum",
+    "cc2_AMT_TOTAL_RECEIVABLE_sum",
+    "cc2_CNT_INSTALMENT_MATURE_CUM_mean",
+    "cc2_CNT_INSTALMENT_MATURE_CUM_max",
+    "cc2_CNT_INSTALMENT_MATURE_CUM_sum",
+    "cc2_util_mean",
+    "cc2_util_max",
+    "cc2_util_sum",
+    "cc2_pay_min_ratio_sum",
+    "cc2_draw_limit_ratio_max",
+    "cc2_draw_limit_ratio_sum",
+    "cc2_receivable_limit_ratio_mean",
+    "cc2_receivable_limit_ratio_max",
+    "cc2_receivable_limit_ratio_sum",
+    "cc2_util_var"
+   ],
+   "signs": [
+    1,
+    -1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_pay_min_ratio_mean",
+   "members": [
+    "cc2_pay_min_ratio_mean",
+    "cc2_pay_min_ratio_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_dpd_pos_sum",
+   "members": [
+    "card_dpd_mean",
+    "cc2_SK_DPD_mean",
+    "cc2_SK_DPD_max",
+    "cc2_SK_DPD_sum",
+    "cc2_SK_DPD_DEF_mean",
+    "cc2_SK_DPD_DEF_max",
+    "cc2_SK_DPD_DEF_sum",
+    "cc2_dpd_pos_mean",
+    "cc2_dpd_pos_max",
+    "cc2_dpd_pos_sum"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_NAME_CONTRACT_STATUS_Active",
+   "members": [
+    "cc2_NAME_CONTRACT_STATUS_Active",
+    "cc2_NAME_CONTRACT_STATUS_Completed"
+   ],
+   "signs": [
+    1,
+    -1
+   ]
+  },
+  {
+   "medoid": "cc2_6m_util_max",
+   "members": [
+    "card_utilization_6m_mean",
+    "card_utilization_12m_mean",
+    "card_utilization_3m_mean",
+    "card_utilization_90d_mean",
+    "card_utilization_180d_mean",
+    "card_utilization_365d_mean",
+    "cc2_6m_util_mean",
+    "cc2_6m_util_max",
+    "cc2_6m_draw_limit_ratio_mean",
+    "cc2_6m_draw_limit_ratio_max",
+    "cc2_12m_util_mean",
+    "cc2_12m_util_max",
+    "cc2_12m_draw_limit_ratio_mean",
+    "cc2_12m_draw_limit_ratio_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "cc2_12m_pay_min_ratio_mean",
+   "members": [
+    "cc2_6m_pay_min_ratio_mean",
+    "cc2_6m_pay_min_ratio_max",
+    "cc2_12m_pay_min_ratio_mean",
+    "cc2_12m_pay_min_ratio_max"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ll_prev_mean",
+   "members": [
+    "ll_prev_mean",
+    "ll_prev_max"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ll_bureau_max",
+   "members": [
+    "ll_bureau_mean",
+    "ll_bureau_max",
+    "ll_bureau_last"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "lpd_t_entropy",
+   "members": [
+    "lpd_t_p1",
+    "lpd_t_p2",
+    "lpd_t_p3",
+    "lpd_t_entropy",
+    "lpd_rate_sd"
+   ],
+   "signs": [
+    -1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "lpd_rate_exp",
+   "members": [
+    "lpd_rate_argmax",
+    "lpd_rate_exp",
+    "lpd_y_p_low_normal",
+    "lpd_y_ord"
+   ],
+   "signs": [
+    1,
+    1,
+    -1,
+    1
+   ]
+  },
+  {
+   "medoid": "lpd_d_rate_past",
+   "members": [
+    "lpd_d_rate_past",
+    "lpd_d_yord_past"
+   ],
+   "signs": [
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ll2_card_mean",
+   "members": [
+    "ll2_card_mean",
+    "ll2_card_max",
+    "ll2_card_min",
+    "ll2_card_last"
+   ],
+   "signs": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "medoid": "ll2_inst_mean",
+   "members": [
+    "ll2_inst_mean",
+    "ll2_inst_min",
+    "ll2_inst_last"
+   ],
+   "signs": [
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

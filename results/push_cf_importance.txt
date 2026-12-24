@@ -1,0 +1,11 @@
+cf gain share 0.238; cf columns in top 100: 21
+cf089_n7__a2_ext_prod_mean                                     15006.901712
+cf208_n3__ll_bureau_max_mean                                    7403.652658
+cf213_n3__ll2_inst_mean_mean                                    4625.696441
+cf207_n2__ll_prev_mean_mean                                     4585.170806
+cf086_n2___gender_education_income_cohort__target_mean_mean     1709.354411
+cf087_n28__a2_credit_annuity_sd                                 1366.934778
+cf068_n2__applicant_income_to_ext_occ_ratio_sd                  1194.968942
+cf110_n5__b2_debt_credit_ratio_max_mean                          994.183146
+cf060_n2__downpayment_gap_mean                                   975.981790
+cf011_n4__EXT_SOURCE_1_sd                                        835.531187
