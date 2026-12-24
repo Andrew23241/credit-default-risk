@@ -662,3 +662,13 @@ inputs (fold-noise on test is largest for them, O6 analysis). Test input of a re
 the mean probability of its 3 full-data seeds; st7's c_lr weights unchanged. Submission st7f is then the
 deployable final test-time procedure; its Kaggle score is descriptive only. The Kaggle-only stack gets the
 same treatment afterwards (descriptive).
+Implementation (written before the Phase 1 result; code-path smoke checks only, no evidence):
+`scripts/push/refit_proxy.py` (Phase 1); Phase 2 = `scripts/push/build_full.py` (pseudo-fold 6: all
+labelled rows as the fit part, same library calls and cross-fitting as each per-fold builder, seed 48;
+written as fold6_* next to the per-fold files, which every consumer ignores since they iterate folds
+1-5; rows aligned by saved SK_ID_CURR arrays), `scripts/push/run_full.py` (each member's own five-fold
+configuration read from its info.json; feature counts in smoke equal the five-fold runs: 1531 / 1519 /
+1519 / 1519 / 1519 / 1461 / 785), `scripts/push/stack_full.py` (st7's c_lr refitted exactly as
+stack_multi; reproduces submission_st7.csv to max |diff| 1.7e-16 before any replacement). Queues:
+queue14 runs Phase 1 after queue13; queue15 runs Phase 2 after queue14 only if refit_proxy.json says
+"Phase 2 runs".
