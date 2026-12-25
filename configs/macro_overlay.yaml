@@ -3,7 +3,10 @@
 # committed before the run that uses it and listed under `amendments`.
 
 created: "2026-12-25"
-status: pre-specified (no R3 series downloaded, no satellite fitted, no overlay computed)
+status: >
+  pre-specified (no R3 series downloaded, no satellite fitted, no overlay computed). Amendment 1 (2026-12-25)
+  corrects the NPL indicator code to FB.AST.NPER.ZS and records how the first run filled the points this file
+  left open. It was made after a first run had produced results; see amendments.
 purpose: >
   A forward-looking PD overlay in the spirit of IFRS 9 expected credit losses (paragraph 5.5.17, quoted from a
   public source in the R3 outputs). It is a labelled scenario module, NOT a model feature. Home Credit rows carry
@@ -17,7 +20,7 @@ countries:
 series:
   source: World Bank World Development Indicators, API v2, annual
   download_dir: data/external/macro_r3/       # new directory, manifest with URL, access date and SHA-256
-  npl: FS.AST.NPER.ZS                         # bank nonperforming loans to total gross loans (%)
+  npl: FB.AST.NPER.ZS                         # bank nonperforming loans to total gross loans (%); amendment 1
   unemployment: SL.UEM.TOTL.ZS                # unemployment, total (% of total labor force), modeled ILO estimate
   inflation: FP.CPI.TOTL.ZG                   # inflation, consumer prices (annual %)
   years: every year in which the series a model needs are all present, through the latest available year
@@ -82,4 +85,34 @@ limitations: >
   bank-system NPL ratio is a stock measure for all bank loans, not this portfolio's PD. The shift assumes a pure
   prior shift (P(x | y) unchanged). The satellite rests on 10-30 annual points and is not a forecast model.
 
-amendments: []
+amendments:
+  - id: 1
+    date: "2026-12-25"
+    before_any_result: false
+    results_seen: >
+      A first run used an in-code mapping of the old code to the new one (CODE_FIXES in
+      scripts/revision/r3_fetch_worldbank.py and src/macro_overlay.py). The download ran 2026-12-24 19:39-19:45 UTC
+      and the module at 2026-12-25 04:08 local time. That run produced every R3 output (satellite fits, scenario
+      rates, ECL, decision metrics), and a reviewer recomputed them. The authors saw those results before this
+      amendment.
+    change: >
+      (1) series.npl: FS.AST.NPER.ZS -> FB.AST.NPER.ZS. The old code was copied from the revision plan (line 90).
+      The World Bank API rejects it with error 120 "Invalid value", for all six countries; the failed attempts stay
+      in data/external/macro_r3/metadata/manifest.json. FB.AST.NPER.ZS is the series this file describes: "Bank
+      nonperforming loans to total gross loans (%)", World Development Indicators, source organisation IMF
+      Financial Soundness Indicators (data/external/macro_r3/raw/metadata_worldbank_FB.AST.NPER.ZS.json).
+      (2) Clarifications that write down what the first run did where this file was silent. None changes that run.
+      - The SD in the scenario rules is the sample SD (ddof = 1) of the unemployment level over the model's fit
+        years.
+      - Newey-West uses Bartlett weights, 1 lag, and no small-sample correction.
+      - Lag-1 pairs for Newey-West and Durbin-Watson are consecutive calendar years. This matters only for SVK,
+        whose fit years are 2005 and 2008-2025.
+      - The 80 % cut-off is the numpy 'linear' quantile of PD' at 0.8, and approval under a cut-off is PD' <=
+        cut-off. The break-even rule keeps the strict PD' < margin / (margin + LGD).
+      - The U1 sensitivity is run for both CZE satellite models.
+    reason: >
+      The pre-specified code does not exist in the World Bank API. The intended series is not in doubt, because the
+      comment on series.npl names it.
+    consequence: >
+      None for the numbers: a re-run after this commit reads the same 18 files with the same rules. The re-run
+      replaces the first run's outputs, and its summary.json lists this amendment under amendments_at_run.
