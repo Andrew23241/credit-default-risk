@@ -116,6 +116,7 @@ Plan: `docs/CLAUDE_CODE_REVISION_PLAN.md` (phases R0–R7; checkpoints R0, R1, R
   - **CZE result:** slope +0.2637 (HAC SE 0.0423), R² 0.684. π′ 0.0807 / 0.1293 / 0.2007. ECL 3.357 / 5.056 / 7.365 % of EAD at LGD 0.45. Approval at the baseline 80 % cut-off 0.800 / 0.679 / 0.531 (`results/revision/r3_macro/run.log`, `tables/macro_scenarios.csv`, `figures/macro_scenario_ecl.pdf`).
   - **Caveats:** RUS and KAZ fits are weak (flagged). Residuals are autocorrelated (DW 0.29–1.02). Severe extrapolates for CZE, SVK and POL. TARGET means payment difficulties, not NPL.
   - Pre-specification: `configs/macro_overlay.yaml` (4994130). Amendment 1 (NPL indicator code) came after a first run and is disclosed. The review record, with the full results-seen account, is `audit/R3_review.md`.
+- **Revision R4 IPO diagrams: done 2026-12-26.** `figures/src/ipo.py` draws `figures/ipo_overview.{pdf,png}` (slides and report) and `figures/ipo_final_model.{pdf,png}` (report §3.1) from one source. It checks every number and status against the result files before drawing (sources in `figures/src/ipo_facts.json`). Run: `.venv/Scripts/python.exe figures/src/ipo.py`.
 - **Full-data refit of st7: not done.** The pre-registered proxy test failed its rule: C − A on TL2 was +0.00022, p 0.325 (`results/push/analysis/refit_proxy.json`). st7's test prediction stays the average of the 5 outer-fold models.
 
 ### Method status
@@ -137,6 +138,7 @@ Plan: `docs/CLAUDE_CODE_REVISION_PLAN.md` (phases R0–R7; checkpoints R0, R1, R
 | Rebuilt fine-grained external integration (R3) | Done, full data; negative result (no detectable gain, see above) |
 | Per-source external ablation with TOST equivalence (revision R1; 7 arms × 10 seeds + learner dependence) | Evaluated, full data: all six arms equivalent to internal-only at δ = 0.001; WoE (b) with external columns forced in labelled helps (+0.000918), probably via the REGION_RATING_CLIENT relabelling, exact control pending (`tables/external_per_source.csv`, `results/revision/r1_followup/checks.json`) |
 | Macro scenario overlay, World Bank satellite → π′ → prior-shifted st7 PDs → ECL (revision R3) | Evaluated as a scenario only: not a model feature, not validated on labels (`tables/macro_scenarios.csv`, `audit/R3_review.md`) |
+| IPO diagrams, overview and final model, one checked source (revision R4) | Implemented (`figures/src/ipo.py`; report §3.1) |
 | Literature baselines (Song, Weng, Monje, Zhang, Kang approximations) | Not re-run after P0 (R5 dropped); the teammate's Stage 1–4 results in `tables/teammate_stage1_4/` are used instead |
 | F1 same-borrower check | Done (finding; group-aware CV changes AUROC by +0.0022, p=0.15) |
 | F2 EXT_SOURCE dependence | Done, full data: removing all 52 EXT-derived columns costs 0.0271 [0.0252, 0.0291] (`results/runs/20261205T125721Z_findings_f2_ext_source_dependence/`) |

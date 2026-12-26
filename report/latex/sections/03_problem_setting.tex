@@ -14,170 +14,27 @@
 \label{sec:problem-ipo}
 
 Fig.~\ref{fig:ipo} summarises the system as an input--process--output (IPO)
-diagram. It shows the pipeline as it is implemented on branch
-\texttt{final-upgrade}; components that are planned but not yet wired in are
-drawn with dashed borders.
+diagram: the final model st7 and its side branches (external-data audit, external target-encoding prior, prototype branch and macro scenario overlay).
+Each process box names the challenge it addresses (C1--C3). Thick blue boxes are the implemented and evaluated parts of st7, thin solid grey boxes are evaluated analyses that are not model components, and dashed boxes are planned, or evaluated and not in the final model; the italic line in each box gives its status.
+Both IPO figures are drawn from one source, \texttt{figures/src/ipo.py}, which checks every number in them against the result files before drawing. % SRC: figures/src/ipo.py: verify_against_repo(); figures/src/ipo_facts.json: verified_facts, current_status
 
-\begin{figure*}[t]
+\begin{figure}[tbp]
   \centering
-  \resizebox{\linewidth}{!}{%
-  \begin{tikzpicture}[
-      font=\footnotesize,
-      node distance=3mm and 9mm,
-      ipobox/.style={draw, rounded corners=2pt, align=left, inner sep=3pt,
-                  text width=#1, fill=white},
-      ipobox/.default=4.2cm,
-      ipoplanned/.style={dashed},
-      ipogrp/.style={draw, rounded corners=4pt, inner sep=5pt},
-      ipohead/.style={font=\small\bfseries, anchor=south},
-      ipoflow/.style={-{Stealth[length=2.2mm]}, thick},
-    ]
-    % ---------------- Input ----------------
-    \node[ipobox] (app) {\textbf{Application table} (\texttt{SK\_ID\_CURR})\\
-        \texttt{application\_train} (labelled)\\
-        \texttt{application\_test} (unlabelled, Kaggle)};
-    \node[ipobox, below=of app] (rel) {\textbf{Six relational tables}\\
-        \texttt{bureau}, \texttt{bureau\_balance},\\
-        \texttt{previous\_application},\\
-        \texttt{POS\_CASH\_balance},\\
-        \texttt{installments\_payments},\\
-        \texttt{credit\_card\_balance}};
-    \node[ipobox, below=of rel] (extl) {\textbf{External sources (legacy)}\\
-        World Bank CPI, ILOSTAT earnings,\\ OECD average wages};
-    \node[ipobox, ipoplanned, below=of extl] (extr) {\textbf{External sources (rebuilt)}\\
-        finer-grained occupation, wage\\ and macro sources};
-    \node[ipogrp, fit=(app)(rel)(extl)(extr)] (gin) {};
-    \node[ipohead] at (gin.north) {Input};
-
-    % ---------------- Process ----------------
-    \node[ipobox=4.8cm, right=of app] (fold) {\textbf{Fixed split}\\
-        stratified 5-fold \texttt{folds.csv};\\ % SRC: config.yaml: n_splits (5)
-        every step below is fitted per training fold};
-    \node[ipobox=4.8cm, below=of fold] (prep) {\textbf{Fold-local preprocessing}\\
-        relational / recency aggregates;\\
-        OOF target \& frequency encoding;\\
-        winsorising, observed-value robust\\ scaling, missingness masks};
-    \node[ipobox=2.1cm, minimum height=2.5cm, below=of prep.south west, anchor=north west] (gbdt)
-        {\textbf{GBDT}\\ LightGBM,\\ XGBoost,\\ CatBoost};
-    \node[ipobox=2.1cm, minimum height=2.5cm, below=of prep.south east, anchor=north east] (proto)
-        {\textbf{Prototypes}\\ missing-aware\\ distances,\\ FL-Median\\ medoids};
-    % Solid: the Phase 2 cross-fit stacker fixes are committed (audit/STATUS.md:
-    % P0-03 fixes [x], 23ab5e2 / 478757c) and were run on full data (R4, R6).
-    \node[ipobox=4.8cm, below=of gbdt.south west, anchor=north west] (stack)
-        {\textbf{Hybrid / stacking}\\ geometry meta-features + GBDT;\\
-        cross-fitted L2 stacker};
-    \node[ipogrp, fit=(fold)(prep)(gbdt)(proto)(stack)] (gproc) {};
-    \node[ipohead] at (gproc.north) {Process};
-
-    % ---------------- Output ----------------
-    \node[ipobox=4.0cm, right=of fold] (prob) {\textbf{Default probability}\\
-        $\hat p(\mathbf{x}) \approx P(y=1\mid\mathbf{x})$};
-    \node[ipobox=4.0cm, below=of prob] (dec) {\textbf{Decision}\\
-        flag if $\hat p(\mathbf{x}) \ge t^\ast$, with $t^\ast$\\
-        chosen on an inner holdout\\ of the training fold};
-    \node[ipobox=4.0cm, ipoplanned, below=of dec] (expl) {\textbf{Explanation}\\
-        nearest real-borrower medoids,\\ feature attributions};
-    \node[ipobox=4.0cm, below=of expl] (eval) {\textbf{Evaluation}\\
-        AUROC, Gini, PR-AUC, Brier, KS,\\ F1 / Sens.\ / Spec.};
-    \node[ipogrp, fit=(prob)(dec)(expl)(eval)] (gout) {};
-    \node[ipohead] at (gout.north) {Output};
-
-    % ---------------- Flows ----------------
-    \draw[ipoflow] (gin.east |- fold) -- (fold.west);
-    \draw[ipoflow] (gin.east |- prep) -- (prep.west);
-    \draw[ipoflow] (fold) -- (prep);
-    \draw[ipoflow] (prep.south -| gbdt) -- (gbdt);
-    \draw[ipoflow] (prep.south -| proto) -- (proto);
-    \draw[ipoflow] (gbdt.south) -- (gbdt.south |- stack.north);
-    \draw[ipoflow] (proto.south) -- (proto.south |- stack.north);
-    \draw[ipoflow] (gproc.east |- prob) -- (prob.west);
-    \draw[ipoflow] (prob) -- (dec);
-    \draw[ipoflow] (gproc.east |- expl) -- (expl.west);
-    \draw[ipoflow] (gproc.east |- eval) -- (eval.west);
-  \end{tikzpicture}}
-  \caption{Input--process--output (IPO) view of the pipeline. Every fitted step
-    in the Process block (encoders, scalers, prototypes, stackers, thresholds)
-    is fitted on the outer-training fold only. Dashed boxes (rebuilt external
-    sources, medoid explanations) are planned or not yet evaluated.}
+  \includegraphics[width=\textwidth]{ipo_overview.pdf} % SRC: figures/src/ipo.py (one source for report and slides); every number checked against figures/src/ipo_facts.json by verify_against_repo()
+  \caption{Input--process--output overview of the default-risk pipeline. Left: inputs with row counts and join keys (region = \texttt{REGION\_RATING\_CLIENT}, a scenario mapping, not a geographic join). Middle: the fold-safe pipeline of the final model st7 (right lane) and the side branches (left lane). R1: all six external ablation arms are equivalent to internal-only within $\pm0.001$ AUROC (TOST); one R1.4 learner, the WoE scorecard (b), is labelled helps ($+0.000918$), and its exact control runs in R2. R2.3 external target-encoding prior: no result yet. Prototype branch: st8 = st7 plus \texttt{f5m\_proto} and \texttt{f5m\_ricl}, pooled AUROC $-0.00001$ vs st7 ($p = 0.847$). R3: World Bank macro series shift the st7 PDs per scenario; not validated on Home Credit labels. Kaggle scores are descriptive only. Thick blue: implemented and evaluated part of st7; thin solid grey: evaluated, not a model component; thin dashed grey: planned, or evaluated and not in the final model (the italic line in each box says which). C1--C3: challenge addressed; (Cx): indirect. Detail: Fig.~\ref{fig:ipo-final}; sources: \texttt{figures/src/ipo\_facts.json}.} % SRC: figures/src/ipo_facts.json: suggested_captions.ipo_overview
   \label{fig:ipo}
-\end{figure*}
-
-\todo{At the experiment freeze, redraw the dashed boxes (rebuilt external sources, medoid explanations) as solid only if audit/STATUS.md marks them implemented and evaluated.}
+\end{figure}
 
 Fig.~\ref{fig:ipo-final} narrows the same view to the \emph{final version}: stack st7, a cross-fitted logistic combiner over eleven level-1 learners, which has the highest pooled OOF AUROC of all our models and is therefore the final model under the pre-registered rule (\cref{sec:res-push}). % SRC: results/push/stack/st7/summary.json: rule, members (11), chosen c_lr; docs/plan_beyond_u1.md: "Final model under the pre-registered rule: st7 (c_lr), OOF 0.80500"
 Its feature matrix extends that of U1, the tuned LightGBM 3-seed bag that was the final model at the experiment freeze (OOF AUROC 0.79056, Kaggle private 0.79078; \cref{sec:methods-u1}). U1 remains the single-model reference, and the calibration, threshold, subgroup and SHAP analyses of \cref{sec:res-beyond} refer to U1. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563; tables/kaggle_submissions.csv: LightGBM tuned U1, 3-seed bag private_lb 0.79078
-Prototype and rebuilt external-source branches are left out because the final model does not use them; the legacy external columns are still in the U1 feature matrix, but they had no measurable effect (\cref{sec:res-external}). % SRC: src/predict_kaggle.py: _load_frames (add_external_features on train and test)
+Prototype and rebuilt external-source branches are left out because the final model does not use them. The ten legacy external columns are in the feature pool of U1 and of the st7 members marked $\dagger$; the external-data ablation found adding them equivalent to internal-only within $\pm0.001$ AUROC (\cref{sec:res-external}). % SRC: src/predict_kaggle.py: _load_frames (add_external_features on train and test); results/push/cache/fold1_names.json (10 legacy external columns in the push base); tables/external_tost.csv: all six arms label 'equivalent', delta_margin 0.001
 
-\begin{figure*}[t]
+\begin{figure}[tbp]
   \centering
-  \resizebox{\linewidth}{!}{%
-  \begin{tikzpicture}[
-      font=\footnotesize,
-      node distance=3mm and 9mm,
-      ipobox/.style={draw, rounded corners=2pt, align=left, inner sep=3pt,
-                  text width=#1, fill=white},
-      ipobox/.default=4.2cm,
-      ipoplanned/.style={dashed},
-      ipogrp/.style={draw, rounded corners=4pt, inner sep=5pt},
-      ipohead/.style={font=\small\bfseries, anchor=south},
-      ipoflow/.style={-{Stealth[length=2.2mm]}, thick},
-    ]
-    % ---------------- Input ----------------
-    \node[ipobox] (fapp) {\textbf{Applications}\\
-        \texttt{application\_train}: 307{,}511 applicants,\\ 8.07\,\% defaults (labelled)\\ % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_train 307511; results/findings/qa_thin_file/20261214T000000Z/groups.csv: all default rate 8.07 %
-        \texttt{application\_test}: 48{,}744 (Kaggle)}; % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_test 48744
-    \node[ipobox, below=of fapp] (frel) {\textbf{Six relational tables}\\
-        bureau, bureau balance, previous\\ applications, POS cash, instalments,\\ credit card};
-    \node[ipobox, below=of frel] (ffold) {\textbf{Fixed split}\\
-        \texttt{folds.csv}: 5 stratified folds\\ (SHA-256 checked before every run)}; % SRC: config.yaml: n_splits 5; src/folds.py: ensure_folds_sha256
-    \node[ipogrp, fit=(fapp)(frel)(ffold)] (fgin) {};
-    \node[ipohead] at (fgin.north) {Input};
-
-    % ---------------- Process ----------------
-    \node[ipobox=5.6cm, right=of fapp] (ffeat) {\textbf{1. Fold-safe feature matrix} (1{,}519 columns)\\
-        U1 features with fold-local encoding;\\
-        \textbf{v2}: 790 label-free aggregates of all tables;\\
-        \textbf{ll}: loan-level scores, cross-fitted inside\\ the outer-train rows (grouped by applicant);\\
-        \textbf{lpd}: lender-policy models (term, yield,\\ refusal) on past contracts, no TARGET;\\
-        \textbf{ll2} (one member only, 1{,}531 columns):\\ loan-level scores on card and instalment\\ sequences, cross-fitted like ll}; % SRC: results/push/runs/f5_v2lllpd_lr02/metrics.csv: n_features 1519; results/push/runs/f5_v3/metrics.csv: n_features 1531; results/push/runs/f5_v3/info.json: blocks base, v2, ll, lpd, ll2; src/loan_level2.py: docstring (card and inst contract tables, same protocol as src.loan_level); docs/plan_beyond_u1.md: Methods 1 (790 columns), 2 (inner 5 folds grouped by applicant), New methods 1 (LPD); scripts/push/build_lpd.py: docstring (no TARGET; outer-train applicants' previous applications)
-    \node[ipobox=2.6cm, minimum height=5.3cm, below=of ffeat.south west, anchor=north west] (fsame)
-        {\textbf{2a. Learners on}\\ \textbf{the matrix} (all\\ or top columns)\\ LightGBM (U1\\ protocol): without\\ ll2$^\dagger$ and with ll2;\\ XGBoost$^\dagger$, TabM$^\dagger$,\\ CatBoost$^\dagger$, MLP,\\ swap-noise DAE,\\ scorecard LR;\\ $^\dagger$3-seed bags\\ (seeds 42, 1, 2)}; % SRC: results/push/stack/st7/summary.json: members f5_v2lllpd_lr02, f5_v3, f5m_xgb, f5m_cat, f5m_tabm, f5m_mlp, f5m_dae, f5m_lin; member_folds (seeds [1, 2, 42] for f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm; [42] for the others); docs/plan_beyond_u1.md: members table (inputs)
-    \node[ipobox=2.6cm, minimum height=5.3cm, below=of ffeat.south east, anchor=north east] (fview)
-        {\textbf{2b. Input views}\\ LightGBM without\\ EXT\_SOURCE;\\ history-only\\ LightGBM; SEQ-MIL\\ net on raw monthly\\ sequences}; % SRC: results/push/stack/st7/summary.json: members f5v_noext, f5v_hist, nn; docs/plan_beyond_u1.md: members table (inputs)
-    \node[ipobox=5.6cm, below=of fsame.south west, anchor=north west] (fl2)
-        {\textbf{3. Level-2 stacker}\\
-        L2 logistic regression ($C=1$) on the\\ eleven standardised member logits; for\\ fold $k$ fitted on the other four folds'\\ OOF rows; test: refit on all OOF rows,\\
-        applied to the fold-averaged member\\ test predictions}; % SRC: scripts/push/stack_multi.py: docstring (c_lr, outer cross-fit, test = mean over fold test probabilities then logit); results/push/stack/st7/summary.json: C 1.0, members (11), chosen c_lr, all_rows_fit.c_lr
-    \node[ipobox=5.6cm, below=of fl2] (fsel)
-        {\textbf{4. Selection rule} (fixed in advance)\\
-        stack only if it beats the best member,\\ $p<0.05$: $+0.00132$, $p=3.3\times10^{-13}$}; % SRC: results/push/stack/st7/summary.json: rule; chosen_reason "c_lr beats best single member: delta +0.00132, p 3.3e-13"
-    \node[ipogrp, fit=(ffeat)(fsame)(fview)(fl2)(fsel)] (fgproc) {};
-    \node[ipohead] at (fgproc.north) {Process};
-
-    % ---------------- Output ----------------
-    \node[ipobox=4.4cm, right=of ffeat] (fprob) {\textbf{Default probability} $\hat p(\mathbf{x})$\\
-        pooled OOF AUROC 0.8050;\\ $+0.0144$ vs.\ U1 ($p=4.6\times10^{-144}$)}; % SRC: results/push/stack/st7/summary.json: combiners.c_lr.auroc 0.805004; combiners.c_lr.vs_u1 delta 0.014440, p 4.62e-144
-    \node[ipobox=4.4cm, below=of fprob] (fsub) {\textbf{Kaggle submission}\\
-        public 0.80330, private 0.80217\\ (descriptive, not used for selection)}; % SRC: tables/kaggle_submissions.csv: st7,push (public_lb 0.80330, private_lb 0.80217); results/push/kaggle_submitted.json: stack:st7
-    \node[ipobox=4.4cm, ipoplanned, below=of fsub] (fnot) {\textbf{Not evaluated for st7}\\
-        calibration (ECE), 80\,\% approval\\ cut-off, SHAP attributions: so far\\ computed for U1 only (\cref{sec:res-beyond})};
-    \node[ipogrp, fit=(fprob)(fsub)(fnot)] (fgout) {};
-    \node[ipohead] at (fgout.north) {Output};
-
-    % ---------------- Flows ----------------
-    \draw[ipoflow] (fgin.east |- ffeat) -- (ffeat.west);
-    \draw[ipoflow] (ffeat.south -| fsame) -- (fsame);
-    \draw[ipoflow] (ffeat.south -| fview) -- (fview);
-    \draw[ipoflow] (fsame.south) -- (fsame.south |- fl2.north);
-    \draw[ipoflow] (fview.south) -- (fview.south |- fl2.north);
-    \draw[ipoflow] (fl2) -- (fsel);
-    \draw[ipoflow] (fgproc.east |- fprob) -- (fprob.west);
-    \draw[ipoflow] (fgproc.east |- fsub) -- (fsub.west);
-    \draw[ipoflow, dashed] (fgproc.east |- fnot) -- (fnot.west);
-  \end{tikzpicture}}
-  \caption{IPO view of the \textbf{final version} (stack st7). Every fitted step (encoders, loan-level and lender-policy models, the eleven level-1 learners, the level-2 stacker) is fitted separately in each outer fold on the outer-training rows only; the stacker for fold $k$ sees only the other four folds' out-of-fold member scores. Out-of-fold predictions give the evaluation numbers. The dashed box marks analyses that exist for the single-model reference U1 but not for st7.}
+  \includegraphics[width=\textwidth]{ipo_final_model.pdf} % SRC: figures/src/ipo.py; members, AUROCs and c_lr coefficients from results/push/stack/st7/summary.json (checked by verify_against_repo())
+  \caption{Final model st7: inputs, label-free aggregation, fold-local encoding and per-fold feature blocks feed 11 level-1 learners and the cross-fitted logistic combiner \texttt{c\_lr}. Thick blue: implemented and evaluated part of st7; dashed grey: planned for st7. U1 = tuned single LightGBM, 3-seed bag, the pre-registered CV pick (pooled OOF AUROC 0.79056). Sources: \texttt{figures/src/ipo\_facts.json}.} % SRC: figures/src/ipo_facts.json: suggested_captions.ipo_final_model
   \label{fig:ipo-final}
-\end{figure*}
+\end{figure}
 
 % ---------------------------------------------------------------------
 \subsection{Problem Statement}

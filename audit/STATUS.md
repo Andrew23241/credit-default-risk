@@ -1,6 +1,6 @@
 # STATUS — running checklist
 
-Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1 and R3 done; R2 running (started 2026-12-26 16:24); R4 in review) · Branch `final-upgrade`
+Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1, R3 and R4 done; R2 running (started 2026-12-26 16:24); N1 pre-registered (c447f03), implementation running) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
@@ -58,7 +58,14 @@ Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1 and R3 don
     - The 4994130 commit body overstates "before any World Bank series was downloaded".
     - Run-1 and run-2 outputs are kept in `results/revision/r3_macro/run{1_before,2_after}_amendment/`; their module source was not kept.
   - **Open:** the empty `data/external/macro_r3/processed/` (owner's OK to delete); the "LGD values are illustrative U8 cells" caption clause (R7).
-- [ ] R4 IPO diagram (FB2) — in progress: one source script (`figures/src/ipo.py`) draws both IPO figures; review rounds running
+- [x] **R4 IPO diagram (FB2)** — done 2026-12-26 (6f81ccd). One source, `figures/src/ipo.py`, draws `figures/ipo_overview.{pdf,png}` (slide-ready 16:9) and `figures/ipo_final_model.{pdf,png}` (report).
+  - `verify_against_repo()` checks every number and status against the result files (89 checks). `check_layout()` checks overlaps, clipping, ≥ 7 pt at 6.27 in, the word budget and A4 page fit. Sources: `figures/src/ipo_facts.json`.
+  - Three review rounds; every issue applied (15, then 11, then 6 minor). The figures were viewed after the last render.
+  - Report §3.1 now includes both PDFs, with distinct labels `fig:ipo` and `fig:ipo-final`, in place of the two TikZ drawings that clashed. The stale `\todo` was removed. Copies and sources are in `report/latex/figures/` and `SOURCES.txt`.
+  - **Open:**
+    - The R2.3 box says "Planned: no result yet". `ipo.py` refuses to render once `results/revision/r2/summary.json` exists, until that box is updated.
+    - The overview caption uses phase names (R1, R2.3, R3). Swap them for section references when R7 restructures the external-data section.
+    - The slides still need the overview figure (FB2).
 - [ ] R5 paper baselines (FB3) — needs P1–P5 PDFs (or approval to look them up online) and the teammate's OOF + folds; checkpoint before runs
 - [ ] R6 new methods N1–N7 — not started
 - [ ] R7 report clean-up — not started
