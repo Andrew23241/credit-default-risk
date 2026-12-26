@@ -1,0 +1,224 @@
+# Pre-specification for Phase R6 item N1 (docs/CLAUDE_CODE_REVISION_PLAN.md:177), written 2026-12-26 before any N1
+# output below was computed (st7 numbers seen earlier: results_seen). Path configs/st7_posthoc.yaml, committed as
+# "prereg(R6 N1): configs/st7_posthoc.yaml" before any N1 run; read only by scripts/revision/r6_n1_st7_posthoc.py.
+# Any later change must be committed before the run that uses it and listed under `amendments`.
+
+created: "2026-12-26"
+status: >
+  pre-specified; no N1 output exists (06_results.tex:513: "not computed for st7"). No setting below depends on the
+  results_seen numbers: each copies U1 code (file:line) or is marked "choice" with a one-line reason. U1 rows are
+  recomputed in the same run by the same code; existing U1 files are parity targets only.
+before_any_result: false
+results_seen: >
+  (1) tables/macro_scenarios.csv (R3, committed in 49ad9ea), rows scores=st7 (6 countries), u1_bag3 (CZE): mean_pd_prime (st7
+  baseline 0.08052623417618893), pi_prime, be_m*_lgd*_{approval,expected_dr,realised_dr} (at logit_shift 0 = I8
+  breakeven_raw, e.g. st7 m 0.05 / LGD 0.45 approval 0.7498886218704371; adverse / severe = shifted-prior break-even),
+  cutoff80_pd_prime, approval_at_cutoff80, expected_/realised_dr_approved_at80 (rule PD <= quantile 0.8, the H7 rule,
+  configs/macro_overlay.yaml:110-111, so H7's overall default_rate_approved); CZE baseline rows re-printed here.
+  (2) results/revision/r3_macro/run.log:4,24, summary.json checks.mean_pd_vs_pi (src/macro_overlay.py:941-944): mean
+  st7 PD 0.080526 vs default rate 0.080729. (3) oof.npy min / max 0.000771 / 0.882667 (scout; re-printed here).
+  (4) results/push/analysis/gap_members.csv:24 (st7): AUROC pooled, cash, revolving, bb, nobb, cash_bb (= TL2, 0.80053);
+  Kaggle 0.8033 / 0.80217. (5) st7/summary.json: combiners.c_lr, u1_auroc_same_rows, test_like.
+purpose: >
+  Give st7 (cross-fitted c_lr stack of 11 members; st7/summary.json chosen, members) the post-hoc analyses run for U1
+  only (model_card.tex:48), plus F3 (never run on a full-data OOF). Analysis only.
+config_guard: >
+  Settings come only from configs/st7_posthoc.yaml; the script records its SHA-256 and git blob id (git hash-object)
+  and exits 2 before reading data if the file is untracked or listed by `git status --porcelain`.
+
+inputs:
+  st7_oof: results/push/stack/st7/oof.npy                  # expit(c_lr), scripts/push/stack_multi.py:515-517
+  st7_combiners: results/push/stack/st7/oof_combiners.npz  # rows, c_lr (logit scale, stack_multi.py:252, :518)
+  meta: results/push/cache/meta.json                       # train_ids, y, folds[k-1].valid, folds_sha256
+  folds: data/processed/folds.csv                          # the fixed outer folds; no other split
+  u1_oof: results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv     # column u1_bag3
+  raw: data/raw/application_train.csv   # CODE_GENDER, DAYS_BIRTH, NAME_CONTRACT_TYPE, NAME_EDUCATION_TYPE, AMT_CREDIT
+  tl2_mask: results/push/analysis/tl2_mask.npz  # cash loan + bureau record in bureau_balance (probe_residual.py:59-61)
+  h7_parity_oof: results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv
+  f3_smoke_oof: results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv   # column lightgbm
+  not_read: test predictions (submission_st7.csv, kaggle_test_predictions.csv) and all test features; no Kaggle API
+adapter: >
+  One in-memory frame (no file): SK_ID_CURR = meta train_ids, TARGET = meta y, fold from meta folds (as
+  stack_multi.py:425-427), st7 = oof.npy, u1_bag3 and raw columns merged 1:1 on SK_ID_CURR, tl2. Probabilities only.
+alignment_checks:   # any failure: exit 2; only run.log and alignment_failure.json are written
+  - oof.npy 307,511 finite values in (0, 1); max |oof.npy[rows] - expit(c_lr)| <= 1e-12; tl2 ids = train_ids, 91,849
+  - train_ids unique, strictly ascending; sum(y) = 24,825; y equals raw TARGET (merge validate 1:1)
+  - meta fold = data/processed/folds.csv on every row; src.folds.folds_sha256() (L90-92) = meta folds_sha256
+  - U1 CSV covers the same 307,511 ids (merge 1:1); its TARGET and fold equal the adapter's
+row_order: >
+  Both models get the adapter frame in train_ids order (positions matter: h7_fairness.py:47-58 bootstrap,
+  f3_conformal_reject.py:63-70 halves, qa_cost_80.py:115 mergesort ties). The I8 frame has a RangeIndex
+  (reset_index(drop=True), as i8:233), which contract_tables needs (df.index.isin, i8:195).
+models:   # side by side in every analysis: same code, same rows, same run
+  st7: final model
+  u1_bag3: U1 pick (make_metrics_table.py:39). Choice, the bag; the seed-42 H7 table (model_card.tex:136) is parity only
+populations:
+  all: 307,511 rows, pooled OOF over the 5 outer folds
+  tl2: >
+    91,849 rows, descriptive; full-data cut-offs and calibrators, so TL2 approval is an outcome (choice: H7 uses one
+    cut-off for all groups, h7:64). Quantile bin edges from the TL2 scores (choice: posthoc_full.py:263, d3:81 use p).
+
+analyses:
+  A_calibration:   # populations all and tl2
+    metrics: >
+      scripts/findings/d3_calibration_shift.py calib_metrics(slope=True) (L96-108): mean_pd, default_rate, pd_minus_dr
+      (calibration-in-the-large, L101), pd_over_dr, ece_uniform10 (L59-73, = src/metrics.py:43-53), ece_quantile20
+      (L76-87), brier, calib_intercept, calib_slope (one joint LogisticRegression(C=1e6, max_iter=1000) of y on
+      logit(clip(p, 1e-6, 1-1e-6)), L90-93, EPS L56); calib_intercept labelled "intercept of the joint recalibration".
+    per_fold: calib_metrics(slope=False) per outer fold (d3:194-202), population all only (choice, TL2 is a lens)
+    headline: ece_uniform10   # the project's ECE (src/metrics.py:73; tables/main_metrics_full.csv column ECE)
+    brier_decomposition: src/posthoc_full.py brier_decomposition, 10 quantile bins (L279-292)
+    reliability: >
+      posthoc_full.py calibration_bins, 10 bins, uniform and quantile (L258-276), Wilson 95 % CI (L201-208). Figure: a
+      copy of plot_calibration (L295-319) with a per-population title (L312 hard-codes it); st7 and U1 in one panel.
+    bootstrap: >
+      Population all. As d3:204-225 (L303-304): one default_rng(42), n_boot 200, weights np.bincount(rng.integers(0, n,
+      n)) in calib_metrics(slope=False), st7 and U1 on one draw, 2.5/97.5; mean_pd, pd_minus_dr, both ECEs, brier. Bins
+      fixed across resamples (quantile edges from the full-sample p, d3:81; a draw changes only weights, d3:211). Per
+      metric: estimate, bootstrap mean, CI, levels and st7 - U1. Only the paired st7 - U1 CI is read; level CIs are
+      descriptive (resampling biases ECE upward; a CI can lie above the estimate). Slope, intercept not bootstrapped.
+  B_recalibration:   # populations all and tl2; descriptive; submission_st7.csv stays raw c_lr and is not re-made
+    methods: >
+      Platt (LogisticRegression(C=1e6, max_iter=1000) on logit(clip(p, 1e-6))), isotonic (out_of_bounds='clip', y_min
+      0, y_max 1): u4_blend_calibrate.py L147-152 (_logit L135-137, EPS L43); fold k fitted on other folds (L214-217).
+      Choice: isotonic on one model (U4: blend only, L208-213), no cost. Metrics: calib_metrics, AUROC (L155-162).
+  C_approve80:   # populations all and tl2 (tl2 rows at the full-data cut-offs)
+    primary_rule: >
+      crossfit80: fold k cut-off = np.quantile(p[fold != k], 0.80), 'linear' (make_metrics_table.py L68-70); rejected
+      iff p >= cut-off (src/metrics.py:105), approved iff p < cut-off (qa_cost_80.py:106-109).
+    secondary_rules:
+      global80: reject the round(0.2 n) highest pooled scores, mergesort order (qa_cost_80.py:112-118)
+      f1: per-fold F1-optimal threshold chosen on the other folds (make_metrics_table.py:63-65, src/metrics.py:77-99)
+    row: >
+      make_metrics_table.model_row (L95-112): calculate_metrics (src/metrics.py:56-74, no KS_grid), fold AUROC mean, SD
+      (ddof 1); per rule F1, Sensitivity, Specificity, Precision, BalancedAcc, MCC, FlagRate, TP, FP, TN, FN (L73-92);
+      for crossfit80 and global80 the qa_cost_80 counts (L145-155, exposure = sum of AMT_CREDIT).
+    bootstrap: >
+      Population all. qa_cost_80.py L252-286: n_boot 2000, batch 25, default_rng(42) (L65, L165-166), multinomial
+      (L274), crossfit80 decisions fixed (L311), global80 recomputed, 2.5/97.5 (L158-160), metrics L302-345 (margins
+      [0.05, 0.15] x LGD [0.45, 0.75], L67-68). Contrast st7 - u1_bag3 (choice: U1 is the predecessor; not L71).
+  D_h7_subgroups:
+    code: scripts/findings/h7_fairness.py attach_groups, global_threshold, group_table, gap_table (no main(), L151-157)
+    attributes: >
+      CODE_GENDER, age_band, NAME_CONTRACT_TYPE, NAME_EDUCATION_TYPE (L32), plus tl2 / non-tl2 (choice: test-like lens);
+      age = -DAYS_BIRTH / 365.25 years, edges [0, 25, 35, 45, 55, 65, 200), right=False (L33-39); '<missing>' (L67).
+    cutoff: one per model, t = np.quantile(all pooled OOF p, 0.8), approved iff p <= t (L42-44, L64; approve 0.8, L143)
+    metrics: >
+      n, n_default, default_rate, auroc (both classes, L71), stratified bootstrap 95 % CI (n_boot 200, default_rng(42)
+      per group; L47-58, L144), approval_rate, default_rate_approved, tpr / fpr (L74-83); gaps over n >= 100 (L87-95).
+    added_descriptive: >
+      Every group: (a) approval_rate, default_rate_approved, tpr, fpr at C crossfit80 (choice: consistent with C; H7 t
+      stays primary). (b) mean_pd, ece_uniform10 (choice: model_card.tex:164, not checked). (c) paired DeLong st7 -
+      u1_bag3 (src/metrics.py:160-182): delta, SE, nominal 95 % CI, no p-value (choice: no per-group test). (b), (c)
+      NaN, flag small_group, if n < 100 (h7 gap rule, L87); (c) also needs >= 2 rows per class (posthoc_full.py:213).
+  E_i8_prior_shift:
+    code: >
+      scripts/findings/i8_prior_shift.py prior_shift_tables, contract_tables (L150-222), module global BAG set to the
+      model column before each call (L152, L191); never main() or load() (column list L227; writes, L288-289).
+    priors: [0.02, 0.04, base, 0.12, 0.16]   # base = observed OOF default rate (L64, CLI L283)
+    weights: w(y=1) = pi'/pi, w(y=0) = (1-pi')/(1-pi), normalised to mean 1 (L79-84)
+    correction: logit p' = logit p + logit pi' - logit pi, clip 1e-6, exact identity at base (L63, L70-72, L87-96)
+    metrics: weighted calib_metrics and AUROC (L161-166); per-fold ECE (L167-174); folds where it falls (L248-254)
+    economics: >
+      margins [0.05, 0.15] x LGD [0.45, 0.75] (L65-66), profit_vector (u8_profit_curve.py:61-62); rules approve_all,
+      breakeven_raw, breakeven_corrected, oracle_insample, crossfit (L118-147); contract types (L189-222).
+    not_done: TL2 and the EM estimate of pi' (neither is in the I8 code; r_imbalance_calibration.tex:75)
+  F_f3_conformal:
+    code: f3_conformal_reject.py posthoc_rows, aggregate (L336-370); never posthoc() or main() (RunContext, L382-389)
+    method: >
+      Mondrian split-conformal, score 1 - p(c|x), pv_c = (#{s_i >= s} + 1) / (n_c + 1) (L73-82), c in set iff pv_c >
+      alpha (L312); {0} auto-approve, {1} auto-reject, {0,1} review, {} empty (L313).
+    calibration: >
+      Per outer fold a stratified 50/50 calibration / evaluation split (L63-70), seed 42 + 1000 * fold + repeat
+      (L305-306; SEED, scripts/pilots/common.py:38), own fold's half only (L340-354). Halves depend only on y (frame
+      order) and the seed, so st7 and U1 share them: a paired design.
+    alphas: [0.05, 0.10, 0.20]   # L59; headline 0.10 (06_results.tex:613)
+    n_repeats: 20                # N_SPLITS L60, set explicitly
+    baselines: threshold_matched and threshold_symmetric on calibration-half quantiles (L314-323)
+    summary: >
+      Pooled evaluation halves per repeat, mean and SD over repeats, also per fold (L355-370); masks_stats (L327-333).
+      TL2: a re-driver of L342-362 applies the same masks to TL2 rows; with an all-rows mask it must equal posthoc_rows'
+      pooled output exactly (every repeat, alpha, method), else exit 2. Auto-reject not recommended (06_results:615).
+  thresholds:   # tables/st7_posthoc_thresholds.csv, model x rule x fold; full-data values, no population column
+    rows: >
+      crossfit80 and F1 per fold (make_metrics_table.py:68-70, 63-65); H7 t (h7:42-44); global80, a rank rule
+      (qa_cost_80.py:112-118): lowest rejected and highest approved score (choice); I8 break-even PD m/(m+LGD) per U8
+      cell (i8:125), context. I8 per-prior cut-offs stay in i8_thresholds (i8:134-137).
+same_rows_fits:   # fitted and evaluated on the same rows
+  - "labels yes: I8 oracle_insample cut-off, all rows (i8:126; 'in-sample (optimistic)', i8:261)"
+  - "labels yes: I8 contract_profit oracle_threshold per contract type (i8:211)"
+  - "labels yes: I8 contract-type correction to each group's own default rate (i8:197-199; caveat i8:263-264)"
+  - "labels yes: F3 threshold_matched / symmetric shares, calibration half scored against itself (f3:314-316)"
+  - "labels yes: calib_intercept / calib_slope in A and E, on all evaluated rows (d3:90-93; a diagnostic)"
+  - "labels no: H7 t (h7:42-44), global80 (qa_cost_80.py:112-118), quantile bin edges (posthoc_full.py:263, d3:81)"
+cross_fitted: every other fit (B, crossfit80, F1, I8 crossfit) uses folds != k of folds.csv; F3 the other half of fold k
+descriptive_vs_tested:
+  descriptive: all of A-F except T1-T2; every bootstrap CI, every per-group DeLong and every TL2 number
+  tests:   # one Holm family, m = 2, alpha 0.05, two-sided; population all; the crossfit80 decisions of C
+    T1: sensitivity st7 vs u1_bag3, exact McNemar on the 24,825 defaulters (scipy binomtest, discordant pairs, p 0.5)
+    T2: specificity st7 vs u1_bag3, exact McNemar on the 282,686 non-defaulters (same test)
+    reason: paired binary decisions on the same rows, exact, no resampling; both flag rates are reported next to them
+    redundancy: >
+      Nearly one test: both flag about 20 % of rows (U1 approve80_FlagRate 0.200009, tables/main_metrics_full.csv),
+      so a TP gain is roughly an FP loss. Holm is valid under any dependence, only conservative.
+    labels: '"st7 higher" / "st7 lower" if the Holm-adjusted p < 0.05, else "no difference shown"'
+    not_retested: pooled AUROC st7 vs U1 (already tested in st7/summary.json combiners.c_lr.vs_u1)
+seeds: 42 for every resampling (A, C, H7 bootstraps; F3 splits 42 + 1000 * fold + repeat); B, E, cut-offs deterministic
+parity_checks:   # U1 through the same code must reproduce the existing U1 files
+  stop_rule: >
+    Deterministic values (tol 1e-9) and counts (exact) that fail stop the run before any table is written (exit 2,
+    parity_failure.json); lbfgs fits and bootstrap CIs: max |diff|, flagged above 1e-6; F3 smoke: flagged only.
+  targets:
+    - results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv and calibration.csv, model u1_bag3
+    - results/findings/d3_calibration_shift/20261206T014442Z/d3_overall.csv, row unweighted
+    - results/runs/20261206T013143Z_u4_blend_calibrate/summary.json calibration.best_single_platt (u1_bag3)
+    - tables/main_metrics_full.csv, row with source ...kaggle_oof_predictions.csv:u1_bag3, all numeric columns
+    - >
+      results/findings/qa_cost_80/20261214T000000Z approve80_counts.csv (u1_bag3) and summary.json
+      crossfit80_thresholds_by_fold.u1_bag3; posthoc_full summary.json models.u1_bag3.thresholds_by_fold (rule f1)
+    - results/findings/i8_prior_shift_full/20261206T015334Z, the five CSV tables
+    - >
+      H7 on h7_parity_oof (PREDICTION), frame built as h7 main L160 (attach_groups(load_oof(...)), CSV row order) vs
+      results/runs/20261205T161414Z_findings_h7_fairness h7_subgroups.csv, h7_gaps.csv, summary.json threshold
+    - >
+      F3 code path: load_oof(f3_smoke_oof, 'lightgbm'), posthoc_rows(alphas above, n_repeats 5), aggregate(['method',
+      'alpha']) vs per_repeat_pooled.csv and summary_by_alpha.csv in
+      results/smoke/20261205T110028Z_findings_f3_conformal_reject_lightgbm (15,375 rows). Flag only: that run had
+      git_dirty true at 34714d3; f3 was committed later, in 5a803fd.
+    - st7 pooled and TL2 AUROC vs gap_members.csv row st7 (pooled, cash_bb) and st7/summary.json combiners.c_lr.auroc
+outputs:   # new files only; nothing else is written
+  script: scripts/revision/r6_n1_st7_posthoc.py   # .venv, run from the repo root (relative paths in src.folds)
+  never_called: >
+    main(), run(), load(), posthoc() of src.posthoc_full, h7_fairness, f3_conformal_reject, make_metrics_table,
+    qa_cost_80, i8_prior_shift, u4_blend_calibrate (they write to results/, docs/qa or tables/main_metrics_full.csv)
+  tables: >
+    tables/st7_posthoc_{calibration, reliability, calibration_boot, approve80, approve80_boot (T1-T2, Holm), thresholds,
+    h7_subgroups, h7_gaps, h7_delong, i8_calibration, i8_by_fold, i8_thresholds, i8_contract, i8_contract_profit, f3,
+    f3_by_fold, parity}.csv; each with a model column (st7, u1_bag3) and, where it applies, population (all, tl2)
+  figures: figures/st7_reliability, st7_reliability_tl2 (st7 and U1), st7_f3_conformal (st7; f3 L135-169); .pdf, .png
+  results: >
+    results/revision/r6_n1/summary.json (config path, SHA-256, git blob, amendments_at_run; input SHA-256; alignment,
+    parity, tests; env; git commit; runtime), run.log and f3_per_repeat.csv in the same folder
+compute: >
+  .venv Python 3.14 (numpy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, scipy 1.18.1); about 15 min, one core. H7 about
+  2.5 min per score vector x 3 (run 20261205T161414Z: created_utc 16:14:14, last output mtime 00:16:46 local +0800);
+  qa_cost_80 seconds 369.6 (4 models); D3 total_seconds 63.1; I8 22.8 s each; posthoc 18.7 s for 2 models; F3 smoke
+  parity 1.8 s; F3 with TL2 and B a few minutes (estimate; no full-data F3 timing exists).
+limitations: >
+  (1) Nested cross-fit: st7's fold-j OOF comes from a combiner fitted on the other folds (stack_multi.py:29-30,
+  :314-323), so label-using fits on folds != k (B, F1, I8 crossfit) use scores whose models saw fold k's labels (U1
+  likewise); they are descriptive. crossfit80 cut-offs are label-free quantiles, so no label enters them directly.
+  (2) Selection: st7 was chosen by a pooled-OOF-AUROC rule on these rows (model_card.tex:43) among several stacks
+  (results/push/stack/), so st7 - U1 contrasts and T1-T2 carry some selection optimism; context only: vs_u1 delta
+  0.014440, p 4.6e-144 (combiners.c_lr.vs_u1), Kaggle private 0.80217 (tables/kaggle_submissions.csv:40). (3) The
+  crossfit80 bootstrap holds decisions fixed (qa_cost_80.py:311): no threshold noise in its CIs. (4) OOF rows share
+  fitted models: McNemar, DeLong and the row bootstrap assume more independence than exists. (5) same_rows_fits are
+  in-sample. (6) TL2 matches test on contract type and bureau_balance coverage only. (7) I8 assumes pure prior shift
+  and a known pi'. (8) F3 coverage is class-conditional, marginal over calibration draws, not per subgroup or on TL2.
+  (9) ECE noise grows as n shrinks; per-group ECE is not comparable across sizes. (10) Profit uses illustrative U8
+  economics. (11) At n = 307,511 tiny differences can be significant; no calibration claim rests on a test. (12)
+  audit/R0_inventory.md §5: st7's OOF came from system Python 3.11 (item 2; N1 reads saved arrays only); levels listed
+  over train and test rows, no test information in any model (item 1); legacy external columns in st7 (item 8).
+  (13) Kept U1-only: SHAP, medoids, D2, D3 reweighting, O9, H5, thin-file, C3/D1, asymmetric costs, U8 (st7 test_like
+  already holds the adversarial top-quintile lens).
+amendments: []
