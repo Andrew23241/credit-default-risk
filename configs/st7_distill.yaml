@@ -1,0 +1,221 @@
+# Pre-specification for Phase R6 / N2 (docs/CLAUDE_CODE_REVISION_PLAN.md:178, "Distil st7 into one model"), written
+# 2026-12-26 BEFORE any N2 student, teacher refit or leak-calibration fit. Path configs/st7_distill.yaml, committed as
+# "prereg(R6 N2): configs/st7_distill.yaml before any N2 run"; read only by scripts/revision/r6_n2_distill.py.
+# Any later change must be committed before the run that uses it and listed under `amendments`.
+
+created: "2026-12-26"
+status: >
+  pre-specified; nothing fitted, no N2 output. Read-only scout probes only: timing (synthetic, or <= 2 % of fold-1 fit
+  rows, n_jobs 2; AUROCs on <= 984 probe rows unused); EBM API and LightGBM binary vs cross_entropy at U1 parameters
+  (max |diff| 0.0) on synthetic data; a label-free read of 4,921 fold-1 fit rows of the base block (no NaN in 696
+  columns; on each two-valued is_missing flag's larger value its column is constant, 228 of 228). Earlier results
+  quoted: references, cpu, kaggle_references. Queued after R2; user approval 2026-12-26: "yes queue N2 after R2 and
+  submit both".
+config_guard: >
+  settings only from configs/st7_distill.yaml; its SHA-256 and git blob id (git hash-object) go to summary.json; exit 2
+  before reading data if the file is untracked or listed by `git status --porcelain` (as in configs/st7_posthoc.yaml).
+question: >
+  (Q1) Do st7's logits as soft labels beat the same learner trained on labels? (Q2) How far is one LightGBM student from
+  st7, what share of st7's gain over U1 survives? (Q3) Does a small interpretable EBM student reach U1? Soft-label OOF
+  AUROCs are optimistic; each is shown with its hard control and a partial proxy leak estimate.
+python: .venv/Scripts/python.exe   # numpy, pandas, sklearn 1.9.1, lightgbm 4.7.0, interpret 0.7.8, pyarrow 23.0.1
+inputs:
+  meta: results/push/cache/meta.json            # train_ids, test_ids, y, folds[5]{train, valid}, folds_sha256
+  teacher: results/push/stack/st7/oof_combiners.npz, key c_lr (cross-fitted decision_function = logit)
+  members: >
+    the 11 st7 members rebuilt as scripts/push/stack_multi.build_members does (st7 summary.json:tags, nn = true, nn_col
+    nn_logit); seeds per member and fold from summary.json:member_folds, not from the run dirs now.
+  student_matrix: >
+    base + v2 + ll + lpd + ll2 via scripts.push.run_push.block_matrices unchanged: f5_v3's 1,531 columns
+    (runs/f5_v3/info.json: args.blocks, folds.*.n_features; 696 + 790 + 12 + 21 + 12); fit rows in folds[k-1].train order.
+  references: >
+    st7 = c_lr: pooled 0.8050036 (summary.json:combiners.c_lr.auroc), TL2 0.8005307
+    (results/push/analysis/stack_hier.json:arms.c_lr.tl2_auroc). U1 = u1_bag3 of
+    results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv by SK_ID_CURR: 0.7905632
+    (summary.json:u1_auroc_same_rows). f5_v3 = runs/f5_v3/fold{k}_seed42_valid.npy: 0.8036481
+    (runs/f5_v3/oof_summary.json:AUROC), descriptive. TL2 AUROCs of U1 and f5_v3 are computed at run time.
+  tl2: results/push/analysis/tl2_mask.npz       # keys ids, tl2; n 91,849
+  alignment_checks:                             # any failure stops the run before the first fit
+    - "src.folds.folds_sha256() == meta folds_sha256; folds[k-1].valid == the rows with folds.csv fold == k"
+    - "oof_combiners rows == arange(307511); expit(c_lr) == st7 oof.npy (allclose)"
+    - "AUROC(y, c_lr), pooled and on TL2, reproduces both st7 references (|diff| < 1e-9)"
+    - "tl2_mask ids == meta train_ids, tl2.sum() == 91849; the U1 vector has no NaN and reproduces 0.7905632"
+    - "a plain 5-fold c_lr cross-fit (stack_multi.crossfit, LogitLR) on the rebuilt members gives c_lr (max |diff| <= 1e-6)"
+    - "per fold: 1,531 columns; fit/valid rows == len(folds[k-1].train/valid); 48,744 test rows in test_ids order"
+teacher:
+  signal: st7 c_lr logit (StandardScaler + L2 LogisticRegression, C = 1, on the 11 member OOF logits)
+  combiner_refit: >
+    design (e1); it removes the combiner leak exactly. For outer fold k and each j != k, c_lr is refitted on the member
+    logits of the rows in folds outside {j, k} and scores the fold-j rows. T_k = these logits on fold k's outer-training
+    rows (20 fits of 12 parameters); no student target uses a combiner fitted on fold-k rows. Soft target p_k = expit(T_k).
+  check: stop if |AUROC(y, T_k) - AUROC(y, c_lr)| > 0.0005 on fold k's outer-training rows; max |T_k - c_lr|, Spearman reported
+  not_removed: >
+    the member-level leak, leakage.channels (ii) and (iii): no member models or in-sample predictions were saved
+    (run_push.py). It is partly estimated by a proxy (teacher-training channel (ii) only; likely a lower bound on st7's
+    leak): leakage.controls.leak_calibration.
+fold_protocol:
+  folds: the 5 fixed outer folds of meta.json (= data/processed/folds.csv, never changed)
+  fit_rows: fold k's outer-training rows only, for features, targets, feature selection, EBM bags, calibration maps
+  oof: every outer-valid row is scored by the model of its own fold; metrics are pooled over the 5 folds
+  test: >
+    mean of the 5 fold models, each on its own fold's test matrix, as each st7 member's test vector was built
+    (stack_multi.py:520-534; st7's combiner was refitted on all rows, line 492). LightGBM: mean of the probabilities
+    (make_submission rule). EBM: mean of the logits, then expit; one additive model on the union of the 5 feature and
+    pair lists (u features, q pairs, stored in summary.json).
+  seed: 42 everywhere (LightGBM random_state; inner split 42 + fold; EBM random_state; EBM bags 42 + b)
+students:
+  lgbm:                                         # arms L_soft and L_hard
+    learner: >
+      U1 protocol (src.traditional_models.TunedLightGBMClassifier), parameters unchanged: learning_rate 0.02, num_leaves
+      16, colsample_bytree 0.2, subsample 0.8, subsample_freq 1, min_child_samples 70, reg_lambda 5, max_estimators 5000,
+      patience 200, inner_holdout 0.10, refit round(best / 0.9) trees on all fit rows; LGBMRegressor(objective
+      "cross_entropy") so that the target can be fractional.
+    inner_split: stratified on y, random_state 42 + k (the same rows in both arms)
+    early_stopping: AUC against y on the inner holdout (first_metric_only), as in U1; the teacher never drives the stop
+    targets: {L_soft: p_k, L_hard: y}           # the only difference between the arms
+    n_jobs: 16                                  # as f5_v3 (runs/f5_v3/info.json:args.n_jobs)
+    reason: >
+      f5_v3 is the best single-seed LightGBM member on exactly the student's 1,531 inputs (st7's best member is the
+      3-seed bag f5_v2lllpd_lr02, summary.json:best_member). Cross-entropy on 0/1 targets has the binary gradient,
+      hessian and init (synthetic probe: max |diff| 0.0), so L_hard should reproduce f5_v3.
+    parity_check: >
+      stop if violated (code path, not selection), fold 1: |AUROC(L_hard) - 0.8023891| <= 0.0005 (runs/f5_v3/metrics.csv)
+      and Spearman(L_hard, runs/f5_v3/fold1_seed42_valid.npy) >= 0.99. Reported: refit trees next to metrics.csv:trees
+      (2,071 at fold 1) and max |L_hard - f5_v3| over all folds.
+  ebm:                                          # arms E_soft and E_hard
+    learner: interpret.glassbox.ExplainableBoostingClassifier (log_loss)
+    features: >
+      K = 30 per fold, from fold k's fit rows and L_hard (teacher-free; one list for both arms). The base block has no
+      NaN (FoldFeatures winsorises, imputes, robust-scales: src/preprocessing.py:569-697); missingness lives only in its 337
+      is_missing_* flags. EBM input only: (1) is_missing_<c> and base column <c> are restorable if the flag takes two
+      values on the fit rows and <c> is constant where it takes the larger one (the scaler is increasing, so raw 1 is the
+      larger value). (2) Score = gain in fold k's L_hard refit booster; a restorable <c> adds the gain of all copies of
+      its flag, which leave the candidates; other flags stay; repeated names: first kept. (3) Rank the remaining columns
+      by score, ties by column index (s4_ebm.top_k_by_gain); take 30. (4) In fit, valid and test, a selected restorable
+      <c> is NaN where its flag takes the larger value (missing "separate": own bin). Reason for 30: WoE scorecard size.
+    settings: >
+      interactions 10, outer_bags 8 (S4, scripts/findings/s4_ebm.py); random_state 42; n_jobs 8 (one bag per worker); else
+      0.7.8 defaults (max_bins 1024, max_interaction_bins 64, learning_rate 0.015, smoothing_rounds 75, max_rounds 50000,
+      early_stopping_rounds 100, min_samples_leaf 4, max_leaves 2, missing "separate"), recorded in summary.json.
+    soft_labels: >
+      every fit row enters twice, as (x, 1) with weight t and (x, 0) with weight 1 - t; zero-weight copies are dropped
+      (EBM rejects them). t = p_k is the cross-entropy to the teacher; t = y gives the original rows. One function.
+    bags: >
+      fit(..., bags=B), B int8 (n_rows_after_duplication, 8), rows aligned with X after zero-weight copies are removed:
+      +1 train, -1 validation. Bag b: train_test_split(test_size 0.15, stratify y, random_state 42 + b) over fold k's fit
+      rows marks the validation rows; both copies of a row share its mark; same bags in both arms.
+    early_stopping: >
+      on each bag's validation copies, so E_soft stops on the soft-target log-loss (weights t, 1 - t): unlike L, the
+      teacher drives its stop (weights are global and bags fixed, so no y-only stop per bag is available).
+    targets: {E_soft: p_k, E_hard: y}
+    figures: >
+      shape functions of the deployable EBM; base columns on the model scale ((x - median) / IQR after 0.01/0.99
+      winsorising, clipped at +-10; EXT_SOURCE_* raw), axes labelled so; missing as its own bin.
+leakage:
+  channels: >
+    (i) Combiner: removed by teacher.combiner_refit. (ii) Member training: the members behind fold-j targets were trained
+    on 4 folds that include fold k. (iii) Feature construction: the fold-j valid features they scored have label-fitted
+    parts trained on all folds but j, so on fold k's labels (FoldCategoricalEncoder, src/preprocessing.py:197-216;
+    loan-level and ll2 contract models, src/loan_level.py:6-7, build_ll2.py:7-9). Linked applicants are split across
+    folds (79.6 % of linked train pairs, docs/plan_beyond_u1.md:83) and repeat applicants share bureau loans, so y_A can
+    reach T_B row by row and raise a fold-k AUROC without real gain.
+  controls:
+    hard_label: L_hard and E_hard (identical code, rows, split, settings and seed; target y)
+    leak_calibration: >
+      design (c), outer fold 1 only: a proxy teacher at matched size in the fold-1 cache. For j in {2, 3, 4, 5},
+      clean_j is trained on folds {2..5} minus {j} (fit matrix), leaky_j on fold 1 (valid matrix and labels) plus folds
+      {2..5} minus {j, m(j)}, m(2) = 3, m(3) = 4, m(4) = 5, m(5) = 2; both score the fold-j rows. Teacher: the s_y_ll2
+      configuration (same 1,531 inputs, U1 parameters, lr 0.05), fixed 821 trees (runs/s_y_ll2/metrics.csv, fold 1),
+      LGBMClassifier, seed 42, no early stopping. Students: L and E settings on the clean and leaky targets (4 fits),
+      scored on the fold-1 valid rows. L = AUROC(leaky student) - AUROC(clean student) on the fold-1 TL2 rows (primary)
+      and on all fold-1 rows (descriptive); L_lgbm and L_ebm separately.
+    proxy_limits: >
+      (a) channel (iii) is not reproduced: both proxy teachers score fold-j rows with fold-1-cache fit features, which
+      are cross-fitted without fold-1 labels; (b) one GBDT (min_child_samples 70, 821 trees), not 11 members; (c) 3-fold,
+      not 4-fold training; (d) in the leaky teachers the fold-1 rows carry valid-transformed features. So L covers
+      channel (ii) only and is likely a lower bound on st7's leak.
+    kaggle: the only check fully free of the leak (no test labels exist); descriptive only
+  excluded: >
+    teacher test predictions as targets (transductive, forbidden); nested re-stack (cost); nn check (unequal teacher
+    arms); mixed targets (shrink gain and leak together); student files in results/push/runs/ (stack_multi re-stacking).
+evaluation:
+  metrics: >
+    pooled OOF and TL2: AUROC, PR-AUC (average precision), Brier, ECE (src.metrics.calculate_metrics) on the raw
+    probability, and Brier after a cross-fitted Platt map (LogisticRegression(C 1e6) on the logit, fitted on the OOF
+    rows of the other 4 folds, applied to fold k); the same steps for every arm and reference.
+  contrasts: paired DeLong (src.metrics.delong_test) of each student vs st7, U1 and its hard control; pooled and TL2
+  tested: >
+    Holm family of 4 (TL2 rows, the primary lens; two-sided; alpha 0.05): H1 L_soft - L_hard; H2 L_soft - st7;
+    H3 E_soft - E_hard; H4 E_soft - U1. "higher" / "lower" (by sign) if Holm-adjusted p < 0.05, else "not significant".
+    TOST at delta 0.001 (configs/external_equivalence.yaml) labels H2 and H4 "equivalent" (descriptive, not adjusted).
+  leak_adjusted: >
+    descriptive, per learner (L, E). Fold 1, TL2 rows (primary) and all fold-1 rows: D - L, D = A(soft) - A(hard); the
+    4 vectors (soft, hard, leaky, clean student) share the fold-1 valid rows, so Var(D - L) = c'Sc, c = (1, -1, -1, 1),
+    S from one src.metrics._delong_components call; 95 % CI. H2, H4 adjusted: pooled TL2 difference minus L (fold-1
+    TL2), SE = SE_diff + SE_L (Cauchy-Schwarz bound, valid for any correlation; they share the fold-1 rows), 95 % CI
+    and TOST at 0.001 on that SE. Next to H4: E_hard - U1 (pooled, TL2), the comparison free of member leak.
+  survival_share: >
+    S = (A_student - A_U1) / (A_st7 - A_U1) for L_soft, L_hard, E_soft, E_hard, pooled and TL2, and the stacking-only share
+    (A_L_soft - A_L_hard) / (A_st7 - A_L_hard); 95 % Fieller CI from the joint DeLong covariance of the three vectors,
+    "unbounded" if the denominator is not significant. Leak-adjusted (soft arms, descriptive): numerator minus L;
+    numerator SE = SE_num + SE_L; Cov(L, denominator) = 0; both stated in the table.
+  descriptive: >
+    all else: pooled H1-H4, L_soft - U1, L_hard - f5_v3, E_hard - U1, E_soft - L_soft, per-fold AUROCs, both leak
+    populations, teacher diagnostics, EBM lists (u, q, per-fold overlap, restored columns), Kaggle scores.
+  reading_rules: >
+    raw soft-label numbers are never written as gains; "distillation adds" is never written. H1 (H3) "higher": if the
+    fold-1 TL2 D - L 95 % lower bound > 0, "soft labels score higher OOF than hard labels by more than the proxy leak estimate
+    (partial)", else "soft labels score higher OOF, within the proxy leak estimate". "The single student matches st7"
+    only if H2 is TOST-equivalent and not "lower" AND the leak-adjusted H2 is TOST-equivalent; "the EBM reaches U1" only
+    if H4 is "higher" or TOST-equivalent AND the leak-adjusted H4 has a 95 % lower bound > 0 or is TOST-equivalent, with
+    E_hard - U1 in the same sentence; both add "after a partial (proxy) leak adjustment". Else numbers as they are.
+fold1_screen:                                   # the R6 rule (fold-1 screen first): a cost and code-path gate, not a result gate
+  order: S0, then fold 1 of L_hard, L_soft, E_hard and E_soft, then leak_calibration, then the gate
+  gate: >
+    stop and ask the user if any alignment, teacher or parity check failed, or if elapsed + 4 x (fold-1 seconds of the
+    four arms) > 120 min. Otherwise folds 2-5 run whatever the fold-1 AUROCs (no conditioning on fold 1); time reported.
+cpu:                                            # after R2, nothing else heavy running; references are earlier runs here
+  S0_checks_teacher: 3 min                      # 25 c_lr fits; a 5-fold c_lr cross-fit took 4.7 s (st7 combiners.c_lr.seconds)
+  S1_L_hard: 31 min                             # f5_v3 fit_s sum 1,845 s (166-508 s per fold), same inputs and protocol
+  S2_L_soft: 31 min                             # same reference
+  S3_E_hard_E_soft: 25 min                      # S4 EBM 261-353 s per fold (1,087 s once) at K 50, n_jobs 2 (smoke/20261206T0*_pilot_s4_ebm); K 30, n_jobs 8
+  S4_leak_fold1: 19 min                         # 8 teachers x ~1 min (s_y_ll2 fold 1 78.7 s incl. early stopping); 2 L x ~3 min; 2 E x ~2.5 min
+  S5_analysis_files: 4 min                      # ~45 DeLong calls on <= 307,511 rows, Fieller, Platt, NaN restore (30 cols), tables, 2 submissions
+  total: about 113 min (<= 120); Kaggle scoring is wall time (kaggle_watch.submit polls for up to 30 min), not CPU
+memory: >
+  one process, alone after R2. Per fold, float32: fit 1.51 GB (246,008 x 1,531), valid 0.38, test 0.30; v2 read once
+  1.13 GB; LightGBM inner-split copy 1.51 GB + binned data: peak ~6-8 GB. EBM: 30 columns, 118 MB per worker x 8 (soft
+  arm 492,016 rows). Leak stage: fold-1 fit + valid 1.9 GB + one 3-fold teacher matrix 1.13 GB. Freed between folds;
+  RSS logged per fit. RAM 39.65 GB (results/smoke/20261206T082222Z_pilot_s4_ebm/run_meta.json:ram_total_gb).
+outputs:                                        # new files only, except the two Kaggle ledgers every submission appends to
+  script: scripts/revision/r6_n2_distill.py
+  results: >
+    results/revision/r6_n2/ (gitignored like all of results/; not "n2", the older finding results/findings/n2_full_pooled):
+    teacher_e1.npz, oof_{arm}.npy (307,511), test_{arm}.npy (48,744), fits.jsonl (arm, fold, seconds, best_iteration,
+    refit trees, inner AUC, EBM features, restored columns, RSS), leak_c/ (fold-1 proxy predictions), models/ (LightGBM
+    model_to_string, EBM joblib), summary.json (metrics, tests, checks, timings, versions, config hashes, amendments_at_run)
+  table: tables/st7_distill.csv   # one row per arm/reference: metrics, contrasts, Holm labels, shares, leak, Kaggle (refs below)
+  kaggle: >
+    documented new source "distil": results/revision/r6_n2/submission_n2_{lgbm,ebm}_student.csv (hard controls not
+    submitted) via scripts.push.kaggle_watch.submit unchanged (shape check, de-duplication by file name + description).
+    The script appends its own 7-column row to tables/kaggle_submissions.csv (model "n2_{lgbm,ebm}_student (OOF = leak
+    upper bound)", stage "revision", cv_auroc_oof the soft OOF, source citing this approval) and the key
+    "distil:<name>@<mtime>" to results/push/kaggle_submitted.json. Not via runs/ or stack/ (mislabelled as "push run" /
+    "push stack", re-stackable by stack_multi, auto-submitted by a kaggle_watch loop).
+  kaggle_description: >
+    "N2 student distilled from st7 (soft labels = c_lr logit, combiner refit per outer fold): {mean of 5 fold LightGBM
+    students (1,531 push features) | mean of 5 fold EBMs (30 features + 10 pairs each; union {u} features, {q} pairs)}.
+    5-fold OOF {x} is optimistic (member leak not removed; fold-1 proxy leak estimate {L} on TL2, partial); hard-label
+    control {h}. Descriptive only, not used for selection." {x}, {h} pooled OOF AUROC, {L} signed, 5 decimals; u, q
+    computed before the text is written; <= 480 characters (about 350).
+  kaggle_references: >
+    public / private (tables/kaggle_submissions.csv): st7 0.80330 / 0.80217, f5_v3 0.80166 / 0.80030, U1 bag3 0.79481 /
+    0.79078; near-identical st7 variants (st7ctl, st7x2add, st7x2rep) differ from st7 by 0.00002-0.00009.
+limitations: >
+  Soft-student OOF AUROCs are optimistic: the member-level leak (channels ii, iii) is not removed; the proxy covers (ii)
+  only (one GBDT teacher, 3-fold training, fold 1), so it likely understates st7's leak and leak-adjusted values stay
+  optimistic. A proxy for (iii) would put the leaky teacher in the fold-j caches, a feature space unlike the clean
+  teacher's; not done. One seed (U1's pooled OOF spans 0.78966-0.79010 over seeds 42, 1, 2: tables/kaggle_submissions.csv).
+  The deployable EBM is the mean of 5 models on the union of their lists; figures use the model scale. st7's test vector
+  uses an all-row combiner, the students a 5-fold mean. No dates (no out-of-time check). Kaggle is too coarse for the leak.
+amendments: []
