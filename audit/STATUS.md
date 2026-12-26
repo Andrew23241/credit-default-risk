@@ -1,6 +1,6 @@
 # STATUS — running checklist
 
-Last update: 2026-12-25 03:45 (post-Q&A revision plan R0–R7; R0 and R1 done; R1 verified; R4 in progress; R2.1–R2.4 await the user's go) · Branch `final-upgrade`
+Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1 and R3 done; R2 running (started 2026-12-26 16:24); R4 in review) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
@@ -40,7 +40,24 @@ Last update: 2026-12-25 03:45 (post-Q&A revision plan R0–R7; R0 and R1 done; R
   - Done: R2.5 validity table (`tables/external_validity_merged.csv`, 4551c07).
   - R2.1 learning curve, R2.2 subgroups, R2.3 external TE prior and R2.4 placebo wait for the user's go and time ceiling (about 8 h).
   - Optional: a pre-registered amendment adding the exact WoE (b) controls (about +6 min).
-- [ ] R3 macro scenario overlay (IFRS 9 style) — not started; needs the NPL and unemployment series
+- [x] **R3 macro scenario overlay (IFRS 9 style)** — done 2026-12-26. Pre-specification `configs/macro_overlay.yaml` (4994130; amendment 1 in 6819431: NPL code FB.AST.NPER.ZS, after a first run, disclosed). Code: `src/macro_overlay.py`, `scripts/revision/r3_fetch_worldbank.py`. Outputs: `tables/macro_scenarios.csv`, `figures/macro_scenario_ecl.{pdf,png}`, `results/revision/r3_macro/summary.json`. Review record: [R3_review.md](R3_review.md).
+  - **Scope:** scenario overlay only. It is not a model feature and is not validated on labels. No IFRS 9 staging, no lifetime PD, no discounting, no prepayment. Home Credit has no dates, so baseline = training default rate by construction.
+  - **CZE primary satellite** (logit NPL on unemployment, World Bank WDI, n 18, 2008–2025): slope +0.2637 (HAC SE 0.0423), R² 0.684, DW 0.29 (`results/revision/r3_macro/run.log`).
+  - **Scenario default rate π′** (baseline / adverse / severe): 0.0807 / 0.1293 / 0.2007; probability-weighted 0.1073.
+  - **st7 ECL, % of EAD:** 3.357 / 5.056 / 7.365 at LGD 0.45 (weighted 4.267); 5.595 / 8.426 / 12.276 at LGD 0.75 (weighted 7.112).
+  - **Approval at the baseline 80 % cut-off:** 0.800 → 0.679 → 0.531 (`tables/macro_scenarios.csv`).
+  - **Weak fits (descriptive flag):** RUS primary (R² 0.117), KAZ primary (0.173), RUS secondary (OLS test only). Residuals are autocorrelated in every primary fit (DW 0.29–1.02). Severe lies outside the fit range for CZE, SVK and POL.
+  - **Review:** four rounds. Every should-fix item is fixed or recorded, and no estimate changed. The current source reproduces the outputs byte for byte (2026-12-26 16:38 +0800).
+  - **Disclosures** (full account in [R3_review.md](R3_review.md)). Amendment 1's `results_seen` is incomplete:
+    - Four scratch module runs (2026-12-24T20:02:15Z–20:08:29Z = 04:02:15–04:08:29 +0800) came before repository run 1 (20:08:47Z = 04:08:47 +0800).
+    - The build agent checked its numbers at about 04:05 +0800.
+    - A parallel R4 review agent quoted the headline numbers (files 04:08–04:11 +0800).
+    - The recompute reviewer's R3-C1-02 gave the numbers under the alternative implementation choices before amendment 1 recorded the first run's choices. The first run's choices were kept.
+    - Four World Bank probe requests are not in the manifest (`results/revision/r3_macro/api_probes/`).
+    - The household lending rate was left out at pre-specification, with no reason recorded.
+    - The 4994130 commit body overstates "before any World Bank series was downloaded".
+    - Run-1 and run-2 outputs are kept in `results/revision/r3_macro/run{1_before,2_after}_amendment/`; their module source was not kept.
+  - **Open:** the empty `data/external/macro_r3/processed/` (owner's OK to delete); the "LGD values are illustrative U8 cells" caption clause (R7).
 - [ ] R4 IPO diagram (FB2) — in progress: one source script (`figures/src/ipo.py`) draws both IPO figures; review rounds running
 - [ ] R5 paper baselines (FB3) — needs P1–P5 PDFs (or approval to look them up online) and the teammate's OOF + folds; checkpoint before runs
 - [ ] R6 new methods N1–N7 — not started
