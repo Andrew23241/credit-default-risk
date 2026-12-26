@@ -85,7 +85,7 @@ checked with pandas (exact equality, NaN = NaN) and SHA-256. Hashes are of the f
 | R3-C1-01 | should fix | The NPL code was swapped in code (CODE_FIXES) without a committed amendment. | Amendment 1 (6819431) and re-run; `deviations_from_config` is now []. |
 | R3-C1-02 | note | Four implementation choices filled gaps in the config (ddof, HAC correction, lag pairs, ≤ vs <); each was reproduced exactly. | Recorded in amendment 1 change (2). The alternatives' numbers were seen first; see the account above. |
 | R3-C1-03, R3-C2-08 | note / should fix | `scenario_weight_illustrative` = 1.0 (the sum of the weights) on `probability_weighted` rows. | Blank (NaN) on those rows; the weights stay in the notes and in `portfolio.scenario_weights_illustrative`. |
-| R3-C1-04, R3-C2-12 | note | Empty directory `data/external/macro_r3/processed/`. | Open: deleting it needs the owner's OK. It is harmless and git does not track it. |
+| R3-C1-04, R3-C2-12 | note | Empty directory `data/external/macro_r3/processed/`. | Removed on 2026-12-26 with the owner's OK (it held no files; git never tracked it). |
 | R3-C2-01 | should fix | The RUS and KAZ primary satellites are weak, and no output flags this. | Descriptive `weak_slope_flag` (nominal p ≥ 0.05 in the OLS t or HAC normal test; it selects nothing). Notes, a limitation, run.log markers, R² in every panel, "weak fit" lines in the RUS and KAZ panels. Flagged: RUS primary (R² 0.117), KAZ primary (0.173), RUS secondary (OLS test only). |
 | R3-C2-02 | should fix | Residual autocorrelation and spurious-regression risk are not disclosed. | Limitation: DW 0.29–1.02 in the primary fits; R² above DW for CZE, SVK and POL; the 1-lag Newey-West SE may understate uncertainty, so no t or p is a significance test. |
 | R3-C2-03 | should fix | Scenario design: the SD of the level includes trend, and severe extrapolates. | Column `u_scenario_outside_fit_range` (True on 8 severe rows: CZE, SVK, POL) and a limitation. |
@@ -110,7 +110,6 @@ checked with pandas (exact equality, NaN = NaN) and SHA-256. Hashes are of the f
 
 ## Open after R3
 
-- The empty `data/external/macro_r3/processed/` directory (owner's OK needed to delete).
 - The "LGD values are illustrative U8 cells" clause in the report caption (R7).
 - The report text for R3 (R7). It must keep the scope labels: scenario only, not a model feature, not validated
   on labels, no IFRS 9 staging or lifetime PD.

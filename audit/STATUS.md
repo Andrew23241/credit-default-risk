@@ -57,7 +57,7 @@ Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1, R3 and R4
     - The household lending rate was left out at pre-specification, with no reason recorded.
     - The 4994130 commit body overstates "before any World Bank series was downloaded".
     - Run-1 and run-2 outputs are kept in `results/revision/r3_macro/run{1_before,2_after}_amendment/`; their module source was not kept.
-  - **Open:** the empty `data/external/macro_r3/processed/` (owner's OK to delete); the "LGD values are illustrative U8 cells" caption clause (R7).
+  - **Open:** the "LGD values are illustrative U8 cells" caption clause (R7). The empty `data/external/macro_r3/processed/` was removed with the owner's OK (2026-12-26).
 - [x] **R4 IPO diagram (FB2)** — done 2026-12-26 (6f81ccd). One source, `figures/src/ipo.py`, draws `figures/ipo_overview.{pdf,png}` (slide-ready 16:9) and `figures/ipo_final_model.{pdf,png}` (report).
   - `verify_against_repo()` checks every number and status against the result files (89 checks). `check_layout()` checks overlaps, clipping, ≥ 7 pt at 6.27 in, the word budget and A4 page fit. Sources: `figures/src/ipo_facts.json`.
   - Three review rounds; every issue applied (15, then 11, then 6 minor). The figures were viewed after the last render.
