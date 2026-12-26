@@ -1,0 +1,1972 @@
+{
+ "about": {
+  "what": "Facts behind the R4 IPO figures (figures/ipo_overview.*, figures/ipo_final_model.*), drawn by figures/src/ipo.py.",
+  "branch": "final-upgrade",
+  "date": "2026-12-26 (fix round 2 after review round 2; fix round 1 earlier on 2026-12-26; first version 2026-12-25)",
+  "sections": {
+   "current_status": "Phase statuses as of 2026-12-26 (R1, R2, R3, prototype branch, final model, st7 post-hoc reports), with sources. They override any older status in verified_facts and renderer_rechecks.",
+   "verified_facts": "Copied verbatim from the three fact-checkers (inputs, process, outputs), with their sources (2026-12-25). Statuses in it are superseded by current_status.",
+   "renderer_rechecks": "Facts the renderer re-read in the repository; entries marked superseded_by are out of date.",
+   "deviations_from_verified_facts": "Every place where the figures depart from verified_facts, and why.",
+   "shortened_or_omitted": "Facts that are true but were shortened or left out of the boxes for space (most are in the final-model figure or the captions).",
+   "suggested_captions": "LaTeX caption text for both figures, written by ipo.py from its CAPTIONS constant; verify_against_repo checks their numbers, check_layout their page fit.",
+   "boxes": "Snapshot of the drawn box texts per figure, written by figures/src/ipo.py after each clean render (ipo.py is the source of truth).",
+   "figures": "Canvas size, font sizes, smallest printed size at the report text width, words in boxes, boxes and edges with their style, per figure (written by ipo.py).",
+   "open_items": "What is still open for the IPO figures and who has to act."
+  },
+  "status_vocabulary": "Implemented / Evaluated / Planned; 'Evaluated, not in final model' for branches that were tried and dropped. Both legends name the blue style 'Implemented + evaluated: st7' (plan line 111: identical labels); all three words are visible in the overview (legend and status lines).",
+  "encoding": {
+   "final": "blue #257de0, thick 2.0 pt border (boxes, learner frame) and 2.0 pt arrow: implemented and evaluated part of the final model st7.",
+   "impl": "thin 0.9 pt solid light grey #8a8a8a border or arrow: evaluated analysis, not a model component (R1 audit, R3 macro overlay, its inputs and output).",
+   "plan": "thin 0.9 pt dashed light grey #8a8a8a border or arrow: Planned, or evaluated and not in the final model; the italic status line in the box says which.",
+   "grayscale": "Relative luminance: blue #257de0 0.204, stroke grey #8a8a8a 0.254 (computed with the sRGB formula). In black-and-white print the st7 strokes are thick and slightly darker, all others thin and lighter. Text grey #666666 (0.133) is used only for free labels, chip outlines and band names. Before review round 2 the arrows were 1.6 pt blue vs 0.9 pt #666666, which had similar weight at report scale.",
+   "challenge_tags": "C1 severe class imbalance (91.9 % vs 8.1 %); C2 multi-table relational and temporal complexity; C3 structural missingness, mixed feature scales, underwriting interpretability; (Cx) = indirect only. Tags are space-separated in both figures ('C1 C3'). Source: docs/CLAUDE_CODE_FINAL_PLAN.md line 115; report/latex/sections/02_introduction.tex."
+  },
+  "legibility": "Every text must print at >= 7 pt when the figure is scaled to the report text width 6.27 in (report/latex/main.tex line 38: A4, 2.54 cm margins): font_pt x 6.27 / width_in >= 7. Overview 10.0 x 5.625 in, box text 11.2 pt (7.02 pt in print, 14.9 pt on a 13.333-in slide); final model 8.0 x 10.027 in, text 9.0 pt (7.05 pt in print). Page fit (check_layout): H x 6.27 / W + 6 pt caption skip + caption lines x 14.5 pt + 1 spare line <= 9.69 in (A4 text block; 12pt class, normalsize caption, skip 6pt: main.tex lines 31, 38, 80, 82); caption lines are estimated for 12 pt Times New Roman at 6.27 in. Word budgets: 300 (overview) / 450 (final model) words in boxes."
+ },
+ "current_status": {
+  "R1": {
+   "phase": "R1 external validity audit (per-source ablation + TOST, delta 0.001 AUROC)",
+   "status": "Evaluated (done 2026-12-25)",
+   "result": "All six LightGBM arms (B, C, All x legacy, rebuilt) are labelled 'equivalent' to internal-only within +/-0.001 AUROC (tables/external_tost.csv, holm_family 'arms (LightGBM default)', label, delta_margin 0.001). Among the R1.4 learners, WoE scorecard (b) with the external columns forced in is labelled 'helps' (delong_delta 0.0009177, printed +0.000918; tables/external_tost.csv line 9). README.md lines 110 and 138 says 'probably via the REGION_RATING_CLIENT relabelling, exact control pending'; the exact control is R2 amendment 1 (configs/external_r2.yaml woe_b_controls, commit a0a9e2c). The overview box says 'TOST ±0.001: equivalent'; the WoE (b) row is in the suggested overview caption.",
+   "legacy_in_st7": "The 10 legacy external columns (sources A, B, C) are inside the st7 members' inputs through the push base cache: results/push/cache/fold1_names.json indices 313-322 (re-checked by verify_against_repo); audit/R0_inventory.md line 269 (risk 8).",
+   "sources": [
+    "tables/external_tost.csv",
+    "tables/external_per_source.csv",
+    "results/external_v2/summary.json",
+    "results/revision/r1_followup/ (checks.json, independent/, repro_check_a0dcb7b.json)",
+    "audit/STATUS.md line 10 and the R1 block under it",
+    "README.md lines 110 and 138",
+    "configs/external_equivalence.yaml"
+   ],
+   "note": "The task brief cites results/revision/r1_external/; that directory does not exist. The R1 outputs are the files above (audit/STATUS.md line 10)."
+  },
+  "R2": {
+   "phase": "R2 where/why external data could matter (R2.1 learning curve, R2.2 subgroups, R2.3 external target-encoding prior, R2.4 placebo; amendment 1: exact WoE scorecard (b) controls)",
+   "status": "Planned: no result yet (approved and launched 2026-12-26; full stage running, no summary)",
+   "detail": "Commit a0a9e2c (2026-12-26 16:24:00 +0800, 'prereg(R2): amendment 1, exact WoE scorecard (b) controls, before any R2 fit') says 'approved by the user on 2026-12-26 with R2'. Two python processes 'scripts/revision/r2_external_where.py --stage full --n-jobs 16' started 2026-12-26 16:24:23 (Win32_Process CreationDate, read during fix round 2). results/revision/r2/runs.jsonl has one record: run_dir results\\runs\\20261226T082424Z_r2_external_full, stage full, n_jobs 16, folds 1-5, amendments 1. At 16:48 results/revision/r2/ held fits.jsonl, full_fold1.npz, ids.npy, y.npy and subsets.parquet, and no summary.json. results/push/queue_r2.sh runs subsets -> full -> learning curve (6 h gate) -> analyse. The brief of fix round 2 said 'NOT STARTED, awaiting approval'; it was written before the launch. The R2.3 box says 'Planned: no result yet', which is true before and during the run. Once results/revision/r2/summary.json exists, verify_against_repo stops the render until the box carries the R2.3 result label ('Evaluated' or 'Evaluated, not in final model'). The rebuilt ext2 features themselves were evaluated in R1 (equivalent) and are not in st7, hence 'Evaluated, not in final model' on the rebuilt-external box.",
+   "sources": [
+    "git commit a0a9e2c (message)",
+    "configs/external_r2.yaml (woe_b_controls at line 180; amendment record near line 277; outputs at line 254)",
+    "results/revision/r2/runs.jsonl",
+    "results/push/queue_r2.sh",
+    "scripts/revision/r2_external_where.py (summary.json written at line 982)",
+    "results/smoke/r2_smoke/summary.json",
+    "audit/STATUS.md line 3 ('R2 running (started 2026-12-26 16:24)'); line 41 still says R2.1-R2.4 'wait for the user's go' (stale)"
+   ]
+  },
+  "R3": {
+   "phase": "R3 macro scenario overlay (IFRS 9 style)",
+   "status": "Implemented and evaluated as a scenario overlay; NOT validated against Home Credit labels; NOT a model input",
+   "inputs": "World Bank WDI annual series: bank NPL ratio FB.AST.NPER.ZS, unemployment SL.UEM.TOTL.ZS, inflation FP.CPI.TOTL.ZG; CZE baseline country + USA, RUS, KAZ, SVK, POL sensitivity; 18 files in data/external/macro_r3/raw (6 countries x 3 series). No applicant-level join key: scenario level only.",
+   "process": "Per-country satellite OLS logit(NPL) ~ unemployment -> scenario prior pi' (2014-2018 baseline mean, adverse +1 SD, severe +2 SD) -> I8 prior shift of the st7 OOF PDs (logit p' = logit p + logit pi' - logit pi) -> scenario ECL = sum PD' x LGD x AMT_CREDIT (LGD 0.45 / 0.75; scenario weights 0.6 / 0.3 / 0.1, illustrative) and approval under scenarios.",
+   "outputs": [
+    "src/macro_overlay.py",
+    "tables/macro_scenarios.csv",
+    "figures/macro_scenario_ecl.pdf (and .png)",
+    "results/revision/r3_macro/summary.json (label: 'scenario overlay, NOT a model feature; not validated against Home Credit labels')"
+   ],
+   "pre_specification": "configs/macro_overlay.yaml (commit 4994130) + amendment 1 (commit 6819431: NPL code FB.AST.NPER.ZS, made after a first run, disclosed)",
+   "figure_rule": "No R3 numbers in the IPO boxes (brief): the boxes give status and what the step does; the caption names src/macro_overlay.py. Both R3 process/output boxes carry the caveat: P_macro 'Implemented; not validated', O_ecl 'Evaluated: scenario only, not validated on labels' (checked by verify_against_repo, with the overview caption 'not validated on Home Credit labels').",
+   "stale_source": "Resolved: audit/STATUS.md line 43 used to say 'not started; needs the NPL and unemployment series'; since e50a91b it says 'done 2026-12-26', and the R3 files are committed (49ad9ea).",
+   "record": "First repository run 2026-12-24T20:08:47Z (2026-12-25 04:08 +0800); committed 2026-12-26 16:41 +0800 in 49ad9ea ('R3: macro scenario overlay ...'); review record e50a91b (audit/R3_review.md); audit/STATUS.md line 43 'R3 macro scenario overlay (IFRS 9 style) — done 2026-12-26'.",
+   "sources": [
+    "configs/macro_overlay.yaml (4994130, amendment 1 in 6819431)",
+    "src/macro_overlay.py",
+    "tables/macro_scenarios.csv",
+    "figures/macro_scenario_ecl.pdf",
+    "results/revision/r3_macro/summary.json ('label')",
+    "audit/STATUS.md line 43",
+    "audit/R3_review.md",
+    "git commits 49ad9ea, e50a91b"
+   ]
+  },
+  "prototype": {
+   "phase": "Prototype / dual-manifold branch",
+   "status": "Evaluated, not in final model",
+   "detail": "R6 Dual-Manifold 0.69188 and Hybrid 0.76136 pooled OOF AUROC (README.md line 134); member f5m_proto 0.79060. st8 = st7 members + f5m_proto + f5m_ricl: pooled c_lr AUROC 0.8049953 vs st7 0.8050036 (results/push/stack/st8/summary.json and results/push/stack/st7/summary.json, combiners.c_lr.auroc), difference -0.0000083; results/push_queue12.log line 28 'st8 - st7 [pooled]: -0.00001 [-0.00009, +0.00008] p=0.847' and line 29 'st8 - st7 [tl2]: -0.00007 [-0.00023, +0.00009] p=0.384'. st7 stays the deployable final model (docs/plan_beyond_u1.md lines 622-624). The overview box shows the pooled value (fix for review issue 1).",
+   "sources": [
+    "README.md lines 121-151 ('Method status')",
+    "results/push/stack/st8/summary.json",
+    "results/push_queue12.log lines 28-29",
+    "docs/plan_beyond_u1.md lines 622-624"
+   ]
+  },
+  "final_model": {
+   "status": "Implemented and evaluated",
+   "detail": "st7 = cross-fitted logistic stack, combiner c_lr (StandardScaler + L2 LogisticRegression, C 1.0; scripts/push/stack_multi.py lines 240-261) over the 11 members in results/push/stack/st7/summary.json 'members'; chosen by the rule fixed in advance ('rule', 'chosen_reason'); best member f5_v2lllpd_lr02 ('best_member'). c_lr_coefficients = all_rows_fit.c_lr.coef_raw = coef_std / scale, i.e. raw coefficients per unit of member logit (checked by verify_against_repo).",
+   "sources": [
+    "results/push/stack/st7/summary.json",
+    "scripts/push/stack_multi.py lines 240-261"
+   ],
+   "U1": "U1 = 'LightGBM tuned U1, 3-seed bag' (tables/kaggle_submissions.csv line 11), the final CV pick under the pre-registered rule 'highest full OOF AUROC' (README.md line 93); pooled OOF AUROC 0.79056 (results/push/stack/st7/summary.json combiners.c_lr.vs_u1.auc2 0.7905632 = u1_auroc_same_rows). Defined in the final-model figure (O_pd: 'tuned LightGBM') and caption."
+  },
+  "st7_posthoc": {
+   "status": "Planned (N1; SHAP via N2 distillation, medoids N5)",
+   "detail": "No calibration, 80 %-approval, subgroup, PR-AUC or SHAP output exists for st7. SHAP exists for U1 (FE6, 15 pipelines: results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json n_cells 15) and for the R6 default LightGBM (results/runs/20261205T164039Z_posthoc_full: shap_global.csv, fig_shap_global.png, shap_cases/; run_meta.json args.pipelines_dir results/runs/20261205T065127Z_predict_kaggle/pipelines). Medoid profiles: pilot only (medoid_profiles.csv, 30 rows; run_meta.json args.medoid_folds [1], feature_sample_frac 0.05). N1 is pre-registered in configs/st7_posthoc.yaml (commit c447f03, 2026-12-26 16:43, 'before any N1 run'); no N1 output exists yet, so the boxes stay 'Planned'.",
+   "sources": [
+    "docs/CLAUDE_CODE_REVISION_PLAN.md lines 177-181 (N1, N2, N5)",
+    "results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json",
+    "results/runs/20261205T164039Z_posthoc_full/run_meta.json",
+    "configs/st7_posthoc.yaml (c447f03)"
+   ]
+  }
+ },
+ "verified_facts": {
+  "inputs": {
+   "boxes": [
+    {
+     "id": "IN_app",
+     "label": "application_train 307,511 rows (8.07% default) / application_test 48,744 rows (Kaggle)",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "C1: 24,825 of 307,511 applicants default (8.07% vs 91.93%). C3: the structural missingness and mixed scales are in the application columns (122 in train, 121 in test).",
+     "detail": "Row counts: wc -l gives 307,512 and 48,745 lines. A streaming csv-module count gives 307,511 and 48,744 data records, header widths 122 and 121, and no row of another width. Both files end in a newline and contain quoted fields, but no field has an embedded newline. The same counts appear in results/eda/eda_summary_stats.csv (application_train 307511, default rate 0.08072881945686496), results/push/cache/meta.json (307,511 train_ids, 48,744 test_ids, sum(y) 24,825), results/push/stack/st7/summary.json (n_rows 307511, n_pos 24825, test.rows 48744) and src/predict_kaggle.py line 42 (EXPECTED_TEST_ROWS = 48_744). Key: SK_ID_CURR. data/raw/sample_submission.csv also has 48,744 rows, but it is the output format, not an input.",
+     "sources": "data/raw/application_train.csv and data/raw/application_test.csv (wc -l; csv-module count in scratch file C:\\Users\\andrew\\AppData\\Local\\Temp\\claude\\73b6314ca727328e\\d6d0cab6-2da0-4a62-991c-a1571d1c33e9\\scratchpad\\wf_r4\\count_rows_out.txt); results/eda/eda_summary_stats.csv line 2; results/push/cache/meta.json (train_ids, test_ids, y); results/push/stack/st7/summary.json fields n_rows, n_pos, test.rows; src/predict_kaggle.py line 42; report/latex/sections/05_experimental_setting.tex lines 35-36; report/latex/sections/02_introduction.tex lines 105-107 (C1).",
+     "corrections_to_plan_draft": "None to the counts: the draft's 'application_train 307,511 / test 48,744' is exact. Optional: add '8.07% default' so the box shows C1."
+    },
+    {
+     "id": "IN_rel",
+     "label": "6 relational tables (rows): bureau 1,716,428 · bureau_balance 27,299,925 · previous_application 1,670,214 · POS_CASH_balance 10,001,358 · installments_payments 13,605,401 · credit_card_balance 3,840,312",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "C2: six one-to-many tables on a relative DAYS_* / MONTHS_BALANCE scale, with no calendar dates.",
+     "detail": "Exact files in data/raw: bureau.csv, bureau_balance.csv, previous_application.csv, POS_CASH_balance.csv, installments_payments.csv, credit_card_balance.csv. For all six, wc -l minus the header equals the csv-module record count, with no row of another width: 1,716,428; 27,299,925; 1,670,214; 10,001,358; 13,605,401; 3,840,312. Their sum is 58,133,638 (my addition). Column counts: 17, 3, 37, 8, 8, 23. Links, from the header fields: bureau has SK_ID_CURR + SK_ID_BUREAU; bureau_balance has only SK_ID_BUREAU, so it joins through bureau; previous_application, POS_CASH_balance, installments_payments and credit_card_balance have SK_ID_PREV + SK_ID_CURR. In st7 these tables enter through the v2 block (results/push/features_v2.parquet, 791 columns with prefixes b2_, p2_, pos2_, ins2_, cc2_ plus 17 a2_), the ll / lpd / ll2 blocks, and the SEQ-MIL member nn (src/seq_pack.py builds loan sequences from previous_application, bureau and bureau_balance). data/raw also holds HomeCredit_columns_description.csv; it is not a model input.",
+     "sources": "data/raw/{bureau,bureau_balance,previous_application,POS_CASH_balance,installments_payments,credit_card_balance}.csv (wc -l and csv-module count, scratch file count_rows_out.txt); results/eda/eda_summary_stats.csv lines 3-8 (identical counts); report/latex/sections/05_experimental_setting.tex lines 37-42 (identical counts); report/latex/sections/02_introduction.tex lines 124-130 (C2); scripts/push/run_push.py lines 42-56 (blocks); scripts/push/build_seq_nn.py docstring; src/seq_pack.py lines 5-10, 244, 269-278.",
+     "corrections_to_plan_draft": "The draft box R abbreviates the names (POS_CASH, installments, credit_card) and gives no row counts, although spec line 106 requires them. Use the exact file names and the counts above. bureau_balance has no SK_ID_CURR column and joins through bureau via SK_ID_BUREAU. 'Each applicant is linked by SK_ID_CURR to six relational tables' (02_introduction.tex line 33) therefore holds directly for only 5 of the 6."
+    },
+    {
+     "id": "IN_ext_legacy",
+     "label": "Legacy external, in st7 inputs (10 columns via the U1 base matrix): A World Bank CPI = 3 constants (key: none) · B ILOSTAT earnings = 3 skill buckets (key: OCCUPATION_TYPE) · C OECD wages = 1 constant + 2 income/annuity transforms (key: none) · R1: equivalent to internal-only (±0.001 AUROC)",
+     "status": "Implemented (in final model inputs); Evaluated (R1)",
+     "in_final_model": true,
+     "challenge": "C2, C3: 02_introduction.tex line 96 ties the external-data aim to C2 and C3. Home Credit has no country field and no calendar date, so A and C cannot be aligned to applicants and B joins only through OCCUPATION_TYPE (05_experimental_setting.tex line 59).",
+     "detail": "A: data/external/world_bank_macro_cpi.csv, indicator FP.CPI.TOTL.ZG, 266 country and aggregate rows. The code pools all 2010-2018 values into one mean and SD and writes ext_cpi_mean, ext_cpi_volatility and ext_macro_stress_index (= mean + SD) as scalars broadcast to every row (src/external_data.py lines 10-27, 107-110). Key: none. Constant across applicants: yes (1 distinct value each, flag CONSTANT; also 1 distinct value in results/push/cache/fold1_fit.npy). In the inputs at cache columns 313-315, but it carries no information. R1: no arm of its own. 'I+A' was dropped because it equals I once constants are removed (R0_inventory.md lines 67, 72; configs/external_equivalence.yaml line 36). Its columns are listed in All_legacy but are removed by drop_constant (config lines 32-34, 53-55).\nB: data/external/ilostat_occupational_wages.csv, 16,564 rows, one indicator ('Average hourly earnings of employees by sex and occupation (local currency)'). It covers 10 countries (Bolivia, Colombia, Dominican Republic, Ecuador, Mauritius, Mexico, Peru, Philippines, United States of America, Uruguay; Czechia is not among them), periods 2001M07-2026M09. The code keeps sex = Total and takes the median per skill level over all countries and periods, with no country or currency filter (src/external_data.py lines 30-61). It writes ext_occ_wage_index and ext_occ_wage_volatility from 3 regex buckets of OCCUPATION_TYPE; an occupation matching neither the high nor the medium pattern, missing included, gets the low value, so coverage is 100%. It also writes applicant_income_to_ext_occ_ratio (3,406 distinct values) and ext_source_mean_x_occ_wage_ratio (EXT_SOURCE mean x that ratio, 305,187 distinct) (lines 112-125, 135-138). Key: OCCUPATION_TYPE, coarsened to 3 levels. Not constant: 3 levels, flagged DETERMINISTIC_FUNCTION_OF_SINGLE_INTERNAL(OCCUPATION_TYPE). R1 B_legacy: Δ +0.000067, 90% CI [-0.000097, +0.000231], equivalent.\nC: data/external/oecd_regional_annual_wages.csv, 3,103 rows of OECD 'Wages', 42 countries, 25 units of measure, 2000-2025. ext_oecd_annual_wage_benchmark is the median of every OBS_VALUE regardless of country, unit or year: one scalar. net_disposable_income_after_col = AMT_INCOME_TOTAL - AMT_ANNUITY - scalar (Spearman 1.0 with the internal income - annuity, flag MONOTONE_TRANSFORM_OF_INTERNAL). annuity_to_net_disposable_income has 122,141 distinct values (src/external_data.py lines 64-75, 127-142). Key: none. The external content is one constant; the 2 varying columns are internal transforms. R1 C_legacy: Δ -0.000002, 90% CI [-0.000140, +0.000136], equivalent. R1 All_legacy: Δ +0.000077, 90% CI [-0.000089, +0.000242], equivalent.\nPath into st7: scripts/push/cache_folds.py builds the base matrix through src.predict_kaggle._load_frames, which calls add_external_features with its default sources A,B,C (src/predict_kaggle.py lines 374-377). All 10 columns sit at indices 313-322 and their is_missing_ flags at 659-668, in all 5 fold name files (696 identical names). On the fold-1 fit rows, 14 of these 20 columns are constant (the 4 value constants plus all 10 flags).\nMembers: 9 of the 11 st7 members carry these columns, namely every member with the 'base' block. Full matrix: f5_v3, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, and f5m_mlp (which drops constant columns). f5v_noext also uses the full matrix, but its exclude regex '(?i)ext_source|neighbors_target|a2_ext' removes ext_source_mean_x_occ_wage_ratio and its flag and keeps the other 9; 'noext' means no EXT_SOURCE, not no external data. Three members use a per-fold top-K screen: f5m_dae (top 400; it selected applicant_income_to_ext_occ_ratio, net_disposable_income_after_col, ext_source_mean_x_occ_wage_ratio and annuity_to_net_disposable_income in all 5 folds), f5m_lin (top 300) and f5m_tabm (top 192); the last two do not record their selections. Two members do not use the columns: f5v_hist (blocks v2 + ll, a2_ dropped) and nn (SEQ-MIL, which reads only cache/meta.json for row order). No legacy or ext2_ column is in the v2, ll, lpd or ll2 name lists.\nIndirect channel: the external columns are also predictors in the encoder's out-of-fold EXT_SOURCE imputers (R0_inventory.md line 270; configs/external_equivalence.yaml lines 116-125).",
+     "sources": "src/external_data.py lines 10-168; src/predict_kaggle.py lines 33, 374-377, 532-590 (external_sources=\"A,B,C\"); scripts/push/cache_folds.py docstring and main; scripts/push/run_push.py lines 44-46, 78-82; results/push/cache/fold{1..5}_names.json (identical md5; indices 313-322 and 659-668); results/push/cache/fold1_fit.npy (distinct-value check, read-only memmap); results/push/runs/<member>/info.json args (blocks, exclude, drop) for the 10 tagged members; results/push/runs/f5m_dae/info.json folds/*/seed42/selected_columns; scripts/push/run_linear.py docstring (top 300); scripts/push/run_tabm.py (top_k 192 in info.json); scripts/push/run_member.py docstring (MLP constant-column drop); results/push/stack/st7/summary.json 'members'; tables/external_validity_merged.csv lines 2-11; audit/R0_inventory.md lines 19, 42-52, 66-81, 104, 269-270; configs/external_equivalence.yaml lines 32-55, 104-125; tables/external_tost.csv lines 2, 4, 6; the three legacy files in data/external/ (row counts, countries, units, periods read directly).",
+     "corrections_to_plan_draft": "The draft has no legacy box, although these 10 columns are in the deployed model's inputs; spec line 106 requires the 3 legacy sources, each tagged. Add a solid box tagged A: none (constant), B: OCCUPATION_TYPE (3 buckets), C: none (constant + internal transforms). The draft edge X --> V --> E implies external data reaches the encodings only through the validity audit. In the code, legacy columns enter FoldFeatures directly with no audit gate, so draw the audit and TOST as a side branch. For ipo_final_model.pdf: the current fig:ipo-final (03_problem_setting.tex lines 126-134) has no external input, but 9 of 11 members carry the legacy columns. Add them, e.g. 'legacy external, 10 columns (4 constant), in the base matrix of 9 of 11 members'."
+    },
+    {
+     "id": "IN_ext_rebuilt",
+     "label": "Rebuilt external, evaluated, not in final model: B ILOSTAT CZE earnings/employment + BLS OEWS 2023 per occupation (key: OCCUPATION_TYPE, via ISCO-08 / SOC mapping) · C OECD TL3 regional income proxy (key: REGION_RATING_CLIENT, scenario mapping) · R1: equivalent (±0.001 AUROC)",
+     "status": "Evaluated, not in final model",
+     "in_final_model": false,
+     "challenge": "C2, C3 (02_introduction.tex line 96). Occupation is missing for 31.3455% of train rows, and the benchmark columns stay NaN there (C3, structural missingness).",
+     "detail": "B (scripts/build_external_features.py lines 16-18, 50-78, 121-135), five columns:\n- ext2_occ_wage_rel_cze: 13 distinct values. Source: ILOSTAT EAR_EMTA_SEX_OCU_CUR_NB_A (CZE average monthly earnings, ISCO-08 1-digit, mean 2014-2018).\n- ext2_occ_wage_rel_logchange_cze: 13 distinct values.\n- ext2_occ_emp_share_cze: 18 distinct values. Source: ILOSTAT EMP_TEMP_SEX_OC2_NB_A (CZE employment, ISCO-08 2-digit).\n- ext2_occ_wage_rel_us: 18 distinct values. Source: BLS OEWS May 2023 national (oesm23nat.zip).\n- ext2_log_income_minus_log_occ_wage_rel_cze: 4,153 distinct values (row-level).\nAll five are NaN when occupation is missing: coverage 68.6545% train / 67.9858% test. Mappings: data/external/occupation_mapping/mappings/home_credit_to_isco08.csv and home_credit_to_soc.csv. ILOSTAT and BLS were accessed 2026-12-05 (manifests). Key: OCCUPATION_TYPE. Not constant across applicants, but constant within an occupation. R1 B_rebuilt: Δ +0.000041, 90% CI [-0.000127, +0.000209], equivalent.\nC: ext2_scn_region_disp_income_rel, from OECD DSD_REG_ECO@DF_INC B6N TL3 (CZ). REGION_RATING_CLIENT 1/2/3 maps to TL3 quantiles P75/P50/P25 (build_external_features.py lines 79-85, 136). It has 3 values and is an exact decreasing relabelling of REGION_RATING_CLIENT: 32,197 / 226,984 / 48,330 rows map to 0.964946 / 0.935687 / 0.905028, Spearman -1.0. Key: REGION_RATING_CLIENT, a scenario assumption rather than a geographic join. Not constant, but information-equivalent to an internal column. R1 C_rebuilt: Δ -0.000031, 90% CI [-0.000167, +0.000105], equivalent.\nAll_rebuilt (6 columns), LightGBM default, 10 seeds: Δ +0.000010, 90% CI [-0.000157, +0.000177], equivalent. R1.4 learners, All_rebuilt vs I:\n- logistic: -0.000042, equivalent\n- U1: +0.000298, 90% CI [-0.000048, +0.000644], equivalent\n- WoE (a): +0.000225, equivalent\n- st7 swap: +0.000013, equivalent\n- st7 + member vs st7ctl: -0.000005, equivalent\n- WoE scorecard (b) (arm-I top-30 plus external columns forced in): labelled HELPS, Δ +0.000918, 90% CI [+0.000672, +0.001164], Holm p 5.1e-9, p_TOST 0.291, so not equivalent.\nNot in st7: no ext2_ column in results/push/cache/fold{1..5}_names.json or in the v2/ll/lpd/ll2 names. The block was used only in the R1 arms and in the R1.4 st7 re-stack member (f5_v3 + All_rebuilt), which was not adopted.\nThe feature parquet (307,511 / 48,744 rows) also holds ext2_occ_missing_kind. It is built from internal columns only and is excluded from every R1 arm (configs/external_equivalence.yaml lines 50-52).\nTwo related items, neither run: (1) for the R2.4 placebo (Planned), ILOSTAT EAR_EMTA for RUS, KAZ, SVK and POL was downloaded on 2026-12-24 to data/external/ilostat_multi; besides CZE and USA, RUS and KAZ are used. (2) The CZE relative wage is the input to the R2.3 external TE prior (Planned: pre-registered in configs/external_r2.yaml lines 96-118, whose status line 7 reads 'no R2 result exists'; no results/revision/r2/ exists).",
+     "sources": "scripts/build_external_features.py lines 1-137; data/external/features/external_features_{train,test}.parquet (schema: SK_ID_CURR + 7 ext2_, rows 307,511 / 48,744); data/external/ilostat_cze/metadata/manifest.json; data/external/bls_oews/metadata/manifest.json; data/external/oecd_cze/metadata/manifest.json (reg_inc_b6n ok); results/revision/r0_external_keys.json lines 3-42; tables/external_validity_merged.csv lines 12-18; audit/R0_inventory.md lines 54-71; configs/external_equivalence.yaml lines 36-55; tables/external_tost.csv lines 3, 5, 7-13; tables/external_per_source.csv lines 3, 5, 7-13 (notes on the stack rows); results/push/cache/fold1_names.json (no ext2_); configs/external_r2.yaml lines 7, 96-118, 133-144; data/external/ilostat_multi/metadata/manifest.json; results/revision/r2_country_availability.json.",
+     "corrections_to_plan_draft": "The draft box 'External: occupation wage benchmarks (key: OCCUPATION_TYPE)' does not say whether it means legacy or rebuilt data, and through V it feeds E, the final model. The rebuilt features are not in st7, so draw this box dashed and label it 'evaluated, not in final model'. The draft also omits rebuilt C. Its key, REGION_RATING_CLIENT, is not in the spec's tag list (none / OCCUPATION_TYPE / scenario only), so a fourth tag is needed. The task note 'every external arm equivalent' holds for all 6 arms, but one R1.4 row (WoE scorecard (b)) is labelled 'helps', so the R1 annotation should not say 'all equivalent' without that qualifier. The existing report fig:ipo (03_problem_setting.tex lines 47-48, 100-101) still draws the rebuilt sources as 'planned or not yet evaluated' and puts the macro sources in the same box. That is stale: the rebuilt features were evaluated (R3 on 2026-12-05, R1 on 2026-12-25), and macro belongs in a separate scenario-only box."
+    },
+    {
+     "id": "IN_macro",
+     "label": "Macro, Czechia 2014-2018 (key: scenario only): CPI, consumer-loan and interbank rates downloaded; NPL ratio and unemployment not downloaded · R3 scenario overlay Planned",
+     "status": "Planned",
+     "in_final_model": false,
+     "challenge": "None of C1-C3 directly. It stays scenario-only because the data have no calendar dates (C2 text, 02_introduction.tex line 128), and the overlay cannot be validated against Home Credit labels (plan line 93).",
+     "detail": "Downloaded: data/external/macro_cze/raw, 15 files, described by the manifest data/external/macro_cze_processed/metadata/manifest.json:\n- CZSO 010022 CPI (+ schema)\n- FRED OECD MEI CPI (index, m/m, y/y) and Eurostat HICP\n- FRED PRIBOR 3M and call-money rate\n- ECB MIR household lending rates, 5 series (consumption AAR/APRC new business, AAR pure new loans; house purchase AAR/APRC)\n- World Bank CZE FP.CPI.TOTL.ZG and FR.INR.LEND\nProcessed into macro_cze_annual_tidy.csv, macro_cze_monthly_tidy.csv and macro_cze_scenario_2014_2018.csv (window 2014-01..2018-12).\nScenario constants: data/external/features/scenario_parameters.csv holds 12 national constants, each labelled 'not a per-applicant feature' and kept out of the feature parquet (build_external_features.py lines 19-22, 104-117, 165-176):\n- 9 from CPI y/y, consumer-loan APRC and PRIBOR 3M, each as baseline/benign/stress = mean/min/max over n=60 months\n- 3 OECD IDD inequality baselines\nMissing for R3: the bank NPL ratio FS.AST.NPER.ZS, unemployment, and any second country's macro series (R0_inventory.md lines 134-137; no NPER, NPL or unemployment file exists under data/). Plan line 90 requires NPL and unemployment.\nKey: scenario only, with no applicant join. The plan's overlay (line 92, logit p' = logit p + logit pi' - logit pi) shifts every applicant's logit by the same amount, so it is constant across applicants by construction. Not in any model's inputs. R1: not tested (not a feature).\nR3 has not started: audit/STATUS.md line 12 says 'not started; needs the NPL and unemployment series', and none of src/macro_overlay.py, tables/macro_scenarios.csv, figures/macro_scenario_ecl.pdf or any scripts/revision/r3_* exists.",
+     "sources": "data/external/macro_cze/raw/ (15 files); data/external/macro_cze_processed/metadata/manifest.json (entries and status); data/external/macro_cze_processed/processed/macro_cze_scenario_2014_2018.csv (series list); data/external/features/scenario_parameters.csv lines 2-13; scripts/build_external_features.py lines 19-22, 101-117, 165-176; audit/R0_inventory.md lines 128-139; docs/CLAUDE_CODE_REVISION_PLAN.md lines 90-95; audit/STATUS.md line 12; filesystem check (no R3 outputs; no NPL/unemployment file).",
+     "corrections_to_plan_draft": "The draft says 'macro CPI / NPL / rates (scenario only)', but no NPL series has been downloaded, and plan line 90 also needs unemployment, which is missing too. Label NPL and unemployment as 'Planned (not downloaded)', or drop NPL from the input label until it exists. The draft boxes M 'Macro satellite model -> scenario prior pi'' and O4 'Scenario ECL' must be dashed and marked Planned, because R3 has not started."
+    }
+   ],
+   "edges": [
+    {
+     "from": "IN_app",
+     "to": "P_split",
+     "note": "Solid. Fixed stratified 5-fold split (folds.csv; draft box F). 'P_split' is a placeholder id for the Process column."
+    },
+    {
+     "from": "IN_rel",
+     "to": "P_agg",
+     "note": "Solid. Fold-local relational and temporal aggregation (draft box G: v2 / ll / lpd / ll2). The same tables also feed the SEQ-MIL member nn directly."
+    },
+    {
+     "from": "IN_ext_legacy",
+     "to": "P_encode",
+     "note": "Solid (in final model). add_external_features appends the 10 columns to the application frame before FoldFeatures (src/predict_kaggle.py lines 374-377), and they are also predictors in the EXT_SOURCE OOF imputers (the indirect channel). There is no audit gate on this path, so it replaces the draft's X --> V --> E."
+    },
+    {
+     "from": "IN_ext_legacy",
+     "to": "P_audit",
+     "note": "Side branch, Evaluated: validity audit (results/external_validity.csv) and R1 TOST (tables/external_tost.csv). B_legacy, C_legacy and All_legacy are equivalent."
+    },
+    {
+     "from": "IN_ext_rebuilt",
+     "to": "P_audit",
+     "note": "Dashed, 'evaluated, not in final model': R2.5 validity table (tables/external_validity_merged.csv) and R1 TOST, including the R1.4 st7 re-stack test, which was not adopted."
+    },
+    {
+     "from": "IN_ext_rebuilt",
+     "to": "P_te_prior",
+     "note": "Dashed, Planned: the R2.3 external TE prior uses the CZE relative wage (configs/external_r2.yaml lines 96-118). Pre-registered; no result."
+    },
+    {
+     "from": "IN_macro",
+     "to": "P_macro_overlay",
+     "note": "Dashed, Planned: R3 satellite model -> scenario prior pi' -> scenario ECL. R3 has not started, and the NPL and unemployment series are missing."
+    }
+   ],
+   "notes": "Input column of the R4 IPO checked box by box. Read-only on the repository: git status shows only the untracked audit/R1_code_review.md that was already there. My scratch files are C:\\Users\\andrew\\AppData\\Local\\Temp\\claude\\73b6314ca727328e\\d6d0cab6-2da0-4a62-991c-a1571d1c33e9\\scratchpad\\wf_r4\\count_rows.py and C:\\Users\\andrew\\AppData\\Local\\Temp\\claude\\73b6314ca727328e\\d6d0cab6-2da0-4a62-991c-a1571d1c33e9\\scratchpad\\wf_r4\\count_rows_out.txt.\n\n(1) Row counts. For all 8 raw CSVs, wc -l minus the header equals the streaming csv-module record count, and no row has a different width. The counts match results/eda/eda_summary_stats.csv and the report's Table tab:datasets exactly:\n- application_train 307,511\n- application_test 48,744\n- bureau 1,716,428\n- bureau_balance 27,299,925\n- previous_application 1,670,214\n- POS_CASH_balance 10,001,358\n- installments_payments 13,605,401\n- credit_card_balance 3,840,312\n\n(2) Corrections to the task text.\n(a) 'Every external arm equivalent within ±0.001' is true for the 6 R1 arms (LightGBM default, 10 seeds). In R1.4, however, WoE scorecard (b) (arm-I top-30 with All_rebuilt forced in) is labelled 'helps': Δ +0.000918, 90% CI [+0.000672, +0.001164], p_TOST 0.291 (tables/external_tost.csv line 9).\n(b) audit/STATUS.md was last updated 2026-12-24 21:40 (line 3) and is stale:\n- R1 is still 'Outputs pending' there (line 10), but tables/external_tost.csv was written 2026-12-25 02:31 and committed (3cb06f5).\n- R2 is 'not started' there (line 11), but the R2 pre-registration (ac8140a), the R2.5 validity table (4551c07, tables/external_validity_merged.csv) and the ILOSTAT country fetch exist.\n- R2.3 (TE prior) and R3 (macro overlay, scenario ECL) have no outputs, so 'Planned' stands for both.\n(c) The legacy columns are in the inputs of 9 of the 11 st7 members, not all 11. f5v_hist (v2 + ll) and nn (SEQ-MIL) do not use the base block. f5v_noext keeps 9 of the 10 legacy columns ('noext' means no EXT_SOURCE). f5m_dae, f5m_lin and f5m_tabm see the columns only as candidates for their top-K screens; f5m_dae's recorded selection includes 4 legacy columns in all 5 folds.\n\n(3) Key tags needed: none (legacy A, legacy C), OCCUPATION_TYPE (legacy B as 3 buckets; rebuilt B via ISCO-08/SOC), REGION_RATING_CLIENT (rebuilt C; a fourth tag that the spec's list lacks), and scenario only (macro).\n\n(4) Constant across applicants:\n- legacy A: all 3 columns\n- legacy C: the external scalar (its 2 varying columns are internal transforms)\n- macro: everything, by construction\n- legacy B: not constant (3 levels)\n- rebuilt B: not constant (13-18 levels)\n- rebuilt C: not constant (3 levels, equivalent to REGION_RATING_CLIENT)\n\n(5) Edge targets P_split, P_agg, P_encode, P_audit, P_te_prior and P_macro_overlay are placeholder ids for the Process column (draft boxes F, G, E, V, the R2.3 prior, and M). Rename them to whatever ids the Process verifier uses.\n\n(6) The existing report figures also need fixing. fig:ipo (03_problem_setting.tex lines 45-48) draws the rebuilt sources as 'planned' and mixes macro into that box. fig:ipo-final (lines 126-134) has no external input at all, even though the legacy columns are in 9 of the 11 members."
+  },
+  "process": {
+   "boxes": [
+    {
+     "id": "P_split",
+     "label": "Fixed stratified 5-fold split (folds.csv; shuffle, seed 42; SHA-256 checked)",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "C1: stratified, so every outer fold keeps the 8.07 % default rate (each fold 0.08073 in results/push/cache/meta.json). make_folds raises if any fold deviates by more than 0.002. It is also the base of every fold-local step below (the report's module map tags it 'all').",
+     "detail": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42) on the full application_train in raw-CSV order. folds.csv holds SK_ID_CURR,fold (1..5) for 307,511 rows. Its sha256 3c08cd83...6f14 is in folds.csv.sha256 and equals meta.json folds_sha256. Outer-valid sizes: 61,503 / 61,502 / 61,502 / 61,502 / 61,502. check_split_config refuses any other n_splits or seed. Every push builder, member and stacker reads these folds from results/push/cache/meta.json; R1 and R2 read folds.csv. The inner splits are separate: TE uses StratifiedKFold(5); kNN and EXT imputers StratifiedKFold(3); ll/ll2 use 5 applicant groups, default_rng(42+k); members a stratified 10 % holdout, seed+fold; SEQ-MIL 3 applicant groups; the stacker the 5 outer folds. Limitation: folds are not grouped by person. 79.6 % of linked same-person pairs fall in different folds, and group-aware CV changed AUROC by +0.0022 (p = 0.15).",
+     "sources": "src/folds.py lines 3, 22-26 (N_SPLITS 5, RANDOM_STATE 42, POSITIVE_RATE_TOLERANCE 0.002, EXPECTED_TRAIN_ROWS 307_511), 47 (StratifiedKFold call), 50-55 (rate check), 81-86 (sha check), 101-107 (check_split_config); data/processed/folds.csv (307,512 lines incl. header); data/processed/folds.csv.sha256; results/push/cache/meta.json fields folds_sha256, folds[*].valid, y; scripts/push/cache_folds.py lines 59-66; README.md lines 117, 130; docs/plan_beyond_u1.md lines 83-84",
+     "corrections_to_plan_draft": "Box correct; add 'shuffle, seed 42, SHA-256'. The draft chain 'F --> G' is wrong: the aggregation is label-free and needs no folds. Draw the split as the fold structure feeding P_enc, P_blocks, P_learners and P_stack."
+    },
+    {
+     "id": "P_agg",
+     "label": "Label-free relational + temporal aggregation: 6 tables -> 1 row per applicant (lifetime, recency windows, trends); base aggregates + v2 block (790 cols)",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C2: reduces six one-to-many tables to applicant level. Besides lifetime aggregates it builds recency windows: 6/12-month vs historical means, 60-1,000-day windows, last 1/3/5 applications, last 2/3/5 instalments, 365/730-day bureau and instalment windows and 6/12-month card windows. It adds recent-minus-historical trends and an exponential time weight. DAYS_* and MONTHS_BALANCE are used only as relative offsets, never as calendar dates. Secondary C3: 13 is_missing_* flags; the DAYS_EMPLOYED placeholder 365243 becomes NaN plus an is_unemployed_pensioner flag; applicants without history keep NaN.",
+     "detail": "Base aggregates: src/data_loader.py, where load_application (train) and load_application_test (test) run the same code. Everything is a groupby SK_ID_CURR over the applicant's own rows, and no aggregation uses TARGET (TARGET only stratifies sub-samples when sample_frac < 1). There is no fitted state, so nothing needs to be fold-local. v2: src/features_v2.py, 790 columns (a2 17, b2 205, p2 299, pos2 57, ins2 86, cc2 126; prefix counts computed here from the parquet schema), built once for train+test into results/push/features_v2.parquet. Its only cross-applicant statistic is the category-level list, taken over train+test rows. R0 risk 1 checked this: the only effect is one column that is all-zero on the 307,511 training rows, and no test information enters any fit. Evidence: full-data ablation E1 (six-table aggregates) +0.0160 and E2 (windows) +0.0012 AUROC; v2 fold-1 screen +0.01112 [+0.00871, +0.01353], p = 1.4e-19.",
+     "sources": "src/data_loader.py lines 68-86 (_windowed_means), 89-146 (_aggregate_bureau), 188 and 207 (previous: last 1/3/5, 60-365-day windows), 229 (time weight), 245 and 253 (instalment windows), 287 and 323 (POS/card windows), 335-565 (load_application), 346-350 (TARGET only for sampling), 360-363 (six required tables), 374 (365243 flag), 510-565 (derived features), 552-559 (13 is_missing flags), 568-573 (test); src/features_v2.py lines 1-18 (label-free docstring), 50-53 (levels), 76, 109, 205, 231 (windows), 241 (a2_), 274-292 (build); results/push/features_v2.parquet (791 fields incl. SK_ID_CURR); audit/R0_inventory.md line 257; report/latex/sections/02_introduction.tex lines 182-184 (E1, E2); docs/plan_beyond_u1.md lines 31-34, 99",
+     "corrections_to_plan_draft": "The draft label 'Fold-local relational + temporal aggregation' is wrong for this step. The code does label-free per-applicant aggregation with no fitted state, built once for train and test. The fold-local relational parts are ll/ll2 (use labels, inner cross-fit), lpd (fitted per fold, no TARGET) and SEQ-MIL, so put 'fold-local' on P_blocks and P_learners instead. Report fig:ipo has the same wording (report/latex/sections/03_problem_setting.tex lines 53-59: 'every step below is fitted per training fold', 'relational / recency aggregates' under fold-local preprocessing). v2 is joined raw with NaN kept and bypasses P_enc, so also draw P_agg -> P_blocks."
+    },
+    {
+     "id": "P_enc",
+     "label": "Fold-local encodings + observed-value scaling -> base block (696 cols): inner-OOF target (alpha 20) + frequency encoding, neighbour target mean (k 500), EXT_SOURCE OOF imputers, winsorise 1/99, observed-value robust scaling",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "C1 + C3. C1: smoothed target encoding (alpha = 20, prior = outer-train default rate) shrinks the rates of small categories with few defaults. neighbors_target_mean_500 turns the rare label into a local default rate; defaulters are locally enriched (0.141 vs base 0.081 among the 15 nearest rows; diagnostic on a 20 % sample). C3: frequency encoding of high-cardinality categoricals; EXT_SOURCE OOF imputers (EXT_SOURCE_1 is missing for 56.4 %); winsorisation and observed-value robust scaling for mixed currency/day/score scales; NaN -> 0 after scaling, with missingness kept as 337 is_missing_* columns. The report's module map agrees: TE C1,C3; kNN C1; EXT regressors C3; LeakFreePreprocessor C3.",
+     "detail": "FoldFeatures = FoldCategoricalEncoder -> LeakFreePreprocessor, fitted only on the outer-train rows of each fold. Outer-train rows get inner-OOF values; valid and test rows use the outer-train maps. scripts/push/cache_folds.py writes results/push/cache/fold{k}_{fit,valid,test}.npy (params: robust, importance_weighted, top_k 40, winsor 0.01-0.99). Components: (1) target encoding of ORGANIZATION_TYPE, OCCUPATION_TYPE, previous_most_recent_product_combination and the CODE_GENDER x NAME_EDUCATION_TYPE x NAME_INCOME_TYPE cohort, TE = (s + 20 p)/(n + 20), inner StratifiedKFold(5, shuffle, 42). (2) Frequency encoding, label-free, over all outer-train rows. (3) Group mean and difference of EXT_SOURCE_1-3, AMT_CREDIT and annuity_to_income within OCCUPATION x ORGANIZATION x GENDER x EDUCATION; label-free, inner OOF. (4) neighbors_target_mean_500: default rate of the 500 nearest outer-train rows in median-imputed, robust-scaled (EXT_SOURCE_1-3, CREDIT_ANNUITY_RATIO), inner 3-fold OOF. (5) EXT_SOURCE_k_oof_imputed and _oof_residual from 32-tree LightGBM regressors on all other numeric columns; the target is the bureau score, not TARGET; inner 3-fold OOF. (6) LeakFreePreprocessor: winsorise at the outer-train 1st/99th percentiles; ObservedRobustScaler (median/IQR of observed values, falling back to SD, then 1); clip +-10; NaN -> 0 after scaling; raw EXT_SOURCE_k kept on [0,1]; MI + gain weights, used only by distance models. Of the 696 columns: 8 target/frequency encodings, 10 group columns, 1 kNN, 6 EXT imputer columns, 337 is_missing_* flags and the 10 legacy external columns. The rest are application and data_loader numerics with their log1p/years/months/standardised transforms. This is the U1 matrix: cached fold-1 AUROC 0.786512 equals U1 seed 42. Partly evaluated: removing the 52 EXT-derived columns costs 0.0271 AUROC (F2).",
+     "sources": "src/predict_kaggle.py lines 72-131 (FoldFeatures), 374-377 (_load_frames); scripts/push/cache_folds.py lines 1-8, 33-49; results/push/cache/meta.json feature_params; results/push/cache/fold1_names.json (696 names; is_missing_* count computed here); src/preprocessing.py lines 19-20, 26-30, 64-73, 75-93, 103-175, 200-219, 236-240, 289-354, 356-363, 365-472 (frequency line 378, inner splitter line 396), 528-553, 555-700 (winsor 559, clip 560, EXT preserve 574, NaN->0 673); report/latex/sections/04_methods.tex lines 687-690; report/latex/sections/02_introduction.tex lines 114, 137; README.md line 131; audit/R0_inventory.md lines 237, 270",
+     "corrections_to_plan_draft": "Box correct (C1, C3). Add the EXT_SOURCE OOF imputers and the frequency and group encodings. Scaling applies to the base block only: v2/ll/lpd/ll2 enter raw with NaN, and the neural and linear members apply their own fit-part transforms. The observed-value mask is not cached (cache_folds.py keeps X only), so push members see missingness only through the is_missing_* columns. The 10 legacy external columns are encoded here and also feed the EXT_SOURCE imputers (an indirect channel, R0 risk 9)."
+    },
+    {
+     "id": "P_blocks",
+     "label": "Feature blocks per fold: base 696 | v2 790 | ll 12 | lpd 21 | ll2 12 -> 1,519 (base+v2+ll+lpd) / 1,531 (+ll2) cols; ll, ll2, lpd fitted fold-locally",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C2: ll and ll2 fit models on individual past contracts (previous-application and bureau loans; card and instalment/POS contract sequences) and aggregate the contract logits per applicant; lpd learns the lender's term, yield and refusal policy from past applications. Secondary C3 (lpd): the application form has no term (CNT_PAYMENT), price tier (NAME_YIELD_GROUP) or rate, and lpd estimates them.",
+     "detail": "Assembly: scripts/push/run_push.py block_matrices loads base from results/push/cache, reindexes v2 raw by SK_ID_CURR, loads ll from results/push/loanlevel and the others from results/push/<block>, then joins them with np.hstack; run_member, run_dae, run_linear and run_tabm reuse it. ll (src/loan_level.py, scripts/push/build_loanlevel.py): the TARGET of outer-train applicants is copied onto their loans. Their loans get inner cross-fitted logits (5 applicant groups, seed 42+k); valid and test loans are scored by a model fitted on all outer-train loans. Per applicant: mean/max/min/std/count/last for prev and bureau. ll2 (src/loan_level2.py, scripts/push/build_ll2.py): the same protocol on card and instalment/POS contract-sequence tables. lpd (src/lender_policy.py, scripts/push/build_lpd.py): heads T1 term, T2 yield group and T3 refusal, fitted only on previous applications of the fold's outer-train applicants, with no TARGET. Its diag shows train_ids_outside_fit 0 and train_ids_in_valid_or_test 0 in all 5 folds. Use: base+v2+ll+lpd feeds 8 members (f5m_lin, f5m_tabm and f5m_dae after top-k screens; f5v_noext minus 58 columns). Only f5_v3 adds ll2. f5v_hist uses v2 without a2_ + ll (785). nn uses none. Fold-1 screens: v2 +0.01112 (p 1.4e-19); ll +0.00169 (p 0.064, not significant; the numeric keep/kill rule was only set later, for the new blocks); lpd +0.00360 (p 3.9e-5, keep); ll2 +0.00138 (p 0.0468, keep). Five-fold, seed 42: base+v2+ll+lpd 0.80298; +ll2 (f5_v3) 0.80365. Screened but not in st7: link, sell, rp, dec, haz, aff, lpd2, knn2, ll3, evo, fe, cf.",
+     "sources": "scripts/push/run_push.py lines 1-11, 42-57, 75-82; results/push/cache/fold1_names.json (696); results/push/features_v2.parquet (790); results/push/loanlevel/fold1_names.json (12); results/push/lpd/fold1_names.json (21); results/push/ll2/fold1_names.json (12); results/push/runs/f5_v2lllpd_lr02/info.json folds.n_features 1519; results/push/runs/f5_v3/info.json args.blocks, folds.n_features 1531; src/loan_level.py lines 1-13, 123-148; scripts/push/build_loanlevel.py lines 1-8 and main (seed=42 + k); src/loan_level2.py lines 1-28; scripts/push/build_ll2.py lines 1-13; src/lender_policy.py lines 1-17; scripts/push/build_lpd.py lines 1-10, 93-97; results/push/lpd/diag_fold{1-5}.json; docs/plan_beyond_u1.md lines 57-58, 99, 102, 129-142, 177, 208, 264-265, 320, 465, 628, 726; git commit baa3426 (cf)",
+     "corrections_to_plan_draft": "Box correct (C2). Add the base block and the column counts. Mark ll and ll2 (labels, inner cross-fit) and lpd (no TARGET, fitted per fold) as fold-local, and v2 as label-free. Note that ll2 is in one member only (f5_v3)."
+    },
+    {
+     "id": "P_learners",
+     "label": "11 level-1 learners, each fitted per outer fold on outer-train rows: 4 GBDTs | 3 neural (TabM, MLP, DAE) | 1 binned-scorecard LR | 3 input views (no-EXT_SOURCE, history-only, SEQ-MIL)",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C1: every member follows the U1 protocol: a stratified 10 % inner holdout seeded seed+fold, early stopping on inner-holdout AUROC only, then a refit with round(best/0.9) rounds (TabM and the DAE head keep the best-epoch model instead). No push learner uses class weights or resampling (code checked); H2 had found SMOTE -0.0155 and RUS -0.0032 AUROC. C2: the history-only views (f5v_hist; SEQ-MIL on raw monthly loan sequences). C3: GBDTs handle NaN natively; neural members use rank-Gauss/quantile maps with missing indicators; the scorecard LR has an explicit missing bin.",
+     "detail": "Members come from results/push/stack/st7/summary.json 'members'; pooled OOF AUROC from 'member_auroc'; seeds from 'member_folds'. GBDTs: f5_v3, LightGBM U1 protocol LR 0.02, 1,531 cols, seed 42, 0.80365; f5_v2lllpd_lr02, LightGBM LR 0.02, 1,519 cols, seeds 42/1/2, 0.80368 (best single member); f5m_xgb, XGBoost, 1,519 cols, 3 seeds, 0.80308; f5m_cat, CatBoost, 1,519 cols, 3 seeds, 0.80195. Neural: f5m_tabm, TabM on the top-192 columns + indicators, 3 seeds, 0.80199; f5m_mlp, rank-Gauss MLP on all columns, seed 42, 0.78220; f5m_dae, swap-noise DAE + head on the top-400 columns, seed 42, 0.78375. Linear: f5m_lin, binned-scorecard L2 LR on the top-300 columns, seed 42, 0.78906. Views: f5v_noext, LightGBM LR 0.05, 1,461 cols, 0.78242; f5v_hist, LightGBM LR 0.05, 785 cols, 0.74359; nn, SEQ-MIL on raw monthly sequences, 0.73528. Spearman with f5_v3 ranges from 0.72 (nn) to 0.99 (f5_v2lllpd_lr02). The four sub-boxes P_L_* give the details for figures/ipo_final_model.pdf.",
+     "sources": "results/push/stack/st7/summary.json fields members, member_folds, member_auroc, best_member, spearman; results/push/runs/<tag>/info.json (args.blocks, args.lr, args.exclude, args.drop, learner, protocol, folds.1); scripts/push/run_push.py lines 84-88; src/traditional_models.py lines 172-185, 203; scripts/push/run_member.py lines 1-46; scripts/push/run_linear.py lines 1-16; scripts/push/run_tabm.py lines 1-25; scripts/push/run_dae.py lines 1-45; scripts/push/build_seq_nn.py lines 1-14; src/seq_mil.py lines 1-17; docs/plan_beyond_u1.md lines 231-242; README.md line 136; report/latex/sections/04_methods.tex lines 703-704",
+     "corrections_to_plan_draft": "Count and members are correct (11). 'scorecard' is a binned-scorecard L2 logistic regression on the top-300 columns (decile bins + missing bin, one-hot, no WoE), not the 30-variable WoE scorecard of F4/R1.4. 'no-EXT' means no EXT_SOURCE or neighbour-target columns (58 removed by regex); 9 of the 10 legacy external columns stay in it, so do not read it as 'no external data'. Four members are 3-seed bags (seeds 42, 1, 2). The draft's C1-only tag undersells the box; add C2 (history views) and C3. Two traps: info.json args.seeds reads [1, 2] for the bagged members because the second run overwrote the file, so use st7 summary member_folds. The plan's member table (docs/plan_beyond_u1.md lines 233-242) lists seed-42 OOF values, while st7 stacks the 3-seed bags, so use st7 member_auroc."
+    },
+    {
+     "id": "P_L_gbdt",
+     "label": "GBDTs on the full fold-safe matrix (4): LightGBM x2 (U1 protocol, LR 0.02; one with ll2), XGBoost, CatBoost",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C1: U1 protocol (stratified inner holdout, AUROC-only early stopping, no class weights). C3: native NaN handling in LightGBM, XGBoost ('NaN = native missing') and CatBoost ('NaN mode Min'). C2 enters through the relational blocks they consume.",
+     "detail": "Sub-box of P_learners, for the final-model figure. f5_v3: TunedLightGBMClassifier (16 leaves, colsample 0.2, subsample 0.8, min_child_samples 70, L2 5, LR 0.02, up to 5,000 trees, patience 200), 1,531 cols, seed 42, OOF 0.80365, c_lr coefficient +0.258. f5_v2lllpd_lr02: same learner, 1,519 cols, seeds 42/1/2, 0.80368, +0.126. f5m_xgb: XGBoost hist depthwise, max_depth 6, eta 0.05, subsample 0.8, colsample 0.3, min_child_weight 5, lambda 5; 1,519 cols, 3 seeds, 0.80308, +0.166. f5m_cat: CatBoost depth 6, LR 0.05, l2 5, rsm 0.3; 1,519 cols, 3 seeds, 0.80195, +0.077. All four contain the 10 legacy external columns (base block).",
+     "sources": "results/push/runs/{f5_v3,f5_v2lllpd_lr02,f5m_xgb,f5m_cat}/info.json; results/push/stack/st7/summary.json member_folds, member_auroc, c_lr_coefficients; src/traditional_models.py lines 182-185, 203; scripts/push/run_member.py lines 21-26",
+     "corrections_to_plan_draft": "The draft's 'GBDTs' covers 2 LightGBM members (f5_v3 with ll2; f5_v2lllpd_lr02 without), XGBoost and CatBoost."
+    },
+    {
+     "id": "P_L_neural",
+     "label": "Neural members on screened / rank-Gauss inputs (3): TabM, MLP, swap-noise DAE",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C3: rank-Gauss/quantile transforms for mixed scales plus missing indicators. TabM sets NaN to -4.0 in normal-score space so its piecewise-linear bins can isolate missingness. C1 through the U1-analogue protocol.",
+     "detail": "Sub-box of P_learners. f5m_tabm: TabM (k = 16 BatchEnsemble heads, 2 blocks x 384, piecewise-linear embeddings d 8, 24 bins, AdamW 2e-3) on the top-192 columns of a fit-part LightGBM gain screen + missing indicators (250 inputs, fold 1 seed 1); best-epoch model, no refit; seeds 42/1/2; OOF 0.80199; c_lr coefficient +0.319, the largest. f5m_mlp: 512-256-128 MLP (BatchNorm, SiLU, dropout 0.3) on all non-constant columns, rank-Gauss + indicators (1,376 + 108 = 1,484 inputs in fold 1); refit for round(best/0.9) epochs; seed 42; 0.78220; +0.044. f5m_dae: swap-noise (15 %) DAE (3 x 1024) pretrained label-free on fit rows for 15 epochs, with a supervised head on the 3,072 activations; top-400 columns + 81 indicators (481 inputs, fold 1); best-epoch head; seed 42; 0.78375; -0.005. The DAE screen kept 4 legacy external columns in every fold.",
+     "sources": "results/push/runs/{f5m_tabm,f5m_mlp,f5m_dae}/info.json (folds.1: n_inputs, top_k, k, d_block, n_blocks, d_embedding, n_bins, n_kept, n_indicators, selected_columns, refit_used); scripts/push/run_tabm.py lines 1-25; scripts/push/run_member.py lines 34-46; scripts/push/run_dae.py lines 1-45; results/push/stack/st7/summary.json member_auroc, c_lr_coefficients",
+     "corrections_to_plan_draft": "None (TabM, MLP and DAE are correctly named)."
+    },
+    {
+     "id": "P_L_linear",
+     "label": "Binned-scorecard logistic regression (1): top-300 cols, decile bins + missing bin, L2 (C 0.05), no WoE",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C3: scorecard-style coarse classing with an explicit missing bin, giving readable per-bin coefficients. Its stacker weight is about zero (c_lr coefficient -0.005).",
+     "detail": "Sub-box of P_learners. f5m_lin: a column screen on inner-train rows (LightGBM LR 0.1, 300 rounds, seed+fold) keeps the top 300. Label-free quantile binning (at most 10 bins + a missing bin) produces a sparse one-hot matrix (3,015 columns in fold 1). L2 LR with C = 0.05 (lbfgs, max_iter 400), refitted on 100 % of the fit part; seed 42; OOF 0.78906.",
+     "sources": "results/push/runs/f5m_lin/info.json (folds.1.seed42: top_k 300, n_bins 10, C 0.05, n_onehot 3015); scripts/push/run_linear.py lines 1-16, 30; results/push/stack/st7/summary.json",
+     "corrections_to_plan_draft": "Label the draft's 'scorecard' as 'binned-scorecard LR (no WoE)' to avoid confusion with the 30-variable WoE scorecard of R1.4/F4."
+    },
+    {
+     "id": "P_L_views",
+     "label": "Input-diverse views (3): no-EXT_SOURCE LightGBM, history-only LightGBM, SEQ-MIL history network",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "C2: f5v_hist and nn see only relational and temporal history, with no application columns. C3: f5v_noext does not depend on the often-missing EXT_SOURCE scores (EXT_SOURCE_1 missing for 56.4 %).",
+     "detail": "Sub-box of P_learners. f5v_noext: TunedLightGBMClassifier at LR 0.05 on base+v2+ll+lpd with the columns matching (?i)ext_source|neighbors_target|a2_ext removed (58 = 52 base + 6 v2), leaving 1,461 cols; seed 42; OOF 0.78242; c_lr +0.080. It keeps 9 of the 10 legacy external columns. f5v_hist: LR 0.05 on v2 without the a2_ application columns + ll, 785 cols, no base block; seed 42; 0.74359; c_lr -0.138. nn (SEQ-MIL): a per-loan static MLP plus a causal Conv1d over a 24-month grid, with gated-attention MIL over previous-application and bureau loans and an additive head. It has no application or EXT_SOURCE inputs. FoldScaler is fitted on outer-train loans; inner 3-fold applicant-grouped cross-fit (valid/test = mean of the 3 inner nets). The stacked column is nn_logit; 0.73528; c_lr +0.113.",
+     "sources": "results/push/runs/f5v_noext/info.json (args.exclude, lr 0.05, n_features 1461); results/push/runs/f5v_hist/info.json (blocks v2 ll, drop a2_, n_features 785); results/push/nn/fold1_names.json; results/push/nn/diag_fold1.json (n_inner 3); scripts/push/build_seq_nn.py lines 1-14; src/seq_mil.py lines 1-17; scripts/push/stack_multi.py lines 138-165 (nn_logit); results/push/stack/st7/summary.json; exclusion and legacy-column counts computed here (scratchpad wf_r4/member_inputs.py)",
+     "corrections_to_plan_draft": "Read the draft's 'no-EXT view' as 'no-EXT_SOURCE view': 9 legacy external columns remain in it. nn reads raw sequences, not the block matrix, so draw I_rel -> this box."
+    },
+    {
+     "id": "P_stack",
+     "label": "Cross-fitted logistic stack st7 (c_lr on 11 member logits), chosen by a rule fixed in advance: final model",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "No challenge directly: this is a combination step. Indirectly C2, since the history-only views contribute here (all-row coefficients: nn +0.113, f5v_hist -0.138). The report's module map tags the push row (blocks, learners, st7) as C2.",
+     "detail": "c_lr = StandardScaler + L2 LogisticRegression(C = 1.0, lbfgs, max_iter 2000) on Z = member logits; the OOF input is the seed-mean probability -> logit, and nn_logit is used as is. Outer cross-fit: the combiner for fold k is fitted on the other four folds' OOF rows, and pooled AUROC is computed on all 307,511 rows. Five combiners were compared: a_best_single 0.80359, b_rank_avg 0.80107, c_lr 0.80500, d_nonneg 0.80483, e_seg_lr 0.80442. Rule: take the highest cross-fitted pooled AUROC only if it beats the best single member with DeLong p < 0.05. This picks c_lr: +0.00132 [+0.00097, +0.00168], p = 3.3e-13 vs f5_v2lllpd_lr02; vs U1 +0.01444 [+0.01333, +0.01555], p = 4.6e-144. Test: c_lr is refitted on all OOF rows and applied to the member test logits (mean over the 5 fold models and seeds, then logit), giving submission_st7.csv with 48,744 rows. All-row raw coefficients: TabM 0.319, f5_v3 0.258, XGBoost 0.166, LightGBM v2+ll+lpd 0.126, SEQ-MIL 0.113, no-EXT 0.080, CatBoost 0.077, MLP 0.044, scorecard -0.005, DAE -0.005, history -0.138. Later challengers all left st7 in place: sh2 (importance-weighted), tg1 (targeted), eiv1 (errors-in-variables), st8 (+ricl, proto), stack_hier, refit Phase 1.",
+     "sources": "scripts/push/stack_multi.py lines 1-44, 92 (C_FIXED 1.0), 240-257 (LogitLR), 314-323 (crossfit), 326-337 (choose), 487-490; results/push/stack/st7/summary.json fields members, C, combiners.*.auroc, combiners.c_lr.vs_best_member, combiners.c_lr.vs_u1, rule, chosen, chosen_reason, c_lr_coefficients, test.rows, test.combiner; docs/plan_beyond_u1.md lines 324-332, 328, 384, 507, 622-624, 694, 749",
+     "corrections_to_plan_draft": "Correct. Add 'chosen by a rule fixed in advance over 5 combiners' and the margin (+0.00132, p 3.3e-13)."
+    },
+    {
+     "id": "P_ext_feat",
+     "label": "External columns as model inputs: legacy A/B/C (10 cols, inside the base block of U1 / f5_v3 / st7) | rebuilt ext2 block (evaluated only)",
+     "status": "Implemented (legacy, in final model); Evaluated (legacy and rebuilt: equivalent to none in R1)",
+     "in_final_model": true,
+     "challenge": "C2 + C3 (report aim A4): the external tables have no applicant or date key and can join only through OCCUPATION_TYPE (or region), and occupation is missing for 31.35 % of applicants.",
+     "detail": "src/external_data.py add_external_features(sources=('A','B','C')) runs on train and test inside src/predict_kaggle.py _load_frames, before FoldFeatures, so the columns enter the base block unconditionally. A (World Bank CPI): ext_cpi_mean, ext_cpi_volatility, ext_macro_stress_index, one scalar each, join key none. B (ILOSTAT wages): ext_occ_wage_index and ext_occ_wage_volatility (3 regex skill buckets of OCCUPATION_TYPE; missing occupation falls into the low bucket), applicant_income_to_ext_occ_ratio and ext_source_mean_x_occ_wage_ratio; join key OCCUPATION_TYPE. C (OECD wages): ext_oecd_annual_wage_benchmark (scalar), net_disposable_income_after_col (= income - annuity - scalar) and annuity_to_net_disposable_income; join key none. In the fold-1 base fit matrix 4 of the 10 are constant and 6 vary (checked here). Per member: all 10 in f5_v3, f5_v2lllpd_lr02, f5m_xgb and f5m_cat; 9 in f5v_noext; 4 chosen in every fold by f5m_dae's screen; the 6 varying ones in f5m_mlp, which drops only constant columns; unknown for f5m_lin and f5m_tabm (their screens are not logged); none in f5v_hist or nn. The rebuilt ext2r block (6 raw columns + 6 is_missing flags; f5_v3x2 has 1,543 features) appears only in f5_v3x2 and the R1.4 stacks st7x2add and st7x2rep, none of which was adopted.",
+     "sources": "src/external_data.py lines 78-142 (A 107-110, B 112-125, C 127-134, derived 135-142); src/predict_kaggle.py lines 374-377; results/push/cache/fold1_names.json (10 columns + 10 is_missing flags); results/push/cache/fold1_fit.npy (constant/varying check, scratchpad wf_r4/legacy_const.py); results/push/runs/f5v_noext/info.json; results/push/runs/f5m_dae/info.json folds.*.seed42.selected_columns; results/push/ext2r/fold1_names.json; results/push/runs/f5_v3x2/info.json (n_features 1543); results/push/stack/st7x2add/summary.json, results/push/stack/st7x2rep/summary.json; audit/R0_inventory.md lines 19, 269; README.md line 103; report/latex/sections/02_introduction.tex lines 96, 139",
+     "corrections_to_plan_draft": "The draft shows external data reaching E only through the audit ('X --> V --> E'). In the code the 10 legacy columns enter the base frame unconditionally (src/predict_kaggle.py lines 374-377) and are part of U1, f5_v3 and st7; the audit does not gate them. Draw I_ext_legacy -> P_ext_feat -> P_enc as solid lines and call st7 'internal + legacy external' (R0 risk 8)."
+    },
+    {
+     "id": "P_ext_audit",
+     "label": "External validity audit + R1 ablation (7 arms x 10 seeds) + TOST (delta = 0.001 AUROC)",
+     "status": "Evaluated",
+     "in_final_model": false,
+     "challenge": "C2 + C3 (report aim A4): tests whether a table that can only join on OCCUPATION_TYPE or region adds signal, and how it covers the 31.35 % with missing occupation.",
+     "detail": "Validity: the legacy audit (results/external_validity.csv) finds 4 constant columns, B as a 3-valued function of OCCUPATION_TYPE, and the varying C columns as internal transforms. The merged legacy + rebuilt table (tables/external_validity_merged.csv, R2.5) shows the rebuilt occupation columns with 13-18 levels, 68.65 % coverage and AUROC_max 0.524-0.561 vs 0.575 for occupation itself; the regional proxy has Spearman -1.000 with REGION_RATING_CLIENT. R1: 7 arms (I, B_legacy, B_rebuilt, C_legacy, C_rebuilt, All_legacy, All_rebuilt) x 10 seeds of default LightGBM (300 trees), with row-constant columns dropped. The TOST margin delta = 0.001 was fixed beforehand in configs/external_equivalence.yaml. Result: all 6 LightGBM arms are labelled 'equivalent' (DeLong delta -0.00003 to +0.00008). Among the R1.4 learners, LR, WoE scorecard (a), U1 and the two st7 re-stack contrasts are 'equivalent'. WoE scorecard (b) (arm-I top-30 + 6 rebuilt columns forced in, 36 vs 30 variables, single run) is labelled 'helps': +0.00092 [90 % CI +0.00067, +0.00116], Holm p 5.1e-9. Forest plot: figures/external_forest_plot.pdf. R1 ran 2026-12-24 17:14 to 2026-12-25 02:25 (commit 3cb06f5).",
+     "sources": "tables/external_tost.csv (all rows, column label); tables/external_per_source.csv; results/external_v2/summary.json; figures/external_forest_plot.{pdf,png}; configs/external_equivalence.yaml lines 15-17, 36, 59; results/external_validity.csv (21 rows, audit/R0_inventory.md line 38); tables/external_validity_merged.csv; git commits 3cb06f5 (R1), 4551c07 (R2.5); audit/R0_inventory.md line 274; report/latex/sections/02_introduction.tex line 96",
+     "corrections_to_plan_draft": "Box correct, and R1 is done. audit/STATUS.md line 10 and README.md line 107 still say 'running' and are stale. The edge V -> E is wrong (see P_ext_feat): the audit evaluates the columns, it does not feed the encoder. The brief's 'every external arm equivalent' holds for all 6 LightGBM arms, U1, LR, WoE (a) and the st7 re-stacks, but not for WoE scorecard (b), which is labelled 'helps' (+0.00092)."
+    },
+    {
+     "id": "P_te_prior",
+     "label": "External prior for the occupation target encoding (R2.3): TE(v) = (s_v + 20 p_ext(v)) / (n_v + 20)",
+     "status": "Implemented, not evaluated (code + pre-registration, 2 % smoke only); audit/STATUS.md says not started",
+     "in_final_model": false,
+     "challenge": "C1 + C3: matters most for rare occupations, where few defaults make TE noisy (pre-registered subset rare_occupation: 7 levels, 9,238 rows); missing occupation keeps the training-mean prior.",
+     "detail": "scripts/revision/r2_external_where.py te_columns: p_ext(v) = sigmoid(a + b * log CZE relative wage of v), an unpenalised logistic map fitted by Newton-Raphson on grouped counts of the same training rows inside the encoder's own inner StratifiedKFold(5, shuffle, 42). It replaces the global-mean prior of OCCUPATION_TYPE__target_mean (arm T). In 'mean' mode the smoke check reproduces the encoder's column exactly (te_check 0.0). Only a 2 % fold-1 smoke has run ('code path only, not evidence'), and no non-smoke R2 output exists.",
+     "sources": "scripts/revision/r2_external_where.py lines 108-165; configs/external_r2.yaml lines 11, 47, 83, 96-97; git commit ac8140a (2026-12-24 22:00); results/smoke/r2_smoke/summary.json; audit/STATUS.md lines 3, 11; docs/CLAUDE_CODE_REVISION_PLAN.md line 73; report/latex/sections/04_methods.tex lines 11-14 (tag definitions)",
+     "corrections_to_plan_draft": "The brief and audit/STATUS.md line 11 say Planned / not started. STATUS.md was last updated 2026-12-24 21:40, before commit ac8140a (22:00) added the R2 runner with R2.3 and its pre-registration. Under the report's own tag definitions (code on branch = Implemented, result = Evaluated) this is Implemented, not Evaluated. If the figure follows STATUS.md, tag it 'Planned (run pending)'. Draw it dashed in either case."
+    },
+    {
+     "id": "P_macro",
+     "label": "Macro satellite model -> scenario prior pi' -> PD overlay on st7 -> scenario ECL (R3)",
+     "status": "Planned",
+     "in_final_model": false,
+     "challenge": "Not a C1-C3 module: it is a portfolio-level scenario overlay, and the macro series have no applicant or date key. Closest is C1, because the overlay shifts the class prior pi = 8.07 % via logit p' = logit p + logit pi' - logit pi.",
+     "detail": "Spec (revision plan lines 86-95): regress logit(NPL) on 1-2 macro regressors; build baseline/adverse/severe paths anchored so baseline = 8.07 %; apply the I8 prior-shift correction to st7 (or U1) OOF PDs; compute ECL = sum PD' x LGD x EAD and the shift in approval rate and cut-off. Nothing is built yet: there is no src/macro_overlay.py, tables/macro_scenarios.csv or figures/macro_scenario_ecl.pdf. Inputs on disk: data/external/macro_cze/raw has CPI series (CZSO, FRED, World Bank) and interest/lending-rate series (ECB MIR, FRED, World Bank FR.INR.LEND). STATUS.md says the NPL and unemployment series are still needed. An existing building block is scripts/findings/i8_prior_shift.py (prior shift on the U1 OOF).",
+     "sources": "docs/CLAUDE_CODE_REVISION_PLAN.md lines 86-95; audit/STATUS.md line 12; directory listings of src/, tables/, figures/ (no R3 outputs); data/external/macro_cze/raw listing; scripts/findings/i8_prior_shift.py line 1",
+     "corrections_to_plan_draft": "Status Planned is correct. Add the edge st7 -> macro overlay, since the overlay re-scores st7/U1 PDs; the draft only had X -> M -> O4."
+    },
+    {
+     "id": "P_proto",
+     "label": "Prototype / dual-manifold branch (dashed: 'evaluated, not in final model')",
+     "status": "Evaluated, not in final model",
+     "in_final_model": false,
+     "challenge": "C1 + C3 (report): class-balanced FL-Median weights w_i = 1/n_y with separate opening costs (C1); missing-aware distances over jointly observed features and real-borrower medoids for explanation (C3).",
+     "detail": "Dual-Manifold and Hybrid prototype-GBDT models (src/prototype_model.py; src/traditional_models.py HybridPrototypeGBDTClassifier; R6 full data) reach pooled OOF AUROC 0.69188 / 0.76136, below plain GBDTs. The geometry stages E3-E5 are not significant (DeLong p 0.2468, 0.5270, 0.8910). The few-shot episodic multi-prototype member f5m_proto (scripts/push/run_proto.py; base+v2+ll+lpd) reaches OOF 0.79060. st8 = st7 members + f5m_ricl + f5m_proto gives TL2 -0.00007 (p 0.384) and pooled -0.00001, so st7 stays the deployable model.",
+     "sources": "README.md lines 125-126 (Method status); report/latex/sections/02_introduction.tex lines 176, 187-190; report/latex/sections/04_methods.tex line 701; docs/plan_beyond_u1.md lines 24, 348-350, 622-624; results/push/stack/st8/summary.json members; src/predict_kaggle.py line 150 (FoldPipeline with observed mask)",
+     "corrections_to_plan_draft": "Missing from the draft Mermaid although the spec requires it. Add it dashed, with edges from P_enc (the R6 models use the FoldFeatures output + observed mask) and from P_blocks (f5m_proto), plus a dashed edge to P_stack labelled 'st8 test: not adopted'."
+    },
+    {
+     "id": "I_app",
+     "label": "application_train 307,511 (24,825 defaults) / application_test 48,744",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "-",
+     "detail": "Endpoint stub for edges; full Input-column verification belongs to the Input task.",
+     "sources": "results/push/cache/meta.json (train_ids, test_ids, y); src/folds.py line 26; src/predict_kaggle.py line 40",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "I_rel",
+     "label": "6 relational tables: bureau, bureau_balance, previous_application, POS_CASH_balance, installments_payments, credit_card_balance",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "-",
+     "detail": "Endpoint stub; row counts not checked here.",
+     "sources": "src/data_loader.py lines 360-363",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "I_ext_legacy",
+     "label": "Legacy external A (World Bank CPI; key none), B (ILOSTAT wages; key OCCUPATION_TYPE, 3 skill buckets), C (OECD wages; key none)",
+     "status": "Implemented",
+     "in_final_model": true,
+     "challenge": "-",
+     "detail": "Endpoint stub.",
+     "sources": "src/external_data.py lines 96-142; audit/R0_inventory.md line 19",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "I_ext_rebuilt",
+     "label": "Rebuilt external ext2_: ILOSTAT CZE + BLS OEWS occupation benchmarks (key OCCUPATION_TYPE, 13-18 levels), OECD regional proxy (key REGION_RATING_CLIENT)",
+     "status": "Evaluated, not in final model",
+     "in_final_model": false,
+     "challenge": "-",
+     "detail": "Endpoint stub.",
+     "sources": "tables/external_validity_merged.csv; audit/R0_inventory.md line 20; results/push/ext2r/block_info.json",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "I_macro",
+     "label": "CZE macro series (CPI, lending/interest rates; scenario only, no applicant key)",
+     "status": "Planned",
+     "in_final_model": false,
+     "challenge": "-",
+     "detail": "Endpoint stub; NPL and unemployment series not yet downloaded.",
+     "sources": "data/external/macro_cze/raw listing; audit/STATUS.md line 12",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "O_pd",
+     "label": "PD per applicant (st7 cross-fitted OOF; pooled AUROC 0.80500)",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "-",
+     "detail": "Endpoint stub.",
+     "sources": "results/push/stack/st7/oof.npy; results/push/stack/st7/summary.json combiners.c_lr.auroc",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "O_kaggle",
+     "label": "Kaggle submission st7 (48,744 rows; 0.80330 public / 0.80217 private, descriptive only)",
+     "status": "Evaluated",
+     "in_final_model": true,
+     "challenge": "-",
+     "detail": "Endpoint stub.",
+     "sources": "results/push/stack/st7/submission_st7.csv; tables/kaggle_submissions.csv line 40",
+     "corrections_to_plan_draft": "-"
+    },
+    {
+     "id": "O_ecl",
+     "label": "Scenario ECL (R3)",
+     "status": "Planned",
+     "in_final_model": false,
+     "challenge": "-",
+     "detail": "Endpoint stub.",
+     "sources": "docs/CLAUDE_CODE_REVISION_PLAN.md line 92",
+     "corrections_to_plan_draft": "-"
+    }
+   ],
+   "edges": [
+    {
+     "from": "I_app",
+     "to": "P_split",
+     "note": "[fold source] SK_ID_CURR + TARGET of application_train -> folds.csv (src/folds.py lines 65-71)"
+    },
+    {
+     "from": "I_app",
+     "to": "P_agg",
+     "note": "[data] application columns -> derived ratios, EXT_SOURCE summaries, flags (src/data_loader.py lines 510-565) and v2 a2_ (src/features_v2.py line 241)"
+    },
+    {
+     "from": "I_rel",
+     "to": "P_agg",
+     "note": "[data] six tables -> per-applicant label-free aggregates (data_loader.py, features_v2.py)"
+    },
+    {
+     "from": "I_ext_legacy",
+     "to": "P_ext_feat",
+     "note": "[data, actual pipeline] add_external_features(A,B,C) on train and test (src/predict_kaggle.py lines 374-377)"
+    },
+    {
+     "from": "I_ext_rebuilt",
+     "to": "P_ext_feat",
+     "note": "[evaluated, not adopted; dashed] ext2r block only in f5_v3x2 / st7x2add / st7x2rep (R1.4)"
+    },
+    {
+     "from": "P_ext_feat",
+     "to": "P_enc",
+     "note": "[data, solid] the 10 legacy columns enter the base frame before encoding, with no gate; they also feed the EXT_SOURCE imputers (R0 risk 9)"
+    },
+    {
+     "from": "P_agg",
+     "to": "P_enc",
+     "note": "[data] base frame (application + data_loader aggregates) -> FoldFeatures"
+    },
+    {
+     "from": "P_split",
+     "to": "P_enc",
+     "note": "[fold] fitted on the outer-train rows of each fold; inner-OOF values for outer-train rows (cache_folds.py lines 33-41)"
+    },
+    {
+     "from": "P_enc",
+     "to": "P_blocks",
+     "note": "[data] base block, 696 cols per fold (results/push/cache)"
+    },
+    {
+     "from": "P_agg",
+     "to": "P_blocks",
+     "note": "[data] v2 block (790 cols) joined raw by SK_ID_CURR; bypasses P_enc (run_push.py lines 47-49)"
+    },
+    {
+     "from": "I_rel",
+     "to": "P_blocks",
+     "note": "[data] loan/contract tables for ll and ll2; previous applications for lpd"
+    },
+    {
+     "from": "P_split",
+     "to": "P_blocks",
+     "note": "[fold] ll/ll2 inner cross-fit on outer-train applicants; lpd fitted on outer-train applicants' previous applications"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_learners",
+     "note": "[data] 1,519 cols (base+v2+ll+lpd) for 8 members; 1,531 (+ll2) for f5_v3; 785 (v2 history + ll) for f5v_hist"
+    },
+    {
+     "from": "I_rel",
+     "to": "P_learners",
+     "note": "[data] SEQ-MIL (nn) reads packed raw monthly sequences directly (build_seq_nn.py), not the block matrix"
+    },
+    {
+     "from": "P_split",
+     "to": "P_learners",
+     "note": "[fold] each member fitted on outer-train rows; stratified 10 % inner holdout, seed+fold"
+    },
+    {
+     "from": "P_learners",
+     "to": "P_stack",
+     "note": "[data] 11 OOF member logits (seed-mean probability -> logit; nn_logit)"
+    },
+    {
+     "from": "P_split",
+     "to": "P_stack",
+     "note": "[fold] outer cross-fit: c_lr for fold k fitted on the other four folds' OOF rows"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_pd",
+     "note": "[data] st7 c_lr cross-fitted PD (results/push/stack/st7/oof.npy)"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_kaggle",
+     "note": "[data] c_lr refitted on all OOF rows, applied to fold-averaged member test logits -> submission_st7.csv"
+    },
+    {
+     "from": "P_ext_feat",
+     "to": "P_ext_audit",
+     "note": "[evaluation] R1 arms and validity tables test the external columns; the audit does not gate them"
+    },
+    {
+     "from": "I_ext_rebuilt",
+     "to": "P_ext_audit",
+     "note": "[evaluation] B_rebuilt / C_rebuilt / All_rebuilt arms; R2.5 merged validity table"
+    },
+    {
+     "from": "P_ext_audit",
+     "to": "P_te_prior",
+     "note": "[planned, dashed] R2.3 uses the rebuilt CZE occupation wage benchmark as the TE prior"
+    },
+    {
+     "from": "P_te_prior",
+     "to": "P_enc",
+     "note": "[planned, dashed] would replace the global-mean prior of OCCUPATION_TYPE__target_mean (arm T)"
+    },
+    {
+     "from": "I_macro",
+     "to": "P_macro",
+     "note": "[planned, dashed] macro series -> satellite model (NPL and unemployment series still missing)"
+    },
+    {
+     "from": "P_stack",
+     "to": "P_macro",
+     "note": "[planned, dashed] st7 (or U1) OOF PDs -> I8 prior-shift overlay (revision plan line 92)"
+    },
+    {
+     "from": "P_macro",
+     "to": "O_ecl",
+     "note": "[planned, dashed] scenario ECL = sum PD' x LGD x EAD"
+    },
+    {
+     "from": "P_enc",
+     "to": "P_proto",
+     "note": "[evaluated, not adopted; dashed] R6 Dual-Manifold / Hybrid on the FoldFeatures output + observed mask"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_proto",
+     "note": "[evaluated, not adopted; dashed] few-shot f5m_proto on base+v2+ll+lpd"
+    },
+    {
+     "from": "P_proto",
+     "to": "P_stack",
+     "note": "[not adopted; dashed] st8 = st7 + f5m_proto + f5m_ricl: TL2 -0.00007, p 0.384 -> st7 kept"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_L_gbdt",
+     "note": "[final-model figure] full matrix (1,519 / 1,531 cols)"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_L_neural",
+     "note": "[final-model figure] fit-part gain screens (top-192 TabM, top-400 DAE) or all non-constant cols (MLP)"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_L_linear",
+     "note": "[final-model figure] top-300 cols -> decile bins + missing bin"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_L_views",
+     "note": "[final-model figure] no-EXT_SOURCE 1,461 cols; history-only 785 cols"
+    },
+    {
+     "from": "I_rel",
+     "to": "P_L_views",
+     "note": "[final-model figure] SEQ-MIL raw monthly sequences"
+    },
+    {
+     "from": "P_L_gbdt",
+     "to": "P_stack",
+     "note": "[final-model figure] 4 logits (c_lr coefs +0.258, +0.126, +0.166, +0.077)"
+    },
+    {
+     "from": "P_L_neural",
+     "to": "P_stack",
+     "note": "[final-model figure] 3 logits (TabM +0.319, MLP +0.044, DAE -0.005)"
+    },
+    {
+     "from": "P_L_linear",
+     "to": "P_stack",
+     "note": "[final-model figure] 1 logit (-0.005)"
+    },
+    {
+     "from": "P_L_views",
+     "to": "P_stack",
+     "note": "[final-model figure] 3 logits (no-EXT +0.080, history -0.138, SEQ-MIL +0.113)"
+    }
+   ],
+   "notes": "Scope: I checked the PROCESS column of the R4 IPO box by box against the code on branch final-upgrade (HEAD baa3426), read-only. Findings:\n(1) The split is correct as drafted: StratifiedKFold(5, shuffle, 42), folds.csv SHA-256 matches meta.json.\n(2) The draft's 'fold-local relational + temporal aggregation' does not match the code. The data_loader.py and features_v2.py aggregations are label-free per-applicant with no fitted state, built once for train and test. The fold-local relational parts are ll/ll2 (labels, inner cross-fit), lpd (no TARGET, fitted per fold) and SEQ-MIL. Report fig:ipo has the same wording.\n(3) Encodings and scaling are correct (C1, C3) but apply only to the 696-column base block; v2/ll/lpd/ll2 enter raw.\n(4) Blocks: base 696, v2 790, ll 12, lpd 21, ll2 12 -> 1,519 / 1,531 columns; ll2 is in f5_v3 only.\n(5) All 11 learners verified. Relabel 'scorecard' as binned LR without WoE, and 'no-EXT' as no-EXT_SOURCE (9 of the 10 legacy external columns are still in it).\n(6) c_lr verified: chosen by the fixed rule, +0.00132 vs the best member, p 3.3e-13.\n(7) The draft edge X -> V -> E misrepresents the code. The 10 legacy external columns enter the base frame unconditionally and are inside st7; the audit evaluates them, it does not gate them.\n(8) R1 equivalence holds for all 6 LightGBM arms, U1, LR, WoE (a) and the st7 re-stacks, but WoE scorecard (b) is labelled 'helps' (+0.00092, Holm p 5.1e-9). This corrects the brief.\n(9) R2.3 code, pre-registration and a smoke run exist (commit ac8140a), although audit/STATUS.md line 11 says 'not started'. Under the report's tag definitions it is Implemented, not Evaluated.\n(10) R3: nothing is built, and the NPL and unemployment series are absent.\n(11) The prototype branch is evaluated but not in the final model, and is missing from the draft Mermaid.\nStale status lines: audit/STATUS.md lines 10-11 and README.md line 107 (R1 'running', R2 'not started').\nEdge conventions: [data] solid; [fold] = fold structure from P_split, drawn as a band or dotted; [planned] dashed; [not adopted] dashed grey; [final-model figure] = edges via the P_L_* sub-boxes for figures/ipo_final_model.pdf (the overview figure uses P_learners instead). The I_* / O_* boxes are endpoint stubs for edges; their full check belongs to the Input/Output tasks.\nCounts I computed (not stored in the repo) with the read-only scripts in C:/Users/andrew/AppData/Local/Temp/claude/73b6314ca727328e/d6d0cab6-2da0-4a62-991c-a1571d1c33e9/scratchpad/wf_r4/ (info_dump.py, names_dump.py, member_inputs.py, legacy_const.py): 337 is_missing_* columns in base; v2 prefix counts; 58 columns removed by the no-EXT regex (52 base + 6 v2); legacy columns per member; 4 constant + 6 varying legacy columns in the fold-1 base fit matrix. No repository file was modified."
+  },
+  "outputs": {
+   "boxes": [
+    {
+     "id": "O_pd",
+     "label": "PD per applicant + ranking (st7: AUROC only; U1: AUROC and PR-AUC)",
+     "status": "st7: Evaluated. OOF PD exists for all 307,511 training rows and test PD for 48,744 rows. The only ranking metric recorded is AUROC; PR-AUC, Gini, KS and Brier have not been computed for the stack. U1 (single-model reference, not in the final model): Evaluated, with AUROC, Gini, PR-AUC, KS, Brier and ECE.",
+     "sources": "results/push/stack/st7/summary.json: n_rows 307511 (l.37), n_pos 24825 (l.38), combiners.c_lr.auroc 0.8050036147630243 (l.544), c_lr.per_fold_auroc (l.554-560), c_lr.vs_best_member (+0.001323, p 3.3e-13), c_lr.vs_u1 (+0.014440 [0.013333, 0.015548], p 4.6e-144; l.709-716), chosen c_lr (l.975), test.rows 48744 (l.1175); results/push/stack/st7/oof.npy; results/push/stack/st7/submission_st7.csv; scripts/push/stack_multi.py docstring l.53-55 (oof.npy = chosen combiner's cross-fitted score); README.md l.110 (no full-data refit, test = average of the 5 outer-fold models); tables/main_metrics_full.csv l.2 (U1 bag: AUROC 0.790563, Gini 0.58113, PR-AUC 0.28341, Brier 0.06569, KS 0.43836, ECE 0.00197); results/runs/20261206T014254Z_posthoc_full/summary.json models.u1_bag3.pr_auc 0.28341; U1 OOF file results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv:u1_bag3; results/push/runs/<member>/oof_summary.json (PR_AUC and ECE for members only); audit/R0_inventory.md l.269 and results/push/cache/fold1_names.json (696 columns including the legacy ext_* columns)",
+     "challenge": "C1. With 8.07% positives the box needs imbalance-aware ranking metrics (AUROC plus PR-AUC, not accuracy): report/latex/sections/02_introduction.tex l.85-88, l.105-111.",
+     "corrections_to_plan_draft": "The draft O1 'PD per applicant + ranking' and spec l.108 '(AUROC / PR-AUC)' are only half true for st7: there is no PR-AUC. Label the box 'pooled OOF AUROC 0.8050, +0.0144 vs U1' and either mark PR-AUC 'pending (N1)' or compute it from oof.npy in N1 before drawing it. The edge S --> O1 is correct and stays solid. Also tag the box 'internal + legacy external inputs' (R0 risk 8).",
+     "detail": "Read-only check, no files written. results/push/stack/st7/oof.npy holds 307,511 probabilities in [0.00077, 0.883] with no NaN. Its AUROC against data/raw/application_train.csv TARGET is 0.8050036147630243, identical to summary.json l.544. oof_combiners.npz['c_lr'] holds the same scores as logits, so N1 can run from saved files. Per-fold AUROC: 0.80307, 0.81190, 0.80045, 0.80803, 0.80211. Test-like lens (summary.json l.1113): AUROC 0.81380 on the top quintile of 61,503 rows. Several members do have a PR_AUC and an ECE (f5_v3: 0.30179 and 0.00126 in results/push/runs/f5_v3/oof_summary.json), but these are member numbers, not st7's.",
+     "in_final_model": true
+    },
+    {
+     "id": "O_decision",
+     "label": "Approve / reject at the 80%-approval cut-off (plus F3 reject option)",
+     "status": "Evaluated on U1 (reference, not in the final model). Planned for st7 (R6 N1, not started; audit/STATUS.md l.15). The F3 conformal reject option was never run on full OOF for either model: there is only a 20% fold-1 pilot on the baseline LightGBM.",
+     "sources": "results/findings/qa_cost_80/20261214T000000Z/approve80_counts.csv l.2 (crossfit80, u1_bag3); results/findings/qa_cost_80/20261214T000000Z/summary.json (inputs are u1_bag3, u1_seed42, default LightGBM and XGBoost only, no st7; crossfit80_thresholds_by_fold.u1_bag3 0.11903-0.11948); tables/main_metrics_full.csv l.2 approve80_* (U1 bag; 9 model rows, none of them st7); report/latex/sections/03_problem_setting.tex l.162-163 ('Not evaluated for st7: calibration (ECE), 80% approval cut-off, SHAP'); report/latex/appendix/model_card.tex l.48; docs/CLAUDE_CODE_REVISION_PLAN.md l.177 (N1); README.md l.132 (F3 'Pilot only (20%, fold 1)'); results/smoke/20261205T055333Z_pilot_f3_conformal_reject/summary.json (fold 1, sample_frac 0.2); audit/checkpoint_c.md l.71-75, l.104",
+     "challenge": "C1: the cut-off is set without the labels of the fold it is applied to, at an 8.07% base rate. C3: this is the underwriting decision itself.",
+     "corrections_to_plan_draft": "The draft chain 'S --> O1 --> O2' implies st7 has an approve/reject output, and it has none. Draw O1 --> O2 dashed with 'st7: planned (N1)', or hang O2 off a U1-reference node. The report's older IPO (fig:ipo, 03_problem_setting.tex l.75-77) defines the decision as an inner-holdout F1 threshold, not the 80% approval rule; make both figures use the spec's 80% rule. Do not reuse the 'Stacked L2 (R6)' approve80 row (main_metrics_full.csv l.4) for st7: it is the old R6 three-GBDT stacker.",
+     "detail": "U1 bag, crossfit80 rule: the cut-off for fold k is the 0.80 quantile of the other four folds' OOF scores, and a row is rejected if its score is at or above it. Approval 0.79999. 14,246 of 24,825 defaulters rejected (sensitivity 0.57386), 10,579 defaulters approved, 47,259 good applicants rejected, default rate among approved 0.04300. main_metrics_full.csv l.2 gives the same counts (approve80_TP 14246, FP 47259, TN 235427, FN 10579) with specificity 0.83282 and precision 0.23162. Other 80%-approval analyses, all on U1: H7/D2 subgroups, U8 profit, C2 archetypes, C3 Rashomon, C7 stability (checkpoint_c.md).",
+     "in_final_model": false
+    },
+    {
+     "id": "O_calib",
+     "label": "Calibration report (ECE, reliability diagram; I8 prior-shift recalibration)",
+     "status": "Evaluated on U1 (reference, not in the final model). Planned for st7 (R6 N1, not started).",
+     "sources": "results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv l.3 (u1_bag3), calibration.csv, fig_calibration.png, run_meta.json args.model_column [u1_bag3, u1_seed42]; results/findings/d3_calibration_shift/20261206T014442Z/summary.json (score u1_bag3); results/findings/i8_prior_shift_full/20261206T015024Z/summary.json and 20261206T015334Z/summary.json (model u1_bag3); results/push/stack/st7/ (only oof.npy, oof_combiners.npz, submission_st7.csv, summary.json, table.md; no calibration field anywhere); report/latex/sections/06_results.tex l.513 ('not computed for st7'); report/latex/appendix/model_card.tex l.48; tables/main_metrics_full.csv l.4 (Stacked L2 R6, ECE 0.00034: not st7); README.md l.136 (H2: class weights give ECE 0.294 vs 0.0025)",
+     "challenge": "C1: class weighting, an imbalance treatment, destroys calibration (ECE 0.294 vs 0.0025, README.md l.136). C3: underwriters need a PD they can read as a probability.",
+     "corrections_to_plan_draft": "The draft feeds 'O3 Calibration, subgroup report' from 'S --> O3', which is wrong for st7: both analyses exist for U1 only. Split O3 into O_calib and O_subgroup, which have different provenance, and draw S --> O_calib dashed as 'Planned (N1)'.",
+     "detail": "U1 bag: ECE (10 uniform bins) 0.00197, mean PD 0.08009 vs default rate 0.08073, Brier 0.06569, reliability term 7.92e-6. The reliability table and diagram are in the same run directory. The U1 bag also has D3 (calibration under test-coverage reweighting) and I8 (prior-shift correction at target rates 0.02-0.16). st7 has no ECE, reliability or I8 result anywhere. Each member has one ECE number in results/push/runs/<tag>/oof_summary.json (0.00064-0.00662), but these do not describe the stack. The plan's N1 cost of 'minutes, no training' is realistic because the st7 OOF file is in place and verified.",
+     "in_final_model": false
+    },
+    {
+     "id": "O_subgroup",
+     "label": "Subgroup / fairness report (H7)",
+     "status": "Evaluated on U1 (reference, not in the final model): H7 ran on U1 seed 42; the U1 bag has D2 and subgroup tables with CIs. Planned for st7 (R6 N1, not started).",
+     "sources": "results/runs/20261205T161414Z_findings_h7_fairness/summary.json (oof = R1 lightgbm_tuned_u1_all_features.csv, threshold 0.11936691, approval_rate 0.8000007, gaps); results/runs/20261205T161652Z_findings_h7_fairness/summary.json (default LightGBM); results/findings/d2_fair_thresholds/20261206T013914Z/summary.json (score u1_bag3; CODE_GENDER single gap_approval_rate 0.10977); results/runs/20261206T014254Z_posthoc_full/subgroup_metrics_ci.csv (u1_bag3 and u1_seed42 by CODE_GENDER, NAME_CONTRACT_TYPE, age_band, income_band_quintile, thin_file_ge2_ext_missing); results/push/stack/st7/summary.json test_like (l.1093, l.1113, l.1120); results/push/analysis/hardness.json disagreement_quintiles; report/latex/appendix/model_card.tex l.48; audit/checkpoint_c.md l.71",
+     "challenge": "C3: underwriting interpretability and fair use of protected attributes. Also C1: minority-class recall per group at the 80% cut-off.",
+     "corrections_to_plan_draft": "As for O_calib, 'S --> O3' must be dashed for st7. Label the H7 box 'U1 (seed 42)': the bag has D2 and subgroup CIs, not H7 itself. audit/checkpoint_c.md l.71 cites results/findings/h7_*, which does not exist. The H7 runs are results/runs/20261205T161414Z_findings_h7_fairness/ (U1 seed 42) and results/runs/20261205T161652Z_findings_h7_fairness/ (default LightGBM).",
+     "detail": "H7 on U1 seed 42, with one pooled 80% threshold of 0.11936691: approval-rate gaps are gender 0.10952, age band 0.34785, education 0.19546, contract type 0.09840; overall AUROC 0.78988. D2 on the U1 bag gives a gender approval gap of 0.10977 under a single threshold. For st7 there are only shift and diagnostic sub-population AUROCs: 0.81380 on the top test-like quintile (61,503 rows) vs 0.80279 on the rest, and 0.76580 to 0.84953 across member-disagreement quintiles (hardness.json). These are not a subgroup or fairness report.",
+     "in_final_model": false
+    },
+    {
+     "id": "O_ecl",
+     "label": "Scenario ECL (macro satellite -> pi' -> I8 prior shift on PDs; ECL = sum PD' x LGD x EAD)",
+     "status": "Planned (not started) for both st7 and U1.",
+     "sources": "audit/STATUS.md l.12 ('R3 macro scenario overlay (IFRS 9 style) - not started; needs the NPL and unemployment series'); docs/CLAUDE_CODE_REVISION_PLAN.md l.86-95 (R3 spec; l.92 'st7 (or U1) OOF PDs'; l.93 cannot be validated, no dates); audit/R0_inventory.md l.134-137 (missing NPL FS.AST.NPER.ZS, unemployment, and any other country); src/macro_overlay.py, tables/macro_scenarios.csv and figures/macro_scenario_ecl.pdf do not exist (checked); results/findings/i8_prior_shift_full/*/summary.json (u1_bag3); results/runs/20261205T161458Z_u8_profit_curve_full/summary.json (U1 seed 42 plus baselines; margin {0.05, 0.15} x LGD {0.45, 0.75}); results/runs/20261206T014317Z_u8_profit_curve_full/ (contains only run_meta.json); audit/R0_inventory.md l.252",
+     "challenge": "None of C1-C3 directly. It answers FB1: macro data's legitimate role is a scenario overlay, not a model feature.",
+     "corrections_to_plan_draft": "Draw the draft edge 'X --> M --> O4' dashed and label it 'Planned (R3); scenario only; not validated (no dates)'. Add an edge O1 --> O4: the overlay rescales st7 or U1 OOF PDs with I8, then applies LGD cells from U8 and EAD = AMT_CREDIT. audit/R0_inventory.md l.252 points to the U1-bag U8 rerun 20261206T014317Z, which holds only run_meta.json. The usable U8 outputs, including the LGD cells, are in 20261205T161458Z (U1 seed 42).",
+     "detail": "The building blocks exist only for U1: the I8 correction (u1_bag3), the assumed U8 LGD/margin cells (U1 seed 42), and an illustrative LGD x exposure at 80% approval (qa_cost_80, U1 bag). The macro raw files in data/external/macro_cze/raw/ hold only CPI and lending/interbank rates (R0_inventory.md l.128-132).",
+     "in_final_model": false
+    },
+    {
+     "id": "O_kaggle",
+     "label": "Kaggle late submission (descriptive; not used for selection)",
+     "status": "Evaluated (descriptive) for st7. Evaluated (descriptive) for U1, which is the reference and not one of st7's 11 members.",
+     "sources": "tables/kaggle_submissions.csv l.40 (st7: cv 0.805004, public 0.80330, private 0.80217, Kaggle ref 60278158, 2026-12-22 13:18 UTC) and l.11 (U1 3-seed bag: cv 0.79056, public 0.79481, private 0.79078, ref 59416833); results/push/kaggle_submitted.json l.172-178 (stack:st7, same scores); results/push/stack/st7/summary.json test (l.1172-1198: written true, rows 48744, complete true, combiner c_lr); results/runs/20261205T174713Z_predict_kaggle_u1/submissions/sub_lightgbm_tuned_u1_bag3.csv; README.md l.110; tables/kaggle_top10_private_lb.csv (rank 10 0.80354, rank 1 0.80570); tables/kaggle_submissions.csv l.49 (ko_st_link private 0.80421) and l.53 (ko_st_pm private 0.80411); docs/plan_beyond_u1.md l.426-429, l.598-599 (the KO linkage track is Kaggle-only and never deployable)",
+     "challenge": "None. This is an external benchmark, reported descriptively only.",
+     "corrections_to_plan_draft": "The draft edge 'S --> O5' is correct and stays solid. The box text should give public/private scores and say 'descriptive, not used for selection'. Note that st7's test PD averages the 5 outer-fold member models (there was no full-data refit) and applies the c_lr refit on all OOF rows. Do not show the KO stacks' higher Kaggle scores as the final model: they use partner labels that can postdate the application.",
+     "detail": "st7's private score of 0.80217 is below the top-10 private range of 0.80354-0.80570. Two of our own submissions score higher on private, ko_st_link (0.80421) and ko_st_pm (0.80411). Both come from the Kaggle-only linkage track, which the pre-registration excludes from the deployable model.",
+     "in_final_model": true
+    },
+    {
+     "id": "O_explain",
+     "label": "Explanations (SHAP attributions; real-borrower medoid profiles)",
+     "status": "SHAP: Evaluated on U1 (FE6 stability study over all 15 U1 pipelines; U1 is the reference, not in the final model). Not done for st7 or any of its members, and not part of N1; the closest planned route is N2 distillation, not started. Medoid profiles: pending for every model. Only a pilot artifact exists (fold 1, 5% sample, from the prototype models), the report section is [Result pending], and N5 has not started.",
+     "sources": "results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json (run_dir = U1 predict_kaggle_u1, seeds [42, 1, 2], folds 1-5, n_cells 15, n_rows 2000, 685 unique names of 696 columns, headline.always_top10), fe6_consensus.csv, fe6_importance.csv; report/latex/sections/results/r_features_cost.tex l.17-25; results/runs/20261205T164039Z_posthoc_full/run_meta.json (pipelines_dir = R6 predict_kaggle pipelines), summary.json (shap and medoids), shap_global.csv, fig_shap_global.png, shap_cases/, medoid_profiles.csv (30 rows); src/posthoc_full.py l.441-449, l.673 (default shap_prefix 'lightgbm'); results/runs/20261206T014254Z_posthoc_full/run_meta.json (pipelines_dir null, so no SHAP for the U1 bag in that run); report/latex/appendix/model_card.tex l.48, l.189; report/latex/sections/06_results.tex l.520, l.528-531; report/latex/sections/02_introduction.tex l.189; docs/CLAUDE_CODE_REVISION_PLAN.md l.178 (N2), l.181 (N5 '(§6.8, pending)'); audit/STATUS.md l.15",
+     "challenge": "C3: underwriting interpretability.",
+     "corrections_to_plan_draft": "The draft Mermaid has no explanations node, although spec l.108 lists 'explanations (SHAP, medoid profiles)'. Add one: SHAP solid only from U1 (or labelled 'U1 only') and dashed from st7; medoid profiles dashed as 'pending (N5)'. Three report inconsistencies to fix in R7: (1) model_card.tex l.189 says no named SHAP ranking exists for U1, but FE6 has one (fe6_consensus.csv). (2) The global SHAP figure and waterfalls in results/runs/20261205T164039Z_posthoc_full come from the R6 default LightGBM, not U1. (3) The intro table (02_introduction.tex l.189) still marks SHAP as planned.",
+     "detail": "Five features are in the top 10 of all 15 U1 cells (FE6): downpayment_gap, ext_source_mean, neighbors_target_mean_500, EXT_SOURCE_1_oof_imputed and _gender_education_income_cohort__target_mean. medoid_profiles.csv has 30 rows from 12,305 fold-1 outer-train rows loaded at a 5% sample: 20 Dual-Manifold k-median centres mapped to the nearest real borrower, plus 5 FL-Median medoids per class. The FL-Median medoids are fitted within each class, so their cluster default rates are 0 or 1 by construction. None of this is tied to U1 or st7.",
+     "in_final_model": false
+    }
+   ],
+   "edges": [
+    {
+     "from": "S",
+     "to": "O_pd",
+     "note": "Solid. st7 c_lr OOF PD (results/push/stack/st7/oof.npy) and test PD (submission_st7.csv). Evaluated: pooled OOF AUROC 0.80500."
+    },
+    {
+     "from": "O_pd",
+     "to": "O_decision",
+     "note": "Dashed for st7: Planned (N1). The current 80%-approval numbers are U1's."
+    },
+    {
+     "from": "S",
+     "to": "O_calib",
+     "note": "Dashed: Planned (N1). The current ECE and reliability numbers are U1's."
+    },
+    {
+     "from": "S",
+     "to": "O_subgroup",
+     "note": "Dashed: Planned (N1). The current H7 and D2 numbers are U1's."
+    },
+    {
+     "from": "M",
+     "to": "O_ecl",
+     "note": "Dashed: Planned. R3 has not started, and the NPL and unemployment series are not downloaded."
+    },
+    {
+     "from": "O_pd",
+     "to": "O_ecl",
+     "note": "Dashed, missing from the draft. R3 step 3 applies the I8 prior shift to st7 (or U1) OOF PDs, then LGD x EAD."
+    },
+    {
+     "from": "S",
+     "to": "O_kaggle",
+     "note": "Solid. Evaluated, descriptive only: public 0.80330, private 0.80217, ref 60278158."
+    },
+    {
+     "from": "S",
+     "to": "O_explain",
+     "note": "Dashed. No SHAP or medoids exist for st7; the candidate phases N2 and N5 have not started."
+    },
+    {
+     "from": "U1ref",
+     "to": "O_pd",
+     "note": "Solid. Suggested U1-reference node, not in the draft: AUROC 0.79056, PR-AUC 0.28341; st7 - U1 = +0.01444, p 4.6e-144."
+    },
+    {
+     "from": "U1ref",
+     "to": "O_decision",
+     "note": "Solid. crossfit80 on u1_bag3: 14,246 of 24,825 defaulters rejected at 0.79999 approval."
+    },
+    {
+     "from": "U1ref",
+     "to": "O_calib",
+     "note": "Solid. u1_bag3: ECE 0.00197, mean PD 0.08009 vs default rate 0.08073."
+    },
+    {
+     "from": "U1ref",
+     "to": "O_subgroup",
+     "note": "Solid. H7 on U1 seed 42; D2 and subgroup CIs on u1_bag3."
+    },
+    {
+     "from": "U1ref",
+     "to": "O_explain",
+     "note": "Solid for SHAP only (FE6, 15 U1 pipelines). Medoid profiles are still pending."
+    },
+    {
+     "from": "U1ref",
+     "to": "O_kaggle",
+     "note": "Solid. U1 bag: public 0.79481, private 0.79078 (descriptive)."
+    }
+   ],
+   "notes": "N1 (docs/CLAUDE_CODE_REVISION_PLAN.md l.177) is confirmed for st7. None of the five N1 analyses exists for st7's OOF: calibration (ECE/reliability), 80%-approval metrics, subgroup H7, prior shift I8, conformal F3.\n- results/push/stack/st7/ holds only oof.npy, oof_combiners.npz, submission_st7.csv, summary.json and table.md.\n- Every post-hoc run reads U1, R1 or R6 OOF files, never st7's: posthoc_full 20261206T014254Z, qa_cost_80, H7, D2, D3, I8, FE6, U8.\n- No text file in results/findings, results/runs, results/revision or tables mentions st7, apart from the R1 external outputs and the Kaggle table.\n- The report itself says so: 06_results.tex l.35, l.513, l.815; model_card.tex l.48; 07_conclusion.tex l.98; 03_problem_setting.tex l.162-163.\n\nThe plan's parenthetical '(all done on U1 only)' is partly wrong:\n- F3 conformal was never run on full U1 OOF either. Only a 20% fold-1 pilot on the baseline LightGBM and 2-5% smoke runs exist (README.md l.132; results/smoke/*f3*).\n- H7 itself ran on U1 seed 42 (R1 OOF) and on default LightGBM, not on the U1 bag. The bag has D2 and subgroup CIs.\n- The only analyses on st7's OOF are AUROC (pooled, per fold, DeLong), the test-like lens, and push diagnostics (results/push/analysis/hardness.json, embedding_residual.csv, edfd_discovery.json). None of them is an N1 item.\n\nN1 really is cheap. A read-only check showed that results/push/stack/st7/oof.npy reproduces AUROC 0.8050036147630243 against data/raw/application_train.csv TARGET (307,511 rows, no NaN).\n\nEdge ids: S is the st7 stack node and M the macro satellite node, both as in the draft Mermaid. U1ref is a suggested single-model-reference node, so U1-only outputs can be drawn solid while the st7 edges to them stay dashed.\n\nOther problems found while checking:\n1. 'Stacked L2 (R6)' in tables/main_metrics_full.csv l.4 and in the model_card.tex table (l.102) is the old R6 three-GBDT stacker, not st7. Its ECE (0.00034) and 80%-approval metrics must not stand in for st7's.\n2. model_card.tex l.189 says no U1 SHAP ranking is available, but FE6 has one. The posthoc SHAP figure is of the R6 default LightGBM.\n3. audit/checkpoint_c.md l.71 cites results/findings/h7_*, which does not exist.\n4. The U8 run cited in R0_inventory.md l.252 (20261206T014317Z) holds only run_meta.json.\n5. Outside the output column, the task's premise is off: tables/external_tost.csv does not show every external arm as equivalent. Row l.9 ('WoE scorecard (b)', external columns forced into the arm-I top-30) is labelled 'helps': Δ +0.00092, 90% CI [0.00067, 0.00116], Holm p 5.1e-9. The 6 LightGBM arms (l.2-7), scorecard (a), LR, U1 and the st7 re-stack rows (l.8, l.10-13) are 'equivalent'; l.14-15 are descriptive.\n\nNo repository file was created, edited or deleted, and no scratch files were needed."
+  }
+ },
+ "renderer_rechecks": [
+  {
+   "claim": "st7 = c_lr over 11 members f5_v3, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm, f5m_mlp, f5m_dae, f5m_lin, f5v_noext, f5v_hist, nn; member pooled OOF AUROC, c_lr coefficients, seeds per member (member_folds['1']), combiner AUROCs (a_best_single 0.80359, b_rank_avg 0.80107, c_lr 0.80500, d_nonneg 0.80483, e_seg_lr 0.80442), vs best member +0.00132 (p 3.3e-13), vs U1 +0.01444, chosen c_lr, C 1.0, n_rows 307,511, n_pos 24,825, test rows 48,744",
+   "source": "results/push/stack/st7/summary.json (members, member_auroc, c_lr_coefficients, member_folds, combiners, vs_best_member, vs_u1, chosen, C, n_rows, n_pos, test)",
+   "result": "matches; re-checked by verify_against_repo() on every run"
+  },
+  {
+   "claim": "Kaggle st7 public 0.80330, private 0.80217",
+   "source": "tables/kaggle_submissions.csv line 40",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "R1: the 6 LightGBM arms B/C/All x legacy/rebuilt are 'equivalent' (lines 2-7); WoE scorecard (b) is 'helps', delta 0.000918 (line 9); the other R1.4 rows are 'equivalent' (lines 8, 10-13); lines 14-15 descriptive",
+   "source": "tables/external_tost.csv",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "base block 696 columns; the 10 legacy external columns at indices 313-322 (is_missing flags 659-668); no ext2_ column",
+   "source": "results/push/cache/fold1_names.json",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "n_features f5_v3 1531, f5_v2lllpd_lr02 1519, f5v_noext 1461, f5v_hist 785; f5m_xgb, f5m_cat, f5m_tabm, f5m_mlp, f5m_dae, f5m_lin use blocks base, v2, ll, lpd (1519); f5v_noext exclude regex '(?i)ext_source|neighbors_target|a2_ext'",
+   "source": "results/push/runs/<member>/info.json (args, folds.1.n_features)",
+   "result": "matches; the four n_features re-checked on every run"
+  },
+  {
+   "claim": "row counts application_train 307,511; bureau 1,716,428; bureau_balance 27,299,925; previous_application 1,670,214; POS_CASH_balance 10,001,358; installments_payments 13,605,401; credit_card_balance 3,840,312",
+   "source": "results/eda/eda_summary_stats.csv",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "legacy external columns enter before FoldFeatures (add_external_features inside _load_frames)",
+   "source": "src/predict_kaggle.py lines 355-395 (facts cite 374-377)",
+   "result": "confirmed"
+  },
+  {
+   "claim": "v2 block reindexed raw by SK_ID_CURR and joined to the fold blocks",
+   "source": "scripts/push/run_push.py block_matrices (lines 40-90)",
+   "result": "confirmed"
+  },
+  {
+   "claim": "audit/STATUS.md at render time: line 3 'Last update: 2026-12-25 03:45 (... R0 and R1 done; R1 verified; R4 in progress; R2.1-R2.4 await the user's go)'; line 41 R2.1-R2.4 (incl. R2.3 TE prior) wait for the user's go; line 43 R3 'not started; needs the NPL and unemployment series'; line 44 R4 in progress",
+   "source": "audit/STATUS.md",
+   "result": "updated during the run (the facts cite lines 11-12 of the 2026-12-24 21:40 version)",
+   "superseded_by": "current_status (2026-12-26, fix round 2): R1 done; R2 approved and running, Planned: no result yet; R3 done and committed (STATUS.md line 43 updated in e50a91b)"
+  },
+  {
+   "claim": "R3 pre-registered: World Bank WDI annual series npl FS.AST.NPER.ZS, unemployment SL.UEM.TOTL.ZS, inflation FP.CPI.TOTL.ZG; countries CZE (baseline) + USA, RUS, KAZ, SVK, POL; outputs src/macro_overlay.py, tables/macro_scenarios.csv, figures/macro_scenario_ecl.pdf, results/revision/r3_macro/summary.json",
+   "source": "configs/macro_overlay.yaml lines 13-22, 74-78 (commit 4994130, 2026-12-25 03:33 +0800)",
+   "result": "committed during the run; none of the four outputs exists at render time (verify_against_repo warns once one appears)",
+   "superseded_by": "current_status.R3 (all four outputs exist; amendment 1 in 6819431)"
+  },
+  {
+   "claim": "R3 series fetch in progress: data/external/macro_r3/metadata/manifest.json (last_updated_utc 2026-12-24T19:46:20Z) lists SL.UEM.TOTL.ZS and FP.CPI.TOTL.ZG 'ok' and FS.AST.NPER.ZS 'failed' for the 6 countries, then FB.AST.NPER.ZS (bank NPL ratio) 'ok' for the 6 countries; the CZE NPL file has 18 non-null annual values, 2008-2025; processed/ is empty",
+   "source": "data/external/macro_r3/ and scripts/revision/r3_fetch_worldbank.py (both untracked, written by a parallel session during this run)",
+   "result": "the verified fact 'NPL ratio and unemployment not downloaded' is outdated; IN_macro therefore states what R3 adds, not a download state",
+   "superseded_by": "current_status.R3 (18 series files on disk)"
+  },
+  {
+   "claim": "R3 module being written: src/macro_overlay.py (untracked, 62,073 bytes, 2026-12-25 04:01) appeared before the last render; tables/macro_scenarios.csv, figures/macro_scenario_ecl.pdf and results/revision/r3_macro/ do not exist; audit/STATUS.md line 43 still says R3 'not started'",
+   "source": "filesystem check and git status at the last render (parallel session)",
+   "result": "the R3 boxes stay 'Planned' (no committed code, no result); verify_against_repo prints a warning while src/macro_overlay.py exists, so the R3 statuses need a review once R3 lands",
+   "superseded_by": "current_status.R3"
+  },
+  {
+   "claim": "R2.3 code and its 2 % smoke run exist; no R2 output directory",
+   "source": "scripts/revision/r2_external_where.py; results/smoke/r2_smoke/summary.json; configs/external_r2.yaml line 178 (outputs results/revision/r2/)",
+   "result": "confirmed; results/revision/r2 does not exist",
+   "superseded_by": "current_status.R2 (2026-12-26 16:24: R2 approved and launched; results/revision/r2/ exists, no summary.json)"
+  },
+  {
+   "claim": "Czech CPI, consumer-loan and interbank-rate series on disk",
+   "source": "data/external/macro_cze/raw (not tracked by git)",
+   "result": "directory present; re-checked on every run"
+  },
+  {
+   "claim": "prototype branch: Dual-Manifold 0.69188, Hybrid 0.76136 (pooled OOF AUROC); member f5m_proto 0.79060; st8 = st7 + f5m_proto + f5m_ricl: TL2 -0.00007, p 0.384, st7 kept",
+   "source": "README.md lines 120-136; docs/plan_beyond_u1.md lines 623-624; results/push/stack/st8/summary.json",
+   "result": "confirmed",
+   "superseded_by": "current_status.prototype (the overview now shows the pooled st8 - st7 difference, not the TL2 one)"
+  },
+  {
+   "claim": "U1 references: crossfit80 u1_bag3 rejects 14,246 of 24,825 defaulters at approval 0.79999; u1_bag3 ECE (uniform, 10 bins) 0.0019712; U1 seed-42 OOF CODE_GENDER approval_rate_gap 0.10952",
+   "source": "results/findings/qa_cost_80/20261214T000000Z/approve80_counts.csv; results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv; results/runs/20261205T161414Z_findings_h7_fairness/summary.json",
+   "result": "confirmed"
+  },
+  {
+   "claim": "st8 - st7 pooled c_lr AUROC: 0.8049953 - 0.8050036 = -0.0000083 (prints as -0.00001); log line 'st8 - st7 [pooled]: -0.00001 [-0.00009, +0.00008] p=0.847'; TL2 -0.00007, p 0.384; st8 members = st7 members + f5m_proto + f5m_ricl",
+   "source": "results/push/stack/st8/summary.json and results/push/stack/st7/summary.json (members, combiners.c_lr.auroc); results/push_queue12.log lines 28-29",
+   "result": "matches; re-checked by verify_against_repo() on every run (2026-12-26)"
+  },
+  {
+   "claim": "c_lr_coefficients equal all_rows_fit.c_lr.coef_raw (raw coefficient per unit of member logit; c_lr = StandardScaler + LogisticRegression(C=1.0))",
+   "source": "results/push/stack/st7/summary.json; scripts/push/stack_multi.py lines 240-261 (LogitLR.info: coef_raw = coef_std / scale)",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "best member f5_v2lllpd_lr02; c_lr vs best member +0.00132 (p 3.3e-13); vs U1 +0.01444",
+   "source": "results/push/stack/st7/summary.json (best_member, combiners.c_lr.vs_best_member, vs_u1)",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "f5v_hist input = blocks [v2, ll] with drop [a2_]: (790 - 17 a2_) + 12 ll = 785 columns",
+   "source": "results/push/runs/f5v_hist/info.json (args.blocks, args.drop, folds.1.n_features)",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "R3 outputs exist: src/macro_overlay.py, tables/macro_scenarios.csv, figures/macro_scenario_ecl.pdf, results/revision/r3_macro/summary.json (label contains 'NOT a model feature; not validated'); configs/macro_overlay.yaml has FB.AST.NPER.ZS, SL.UEM.TOTL.ZS, FP.CPI.TOTL.ZG, baseline CZE, sensitivity USA, RUS, KAZ, SVK, POL; 18 World Bank files in data/external/macro_r3/raw",
+   "source": "filesystem (2026-12-26); configs/macro_overlay.yaml lines 17-18, 23-25, 49, 63; results/revision/r3_macro/summary.json 'label'",
+   "result": "matches; re-checked on every run (a warning, not a stop, if summary.json is unreadable while the parallel session rewrites it)"
+  },
+  {
+   "claim": "R2: results/revision/r2/ does not exist; R2.3 code and its 2 % smoke run exist",
+   "source": "filesystem; scripts/revision/r2_external_where.py; results/smoke/r2_smoke/summary.json",
+   "result": "confirmed (2026-12-26); verify_against_repo warns if results/revision/r2 appears",
+   "superseded_by": "current_status.R2 (2026-12-26 16:24: R2 approved and launched; results/revision/r2/ exists, no summary.json)"
+  },
+  {
+   "claim": "SHAP for U1 (FE6, n_cells 15) and the R6 default LightGBM; medoid profiles pilot only (30 rows, fold 1, 5 % sample)",
+   "source": "results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json; results/runs/20261205T164039Z_posthoc_full/run_meta.json (args.pipelines_dir, medoid_folds, feature_sample_frac) and medoid_profiles.csv",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "application_test 48,744 rows",
+   "source": "results/push/stack/st7/summary.json test.rows (results/eda/eda_summary_stats.csv lists only the training-side tables)",
+   "result": "matches; re-checked on every run"
+  },
+  {
+   "claim": "R2 approved and launched: commit a0a9e2c (2026-12-26 16:24:00 +0800) 'approved by the user on 2026-12-26 with R2'; processes 'r2_external_where.py --stage full --n-jobs 16' started 16:24:23; runs.jsonl stage full, amendments 1; no results/revision/r2/summary.json",
+   "source": "git show a0a9e2c; Win32_Process (PIDs 17584, 10980); results/revision/r2/runs.jsonl; directory listing 16:48",
+   "result": "confirmed in fix round 2; verify_against_repo prints the runs.jsonl stages and stops once summary.json exists"
+  },
+  {
+   "claim": "R3 committed: 49ad9ea (2026-12-26 16:41 +0800), review record e50a91b; audit/STATUS.md line 43 'done 2026-12-26'; line 3 'R0, R1 and R3 done; R2 running (started 2026-12-26 16:24)'",
+   "source": "git log; audit/STATUS.md lines 3 and 43",
+   "result": "confirmed in fix round 2 (review-1 issue 2 residual resolved by the R3 session)"
+  },
+  {
+   "claim": "U1 = 'LightGBM tuned U1, 3-seed bag', pre-registered CV pick; pooled OOF AUROC 0.79056",
+   "source": "tables/kaggle_submissions.csv line 11; README.md line 93; results/push/stack/st7/summary.json combiners.c_lr.vs_u1.auc2 (0.7905632) and u1_auroc_same_rows",
+   "result": "matches; the caption value is re-checked on every run"
+  },
+  {
+   "claim": "WoE scorecard (b) 'helps' delong_delta 0.0009177407698679474 (+0.000918); README line 133 'probably via the REGION_RATING_CLIENT relabelling, exact control pending'; exact control = R2 amendment 1 (woe_b_controls)",
+   "source": "tables/external_tost.csv line 9; README.md lines 110 and 138; configs/external_r2.yaml line 180 (a0a9e2c)",
+   "result": "matches; the caption value is re-checked on every run"
+  },
+  {
+   "claim": "N1 st7 post-hoc reports pre-registered, not run",
+   "source": "configs/st7_posthoc.yaml (commit c447f03 'before any N1 run'); no N1 output in results/revision/",
+   "result": "confirmed in fix round 2; O_post / O_decision / O_calib stay Planned (N1)"
+  },
+  {
+   "claim": "page geometry: A4 text block 9.69 in tall (297 mm - 2 x 25.4 mm), text width 6.27 in; 12pt article; captions font=normalsize (12/14.5 pt), figure caption skip 6pt",
+   "source": "report/latex/main.tex lines 31, 38, 80, 82",
+   "result": "used by check_layout's page-fit check"
+  }
+ ],
+ "deviations_from_verified_facts": [
+  "Statuses follow current_status (2026-12-26), not verified_facts: the R3 boxes are drawn thin solid grey (evaluated analysis, not a model component): IN_macro (no status line), P_macro 'Implemented; not validated', O_ecl 'Evaluated: scenario only, not validated on labels', where the facts say Planned / not started. The R3 inputs are the World Bank WDI NPL, unemployment and inflation series for CZE + 5 countries, not the Czech CPI and rate series in data/external/macro_cze (those are the facts' IN_macro; they are not used by R3 and are left out).",
+  "P_te_prior: the facts say 'Implemented, not evaluated (code + 2 % smoke)'. Drawn dashed as 'Planned: no result yet': R2 was approved and launched on 2026-12-26 (a0a9e2c) and has no summary yet (current_status.R2).",
+  "Edges into P_te_prior: both are drawn, IN_ext_rebuilt -> P_te_prior (the prior is computed from the rebuilt CZE relative wage; inputs fact-checker) and P_ext_audit -> P_te_prior (R1 found no gain as features, so R2.3 tests the rebuilt data as a prior; process fact-checker, review issue 6).",
+  "IN_ext_rebuilt -> P_ext_audit is drawn solid grey (a completed evaluation flow, like legacy -> audit); the rebuilt box itself stays dashed ('Evaluated, not in final model'). In the overview the two audit inputs share one trunk.",
+  "P_comb (combiner choice) is merged into the st7 box of the final-model figure (review issue 4 alternative); it has no fact id of its own and draws the combiner AUROCs and the rule from process.P_stack and results/push/stack/st7/summary.json.",
+  "The facts' 'every external arm equivalent' is kept for the six arms ('TOST ±0.001: equivalent'); the R1.4 WoE scorecard (b) 'helps' row (+0.000918) is not in the boxes (space). It is in the suggested overview caption (checked against tables/external_tost.csv delong_delta) and in current_status.R1.",
+  "The four Planned st7 post-hoc outputs (approve/reject, calibration, subgroup, explanations) are separate boxes in the overview (the plan's output chain) and one box 'st7 post-hoc reports: Planned (N1)' in the final-model figure (review issue 3). In the overview, calibration and subgroup report share one box.",
+  "Style: blue #257de0 with 2.0 pt borders and 2.0 pt arrows marks st7; everything else is 0.9 pt light grey #8a8a8a (review 2, black-and-white print).",
+  "The overview has no P_agg -> P_blocks (v2) bypass arrow and no raw-row arrows: there is no free lane for them at 11.2 pt. P_blocks and P_learners state the raw-row inputs ('ll, lpd, ll2: raw loan rows', 'SEQ-MIL: raw rows'); the final-model figure draws the v2 bypass and labels the relational flow.",
+  "Overview P_split: the inline text is 'folds for every fold-local step' (review 2); folds.csv and seed 42 are in the final-model frame title (verified_facts.process.P_split: StratifiedKFold(5, shuffle, random_state 42)).",
+  "Overview IN_ext_legacy gives the key per source: 'A, C: key none', 'B: key OCCUPATION_TYPE' (review 2); the column count moved into the title."
+ ],
+ "shortened_or_omitted": [
+  "Overview: the P_split band has no outgoing arrows (no free lane); its inline text says it sets the folds of every fold-local step (encoding, blocks, learners, cross-fitted stack). P_agg is built once for train + test without labels or folds (final-model figure).",
+  "Overview: relational raw-row flows (ll, ll2, lpd on raw loan rows; SEQ-MIL on raw monthly sequences) are text in P_blocks / P_learners, not arrows. Final-model figure: IN_rel -> P_agg is drawn and labelled; the raw-row flows are in the P_blocks text and the nn row ('raw monthly loan sequences').",
+  "Overview: no numbers for R1 (except the ±0.001 margin), R3 or U1 in the boxes; the WoE (b) 'helps' row, the st8 p-value (0.847) and the R3 file are in the suggested caption; the rest is in current_status.",
+  "Overview IN_macro: 'CZE + 5' = CZE baseline + USA, RUS, KAZ, SVK, POL sensitivity countries (configs/macro_overlay.yaml).",
+  "Overview IN_ext_rebuilt: 'region' = REGION_RATING_CLIENT (rebuilt C; a scenario mapping, not a geographic join), defined in the suggested overview caption; rebuilt B maps OCCUPATION_TYPE via ISCO-08 / SOC. Legacy per-source detail (A 3 constants, B 4 cols, C 1 constant + 2 internal transforms) is in the final-model figure.",
+  "IN_app: 24,825 defaults and 8.07 % are in the final-model figure only; the overview's C1 footer gives 91.9 % vs 8.1 %.",
+  "P_enc: inner StratifiedKFold detail and the EXT_SOURCE imputer models; P_blocks: fold-1 screen deltas and the screened-out blocks (link, sell, rp, dec, haz, aff, lpd2, knn2, ll3, evo, fe, cf).",
+  "P_learners: stratified 10 % inner holdout per member (seed + fold).",
+  "P_te_prior: TE(v) = (s_v + 20 p_ext(v)) / (n_v + 20) with p_ext from the rebuilt CZE relative wage; pre-registered rare_occupation subset (7 levels, 9,238 rows).",
+  "P_ext_audit: CIs, Holm p values, validity-table details, R1.4 learner rows.",
+  "P_macro: satellite spec logit(NPL) ~ unemployment per country, baseline / adverse / severe = 2014-2018 mean, +1 SD, +2 SD; I8 prior shift; LGD 0.45 / 0.75; weights 0.6 / 0.3 / 0.1 (illustrative). No R3 results (brief).",
+  "O_pd: U1 PR-AUC 0.28341, st7 - U1 p 4.6e-144; U1's pooled OOF AUROC 0.79056 is in the final-model caption. O_kaggle: U1 bag 0.79481 / 0.79078. U1 reference numbers for the Planned reports (rejects 14,246 of 24,825 defaulters at 80 % approval; ECE 0.00197; gender approval-rate gap 0.10952) are kept in renderer_rechecks and verified_facts.",
+  "O_post: F3 conformal reject option (20 % pilot only) is not listed. SHAP: the box says 'U1 and R6 LightGBM; st7 via N2'; the FE6 detail (15 U1 pipelines) is in current_status.st7_posthoc. 'medoid profiles' is shortened to 'medoids'.",
+  "Seeds for nn are drawn as '-': in results/push/stack/st7/summary.json member_folds['nn'] holds per-fold row counts (61,503 / 61,502), not a seed list.",
+  "Final-model figure (review 2 page fit and word count): the P_stack combiner list is one line and the rule one line; the dagger footnote is one line ('f5m_mlp 6' = its 6 non-constant legacy columns; 'f5m_dae 4' = kept in every fold); P_agg no longer repeats 'base aggregates; v2 block 790 cols' (the bypass label and P_blocks carry it); the neural family title is 'Neural members (3)' (inputs are in the table); the binned-scorecard title drops 'L2' (verified_facts.process.P_L_linear); IN_app drops '(Kaggle)'.",
+  "Final-model figure: IN_ext_rebuilt, IN_macro, P_ext_audit, P_te_prior, P_proto, P_macro and O_ecl are left out because they are not part of st7; the fixed split is folded into the learner-frame title (folds.csv, seed 42)."
+ ],
+ "suggested_captions": {
+  "ipo_overview": "Input--process--output overview of the default-risk pipeline. Left: inputs with row counts and join keys (region = \\texttt{REGION\\_RATING\\_CLIENT}, a scenario mapping, not a geographic join). Middle: the fold-safe pipeline of the final model st7 (right lane) and the side branches (left lane). R1: all six external ablation arms are equivalent to internal-only within $\\pm0.001$ AUROC (TOST); one R1.4 learner, the WoE scorecard (b), is labelled helps ($+0.000918$), and its exact control runs in R2. R2.3 external target-encoding prior: no result yet. Prototype branch: st8 = st7 plus \\texttt{f5m\\_proto} and \\texttt{f5m\\_ricl}, pooled AUROC $-0.00001$ vs st7 ($p = 0.847$). R3: World Bank macro series shift the st7 PDs per scenario; not validated on Home Credit labels. Kaggle scores are descriptive only. Thick blue: implemented and evaluated part of st7; thin solid grey: evaluated, not a model component; thin dashed grey: planned, or evaluated and not in the final model (the italic line in each box says which). C1--C3: challenge addressed; (Cx): indirect. Detail: Fig.~\\ref{fig:ipo-final}; sources: \\texttt{figures/src/ipo\\_facts.json}.",
+  "ipo_final_model": "Final model st7: inputs, label-free aggregation, fold-local encoding and per-fold feature blocks feed 11 level-1 learners and the cross-fitted logistic combiner \\texttt{c\\_lr}. Thick blue: implemented and evaluated part of st7; dashed grey: planned for st7. U1 = tuned single LightGBM, 3-seed bag, the pre-registered CV pick (pooled OOF AUROC 0.79056). Sources: \\texttt{figures/src/ipo\\_facts.json}."
+ },
+ "boxes": {
+  "P_split": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C1",
+   "facts": [
+    "process.P_split"
+   ],
+   "overview": {
+    "title": "Fixed stratified 5-fold split · folds for every fold-local step",
+    "tag": "C1",
+    "lines": []
+   }
+  },
+  "P_agg": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C2",
+   "facts": [
+    "process.P_agg"
+   ],
+   "overview": {
+    "title": "Label-free aggregation",
+    "tag": "C2",
+    "lines": [
+     "recency windows, trends"
+    ]
+   },
+   "final_model": {
+    "title": "Label-free aggregation",
+    "tag": "C2",
+    "lines": [
+     "6 tables → 1 row per applicant:",
+     "lifetime, recency windows, trends",
+     "built once for train + test, no folds"
+    ]
+   }
+  },
+  "P_enc": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C1 C3",
+   "facts": [
+    "process.P_enc"
+   ],
+   "overview": {
+    "title": "Fold-local encoding",
+    "tag": "C1 C3",
+    "lines": [
+     "inner-OOF target encoding",
+     "neighbour mean, scaling"
+    ]
+   },
+   "final_model": {
+    "title": "Fold-local encoding",
+    "tag": "C1 C3",
+    "lines": [
+     "→ base block 696 cols, per fold",
+     "inner-OOF target encoding (α 20)",
+     "frequency enc. · neighbour mean (k 500)",
+     "EXT_SOURCE OOF imputers",
+     "winsorise 1/99 · observed-value scaling"
+    ]
+   }
+  },
+  "P_blocks": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C2",
+   "facts": [
+    "process.P_blocks"
+   ],
+   "overview": {
+    "title": "Feature blocks",
+    "tag": "C2",
+    "lines": [
+     "base 696 + v2 790 (raw)",
+     "ll, lpd, ll2: raw loan rows"
+    ]
+   },
+   "final_model": {
+    "title": "Feature blocks per fold",
+    "tag": "C2",
+    "lines": [
+     "base 696 | v2 790 | ll 12",
+     "lpd 21 | ll2 12",
+     "→ 1,519 cols (1,531 with ll2)",
+     "ll, lpd, ll2: fold-local models",
+     "on raw loan rows"
+    ]
+   }
+  },
+  "P_learners": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C1 C2 C3",
+   "facts": [
+    "process.P_learners"
+   ],
+   "overview": {
+    "title": "11 learners",
+    "tag": "C1 C2 C3",
+    "lines": [
+     "4 GBDT · 3 neural · 1 LR",
+     "3 views (SEQ-MIL: raw rows)"
+    ]
+   }
+  },
+  "P_stack": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#efefef (process)",
+   "challenge_tag": "(C2)",
+   "facts": [
+    "process.P_stack"
+   ],
+   "overview": {
+    "title": "Logistic stack st7",
+    "tag": "(C2)",
+    "lines": [
+     "cross-fitted c_lr, 11 logits"
+    ]
+   },
+   "final_model": {
+    "title": "Cross-fitted logistic stack st7 (final model)",
+    "tag": "(C2)",
+    "lines": [
+     "c_lr: L2 logistic regression (C 1.0) on the 11 standardised OOF member logits, cross-fitted on the fixed folds",
+     "pooled OOF AUROC: c_lr 0.80500 · d_nonneg 0.80483 · e_seg_lr 0.80442 · a_best_single 0.80359 · b_rank_avg 0.80107",
+     "5 combiners, rule fixed in advance → c_lr: +0.00132 vs the best member (f5_v2lllpd_lr02), DeLong p 3.3e-13"
+    ]
+   }
+  },
+  "P_ext_audit": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C2 C3",
+   "facts": [
+    "process.P_ext_audit",
+    "current_status.R1"
+   ],
+   "overview": {
+    "title": "R1 external audit",
+    "tag": "C2 C3",
+    "lines": [
+     "TOST ±0.001: equivalent",
+     "[status line] Evaluated (R1 done)"
+    ]
+   }
+  },
+  "P_te_prior": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C1 C3",
+   "facts": [
+    "process.P_te_prior",
+    "current_status.R2"
+   ],
+   "overview": {
+    "title": "R2.3 TE prior",
+    "tag": "C1 C3",
+    "lines": [
+     "[status line] Planned: no result yet"
+    ]
+   }
+  },
+  "P_proto": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#efefef (process)",
+   "challenge_tag": "C1 C3",
+   "facts": [
+    "process.P_proto",
+    "current_status.prototype"
+   ],
+   "overview": {
+    "title": "Prototype branch",
+    "tag": "C1 C3",
+    "lines": [
+     "st8 vs st7: pooled −0.00001",
+     "[status line] Evaluated, not in final model"
+    ]
+   }
+  },
+  "P_macro": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "fill": "#efefef (process)",
+   "challenge_tag": "(C1)",
+   "facts": [
+    "process.P_macro",
+    "current_status.R3"
+   ],
+   "overview": {
+    "title": "R3 macro overlay",
+    "tag": "(C1)",
+    "lines": [
+     "satellite → π′ → PD shift",
+     "[status line] Implemented; not validated"
+    ]
+   }
+  },
+  "IN_app": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "inputs.IN_app"
+   ],
+   "overview": {
+    "title": "Applications (key SK_ID_CURR)",
+    "tag": null,
+    "lines": [
+     "train 307,511 · test 48,744"
+    ]
+   },
+   "final_model": {
+    "title": "Applications (key SK_ID_CURR)",
+    "tag": null,
+    "lines": [
+     "application_train: 307,511 rows",
+     "8.07 % default (24,825 rows)",
+     "application_test: 48,744"
+    ]
+   }
+  },
+  "IN_rel": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "inputs.IN_rel"
+   ],
+   "overview": {
+    "title": "6 tables (key SK_ID_CURR)",
+    "tag": null,
+    "lines": [
+     "bureau: 1,716,428",
+     "bureau_balance *: 27,299,925",
+     "previous_application: 1,670,214",
+     "POS_CASH_balance: 10,001,358",
+     "installments_payments: 13,605,401",
+     "credit_card_balance: 3,840,312",
+     "* joins via SK_ID_BUREAU"
+    ]
+   },
+   "final_model": {
+    "title": "6 relational tables (key SK_ID_CURR)",
+    "tag": null,
+    "lines": [
+     "bureau: 1,716,428",
+     "bureau_balance: 27,299,925",
+     "previous_application: 1,670,214",
+     "POS_CASH_balance: 10,001,358",
+     "installments_payments: 13,605,401",
+     "credit_card_balance: 3,840,312",
+     "bureau_balance via SK_ID_BUREAU"
+    ]
+   }
+  },
+  "IN_ext_legacy": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "inputs.IN_ext_legacy",
+    "current_status.R1"
+   ],
+   "overview": {
+    "title": "Legacy external A–C (10 cols)",
+    "tag": null,
+    "lines": [
+     "A, C: key none",
+     "B: key OCCUPATION_TYPE"
+    ]
+   },
+   "final_model": {
+    "title": "Legacy external A–C (10 cols)",
+    "tag": null,
+    "lines": [
+     "A  World Bank CPI: 3 constants",
+     "key: none",
+     "B  ILOSTAT earnings: 4 cols",
+     "key: OCCUPATION_TYPE",
+     "C  OECD wage: 1 constant +",
+     "2 internal transforms; key: none",
+     "R1: equivalent to internal-only"
+    ]
+   }
+  },
+  "IN_ext_rebuilt": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "inputs.IN_ext_rebuilt",
+    "current_status.R1",
+    "current_status.R2"
+   ],
+   "overview": {
+    "title": "Rebuilt external (ext2)",
+    "tag": null,
+    "lines": [
+     "key: OCCUPATION_TYPE, region",
+     "[status line] Evaluated, not in final model"
+    ]
+   }
+  },
+  "IN_macro": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "current_status.R3"
+   ],
+   "overview": {
+    "title": "Macro: World Bank WDI",
+    "tag": null,
+    "lines": [
+     "NPL, unemployment, inflation",
+     "CZE + 5 · key: scenario only"
+    ]
+   }
+  },
+  "O_pd": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_pd"
+   ],
+   "overview": {
+    "title": "PD + ranking",
+    "tag": null,
+    "lines": [
+     "pooled OOF AUROC",
+     "0.80500",
+     "[status line] PR-AUC: Planned (N1)"
+    ]
+   },
+   "final_model": {
+    "title": "PD per applicant + ranking",
+    "tag": null,
+    "lines": [
+     "OOF PD: 307,511 rows",
+     "test PD: 48,744 rows",
+     "pooled OOF AUROC 0.80500",
+     "+0.01444 vs U1 (tuned LightGBM)",
+     "[status line] PR-AUC: Planned (N1)"
+    ]
+   }
+  },
+  "O_kaggle": {
+   "figures": [
+    "ipo_overview",
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_kaggle"
+   ],
+   "overview": {
+    "title": "Kaggle late submission",
+    "tag": null,
+    "lines": [
+     "public 0.80330",
+     "private 0.80217"
+    ]
+   },
+   "final_model": {
+    "title": "Kaggle late submission (st7)",
+    "tag": null,
+    "lines": [
+     "public 0.80330 · private 0.80217",
+     "descriptive only, not used",
+     "for model selection"
+    ]
+   }
+  },
+  "O_decision": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_decision"
+   ],
+   "overview": {
+    "title": "Approve / reject (80 %)",
+    "tag": null,
+    "lines": [
+     "[status line] Planned for st7 (N1)"
+    ]
+   }
+  },
+  "O_calib": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_calib",
+    "outputs.O_subgroup"
+   ],
+   "overview": {
+    "title": "Calibration, subgroups",
+    "tag": null,
+    "lines": [
+     "[status line] Planned for st7 (N1)"
+    ]
+   }
+  },
+  "O_explain": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_explain"
+   ],
+   "overview": {
+    "title": "Explanations",
+    "tag": null,
+    "lines": [
+     "SHAP, medoid profiles",
+     "[status line] Planned for st7 (N2, N5)"
+    ]
+   }
+  },
+  "O_ecl": {
+   "figures": [
+    "ipo_overview"
+   ],
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_ecl",
+    "current_status.R3"
+   ],
+   "overview": {
+    "title": "Scenario ECL (R3)",
+    "tag": null,
+    "lines": [
+     "[status line] Evaluated: scenario only,",
+     "[status line] not validated on labels"
+    ]
+   }
+  },
+  "G_learners": {
+   "figures": [
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": "C1 C2 C3",
+   "facts": [
+    "process.P_learners",
+    "process.P_split"
+   ],
+   "final_model": {
+    "title": "11 level-1 learners, fitted per outer fold of the fixed stratified 5-fold split (folds.csv, seed 42)",
+    "tag": "C1 C2 C3",
+    "lines": []
+   }
+  },
+  "P_L_gbdt": {
+   "figures": [
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "borderless sub-panel inside the thick blue learner frame (part of st7)",
+   "fill": "#efefef (member family)",
+   "challenge_tag": "C1 C3",
+   "facts": [
+    "process.P_L_gbdt"
+   ],
+   "final_model": {
+    "title": "GBDTs on the full fold-safe matrix (4)",
+    "tag": "C1 C3",
+    "lines": [
+     "f5_v3 | LightGBM, LR 0.02 | base+v2+ll+lpd+ll2: 1,531 † | 42 | 0.80365 | +0.258",
+     "f5_v2lllpd_lr02 | LightGBM, LR 0.02 | base+v2+ll+lpd: 1,519 † | 42, 1, 2 | 0.80368 | +0.126",
+     "f5m_xgb | XGBoost | base+v2+ll+lpd: 1,519 † | 42, 1, 2 | 0.80308 | +0.166",
+     "f5m_cat | CatBoost | base+v2+ll+lpd: 1,519 † | 42, 1, 2 | 0.80195 | +0.077"
+    ]
+   },
+   "table_columns": [
+    "member",
+    "model",
+    "inputs",
+    "seeds",
+    "OOF AUROC (pooled, 307,511 rows)",
+    "c_lr coef. (raw, per unit of member logit, all-row refit)"
+   ]
+  },
+  "P_L_neural": {
+   "figures": [
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "borderless sub-panel inside the thick blue learner frame (part of st7)",
+   "fill": "#efefef (member family)",
+   "challenge_tag": "C1 C3",
+   "facts": [
+    "process.P_L_neural"
+   ],
+   "final_model": {
+    "title": "Neural members (3)",
+    "tag": "C1 C3",
+    "lines": [
+     "f5m_tabm | TabM (k 16) | top-192 + indicators † | 42, 1, 2 | 0.80199 | +0.319",
+     "f5m_mlp | rank-Gauss MLP | non-constant of 1,519 † | 42 | 0.78220 | +0.044",
+     "f5m_dae | swap-noise DAE + head | top-400 of 1,519 † | 42 | 0.78375 | −0.005"
+    ]
+   },
+   "table_columns": [
+    "member",
+    "model",
+    "inputs",
+    "seeds",
+    "OOF AUROC (pooled, 307,511 rows)",
+    "c_lr coef. (raw, per unit of member logit, all-row refit)"
+   ]
+  },
+  "P_L_linear": {
+   "figures": [
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "borderless sub-panel inside the thick blue learner frame (part of st7)",
+   "fill": "#efefef (member family)",
+   "challenge_tag": "C3",
+   "facts": [
+    "process.P_L_linear"
+   ],
+   "final_model": {
+    "title": "Binned-scorecard LR (1): decile + missing bins, no WoE",
+    "tag": "C3",
+    "lines": [
+     "f5m_lin | binned-scorecard LR | top-300 of 1,519 † | 42 | 0.78906 | −0.005"
+    ]
+   },
+   "table_columns": [
+    "member",
+    "model",
+    "inputs",
+    "seeds",
+    "OOF AUROC (pooled, 307,511 rows)",
+    "c_lr coef. (raw, per unit of member logit, all-row refit)"
+   ]
+  },
+  "P_L_views": {
+   "figures": [
+    "ipo_final_model"
+   ],
+   "status": "final",
+   "drawn_as": "borderless sub-panel inside the thick blue learner frame (part of st7)",
+   "fill": "#efefef (member family)",
+   "challenge_tag": "C2 C3",
+   "facts": [
+    "process.P_L_views"
+   ],
+   "final_model": {
+    "title": "Input-diverse views (3)",
+    "tag": "C2 C3",
+    "lines": [
+     "f5v_noext | LightGBM, LR 0.05 | no EXT_SOURCE: 1,461 † | 42 | 0.78242 | +0.080",
+     "f5v_hist | LightGBM, LR 0.05 | v2 (no a2_) + ll: 785 | 42 | 0.74359 | −0.138",
+     "nn | SEQ-MIL (3 inner nets) | raw monthly loan sequences | – | 0.73528 | +0.113"
+    ]
+   },
+   "table_columns": [
+    "member",
+    "model",
+    "inputs",
+    "seeds",
+    "OOF AUROC (pooled, 307,511 rows)",
+    "c_lr coef. (raw, per unit of member logit, all-row refit)"
+   ]
+  },
+  "O_post": {
+   "figures": [
+    "ipo_final_model"
+   ],
+   "status": "plan",
+   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "fill": "#ffffff (input/output)",
+   "challenge_tag": null,
+   "facts": [
+    "outputs.O_decision",
+    "outputs.O_calib",
+    "outputs.O_subgroup",
+    "outputs.O_explain"
+   ],
+   "final_model": {
+    "title": "st7 post-hoc reports: Planned (N1)",
+    "tag": null,
+    "lines": [
+     "approve / reject at 80 % approval",
+     "calibration (ECE, I8 prior shift)",
+     "subgroup / fairness report (H7)",
+     "SHAP: U1 and R6 LightGBM; st7 via N2",
+     "medoids: pilot only (fold 1, 5 %; N5)"
+    ]
+   }
+  }
+ },
+ "figures": {
+  "ipo_overview": {
+   "file": "figures/ipo_overview.pdf and .png (png at 200 dpi)",
+   "size_in": [
+    10.0,
+    5.625
+   ],
+   "font_sizes_pt": [
+    11.2,
+    13.0
+   ],
+   "smallest_text_at_report_width_pt": 7.02,
+   "smallest_text_on_13.333in_slide_pt": 14.9,
+   "words_in_boxes": 201,
+   "page_fit_at_textwidth_in": {
+    "figure": 3.53,
+    "caption_lines_estimate": 13,
+    "figure_plus_caption": 6.23,
+    "text_block": 9.69,
+    "rule": "H x 6.27 / W + (6 pt skip + caption lines x 14.5 pt) + 1 spare line <= 9.69 in; caption lines estimated for 12 pt Times New Roman at 6.27 in (greedy, no hyphenation)"
+   },
+   "boxes": [
+    "P_split",
+    "P_agg",
+    "P_enc",
+    "P_blocks",
+    "P_learners",
+    "P_stack",
+    "P_ext_audit",
+    "P_te_prior",
+    "P_proto",
+    "P_macro",
+    "IN_app",
+    "IN_rel",
+    "IN_ext_legacy",
+    "IN_ext_rebuilt",
+    "IN_macro",
+    "O_pd",
+    "O_kaggle",
+    "O_decision",
+    "O_calib",
+    "O_explain",
+    "O_ecl"
+   ],
+   "edges": [
+    {
+     "from": "IN_app",
+     "to": "P_split",
+     "name": "IN_app->P_split",
+     "style": "final"
+    },
+    {
+     "from": "IN_app",
+     "to": "P_agg",
+     "name": "IN_app->P_agg",
+     "style": "final"
+    },
+    {
+     "from": "IN_rel",
+     "to": "P_agg",
+     "name": "IN_rel->P_agg",
+     "style": "final"
+    },
+    {
+     "from": "IN_ext_legacy",
+     "to": "P_enc",
+     "name": "IN_ext_legacy->P_enc",
+     "style": "final"
+    },
+    {
+     "from": "IN_ext_legacy",
+     "to": "P_ext_audit",
+     "name": "IN_ext_legacy->P_ext_audit",
+     "style": "impl"
+    },
+    {
+     "from": "IN_ext_rebuilt",
+     "to": "P_ext_audit",
+     "name": "IN_ext_rebuilt->P_ext_audit (merges)",
+     "style": "impl"
+    },
+    {
+     "from": "IN_ext_rebuilt",
+     "to": "P_te_prior",
+     "name": "IN_ext_rebuilt->P_te_prior",
+     "style": "plan"
+    },
+    {
+     "from": "IN_macro",
+     "to": "P_macro",
+     "name": "IN_macro->P_macro",
+     "style": "impl"
+    },
+    {
+     "from": "P_ext_audit",
+     "to": "P_te_prior",
+     "name": "P_ext_audit->P_te_prior",
+     "style": "plan"
+    },
+    {
+     "from": "P_te_prior",
+     "to": "P_enc",
+     "name": "P_te_prior->P_enc",
+     "style": "plan"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_proto",
+     "name": "P_blocks->P_proto",
+     "style": "plan"
+    },
+    {
+     "from": "P_proto",
+     "to": "P_stack",
+     "name": "P_proto->P_stack",
+     "style": "plan"
+    },
+    {
+     "from": "P_stack",
+     "to": "P_macro",
+     "name": "P_stack->P_macro",
+     "style": "impl"
+    },
+    {
+     "from": "P_macro",
+     "to": "O_ecl",
+     "name": "P_macro->O_ecl",
+     "style": "impl"
+    },
+    {
+     "from": "P_agg",
+     "to": "P_enc",
+     "name": "P_agg->P_enc",
+     "style": "final"
+    },
+    {
+     "from": "P_enc",
+     "to": "P_blocks",
+     "name": "P_enc->P_blocks",
+     "style": "final"
+    },
+    {
+     "from": "P_blocks",
+     "to": "P_learners",
+     "name": "P_blocks->P_learners",
+     "style": "final"
+    },
+    {
+     "from": "P_learners",
+     "to": "P_stack",
+     "name": "P_learners->P_stack",
+     "style": "final"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_pd",
+     "name": "P_stack->O_pd",
+     "style": "final"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_kaggle",
+     "name": "P_stack->O_kaggle",
+     "style": "final"
+    },
+    {
+     "from": "P_stack",
+     "to": null,
+     "name": "report bus",
+     "style": "plan"
+    },
+    {
+     "from": null,
+     "to": "O_decision",
+     "name": "report bus->O_decision",
+     "style": "plan"
+    },
+    {
+     "from": null,
+     "to": "O_calib",
+     "name": "report bus->O_calib",
+     "style": "plan"
+    },
+    {
+     "from": null,
+     "to": "O_explain",
+     "name": "report bus->O_explain",
+     "style": "plan"
+    }
+   ]
+  },
+  "ipo_final_model": {
+   "file": "figures/ipo_final_model.pdf and .png (png at 200 dpi)",
+   "size_in": [
+    8.0,
+    10.027
+   ],
+   "font_sizes_pt": [
+    9.0,
+    11.0
+   ],
+   "smallest_text_at_report_width_pt": 7.05,
+   "smallest_text_on_13.333in_slide_pt": 15.0,
+   "words_in_boxes": 450,
+   "page_fit_at_textwidth_in": {
+    "figure": 7.86,
+    "caption_lines_estimate": 5,
+    "figure_plus_caption": 8.95,
+    "text_block": 9.69,
+    "rule": "H x 6.27 / W + (6 pt skip + caption lines x 14.5 pt) + 1 spare line <= 9.69 in; caption lines estimated for 12 pt Times New Roman at 6.27 in (greedy, no hyphenation)"
+   },
+   "boxes": [
+    "IN_app",
+    "IN_rel",
+    "IN_ext_legacy",
+    "P_agg",
+    "P_enc",
+    "P_blocks",
+    "G_learners",
+    "P_L_gbdt",
+    "P_L_neural",
+    "P_L_linear",
+    "P_L_views",
+    "P_stack",
+    "O_pd",
+    "O_kaggle",
+    "O_post"
+   ],
+   "edges": [
+    {
+     "from": "IN_app",
+     "to": "P_agg",
+     "name": "IN_app->P_agg",
+     "style": "final"
+    },
+    {
+     "from": "IN_rel",
+     "to": "P_agg",
+     "name": "IN_rel->P_agg",
+     "style": "final"
+    },
+    {
+     "from": "IN_ext_legacy",
+     "to": "P_enc",
+     "name": "IN_ext_legacy->P_enc",
+     "style": "final"
+    },
+    {
+     "from": "P_agg",
+     "to": "P_enc",
+     "name": "P_agg->P_enc",
+     "style": "final"
+    },
+    {
+     "from": "P_enc",
+     "to": "P_blocks",
+     "name": "P_enc->P_blocks",
+     "style": "final"
+    },
+    {
+     "from": "P_agg",
+     "to": "P_blocks",
+     "name": "P_agg->P_blocks",
+     "style": "final"
+    },
+    {
+     "from": "P_blocks",
+     "to": "G_learners",
+     "name": "P_blocks->G_learners",
+     "style": "final"
+    },
+    {
+     "from": "G_learners",
+     "to": "P_stack",
+     "name": "G_learners->P_stack",
+     "style": "final"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_pd",
+     "name": "P_stack->O_pd",
+     "style": "final"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_kaggle",
+     "name": "P_stack->O_kaggle",
+     "style": "final"
+    },
+    {
+     "from": "P_stack",
+     "to": "O_post",
+     "name": "P_stack->O_post",
+     "style": "plan"
+    }
+   ]
+  }
+ },
+ "open_items": [
+  "R2: when results/revision/r2/summary.json appears, ipo.py stops; set P_te_prior's status line to the R2.3 result label ('Evaluated' or 'Evaluated, not in final model', with status 'impl' or 'plan'), update current_status.R2 and the R2.3 clause of CAPTIONS['ipo_overview'], then re-render.",
+  "audit/STATUS.md line 41 still says R2.1-R2.4 'wait for the user's go' while line 3 says R2 is running; the IPO agent may not edit audit/ (coordinator).",
+  "figures/src/ and figures/ipo_*.{pdf,png} are untracked; committing them is the coordinator's call.",
+  "report/latex/sections/03_problem_setting.tex has two TikZ IPO figures, labelled fig:ipo (line 102) and fig:ipo-final (line 179). The suggested overview caption refers to fig:ipo-final; swapping the TikZ figures for \\includegraphics of figures/ipo_overview.pdf and figures/ipo_final_model.pdf (width=\\textwidth) is report work outside this agent's files."
+ ]
+}
