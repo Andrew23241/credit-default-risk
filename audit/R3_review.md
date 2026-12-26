@@ -64,7 +64,7 @@ add a reason after the fact. Two facts bear on it, both recorded in `summary.jso
 ## Run outputs and their equality (R3-P2-02)
 
 The run chain, with hashes, is in `results/revision/r3_macro/run1_before_amendment/README.md`. All of it was
-checked with pandas (exact equality, NaN = NaN) and SHA-256.
+checked with pandas (exact equality, NaN = NaN) and SHA-256. Hashes are of the files as stored in git (LF line endings). A checkout with `core.autocrlf=true` converts the text files to CRLF, so check the hashes with `git show HEAD:<path> | sha256sum`.
 
 - **Run 1 → run 2.** All 46 numeric columns equal; only the text column `assumptions` differs. PDF and PNG are
   byte-identical: `run1_before_amendment/sha_before.txt` = `run2_after_amendment/sha_after.txt` for PNG

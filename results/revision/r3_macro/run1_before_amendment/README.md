@@ -24,7 +24,7 @@ absolute difference 5.7e-6 on values near 1e10); test4's CSV, PDF and PNG are by
 
 ## What changed between the kept runs
 
-Checked with pandas (exact equality, NaN = NaN) and SHA-256 on 2026-12-26.
+Checked with pandas (exact equality, NaN = NaN) and SHA-256 on 2026-12-26. Hashes are of the files as stored in git (LF line endings). A checkout with `core.autocrlf=true` converts the text files to CRLF, so check the hashes with `git show HEAD:<path> | sha256sum`.
 
 - **Run 1 to run 2:** all 46 numeric columns equal; the only text column that differs is `assumptions` (run 1
   lists the FS -> FB code substitution as a deviation, because amendment 1 did not exist yet). The PDF and PNG are
