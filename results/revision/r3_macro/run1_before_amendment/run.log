@@ -1,0 +1,41 @@
+R3 macro overlay | config configs/macro_overlay.yaml (sha256 b23d5ee07749) | started 2026-12-24T20:08:47Z
+countries ['CZE', 'USA', 'RUS', 'KAZ', 'SVK', 'POL'] | series used {'npl': 'FB.AST.NPER.ZS', 'unemployment': 'SL.UEM.TOTL.ZS', 'inflation': 'FP.CPI.TOTL.ZG'} (config {'npl': 'FS.AST.NPER.ZS', 'unemployment': 'SL.UEM.TOTL.ZS', 'inflation': 'FP.CPI.TOTL.ZG'})
+DEVIATION series.npl: config FS.AST.NPER.ZS -> used FB.AST.NPER.ZS; amendments []
+series: 18 files, manifest status ok for all: True, sha256 match for all: True
+st7 alignment max |oof.npy - sigmoid(c_lr)| = 2.220e-16; mean st7 PD 0.080526 vs pi 0.080729; mean u1_bag3 0.080093
+CZE primary   n=18 2008-2025        b_u=+0.2637 (OLS SE 0.0448, HAC SE 0.0423) R2=0.684 DW=0.29 LOO-RMSE=0.382 | u_base=4.049 sd=1.993 | pi' baseline=0.08073 adverse=0.12930 severe=0.20073
+CZE secondary n=18 2008-2025        b_u=+0.2286 (OLS SE 0.0469, HAC SE 0.0496) R2=0.736 DW=0.59 LOO-RMSE=0.388 | u_base=4.049 sd=1.993 | pi' baseline=0.08073 adverse=0.12163 severe=0.17922
+USA primary   n=17 2009-2025        b_u=+0.2736 (OLS SE 0.0349, HAC SE 0.0329) R2=0.804 DW=1.02 LOO-RMSE=0.323 | u_base=4.914 sd=2.177 | pi' baseline=0.08073 adverse=0.13741 severe=0.22418
+USA secondary n=16 2009-2024        b_u=+0.2542 (OLS SE 0.0410, HAC SE 0.0340) R2=0.814 DW=1.16 LOO-RMSE=0.332 | u_base=4.914 sd=2.202 | pi' baseline=0.08073 adverse=0.13320 severe=0.21192
+RUS primary   n=16 2008-2023        b_u=+0.0827 (OLS SE 0.0607, HAC SE 0.0455) R2=0.117 DW=0.73 LOO-RMSE=0.311 | u_base=5.305 sd=1.259 | pi' baseline=0.08073 adverse=0.08881 severe=0.09761
+RUS secondary n=16 2008-2023        b_u=+0.1086 (OLS SE 0.0573, HAC SE 0.0327) R2=0.311 DW=1.13 LOO-RMSE=0.320 | u_base=5.305 sd=1.259 | pi' baseline=0.08073 adverse=0.09147 severe=0.10349
+KAZ primary   n=18 2008-2025        b_u=+0.5701 (OLS SE 0.3117, HAC SE 0.2954) R2=0.173 DW=0.46 LOO-RMSE=0.806 | u_base=4.940 sd=0.571 | pi' baseline=0.08073 adverse=0.10843 severe=0.14415
+KAZ secondary n=18 2008-2025        b_u=+0.7059 (OLS SE 0.2453, HAC SE 0.1573) R2=0.532 DW=1.26 LOO-RMSE=0.585 | u_base=4.940 sd=0.571 | pi' baseline=0.08073 adverse=0.11616 severe=0.16435
+SVK primary   n=19 2005, 2008-2025  b_u=+0.1045 (OLS SE 0.0132, HAC SE 0.0133) R2=0.786 DW=0.68 LOO-RMSE=0.217 | u_base=9.479 sd=3.665 | pi' baseline=0.08073 adverse=0.11409 severe=0.15884
+SVK secondary n=19 2005, 2008-2025  b_u=+0.0899 (OLS SE 0.0115, HAC SE 0.0121) R2=0.871 DW=1.33 LOO-RMSE=0.177 | u_base=9.479 sd=3.665 | pi' baseline=0.08073 adverse=0.10880 severe=0.14510
+POL primary   n=18 2008-2025        b_u=+0.0903 (OLS SE 0.0200, HAC SE 0.0223) R2=0.560 DW=0.33 LOO-RMSE=0.255 | u_base=6.258 sd=2.931 | pi' baseline=0.08073 adverse=0.10269 severe=0.12978
+POL secondary n=18 2008-2025        b_u=+0.0780 (OLS SE 0.0220, HAC SE 0.0276) R2=0.602 DW=0.49 LOO-RMSE=0.253 | u_base=6.258 sd=2.931 | pi' baseline=0.08073 adverse=0.09940 severe=0.12182
+table: tables/macro_scenarios.csv (56 rows, 57 columns)
+figure: figures/macro_scenario_ecl.pdf, figures/macro_scenario_ecl.png
+summary: results/revision/r3_macro/summary.json
+
+checks
+  st7 alignment: max |oof.npy - sigmoid(c_lr)| = 2.220e-16 over 307511 rows (unmatched 0, rows cover all True)
+  labels: meta y vs TARGET mismatches 0; n 307511, n_pos 24825; pi 0.0807288195 (24,825 / 307,511)
+  mean st7 PD 0.080526 vs pi 0.080729: diff -0.000203, ratio 0.9975
+  mean u1_bag3 PD 0.080093 vs pi 0.080729: diff -0.000636, ratio 0.9921
+  baseline pi' == pi exactly in all 14 baseline rows: True (roundoff without the identity branch <= 1.39e-17)
+  ECL monotone in the direction of b_u for all groups: True; negative slopes: none
+  prior shift vs i8 prior_correct: {'n_comparisons': 36, 'max_abs_diff': 0.0}
+  80% cut-off: numpy default ('linear'), virtual index 246008.0, max |logit c_s - logit c_base - shift| = 2.220446049250313e-16; baseline approval at its own cut-off [0.8000006503832383]
+  LOO refit vs PRESS max abs diff: 1.6209256159527285e-14
+  HAC calendar-year pairs == row-adjacent pairs: {'CZE/primary': True, 'CZE/secondary': True, 'USA/primary': True, 'USA/secondary': True, 'RUS/primary': True, 'RUS/secondary': True, 'KAZ/primary': True, 'KAZ/secondary': True, 'SVK/primary': False, 'SVK/secondary': False, 'POL/primary': True, 'POL/secondary': True}
+    SVK/primary (2005, 2008-2025): HAC SE calendar 0.013254 vs row-adjacent 0.013191; DW calendar 0.6803 vs row-adjacent 0.6921 (17 vs 18 lag-1 pairs)
+    SVK/secondary (2005, 2008-2025): HAC SE calendar 0.012062 vs row-adjacent 0.012255; DW calendar 1.3338 vs row-adjacent 1.3636 (17 vs 18 lag-1 pairs)
+
+headline CZE primary st7
+  baseline             pi'=0.080729 mean PD'=0.080526 ECL@0.45=6.183817e+09 (3.3570 % EAD) ECL@0.75=1.030636e+10 (5.5950 % EAD)
+  adverse              pi'=0.129305 mean PD'=0.120527 ECL@0.45=9.313250e+09 (5.0559 % EAD) ECL@0.75=1.552208e+10 (8.4264 % EAD)
+  severe               pi'=0.200728 mean PD'=0.174262 ECL@0.45=1.356743e+10 (7.3653 % EAD) ECL@0.75=2.261239e+10 (12.2755 % EAD)
+  probability_weighted pi'=0.107302 mean PD'=0.101900 ECL@0.45=7.861008e+09 (4.2675 % EAD) ECL@0.75=1.310168e+10 (7.1125 % EAD)
+done in 7.2 s
