@@ -4,7 +4,10 @@
 # and listed under `amendments`.
 
 created: "2026-12-24"
-status: pre-registered (no R2 result exists; no R1 result has been read)
+status: >
+  pre-registered 2026-12-24 (no R2 result existed; no R1 result had been read). Amendment 1 (2026-12-26) adds the
+  exact WoE scorecard (b) controls (woe_b_controls). It was written before any R2 fit, but after the R1 results
+  had been read; see amendments.
 question: >
   The full-data effect of external data on AUROC may be null (R1). Does external data matter where labels are
   weak: (R2.1) few training labels, (R2.2) rare or missing categories and applicants without credit history,
@@ -174,13 +177,108 @@ r25_validity:
     occupation-level columns, AMT_INCOME_TOTAL for the income ratio, REGION_RATING_CLIENT for the regional proxy.
   merge: one table with the 10 legacy features (results/external_validity.csv) and the rebuilt ones
 
+woe_b_controls:     # amendment 1 (2026-12-26)
+  motivation: >
+    R1.4 WoE scorecard (b) (arm I's top-30 plus the 6 All_rebuilt columns forced in, on the re-encoded All_rebuilt
+    frame) was the one row labelled helps: +0.000918, Holm p 5.1e-9 (tables/external_per_source.csv). An exploratory
+    second-stage proxy, which is not a refit (results/revision/r1_followup/checks.json: woe_b_proxy), gave +0.000578
+    for the six columns and +0.000489 for the region column alone (a one-to-one relabelling of REGION_RATING_CLIENT),
+    the same as REGION_RATING_CLIENT itself. These are the exact refits.
+  where: >
+    The full stage (r23_te_prior / r24_placebo), on the arm-I encoding of each outer fold (the seed-42 encoder
+    call that also gives I|42, whose parity with R1's I|42 is reported). No extra encoding. The controls run after
+    the pre-registered T and placebo fits of the fold; a failure of the controls is logged and does not stop them.
+    On full data, all 30 base variables must be found in the encoding, otherwise the controls of that fold fail.
+  scorecard: >
+    scripts/revision/r1_external_ablation.py fit_woe, unchanged: numeric columns in <= 10 quantile bins on the fit
+    rows; encoded categoricals binned on their raw categories (top 9 levels + other + missing); missing values in
+    their own bin; Laplace-smoothed WoE; fit-row WoE from 5 inner folds; L2 logistic regression (C = 1).
+  base_variables: >
+    Arm I's top-30 of fold k, results/external_v2/woe_top30_fold{k}.json key "I", matched by (name, occurrence)
+    to the non-constant columns of the arm-I encoding, in that order (as R1's woe|I and woe_b).
+  forced: >
+    Added after the 30 base variables. Numeric forced columns are raw values (float, inf -> NaN), appended without
+    re-encoding, so only the direct channel is present. A forced internal variable whose raw source is already
+    among the 30 is not added a second time; this is reported per fold.
+  forced_columns:
+    REGION_RATING_CLIENT: the raw application column
+    AMT_INCOME_TOTAL: the raw application column
+    income_vs_occupation: >
+      log(AMT_INCOME_TOTAL) minus the mean log income of the applicant's OCCUPATION_TYPE over the outer-training
+      rows; missing occupation -> NaN. No labels are used. (The internal analogue of
+      ext2_log_income_minus_log_occ_wage_rel_cze, as in the R1 proxy.)
+    OCCUPATION_TYPE: the raw category, through the scorecard's categorical binning
+    ext6: the 6 All_rebuilt columns (configs/external_equivalence.yaml arms.All_rebuilt)
+  variants:
+    W0: no forced column (must reproduce R1's woe|I; max |diff| per fold is reported; see parity_tolerance)
+    W_rrc: [REGION_RATING_CLIENT]
+    W_reg: [ext2_scn_region_disp_income_rel]
+    W_ext6: [ext6]          # WoE (b) without the indirect channel
+    W_int4: [OCCUPATION_TYPE, REGION_RATING_CLIENT, AMT_INCOME_TOTAL, income_vs_occupation]
+    W_int4_ext6: [OCCUPATION_TYPE, REGION_RATING_CLIENT, AMT_INCOME_TOTAL, income_vs_occupation, ext6]
+    W_perm: >
+      j = 1..20: ext6 with the occupation part permuted exactly as r24_placebo.variants.permutation
+      (numpy.random.default_rng(1000 + j) over the 18 occupations sorted by name; the four occupation-level columns
+      take the values of occupation perm(v); the income ratio is recomputed from the permuted CZE wage); the region
+      column is kept as built.
+  n_permutations: 20
+  parity_tolerance: 1.0e-12   # W0 vs R1's woe|I, pooled max |diff|; if exceeded, the indirect-channel comparison is
+                              # reported as not interpretable (the tests H1 / H2 do not use R1's predictions)
+  statistic: paired DeLong on the pooled OOF predictions (the scorecard is deterministic; one run per variant).
+  primary:              # Holm over these 2; R1's label rules (labels) and TOST at delta 0.001 (R1 margin)
+    H1: W_int4_ext6 - W_int4     # external content beyond its internal analogues (note: through the scorecard's
+                                 # binning, OCCUPATION_TYPE has top 9 + other + missing, coarser than the 13-18 values
+                                 # of the external occupation columns; this is stated when H1 is read)
+    H2: W_rrc - W0               # forcing REGION_RATING_CLIENT alone
+  permutation_test: >
+    p = (1 + #{j : Delta(W_perm_j - W0) >= Delta(W_ext6 - W0)}) / 21, one-sided.
+  descriptive: >
+    W_reg - W_rrc (and the max |diff| of the two prediction vectors), W_ext6 - W0 next to R1's woe_b - woe|I
+    (the difference between the two is the indirect channel through the re-encoding), W_int4 - W0, W_ext6 - W_int4,
+    and the per-fold AUROC deltas of every contrast.
+  reading_rule: >
+    "The WoE (b) gain comes from internal information forced into the list, not from external content" is written
+    only if H1 is labelled equivalent (and not helps) AND H2 is labelled helps. With R1's compound labels, H1
+    "equivalent" or "hurts, < delta" counts as "equivalent (and not helps)", and H2 "helps" or "helps, < delta" counts
+    as "helps". "External content adds to the
+    scorecard" is written only if H1 is labelled helps AND the permutation p <= 0.05. Otherwise the result is
+    described as it is.
+  cost: about 26 scorecard fits per fold at 2-4 s each (R1 results/external_v2/fits.jsonl fit_s 2.2-3.6 s).
+  learning_curve_gate_stop: >
+    (clarifies r21_learning_curve.gate, which does not say what is reported after a stop) If the gate stops R2.1, the
+    rows of the folds that finished are reported as "partial (descriptive)": no helps / hurts labels and no
+    pattern statement, with the gate record (lc_gate.json) next to them. A resumed fold 1 cannot be timed, so the
+    gate then stops the stage and asks for the user's decision.
+
 outputs:
   - results/revision/r2/  (per-fold predictions, fits.jsonl, summary.json)
   - tables/external_learning_curve.csv
   - tables/external_subgroups.csv
   - tables/external_placebo.csv
   - tables/external_validity_merged.csv
+  - tables/external_woe_controls.csv   # amendment 1
   - figures/external_learning_curve.pdf
   - figures/external_placebo.pdf
 
-amendments: []
+amendments:
+  - id: 1
+    date: "2026-12-26"
+    before_any_r2_fit: true
+    results_seen: >
+      No R2 fit had run (only the smoke run committed in ac8140a: 2 % of rows, fold 1, code path only). After this
+      text was first written and before it was committed, a smoke run of the amended code ran (2 % of rows, fold 1,
+      1,212 validation rows, code path only; output in a scratch directory, not kept): every WoE-control contrast
+      was inconclusive there, and it changed nothing in this text except this sentence and the fixes from the
+      code review (label mapping, parity tolerance, gate-stop reporting, order of the controls). All R1
+      results had been read: tables/external_per_source.csv, tables/external_tost.csv,
+      results/revision/r1_followup/checks.json (including the WoE (b) proxy) and audit/R1_code_review.md. The
+      parts r21-r25 were written before the R1 analysis and are not changed.
+    change: >
+      Adds woe_b_controls and its output table tables/external_woe_controls.csv. The user approved it with R2 on
+      2026-12-26 ("yes start R2 with the WoE control").
+    reason: >
+      R1's one "helps" row (WoE scorecard (b)) needs an exact control before it is interpreted; the R1 proxy
+      was a second stage on saved predictions, not a refit.
+    consequence: >
+      None for the estimates, tests, labels or Holm families of r21-r25. learning_curve_gate_stop only says how a
+      gate-stopped curve is reported.
