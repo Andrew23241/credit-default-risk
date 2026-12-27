@@ -1,0 +1,6458 @@
+{
+ "phase": "R6 N2",
+ "script": "scripts/revision/r6_n2_distill.py",
+ "started_at": "2026-12-27T14:25:24",
+ "finished_at": "2026-12-27T15:59:59",
+ "smoke": false,
+ "smoke_budget": null,
+ "out_root": "C:/Users/andrew/Desktop/credit-default-risk",
+ "config": {
+  "config": "configs/st7_distill.yaml",
+  "tracked": true,
+  "git_status_porcelain": "",
+  "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+  "sha256_git_head_bytes": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+  "working_copy_equals_git_head": true,
+  "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf",
+  "git_blob_index": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf",
+  "last_commit": "100385a947bcfcb3bafb2d375aeabc71b6f85cc0 prereg(R6 N2): configs/st7_distill.yaml before any N2 run",
+  "created": "2026-12-26",
+  "amendments_at_run": [],
+  "version": {
+   "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+   "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+  },
+  "from_other_config": {},
+  "mixed_versions": false,
+  "reuse_other_config_flag": false,
+  "rule": "every fit record, the teacher, parts/ebm_select_fold<k>.json and gate.json carry the config version (sha256, git blob id); a resume with reusable fits, teacher or passed gate under another version is refused (exit 2) unless --reuse-other-config is given; reused ones are listed in from_other_config"
+ },
+ "settings": {
+  "meta": "results/push/cache/meta.json",
+  "tl2_path": "results/push/analysis/tl2_mask.npz",
+  "teacher_path": "results/push/stack/st7/oof_combiners.npz",
+  "teacher_key": "c_lr",
+  "blocks": [
+   "base",
+   "v2",
+   "ll",
+   "lpd",
+   "ll2"
+  ],
+  "ref_st7": 0.8050036,
+  "ref_st7_tl2": 0.8005307,
+  "u1_path": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+  "ref_u1": 0.7905632,
+  "f5_dir": "runs/f5_v3",
+  "ref_f5": 0.8036481,
+  "tl2_n": 91849,
+  "auc_tol": 1e-09,
+  "crossfit_tol": 1e-06,
+  "n_cols": 1531,
+  "n_test": 48744,
+  "teacher_C": 1.0,
+  "teacher_tol": 0.0005,
+  "seed": 42,
+  "lgbm": {
+   "learning_rate": 0.02,
+   "num_leaves": 16,
+   "colsample_bytree": 0.2,
+   "subsample": 0.8,
+   "subsample_freq": 1,
+   "min_child_samples": 70,
+   "reg_lambda": 5.0,
+   "max_estimators": 5000,
+   "patience": 200,
+   "inner_holdout": 0.1
+  },
+  "lgbm_objective": "cross_entropy",
+  "lgbm_n_jobs": 16,
+  "lgbm_targets": {
+   "L_soft": "p_k",
+   "L_hard": "y"
+  },
+  "parity_auc": 0.8023891,
+  "parity_tol": 0.0005,
+  "parity_spearman": 0.99,
+  "parity_trees": 2071,
+  "ebm_K": 30,
+  "ebm_interactions": 10,
+  "ebm_outer_bags": 8,
+  "ebm_random_state": 42,
+  "ebm_n_jobs": 8,
+  "ebm_version": "0.7.8",
+  "ebm_defaults": {
+   "max_bins": 1024,
+   "max_interaction_bins": 64,
+   "learning_rate": 0.015,
+   "smoothing_rounds": 75,
+   "max_rounds": 50000,
+   "early_stopping_rounds": 100,
+   "min_samples_leaf": 4,
+   "max_leaves": 2,
+   "missing": "separate"
+  },
+  "ebm_objective": "log_loss",
+  "bag_test_size": 0.15,
+  "bag_seed": 42,
+  "ebm_targets": {
+   "E_soft": "p_k",
+   "E_hard": "y"
+  },
+  "leak_m": {
+   "2": 3,
+   "3": 4,
+   "4": 5,
+   "5": 2
+  },
+  "leak_lr": 0.05,
+  "leak_trees": 821,
+  "leak_teacher_dir": "runs/s_y_ll2",
+  "platt_C": 1000000.0,
+  "holm_m": 4,
+  "alpha": 0.05,
+  "tost_delta": 0.001,
+  "tost_config": "configs/external_equivalence.yaml",
+  "gate_mult": 4.0,
+  "gate_min": 120.0,
+  "kaggle_template": "N2 student distilled from st7 (soft labels = c_lr logit, combiner refit per outer fold): {mean of 5 fold LightGBM students (1,531 push features) | mean of 5 fold EBMs (30 features + 10 pairs each; union {u} features, {q} pairs)}. 5-fold OOF {x} is optimistic (member leak not removed; fold-1 proxy leak estimate {L} on TL2, partial); hard-label control {h}. Descriptive only, not used for selection.",
+  "kaggle_max_chars": 480,
+  "kaggle_refs": {
+   "st7": [
+    0.8033,
+    0.80217
+   ],
+   "f5_v3": [
+    0.80166,
+    0.8003
+   ],
+   "U1": [
+    0.79481,
+    0.79078
+   ]
+  },
+  "approval_date": "2026-12-26",
+  "approval_quote": "yes queue N2 after R2 and submit both",
+  "python_exe": ".venv/Scripts/python.exe",
+  "env_ref_versions": {
+   "lightgbm": "4.7.0",
+   "scikit-learn": "1.9.1",
+   "interpret": "0.7.8",
+   "pyarrow": "23.0.1"
+  }
+ },
+ "settings_vs_code": [
+  {
+   "setting": "lgbm.learning_rate vs TunedLightGBMClassifier",
+   "config": 0.02,
+   "code": 0.02,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.num_leaves vs TunedLightGBMClassifier",
+   "config": 16,
+   "code": 16,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.colsample_bytree vs TunedLightGBMClassifier",
+   "config": 0.2,
+   "code": 0.2,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.subsample vs TunedLightGBMClassifier",
+   "config": 0.8,
+   "code": 0.8,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.subsample_freq vs TunedLightGBMClassifier",
+   "config": 1,
+   "code": 1,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.min_child_samples vs TunedLightGBMClassifier",
+   "config": 70,
+   "code": 70,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.reg_lambda vs TunedLightGBMClassifier",
+   "config": 5.0,
+   "code": 5.0,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.max_estimators vs TunedLightGBMClassifier",
+   "config": 5000,
+   "code": 5000,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.patience vs TunedLightGBMClassifier",
+   "config": 200,
+   "code": 200,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm.inner_holdout vs TunedLightGBMClassifier",
+   "config": 0.1,
+   "code": 0.1,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "seed vs TunedLightGBMClassifier.random_state",
+   "config": 42,
+   "code": 42,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.max_bins vs ExplainableBoostingClassifier default",
+   "config": 1024,
+   "code": 1024,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.max_interaction_bins vs ExplainableBoostingClassifier default",
+   "config": 64,
+   "code": 64,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.learning_rate vs ExplainableBoostingClassifier default",
+   "config": 0.015,
+   "code": 0.015,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.smoothing_rounds vs ExplainableBoostingClassifier default",
+   "config": 75,
+   "code": 75,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.max_rounds vs ExplainableBoostingClassifier default",
+   "config": 50000,
+   "code": 50000,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.early_stopping_rounds vs ExplainableBoostingClassifier default",
+   "config": 100,
+   "code": 100,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.min_samples_leaf vs ExplainableBoostingClassifier default",
+   "config": 4,
+   "code": 4,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.max_leaves vs ExplainableBoostingClassifier default",
+   "config": 2,
+   "code": 2,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.missing vs ExplainableBoostingClassifier default",
+   "config": "separate",
+   "code": "separate",
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.objective vs default",
+   "config": "log_loss",
+   "code": "log_loss",
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm.random_state == seed",
+   "config": 42,
+   "code": 42,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm bag seed base == seed",
+   "config": 42,
+   "code": 42,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "teacher C vs stack_multi.C_FIXED",
+   "config": 1.0,
+   "code": 1.0,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm targets",
+   "config": {
+    "L_soft": "p_k",
+    "L_hard": "y"
+   },
+   "code": {
+    "L_soft": "p_k",
+    "L_hard": "y"
+   },
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "ebm targets",
+   "config": {
+    "E_soft": "p_k",
+    "E_hard": "y"
+   },
+   "code": {
+    "E_soft": "p_k",
+    "E_hard": "y"
+   },
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm objective",
+   "config": "cross_entropy",
+   "code": "cross_entropy",
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "student blocks vs f5_v3 info.json args.blocks",
+   "config": [
+    "base",
+    "v2",
+    "ll",
+    "lpd",
+    "ll2"
+   ],
+   "code": [
+    "base",
+    "v2",
+    "ll",
+    "lpd",
+    "ll2"
+   ],
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm n_jobs vs f5_v3 info.json args.n_jobs",
+   "config": 16,
+   "code": 16,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "lgbm learning_rate vs f5_v3 args.lr",
+   "config": 0.02,
+   "code": 0.02,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "columns vs f5_v3 folds.*.n_features",
+   "config": [
+    1531
+   ],
+   "code": [
+    1531
+   ],
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "parity AUROC vs f5_v3 metrics.csv fold 1 (7 decimals)",
+   "config": 0.8023891,
+   "code": 0.8023890926748658,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "parity trees vs f5_v3 metrics.csv fold 1",
+   "config": 2071,
+   "code": 2071,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "proxy teacher trees vs s_y_ll2 metrics.csv fold 1",
+   "config": 821,
+   "code": 821,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "proxy teacher lr vs s_y_ll2 args.lr",
+   "config": 0.05,
+   "code": 0.05,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "proxy teacher blocks vs s_y_ll2 args.blocks",
+   "config": [
+    "base",
+    "v2",
+    "ll",
+    "lpd",
+    "ll2"
+   ],
+   "code": [
+    "base",
+    "v2",
+    "ll",
+    "lpd",
+    "ll2"
+   ],
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "TOST delta vs configs/external_equivalence.yaml margin.delta_auroc",
+   "config": 0.001,
+   "code": 0.001,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "alpha vs configs/external_equivalence.yaml margin.alpha",
+   "config": 0.05,
+   "code": 0.05,
+   "ok": true,
+   "enforced": true
+  },
+  {
+   "setting": "interpret version (environment) vs ebm settings 'else <v> defaults'",
+   "config": "0.7.8",
+   "code": "0.7.8",
+   "ok": true,
+   "enforced": false
+  },
+  {
+   "setting": "lightgbm version (environment) vs config python line",
+   "config": "4.7.0",
+   "code": "4.7.0",
+   "ok": true,
+   "enforced": false
+  },
+  {
+   "setting": "scikit-learn version (environment) vs config python line",
+   "config": "1.9.1",
+   "code": "1.9.1",
+   "ok": true,
+   "enforced": false
+  },
+  {
+   "setting": "interpret version (environment) vs config python line",
+   "config": "0.7.8",
+   "code": "0.7.8",
+   "ok": true,
+   "enforced": false
+  },
+  {
+   "setting": "pyarrow version (environment) vs config python line",
+   "config": "23.0.1",
+   "code": "23.0.1",
+   "ok": true,
+   "enforced": false
+  }
+ ],
+ "versions": {
+  "python": "3.14.0",
+  "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.5",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "lightgbm": "4.7.0",
+  "interpret": "0.7.8",
+  "pyarrow": "23.0.1",
+  "config_python_line_versions": {
+   "lightgbm": "4.7.0",
+   "scikit-learn": "1.9.1",
+   "interpret": "0.7.8",
+   "pyarrow": "23.0.1"
+  },
+  "threads_env": {
+   "OMP_NUM_THREADS": null,
+   "MKL_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null
+  },
+  "lgbm_n_jobs": 16,
+  "ebm_n_jobs": 8
+ },
+ "git": {
+  "commit": "d8ba1a87ff3b9b464f74a18aa956bf202d8e8576",
+  "branch": "final-upgrade"
+ },
+ "alignment_checks": [
+  {
+   "name": "folds_sha256_and_valid_rows",
+   "ok": true,
+   "folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+   "meta_folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+   "valid_rows_match_folds_csv": true,
+   "enforced": true
+  },
+  {
+   "name": "oof_combiners_rows_and_expit_c_lr_eq_st7_oof",
+   "ok": true,
+   "rows_eq_arange": true,
+   "allclose": true,
+   "max_abs": 2.220446049250313e-16,
+   "enforced": true
+  },
+  {
+   "name": "c_lr_auroc_reproduces_st7_references",
+   "ok": true,
+   "pooled": 0.8050036147630243,
+   "pooled_ref": 0.8050036147630243,
+   "tl2": 0.8005307411912665,
+   "tl2_ref": 0.8005307411912665,
+   "tol": 1e-09,
+   "config_values": [
+    0.8050036,
+    0.8005307
+   ],
+   "enforced": true
+  },
+  {
+   "name": "tl2_mask_and_u1",
+   "ok": true,
+   "tl2_ids_eq_train_ids": true,
+   "tl2_sum": 91849,
+   "u1_nan": 0,
+   "u1_auroc": 0.790563166677329,
+   "u1_ref": 0.790563166677329,
+   "config_value": 0.7905632,
+   "enforced": true
+  },
+  {
+   "name": "c_lr_crossfit_on_rebuilt_members",
+   "ok": true,
+   "max_abs_diff": 0.0,
+   "tol": 1e-06,
+   "members": [
+    "f5_v3",
+    "f5_v2lllpd_lr02",
+    "f5m_xgb",
+    "f5m_cat",
+    "f5m_lin",
+    "f5v_hist",
+    "f5v_noext",
+    "f5m_dae",
+    "f5m_tabm",
+    "f5m_mlp",
+    "nn"
+   ],
+   "members_ok": true,
+   "enforced": true
+  },
+  {
+   "name": "per_fold_columns_rows_test",
+   "ok": true,
+   "folds": [
+    {
+     "fold": 1,
+     "blocks": {
+      "base": {
+       "columns": 696,
+       "shapes": [
+        [
+         246008,
+         696
+        ],
+        [
+         61503,
+         696
+        ],
+        [
+         48744,
+         696
+        ]
+       ],
+       "ok": true
+      },
+      "v2": {
+       "columns": 790
+      },
+      "ll": {
+       "columns": 12,
+       "shapes": [
+        [
+         246008,
+         12
+        ],
+        [
+         61503,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      },
+      "lpd": {
+       "columns": 21,
+       "shapes": [
+        [
+         246008,
+         21
+        ],
+        [
+         61503,
+         21
+        ],
+        [
+         48744,
+         21
+        ]
+       ],
+       "ok": true
+      },
+      "ll2": {
+       "columns": 12,
+       "shapes": [
+        [
+         246008,
+         12
+        ],
+        [
+         61503,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      }
+     },
+     "columns": 1531,
+     "ok": true
+    },
+    {
+     "fold": 2,
+     "blocks": {
+      "base": {
+       "columns": 696,
+       "shapes": [
+        [
+         246009,
+         696
+        ],
+        [
+         61502,
+         696
+        ],
+        [
+         48744,
+         696
+        ]
+       ],
+       "ok": true
+      },
+      "v2": {
+       "columns": 790
+      },
+      "ll": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      },
+      "lpd": {
+       "columns": 21,
+       "shapes": [
+        [
+         246009,
+         21
+        ],
+        [
+         61502,
+         21
+        ],
+        [
+         48744,
+         21
+        ]
+       ],
+       "ok": true
+      },
+      "ll2": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      }
+     },
+     "columns": 1531,
+     "ok": true
+    },
+    {
+     "fold": 3,
+     "blocks": {
+      "base": {
+       "columns": 696,
+       "shapes": [
+        [
+         246009,
+         696
+        ],
+        [
+         61502,
+         696
+        ],
+        [
+         48744,
+         696
+        ]
+       ],
+       "ok": true
+      },
+      "v2": {
+       "columns": 790
+      },
+      "ll": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      },
+      "lpd": {
+       "columns": 21,
+       "shapes": [
+        [
+         246009,
+         21
+        ],
+        [
+         61502,
+         21
+        ],
+        [
+         48744,
+         21
+        ]
+       ],
+       "ok": true
+      },
+      "ll2": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      }
+     },
+     "columns": 1531,
+     "ok": true
+    },
+    {
+     "fold": 4,
+     "blocks": {
+      "base": {
+       "columns": 696,
+       "shapes": [
+        [
+         246009,
+         696
+        ],
+        [
+         61502,
+         696
+        ],
+        [
+         48744,
+         696
+        ]
+       ],
+       "ok": true
+      },
+      "v2": {
+       "columns": 790
+      },
+      "ll": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      },
+      "lpd": {
+       "columns": 21,
+       "shapes": [
+        [
+         246009,
+         21
+        ],
+        [
+         61502,
+         21
+        ],
+        [
+         48744,
+         21
+        ]
+       ],
+       "ok": true
+      },
+      "ll2": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      }
+     },
+     "columns": 1531,
+     "ok": true
+    },
+    {
+     "fold": 5,
+     "blocks": {
+      "base": {
+       "columns": 696,
+       "shapes": [
+        [
+         246009,
+         696
+        ],
+        [
+         61502,
+         696
+        ],
+        [
+         48744,
+         696
+        ]
+       ],
+       "ok": true
+      },
+      "v2": {
+       "columns": 790
+      },
+      "ll": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      },
+      "lpd": {
+       "columns": 21,
+       "shapes": [
+        [
+         246009,
+         21
+        ],
+        [
+         61502,
+         21
+        ],
+        [
+         48744,
+         21
+        ]
+       ],
+       "ok": true
+      },
+      "ll2": {
+       "columns": 12,
+       "shapes": [
+        [
+         246009,
+         12
+        ],
+        [
+         61502,
+         12
+        ],
+        [
+         48744,
+         12
+        ]
+       ],
+       "ok": true
+      }
+     },
+     "columns": 1531,
+     "ok": true
+    }
+   ],
+   "f5_v3_valid_lengths_ok": true,
+   "note": "test order: v2 is reindexed by test_ids in block_matrices; cached blocks carry no ids (row count checked)",
+   "enforced": true
+  },
+  {
+   "name": "f5_v3_reference_descriptive",
+   "ok": true,
+   "auroc": 0.8036480623485829,
+   "config_value": 0.8036481,
+   "enforced": false
+  }
+ ],
+ "member_notes": [
+  {
+   "member": "f5_v3",
+   "seeds_per_fold": {
+    "1": [
+     42
+    ],
+    "2": [
+     42
+    ],
+    "3": [
+     42
+    ],
+    "4": [
+     42
+    ],
+    "5": [
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5_v2lllpd_lr02",
+   "seeds_per_fold": {
+    "1": [
+     1,
+     2,
+     42
+    ],
+    "2": [
+     1,
+     2,
+     42
+    ],
+    "3": [
+     1,
+     2,
+     42
+    ],
+    "4": [
+     1,
+     2,
+     42
+    ],
+    "5": [
+     1,
+     2,
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5m_xgb",
+   "seeds_per_fold": {
+    "1": [
+     1,
+     2,
+     42
+    ],
+    "2": [
+     1,
+     2,
+     42
+    ],
+    "3": [
+     1,
+     2,
+     42
+    ],
+    "4": [
+     1,
+     2,
+     42
+    ],
+    "5": [
+     1,
+     2,
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5m_cat",
+   "seeds_per_fold": {
+    "1": [
+     1,
+     2,
+     42
+    ],
+    "2": [
+     1,
+     2,
+     42
+    ],
+    "3": [
+     1,
+     2,
+     42
+    ],
+    "4": [
+     1,
+     2,
+     42
+    ],
+    "5": [
+     1,
+     2,
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5m_lin",
+   "seeds_per_fold": {
+    "1": [
+     42
+    ],
+    "2": [
+     42
+    ],
+    "3": [
+     42
+    ],
+    "4": [
+     42
+    ],
+    "5": [
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5v_hist",
+   "seeds_per_fold": {
+    "1": [
+     42
+    ],
+    "2": [
+     42
+    ],
+    "3": [
+     42
+    ],
+    "4": [
+     42
+    ],
+    "5": [
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5v_noext",
+   "seeds_per_fold": {
+    "1": [
+     42
+    ],
+    "2": [
+     42
+    ],
+    "3": [
+     42
+    ],
+    "4": [
+     42
+    ],
+    "5": [
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5m_dae",
+   "seeds_per_fold": {
+    "1": [
+     42
+    ],
+    "2": [
+     42
+    ],
+    "3": [
+     42
+    ],
+    "4": [
+     42
+    ],
+    "5": [
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5m_tabm",
+   "seeds_per_fold": {
+    "1": [
+     1,
+     2,
+     42
+    ],
+    "2": [
+     1,
+     2,
+     42
+    ],
+    "3": [
+     1,
+     2,
+     42
+    ],
+    "4": [
+     1,
+     2,
+     42
+    ],
+    "5": [
+     1,
+     2,
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "f5m_mlp",
+   "seeds_per_fold": {
+    "1": [
+     42
+    ],
+    "2": [
+     42
+    ],
+    "3": [
+     42
+    ],
+    "4": [
+     42
+    ],
+    "5": [
+     42
+    ]
+   },
+   "nan_rows": 0
+  },
+  {
+   "member": "nn",
+   "rows_per_fold": {
+    "1": 61503,
+    "2": 61502,
+    "3": 61502,
+    "4": 61502,
+    "5": 61502
+   },
+   "expected": {
+    "1": 61503,
+    "2": 61502,
+    "3": 61502,
+    "4": 61502,
+    "5": 61502
+   },
+   "match": true,
+   "nan_rows": 0
+  }
+ ],
+ "teacher": {
+  "design": "e1 (combiner refit per outer fold k and each j != k on folds outside {j, k})",
+  "checks": [
+   {
+    "fold": 1,
+    "n_rows": 246008,
+    "auroc_T": 0.8055511635822229,
+    "auroc_c_lr": 0.8055770260315407,
+    "abs_diff": 2.58624493177928e-05,
+    "ok": true,
+    "max_abs_T_minus_c_lr": 0.21290776159664127,
+    "spearman_T_c_lr": 0.9997644814994514
+   },
+   {
+    "fold": 2,
+    "n_rows": 246009,
+    "auroc_T": 0.8032794380761816,
+    "auroc_c_lr": 0.8033119634869678,
+    "abs_diff": 3.25254107861328e-05,
+    "ok": true,
+    "max_abs_T_minus_c_lr": 0.13159032328471465,
+    "spearman_T_c_lr": 0.9998693152882948
+   },
+   {
+    "fold": 3,
+    "n_rows": 246009,
+    "auroc_T": 0.8061536401975656,
+    "auroc_c_lr": 0.8061535066065246,
+    "abs_diff": 1.335910410071861e-07,
+    "ok": true,
+    "max_abs_T_minus_c_lr": 0.10499440197221466,
+    "spearman_T_c_lr": 0.9998913503040359
+   },
+   {
+    "fold": 4,
+    "n_rows": 246009,
+    "auroc_T": 0.8041821016085711,
+    "auroc_c_lr": 0.8042492001581523,
+    "abs_diff": 6.709854958120154e-05,
+    "ok": true,
+    "max_abs_T_minus_c_lr": 0.13945299713857562,
+    "spearman_T_c_lr": 0.9998831849693538
+   },
+   {
+    "fold": 5,
+    "n_rows": 246009,
+    "auroc_T": 0.8056893242727792,
+    "auroc_c_lr": 0.805760500020936,
+    "abs_diff": 7.117574815684868e-05,
+    "ok": true,
+    "max_abs_T_minus_c_lr": 0.09828150300626826,
+    "spearman_T_c_lr": 0.9999478483250153
+   }
+  ],
+  "n_fits": 20,
+  "fits": {
+   "k1_j2": {
+    "n_fit": 184506,
+    "n_scored": 61502,
+    "coef_std": [
+     0.29189151843880734,
+     0.11591553174458155,
+     0.18459733172437953,
+     0.03620846999135415,
+     -0.007002415810292225,
+     -0.15046799791097726,
+     0.13327450159786625,
+     0.021199795392015382,
+     0.44677510296551914,
+     0.07289440227029298,
+     0.10283088714998817
+    ],
+    "coef_raw": [
+     0.24901768338328908,
+     0.09955678268281,
+     0.15566719928353784,
+     0.03148443467194032,
+     -0.005538443991151067,
+     -0.1704106306038006,
+     0.12589510062754952,
+     0.015214861441691766,
+     0.3544520664078898,
+     0.05498011216664477,
+     0.11609484004647626
+    ],
+    "intercept_raw": 0.04335181566573887
+   },
+   "k1_j3": {
+    "n_fit": 184506,
+    "n_scored": 61502,
+    "coef_std": [
+     0.3217855977634732,
+     0.144984677696094,
+     0.17734714207729838,
+     0.12147663858468745,
+     -0.02059047607845905,
+     -0.14818697935993996,
+     0.07638605959152721,
+     0.027394515560266505,
+     0.383966589616639,
+     0.059640327252449936,
+     0.1223531434185851
+    ],
+    "coef_raw": [
+     0.27385082886046663,
+     0.12398502880494523,
+     0.14930601505639804,
+     0.10611927722852627,
+     -0.016357281838405655,
+     -0.1668617903666561,
+     0.0726846997457239,
+     0.01824019154833468,
+     0.30380516207456437,
+     0.044595686433043825,
+     0.133373175391691
+    ],
+    "intercept_raw": 0.10117158127899506
+   },
+   "k1_j4": {
+    "n_fit": 184506,
+    "n_scored": 61502,
+    "coef_std": [
+     0.27739915536232784,
+     0.11295067889732545,
+     0.20794389358110235,
+     0.07631314177240721,
+     0.02939255324650178,
+     -0.12952274814369893,
+     0.10074201337655055,
+     0.03213421605371641,
+     0.353895064535945,
+     0.10137498175607164,
+     0.09394100997089079
+    ],
+    "coef_raw": [
+     0.23720858073598824,
+     0.09739116762097952,
+     0.17570875355568727,
+     0.06653535350306616,
+     0.02337646082419446,
+     -0.14590988335351313,
+     0.09642197505995531,
+     0.021513565707631504,
+     0.27942137065267436,
+     0.07654713997871512,
+     0.1065534334741272
+    ],
+    "intercept_raw": 0.07329751694271902
+   },
+   "k1_j5": {
+    "n_fit": 184506,
+    "n_scored": 61502,
+    "coef_std": [
+     0.2754350123630719,
+     0.12289311527472407,
+     0.18619480022010573,
+     0.13824621434716267,
+     -0.0019414723616715023,
+     -0.1572951132306384,
+     0.08969243413028971,
+     0.029943146306724944,
+     0.3996500928421255,
+     0.0715317311003815,
+     0.11040746646160687
+    ],
+    "coef_raw": [
+     0.2362985452701838,
+     0.10616767316391612,
+     0.15812055476552317,
+     0.12073574841040864,
+     -0.0015422106079963274,
+     -0.17891482374197867,
+     0.08516418548556116,
+     0.021233015022740213,
+     0.31702770527613944,
+     0.05563557362442902,
+     0.12172013978676693
+    ],
+    "intercept_raw": 0.09459729587028498
+   },
+   "k2_j1": {
+    "n_fit": 184506,
+    "n_scored": 61503,
+    "coef_std": [
+     0.29189151843880734,
+     0.11591553174458155,
+     0.18459733172437953,
+     0.03620846999135415,
+     -0.007002415810292225,
+     -0.15046799791097726,
+     0.13327450159786625,
+     0.021199795392015382,
+     0.44677510296551914,
+     0.07289440227029298,
+     0.10283088714998817
+    ],
+    "coef_raw": [
+     0.24901768338328908,
+     0.09955678268281,
+     0.15566719928353784,
+     0.03148443467194032,
+     -0.005538443991151067,
+     -0.1704106306038006,
+     0.12589510062754952,
+     0.015214861441691766,
+     0.3544520664078898,
+     0.05498011216664477,
+     0.11609484004647626
+    ],
+    "intercept_raw": 0.04335181566573887
+   },
+   "k2_j3": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.3472010747740752,
+     0.16909213776923923,
+     0.1897722607520739,
+     0.050446675350290744,
+     -0.03275807278935076,
+     -0.11381986897559945,
+     0.08253417469686265,
+     -0.038250377044798806,
+     0.44432419099125214,
+     0.040402954270502243,
+     0.10283656602624504
+    ],
+    "coef_raw": [
+     0.29476295342874365,
+     0.1440161022815481,
+     0.15875540074752886,
+     0.044030587784192006,
+     -0.025951899681610553,
+     -0.12773936433496183,
+     0.07690530770535028,
+     -0.02467433266796075,
+     0.3446369108742036,
+     0.02941427916588967,
+     0.115373324656668
+    ],
+    "intercept_raw": 0.06741334168014967
+   },
+   "k2_j4": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.293609879695415,
+     0.14266741319801413,
+     0.2151516251603448,
+     0.015739841285084225,
+     0.013024792219662584,
+     -0.09636125080669777,
+     0.10442373947760399,
+     -0.03463392390123887,
+     0.4309385080640397,
+     0.06511300378529346,
+     0.0803972876421317
+    ],
+    "coef_raw": [
+     0.25044923935711677,
+     0.12250278812311154,
+     0.1806300214309746,
+     0.0137111222115493,
+     0.010329477554490707,
+     -0.10819165937048693,
+     0.09783633581480028,
+     -0.022426384264937378,
+     0.3335234656094706,
+     0.04783549653792115,
+     0.09423425767384405
+    ],
+    "intercept_raw": 0.042490535180433664
+   },
+   "k2_j5": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.30157237506818946,
+     0.14194468635693216,
+     0.19577781780743483,
+     0.06896758240272736,
+     -0.02012694571756445,
+     -0.12370351251638878,
+     0.09190026962868557,
+     -0.03376730595530627,
+     0.47308091202711383,
+     0.050190584873107895,
+     0.09425869855258052
+    ],
+    "coef_raw": [
+     0.2580755663266216,
+     0.12211397941582045,
+     0.165173286339741,
+     0.06017919989572392,
+     -0.015943032853303677,
+     -0.1402246831072678,
+     0.08545473450544536,
+     -0.02294803558101586,
+     0.3678048475968109,
+     0.03825728764663307,
+     0.10697391062204253
+    ],
+    "intercept_raw": 0.05928449983295847
+   },
+   "k3_j1": {
+    "n_fit": 184506,
+    "n_scored": 61503,
+    "coef_std": [
+     0.3217855977634732,
+     0.144984677696094,
+     0.17734714207729838,
+     0.12147663858468745,
+     -0.02059047607845905,
+     -0.14818697935993996,
+     0.07638605959152721,
+     0.027394515560266505,
+     0.383966589616639,
+     0.059640327252449936,
+     0.1223531434185851
+    ],
+    "coef_raw": [
+     0.27385082886046663,
+     0.12398502880494523,
+     0.14930601505639804,
+     0.10611927722852627,
+     -0.016357281838405655,
+     -0.1668617903666561,
+     0.0726846997457239,
+     0.01824019154833468,
+     0.30380516207456437,
+     0.044595686433043825,
+     0.133373175391691
+    ],
+    "intercept_raw": 0.10117158127899506
+   },
+   "k3_j2": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.3472010747740752,
+     0.16909213776923923,
+     0.1897722607520739,
+     0.050446675350290744,
+     -0.03275807278935076,
+     -0.11381986897559945,
+     0.08253417469686265,
+     -0.038250377044798806,
+     0.44432419099125214,
+     0.040402954270502243,
+     0.10283656602624504
+    ],
+    "coef_raw": [
+     0.29476295342874365,
+     0.1440161022815481,
+     0.15875540074752886,
+     0.044030587784192006,
+     -0.025951899681610553,
+     -0.12773936433496183,
+     0.07690530770535028,
+     -0.02467433266796075,
+     0.3446369108742036,
+     0.02941427916588967,
+     0.115373324656668
+    ],
+    "intercept_raw": 0.06741334168014967
+   },
+   "k3_j4": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.31933135062407425,
+     0.17431033779614424,
+     0.21014482196497333,
+     0.10080417088136412,
+     0.0003308748543360499,
+     -0.09750427321080499,
+     0.05478490925552135,
+     -0.024958743730991894,
+     0.35496321919830565,
+     0.05614954609876629,
+     0.10038182942190267
+    ],
+    "coef_raw": [
+     0.2717229340595888,
+     0.149024940536408,
+     0.17613858935957605,
+     0.08822282017036834,
+     0.00026357311387714726,
+     -0.1088576663251259,
+     0.05169640995641301,
+     -0.015670956173411136,
+     0.2743387654130865,
+     0.04088696977297103,
+     0.11314430753534119
+    ],
+    "intercept_raw": 0.10060636192512096
+   },
+   "k3_j5": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.32992794506020606,
+     0.16632348186863394,
+     0.18472821629158112,
+     0.14625686493969917,
+     -0.031211119903351764,
+     -0.12131305507336193,
+     0.034380068569164264,
+     -0.018093063742743786,
+     0.4160528505528866,
+     0.04513522916293479,
+     0.11068056178127497
+    ],
+    "coef_raw": [
+     0.28164319169829094,
+     0.14246398586165568,
+     0.15559206379636153,
+     0.12821924756254371,
+     -0.024832525534698283,
+     -0.13671892334796912,
+     0.032193320294591855,
+     -0.011603517400808644,
+     0.3230721836787322,
+     0.034054790207446485,
+     0.12124153997633279
+    ],
+    "intercept_raw": 0.11712382576923641
+   },
+   "k4_j1": {
+    "n_fit": 184506,
+    "n_scored": 61503,
+    "coef_std": [
+     0.27739915536232784,
+     0.11295067889732545,
+     0.20794389358110235,
+     0.07631314177240721,
+     0.02939255324650178,
+     -0.12952274814369893,
+     0.10074201337655055,
+     0.03213421605371641,
+     0.353895064535945,
+     0.10137498175607164,
+     0.09394100997089079
+    ],
+    "coef_raw": [
+     0.23720858073598824,
+     0.09739116762097952,
+     0.17570875355568727,
+     0.06653535350306616,
+     0.02337646082419446,
+     -0.14590988335351313,
+     0.09642197505995531,
+     0.021513565707631504,
+     0.27942137065267436,
+     0.07654713997871512,
+     0.1065534334741272
+    ],
+    "intercept_raw": 0.07329751694271902
+   },
+   "k4_j2": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.293609879695415,
+     0.14266741319801413,
+     0.2151516251603448,
+     0.015739841285084225,
+     0.013024792219662584,
+     -0.09636125080669777,
+     0.10442373947760399,
+     -0.03463392390123887,
+     0.4309385080640397,
+     0.06511300378529346,
+     0.0803972876421317
+    ],
+    "coef_raw": [
+     0.25044923935711677,
+     0.12250278812311154,
+     0.1806300214309746,
+     0.0137111222115493,
+     0.010329477554490707,
+     -0.10819165937048693,
+     0.09783633581480028,
+     -0.022426384264937378,
+     0.3335234656094706,
+     0.04783549653792115,
+     0.09423425767384405
+    ],
+    "intercept_raw": 0.042490535180433664
+   },
+   "k4_j3": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.31933135062407425,
+     0.17431033779614424,
+     0.21014482196497333,
+     0.10080417088136412,
+     0.0003308748543360499,
+     -0.09750427321080499,
+     0.05478490925552135,
+     -0.024958743730991894,
+     0.35496321919830565,
+     0.05614954609876629,
+     0.10038182942190267
+    ],
+    "coef_raw": [
+     0.2717229340595888,
+     0.149024940536408,
+     0.17613858935957605,
+     0.08822282017036834,
+     0.00026357311387714726,
+     -0.1088576663251259,
+     0.05169640995641301,
+     -0.015670956173411136,
+     0.2743387654130865,
+     0.04088696977297103,
+     0.11314430753534119
+    ],
+    "intercept_raw": 0.10060636192512096
+   },
+   "k4_j5": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.2760648488243491,
+     0.14702949198450463,
+     0.2142974030283554,
+     0.11265061693265192,
+     0.012469659288636937,
+     -0.10175928142823036,
+     0.06363975439948295,
+     -0.014685322639337311,
+     0.3847843092526149,
+     0.0673192443097162,
+     0.08675898126590904
+    ],
+    "coef_raw": [
+     0.23681026752919265,
+     0.1269891705913426,
+     0.1811651534075442,
+     0.09856507353391347,
+     0.009933025342091596,
+     -0.114735450320012,
+     0.05992536900399705,
+     -0.009447221592330522,
+     0.29799781989090784,
+     0.05128155652304335,
+     0.09892649937097728
+    ],
+    "intercept_raw": 0.09615248818083977
+   },
+   "k5_j1": {
+    "n_fit": 184506,
+    "n_scored": 61503,
+    "coef_std": [
+     0.2754350123630719,
+     0.12289311527472407,
+     0.18619480022010573,
+     0.13824621434716267,
+     -0.0019414723616715023,
+     -0.1572951132306384,
+     0.08969243413028971,
+     0.029943146306724944,
+     0.3996500928421255,
+     0.0715317311003815,
+     0.11040746646160687
+    ],
+    "coef_raw": [
+     0.2362985452701838,
+     0.10616767316391612,
+     0.15812055476552317,
+     0.12073574841040864,
+     -0.0015422106079963274,
+     -0.17891482374197867,
+     0.08516418548556116,
+     0.021233015022740213,
+     0.31702770527613944,
+     0.05563557362442902,
+     0.12172013978676693
+    ],
+    "intercept_raw": 0.09459729587028498
+   },
+   "k5_j2": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.30157237506818946,
+     0.14194468635693216,
+     0.19577781780743483,
+     0.06896758240272736,
+     -0.02012694571756445,
+     -0.12370351251638878,
+     0.09190026962868557,
+     -0.03376730595530627,
+     0.47308091202711383,
+     0.050190584873107895,
+     0.09425869855258052
+    ],
+    "coef_raw": [
+     0.2580755663266216,
+     0.12211397941582045,
+     0.165173286339741,
+     0.06017919989572392,
+     -0.015943032853303677,
+     -0.1402246831072678,
+     0.08545473450544536,
+     -0.02294803558101586,
+     0.3678048475968109,
+     0.03825728764663307,
+     0.10697391062204253
+    ],
+    "intercept_raw": 0.05928449983295847
+   },
+   "k5_j3": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.32992794506020606,
+     0.16632348186863394,
+     0.18472821629158112,
+     0.14625686493969917,
+     -0.031211119903351764,
+     -0.12131305507336193,
+     0.034380068569164264,
+     -0.018093063742743786,
+     0.4160528505528866,
+     0.04513522916293479,
+     0.11068056178127497
+    ],
+    "coef_raw": [
+     0.28164319169829094,
+     0.14246398586165568,
+     0.15559206379636153,
+     0.12821924756254371,
+     -0.024832525534698283,
+     -0.13671892334796912,
+     0.032193320294591855,
+     -0.011603517400808644,
+     0.3230721836787322,
+     0.034054790207446485,
+     0.12124153997633279
+    ],
+    "intercept_raw": 0.11712382576923641
+   },
+   "k5_j4": {
+    "n_fit": 184507,
+    "n_scored": 61502,
+    "coef_std": [
+     0.2760648488243491,
+     0.14702949198450463,
+     0.2142974030283554,
+     0.11265061693265192,
+     0.012469659288636937,
+     -0.10175928142823036,
+     0.06363975439948295,
+     -0.014685322639337311,
+     0.3847843092526149,
+     0.0673192443097162,
+     0.08675898126590904
+    ],
+    "coef_raw": [
+     0.23681026752919265,
+     0.1269891705913426,
+     0.1811651534075442,
+     0.09856507353391347,
+     0.009933025342091596,
+     -0.114735450320012,
+     0.05992536900399705,
+     -0.009447221592330522,
+     0.29799781989090784,
+     0.05128155652304335,
+     0.09892649937097728
+    ],
+    "intercept_raw": 0.09615248818083977
+   }
+  },
+  "provenance": {
+   "resumed": true,
+   "code_sha256_at_fit": {
+    "scripts/revision/r6_n2_distill.py": "35577b22086943a226c1cf4e971310f8c1f92e476cde24e952beaafa3bf23aec",
+    "results/push/queue_n2.sh": "654c4824779ab2b36f0f5005dcc9a6b16881c6cd6a122f77ad83d61c9c2511d5",
+    "scripts/push/kaggle_watch.py": "e3fd77f1289334de0136526a3f90602181b0ddf13513ea283272a5c73404c2a3",
+    "scripts/push/stack_multi.py": "f4f1c6887805805843ae3d2230e4c554f6fce30c78000d67bfbe0dda4e91e899",
+    "scripts/push/run_push.py": "97749b25e36cedc5ae1aa39b8c14859c1ce0d1dbd432b7432684f2d4d09768e0",
+    "src/traditional_models.py": "f3c3979ecb1cc05e1e110e02a00d044d0990fea0bb90f2235f22e8899e86fff8",
+    "src/metrics.py": "8777662502c92f8b220560a0c08ec5316c09990e6fe05aa6c4104def4dbef758",
+    "src/folds.py": "6a438a2d919d830aeabc92281a6eabe9e97bf8af45febe0318ec35192adad6c7",
+    "scripts/findings/s4_ebm.py": "a13d5fe6eacdf20d44255a6fbaa9c8da57bfb4201eca5f821b31d84c21388261"
+   },
+   "differs_from_current": null,
+   "config_version_at_fit": {
+    "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+    "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+   },
+   "config_differs_from_current": null
+  }
+ },
+ "code": {
+  "files": {
+   "scripts/revision/r6_n2_distill.py": {
+    "sha256": "35577b22086943a226c1cf4e971310f8c1f92e476cde24e952beaafa3bf23aec",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "results/push/queue_n2.sh": {
+    "sha256": "654c4824779ab2b36f0f5005dcc9a6b16881c6cd6a122f77ad83d61c9c2511d5",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "scripts/push/kaggle_watch.py": {
+    "sha256": "e3fd77f1289334de0136526a3f90602181b0ddf13513ea283272a5c73404c2a3",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "scripts/push/stack_multi.py": {
+    "sha256": "f4f1c6887805805843ae3d2230e4c554f6fce30c78000d67bfbe0dda4e91e899",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "scripts/push/run_push.py": {
+    "sha256": "97749b25e36cedc5ae1aa39b8c14859c1ce0d1dbd432b7432684f2d4d09768e0",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "src/traditional_models.py": {
+    "sha256": "f3c3979ecb1cc05e1e110e02a00d044d0990fea0bb90f2235f22e8899e86fff8",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "src/metrics.py": {
+    "sha256": "8777662502c92f8b220560a0c08ec5316c09990e6fe05aa6c4104def4dbef758",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "src/folds.py": {
+    "sha256": "6a438a2d919d830aeabc92281a6eabe9e97bf8af45febe0318ec35192adad6c7",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   },
+   "scripts/findings/s4_ebm.py": {
+    "sha256": "a13d5fe6eacdf20d44255a6fbaa9c8da57bfb4201eca5f821b31d84c21388261",
+    "tracked": true,
+    "gitignored": false,
+    "git_status_porcelain": ""
+   }
+  },
+  "current_sha256": {
+   "scripts/revision/r6_n2_distill.py": "35577b22086943a226c1cf4e971310f8c1f92e476cde24e952beaafa3bf23aec",
+   "results/push/queue_n2.sh": "654c4824779ab2b36f0f5005dcc9a6b16881c6cd6a122f77ad83d61c9c2511d5",
+   "scripts/push/kaggle_watch.py": "e3fd77f1289334de0136526a3f90602181b0ddf13513ea283272a5c73404c2a3",
+   "scripts/push/stack_multi.py": "f4f1c6887805805843ae3d2230e4c554f6fce30c78000d67bfbe0dda4e91e899",
+   "scripts/push/run_push.py": "97749b25e36cedc5ae1aa39b8c14859c1ce0d1dbd432b7432684f2d4d09768e0",
+   "src/traditional_models.py": "f3c3979ecb1cc05e1e110e02a00d044d0990fea0bb90f2235f22e8899e86fff8",
+   "src/metrics.py": "8777662502c92f8b220560a0c08ec5316c09990e6fe05aa6c4104def4dbef758",
+   "src/folds.py": "6a438a2d919d830aeabc92281a6eabe9e97bf8af45febe0318ec35192adad6c7",
+   "scripts/findings/s4_ebm.py": "a13d5fe6eacdf20d44255a6fbaa9c8da57bfb4201eca5f821b31d84c21388261"
+  },
+  "from_other_code": {},
+  "mixed_versions": false,
+  "rule": "fits, teacher and gate recorded under code whose sha256 differs from the current files are listed (resume reuses them; disclosed, not refused)"
+ },
+ "parity": {
+  "fold1_auroc_L_hard": 0.8023890926748658,
+  "reference": 0.8023891,
+  "abs_diff": 7.32513416590308e-09,
+  "tol": 0.0005,
+  "spearman_vs_f5_v3": 0.9999999999994326,
+  "spearman_min": 0.99,
+  "refit_trees": 2071,
+  "f5_v3_trees_fold1": 2071,
+  "max_abs_diff_fold1": 4.751134907721166e-08,
+  "ok": true,
+  "enforced": true
+ },
+ "gate": {
+  "stage": "fold-1 gate",
+  "fold1_seconds": {
+   "L_hard": 206.9,
+   "L_soft": 1310.5,
+   "E_hard": 211.4,
+   "E_soft": 928.4
+  },
+  "elapsed_s": 4.2,
+  "elapsed_includes_skipped_fit_seconds": 0.0,
+  "projected_s": 10633.0,
+  "limit_s": 7200.0,
+  "rule": "stop if a check failed or elapsed + 4.0 x (fold-1 seconds of the four arms) > 120.0 min; fold-1 AUROCs are not used",
+  "checks_ok": true,
+  "time_ok": false,
+  "accept_gate_flag": true,
+  "smoke": false,
+  "written_at": "2026-12-27T14:25:28",
+  "code_sha256": {
+   "scripts/revision/r6_n2_distill.py": "35577b22086943a226c1cf4e971310f8c1f92e476cde24e952beaafa3bf23aec",
+   "results/push/queue_n2.sh": "654c4824779ab2b36f0f5005dcc9a6b16881c6cd6a122f77ad83d61c9c2511d5",
+   "scripts/push/kaggle_watch.py": "e3fd77f1289334de0136526a3f90602181b0ddf13513ea283272a5c73404c2a3",
+   "scripts/push/stack_multi.py": "f4f1c6887805805843ae3d2230e4c554f6fce30c78000d67bfbe0dda4e91e899",
+   "scripts/push/run_push.py": "97749b25e36cedc5ae1aa39b8c14859c1ce0d1dbd432b7432684f2d4d09768e0",
+   "src/traditional_models.py": "f3c3979ecb1cc05e1e110e02a00d044d0990fea0bb90f2235f22e8899e86fff8",
+   "src/metrics.py": "8777662502c92f8b220560a0c08ec5316c09990e6fe05aa6c4104def4dbef758",
+   "src/folds.py": "6a438a2d919d830aeabc92281a6eabe9e97bf8af45febe0318ec35192adad6c7",
+   "scripts/findings/s4_ebm.py": "a13d5fe6eacdf20d44255a6fbaa9c8da57bfb4201eca5f821b31d84c21388261"
+  },
+  "config_version": {
+   "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+   "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+  },
+  "note": "time criterion exceeded; continued because --accept-gate was given (user go-ahead)",
+  "would_stop_if_enforced": true,
+  "decision": "passed",
+  "ask_the_user": false
+ },
+ "smoke_checks": {},
+ "timings_stage_s": {
+  "S0_checks_teacher": 3.1,
+  "v2_read": 0.7,
+  "S1_S3_folds2_5": 5514.9,
+  "S5_analysis_files": 74.4
+ },
+ "timings_fit_s": {
+  "E_hard_fold1": 211.4,
+  "E_hard_fold2": 76.6,
+  "E_hard_fold3": 80.2,
+  "E_hard_fold4": 114.6,
+  "E_hard_fold5": 78.8,
+  "E_soft_fold1": 928.4,
+  "E_soft_fold2": 571.7,
+  "E_soft_fold3": 758.2,
+  "E_soft_fold4": 488.6,
+  "E_soft_fold5": 775.2,
+  "L_hard_fold1": 206.9,
+  "L_hard_fold2": 164.2,
+  "L_hard_fold3": 142.3,
+  "L_hard_fold4": 167.3,
+  "L_hard_fold5": 181.0,
+  "L_soft_fold1": 1310.5,
+  "L_soft_fold2": 497.3,
+  "L_soft_fold3": 496.3,
+  "L_soft_fold4": 477.7,
+  "L_soft_fold5": 411.4,
+  "leak_E_clean": 905.9,
+  "leak_E_leaky": 841.9,
+  "leak_L_clean": 1021.8,
+  "leak_L_leaky": 1054.1,
+  "leak_teacher_clean_j2": 73.9,
+  "leak_teacher_clean_j3": 74.5,
+  "leak_teacher_clean_j4": 76.8,
+  "leak_teacher_clean_j5": 75.3,
+  "leak_teacher_leaky_j2": 74.4,
+  "leak_teacher_leaky_j3": 75.3,
+  "leak_teacher_leaky_j4": 76.0,
+  "leak_teacher_leaky_j5": 76.6
+ },
+ "resume": {
+  "process_started_at": "2026-12-27T14:25:24",
+  "fits_skipped_in_this_process": [],
+  "n_fits_skipped": 0,
+  "skipped_fit_seconds": 0.0,
+  "teacher_resumed": true,
+  "gate_reused": false,
+  "note": "summary.json describes the last process: timings_stage_s cover this process only; the seconds of every fit (also those reused here) are in timings_fit_s and fits.jsonl"
+ },
+ "kaggle": {
+  "descriptions": {
+   "n2_lgbm_student": "N2 student distilled from st7 (soft labels = c_lr logit, combiner refit per outer fold): mean of 5 fold LightGBM students (1,531 push features). 5-fold OOF 0.81282 is optimistic (member leak not removed; fold-1 proxy leak estimate +0.01232 on TL2, partial); hard-label control 0.80365. Descriptive only, not used for selection.",
+   "n2_ebm_student": "N2 student distilled from st7 (soft labels = c_lr logit, combiner refit per outer fold): mean of 5 fold EBMs (30 features + 10 pairs each; union 36 features, 16 pairs). 5-fold OOF 0.78956 is optimistic (member leak not removed; fold-1 proxy leak estimate +0.00244 on TL2, partial); hard-label control 0.78742. Descriptive only, not used for selection."
+  },
+  "description_chars": {
+   "n2_lgbm_student": 327,
+   "n2_ebm_student": 351
+  },
+  "files": {
+   "n2_lgbm_student": "results/revision/r6_n2/submission_n2_lgbm_student.csv",
+   "n2_ebm_student": "results/revision/r6_n2/submission_n2_ebm_student.csv"
+  },
+  "file_rewritten": {
+   "n2_lgbm_student": true,
+   "n2_ebm_student": true
+  },
+  "references_from_ledger": {
+   "st7": {
+    "public": 0.8033,
+    "private": 0.80217,
+    "config": [
+     0.8033,
+     0.80217
+    ],
+    "matches_config": true,
+    "source": "tables/kaggle_submissions.csv (first row of this model)",
+    "ref": null
+   },
+   "f5_v3": {
+    "public": 0.80166,
+    "private": 0.8003,
+    "config": [
+     0.80166,
+     0.8003
+    ],
+    "matches_config": true,
+    "source": "tables/kaggle_submissions.csv (first row of this model)",
+    "ref": null
+   },
+   "U1": {
+    "public": 0.79481,
+    "private": 0.79078,
+    "config": [
+     0.79481,
+     0.79078
+    ],
+    "matches_config": true,
+    "source": "tables/kaggle_submissions.csv (first row of this model)",
+    "ref": null
+   }
+  },
+  "submit": true,
+  "hard_controls_submitted": false,
+  "status": "done",
+  "results": {
+   "n2_lgbm_student": {
+    "key": "distil:n2_lgbm_student@1798358316",
+    "public": "0.80178",
+    "private": "0.80010",
+    "ref": "60545429",
+    "date": "2026-12-27 07:58:44.980000",
+    "status": "submitted"
+   },
+   "n2_ebm_student": {
+    "key": "distil:n2_ebm_student@1798358316",
+    "public": "0.78352",
+    "private": "0.78239",
+    "ref": "60545456",
+    "date": "2026-12-27 07:59:25.833000",
+    "status": "submitted"
+   }
+  }
+ },
+ "figures": [
+  "results/revision/r6_n2/figures/ebm_student_shapes.png",
+  "results/revision/r6_n2/figures/ebm_student_shapes.pdf"
+ ],
+ "outputs": {
+  "table": "tables/st7_distill.csv",
+  "dir": "results/revision/r6_n2"
+ },
+ "deviations_or_interpretations": [
+  "Settings are parsed from configs/st7_distill.yaml (YAML values plus regular expressions over its prose); values the config calls unchanged/defaults are compared with TunedLightGBMClassifier, ExplainableBoostingClassifier, stack_multi.C_FIXED and the f5_v3 / s_y_ll2 run files (exit 2 on mismatch).",
+  "'runs/<tag>' in the config is read as results/push/runs/<tag> (where run_push writes).",
+  "Reference AUROCs (alignment checks): the |diff| < 1e-9 tolerance is applied against the full-precision source values the config cites (st7 summary.json combiners.c_lr.auroc and u1_auroc_same_rows, stack_hier.json arms.c_lr.tl2_auroc); the 7-decimal numbers written in the config are checked to rounding precision (|diff| < 5e-8). The f5_v3 reference is descriptive (reported, not enforced).",
+  "Members: per tag and fold the seeds of st7 summary.json member_folds; the run files are averaged and logit transformed exactly as stack_multi.load_run_member/build_members; nn via stack_multi.load_nn_member.",
+  "L students: LGBMRegressor(objective cross_entropy) with the U1 parameters; reg_alpha 0 and max_depth -1 (not listed in the config) are TunedLightGBMClassifier's defaults; metric 'auc' as in U1; the inner holdout labels passed to LightGBM are y, so early stopping is AUC against y.",
+  "Fold matrices: run_push.block_matrices per block, columns concatenated as run_push does (all blocks are float32, so the result is bit-identical); --smoke selects rows after loading.",
+  "EBM bags: b = 0..7, random_state seed + b; the restorability check uses the first copy of a flag (copies_identical is recorded); 'repeated names: first kept' is applied to all candidates; restoration uses equality with the fit-row larger flag value (rows of valid/test outside the fit pair are counted).",
+  "EBM selection is computed from the saved L_hard model string (lgb.Booster(model_str)) so fresh and resumed runs use the same gains; ranking via s4_ebm.top_k_by_gain on the candidate scores (ties by column index).",
+  "EBM test vector: per fold decision_function, mean over the 5 folds, then expit; OOF probabilities from predict_proba. LightGBM test: mean of the 5 fold probabilities.",
+  "Leak calibration: proxy teacher = TunedLightGBMClassifier(learning_rate 0.05)._booster(821), i.e. the s_y_ll2 refit stage (U1 parameters, LGBMClassifier, seed 42, no early stopping); soft targets = its predict_proba; E leak students use fold 1's feature list and bags. Each of the 8 proxy teachers is saved like the other boosters: models/leak_teacher_<kind>_j<j>.txt (model_to_string), its predictions in leak_c/leak_teacher_<kind>_j<j>.npz.",
+  "EBM soft-label duplication (E_soft and both leak_E students): the copies (x, 1) with weight t and (x, 0) with weight 1 - t keep the loss, gradient, hessian (t + (1 - t) = 1, so min_hessian is unchanged), the intercept and the bag weights equal to the cross-entropy to t, but EBM's count-based min_samples_leaf (4) counts the duplicated rows, so in E_soft and the leak_E students it acts as about 2 original rows, against 4 in E_hard (t = y keeps one copy per row). This is a small non-target difference between the H3 arms; L_ebm is not affected (both leak_E students are duplicated). The fit is not changed (the pre-specified duplication design); the table notes of E_soft and E_hard say so.",
+  "Teacher selection: st7 / c_lr was itself chosen on pooled cross-fitted OOF AUROC over all rows and folds (results/push/stack/st7/summary.json rule: highest cross-fitted pooled AUROC if it beats the best single member with DeLong p < 0.05). The combiner refit (e1) removes the combiner weights' use of fold-k labels, not this choice, so the soft OOF AUROCs carry a further small optimism that the config's leakage.channels (i)-(iii) do not list.",
+  "Platt map fitted on all OOF rows of the other 4 folds (not only TL2) and evaluated on all rows and on the TL2 rows; logit = stack_multi.logit (clip 1e-7) for every vector.",
+  "Survival-share leak adjustment: pooled shares subtract L on all fold-1 rows, TL2 shares subtract L on the fold-1 TL2 rows; the stacking-only share is adjusted with L_lgbm as well.",
+  "TOST for H2/H4 on the TL2 DeLong delta/SE (primary); the pooled TOST p is reported as descriptive.",
+  "A Holm p-value that cannot be computed counts as p = 1.",
+  "Per-fit predictions for resumption live in results/revision/r6_n2/parts/ (with the fit records), figures in results/revision/r6_n2/figures/ (the config describes the EBM figures but lists no path).",
+  "Check failures (alignment, teacher, parity) stop at the point of detection with gate.json and exit 3; the time gate is evaluated after the leak stage; elapsed includes the seconds of fits skipped on resume.",
+  "--n-jobs sets LightGBM n_jobs; EBM uses min(8, n_jobs). --accept-gate (not in the task CLI list) lets a rerun continue past a time-gate stop after the user's go-ahead; it never skips a failed check.",
+  "Config versions on resume: fits, teacher and a passed gate recorded under another config version (sha256 / git blob id of configs/st7_distill.yaml) refuse a resume (exit 2) unless --reuse-other-config (not in the task CLI list) is given, to be used only if the committed amendment states that the earlier fits are kept; reused ones are listed in summary.json config.from_other_config.",
+  "Kaggle submission and both ledgers only with the default --out-root (never with --smoke / --no-submit); submission CSVs are rewritten only when their content changes, so the state key stays stable; a ledger row is not appended twice for the same Kaggle ref; a non-finite x, h or L stops the Kaggle step before any upload (exit 4), so 'nan' never reaches the public description.",
+  "The deployable EBM is kept as its 5 fold models: the mean of their logits is exactly one additive model on the union of the 5 feature and pair lists (u, q in ebm_lists; the Kaggle text uses E_soft's u, q; E_hard shares the feature lists, its pairs may differ); no merged EBM object is written. The shape figure (figures/ebm_student_shapes.{png,pdf}) shows per feature (1/5) x the sum of its main-effect term over the fold models that contain it; the missing point (the missing bin, averaged in the same way) is drawn for every feature whose missing bin had fit-row weight > 0 or a non-zero score in at least one fold model: restored base columns and natively missing columns of the v2 / ll / lpd / ll2 blocks (summary.json ebm_shape_missing_bins).",
+  "Shape-figure axes: EXT_SOURCE_<n> base columns are labelled 'raw value (wins. 1/99 %)': FoldFeatures skips the robust scaling for them but still clips every column to the fit-row 1/99 percentiles (src/preprocessing.py:583-584 fit, :690 transform, :674-676 keeps the clipped raw values); the config's 'EXT_SOURCE_* raw' is read as raw after that winsorising. Other base columns: model scale; other blocks: raw value of the block.",
+  "Package versions: the config lists them in the comment of its python: line (dropped by YAML), so the lightgbm, scikit-learn, interpret and pyarrow reference versions are read from the raw config text; they are compared with the environment and recorded (settings_vs_code, versions), not enforced.",
+  "fits.jsonl holds every fit record (4 arms x 5 folds and the 12 leak-stage fits), rewritten after each fit.",
+  "Kaggle reference scores for st7, f5_v3 and U1 in the table are read from the first ledger row of each model and compared with the config's kaggle_references (summary.json kaggle.references_from_ledger).",
+  "Smoke: train rows = train_test_split(train_size floor(2 % of 307,511), stratify y, random_state 42); test rows = 2 % random (seed 42); EBM n_jobs 1 (in process, one Python process); teacher/parity/time checks are reported but not enforced; alignment checks run on the full data and are enforced."
+ ],
+ "rows": 307511,
+ "n_pos": 24825,
+ "tl2_rows": 91849,
+ "tl2_pos": 7497,
+ "metrics": {
+  "L_hard": {
+   "pooled": {
+    "AUROC": 0.8036480630610691,
+    "PR-AUC": 0.3017923930489364,
+    "Brier": 0.06472149335729666,
+    "ECE": 0.0012630982828069673,
+    "Brier_platt": 0.06472786992316644,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.7989529603571323,
+    "PR-AUC": 0.2876495528509612,
+    "Brier": 0.0660860068627233,
+    "ECE": 0.0015020195596193442,
+    "Brier_platt": 0.06609472030996333,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.8023890926748658,
+    "2": 0.8104165741544617,
+    "3": 0.7984127319166315,
+    "4": 0.80667880498046,
+    "5": 0.8005072207078572
+   }
+  },
+  "L_soft": {
+   "pooled": {
+    "AUROC": 0.8128155706217409,
+    "PR-AUC": 0.321365658322936,
+    "Brier": 0.06379837272568605,
+    "ECE": 0.002612238834296254,
+    "Brier_platt": 0.06378561416402322,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.8095501067144106,
+    "PR-AUC": 0.3091403506384087,
+    "Brier": 0.06506519078716144,
+    "ECE": 0.0035435836050711615,
+    "Brier_platt": 0.06506877364681175,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.8104782898379141,
+    "2": 0.8200294254272007,
+    "3": 0.8085794113457521,
+    "4": 0.8157667551381701,
+    "5": 0.8093564729001983
+   }
+  },
+  "E_hard": {
+   "pooled": {
+    "AUROC": 0.7874191603736502,
+    "PR-AUC": 0.27771275750687135,
+    "Brier": 0.06598519303997555,
+    "ECE": 0.0014244045587439166,
+    "Brier_platt": 0.06598707400362466,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.7817736430055077,
+    "PR-AUC": 0.2618972689056945,
+    "Brier": 0.06752378007390757,
+    "ECE": 0.005072466935510996,
+    "Brier_platt": 0.06750885389566783,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.7883086447895892,
+    "2": 0.7926523355620158,
+    "3": 0.7809523661936865,
+    "4": 0.7903440965973659,
+    "5": 0.7849341734358883
+   }
+  },
+  "E_soft": {
+   "pooled": {
+    "AUROC": 0.7895551761376636,
+    "PR-AUC": 0.28126713242499757,
+    "Brier": 0.06579182941856648,
+    "ECE": 0.0010191037709369629,
+    "Brier_platt": 0.06579546263901384,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.7847262023802946,
+    "PR-AUC": 0.2665128347721927,
+    "Brier": 0.06726021202452408,
+    "ECE": 0.005025187162295781,
+    "Brier_platt": 0.06726848007774819,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.7899866756281911,
+    "2": 0.7948130038664447,
+    "3": 0.7835850012649347,
+    "4": 0.7921932612782822,
+    "5": 0.7872806766063473
+   }
+  },
+  "st7": {
+   "pooled": {
+    "AUROC": 0.8050036147630243,
+    "PR-AUC": 0.304848111643811,
+    "Brier": 0.06457294220933507,
+    "ECE": 0.0007416842806164508,
+    "Brier_platt": 0.06458640948375825,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.8005307411912665,
+    "PR-AUC": 0.2914526987284565,
+    "Brier": 0.06589537251786101,
+    "ECE": 0.001632881042537338,
+    "Brier_platt": 0.0659122916175922,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.803073450906852,
+    "2": 0.8118984509088425,
+    "3": 0.8004520847695545,
+    "4": 0.808033644999048,
+    "5": 0.8021063980399008
+   }
+  },
+  "U1": {
+   "pooled": {
+    "AUROC": 0.790563166677329,
+    "PR-AUC": 0.2834116495919672,
+    "Brier": 0.0656941757925555,
+    "ECE": 0.0019711621965657457,
+    "Brier_platt": 0.06569977316372737,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.7864757514664945,
+    "PR-AUC": 0.27067809089512196,
+    "Brier": 0.06704414372048706,
+    "ECE": 0.0022581135612586884,
+    "Brier_platt": 0.06706351495724712,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.787540392496672,
+    "2": 0.796831680297199,
+    "3": 0.7880455866659591,
+    "4": 0.7931389760336791,
+    "5": 0.7873340669473267
+   }
+  },
+  "f5_v3": {
+   "pooled": {
+    "AUROC": 0.8036480623485829,
+    "PR-AUC": 0.3017923914651556,
+    "Brier": 0.06472149335525082,
+    "ECE": 0.0012630979666091243,
+    "Brier_platt": 0.06472786992162893,
+    "n": 307511,
+    "n_pos": 24825
+   },
+   "tl2": {
+    "AUROC": 0.7989529603571323,
+    "PR-AUC": 0.2876495528509612,
+    "Brier": 0.0660860068601592,
+    "ECE": 0.0015020193908699133,
+    "Brier_platt": 0.06609472030682849,
+    "n": 91849,
+    "n_pos": 7497
+   },
+   "per_fold_auroc": {
+    "1": 0.8023890926748658,
+    "2": 0.8104165741544617,
+    "3": 0.7984127319166315,
+    "4": 0.80667880498046,
+    "5": 0.8005072207078572
+   }
+  }
+ },
+ "contrasts": {
+  "L_hard - st7": {
+   "pooled": {
+    "auc1": 0.8036480630610691,
+    "auc2": 0.8050036147630244,
+    "delta": -0.0013555517019553376,
+    "se": 0.00020797084393808828,
+    "z": -6.517989138702911,
+    "p": 7.125615045879337e-11,
+    "ci_low": -0.0017631670659083909,
+    "ci_high": -0.0009479363380022843
+   },
+   "tl2": {
+    "auc1": 0.7989529603571323,
+    "auc2": 0.8005307411912667,
+    "delta": -0.0015777808341344013,
+    "se": 0.00039215019840367475,
+    "z": -4.023409501147957,
+    "p": 5.736163182587016e-05,
+    "ci_low": -0.0023463810995358403,
+    "ci_high": -0.0008091805687329621
+   }
+  },
+  "L_soft - st7": {
+   "pooled": {
+    "auc1": 0.8128155706217409,
+    "auc2": 0.8050036147630244,
+    "delta": 0.007811955858716524,
+    "se": 0.0002204211517573342,
+    "z": 35.44104454783383,
+    "p": 3.985348430258084e-275,
+    "ci_low": 0.007379938339841311,
+    "ci_high": 0.008243973377591737
+   },
+   "tl2": {
+    "auc1": 0.8095501067144106,
+    "auc2": 0.8005307411912667,
+    "delta": 0.009019365523143974,
+    "se": 0.00040996676718281207,
+    "z": 22.000235738917993,
+    "p": 2.8648575782940616e-107,
+    "ci_low": 0.008215845424607345,
+    "ci_high": 0.009822885621680603
+   }
+  },
+  "E_hard - st7": {
+   "pooled": {
+    "auc1": 0.7874191603736502,
+    "auc2": 0.8050036147630244,
+    "delta": -0.01758445438937417,
+    "se": 0.0005824803048977591,
+    "z": -30.188925258959124,
+    "p": 3.310349267758713e-200,
+    "ci_low": -0.01872609480867769,
+    "ci_high": -0.016442813970070653
+   },
+   "tl2": {
+    "auc1": 0.7817736430055078,
+    "auc2": 0.8005307411912667,
+    "delta": -0.01875709818575888,
+    "se": 0.0010885246639018157,
+    "z": -17.23167035878092,
+    "p": 1.536495571799019e-66,
+    "ci_low": -0.020890567323290005,
+    "ci_high": -0.016623629048227756
+   }
+  },
+  "E_soft - st7": {
+   "pooled": {
+    "auc1": 0.7895551761376636,
+    "auc2": 0.8050036147630244,
+    "delta": -0.015448438625360827,
+    "se": 0.0005602394592720588,
+    "z": -27.574706439695614,
+    "p": 2.2377967273557555e-167,
+    "ci_low": -0.016546487788252257,
+    "ci_high": -0.014350389462469398
+   },
+   "tl2": {
+    "auc1": 0.7847262023802946,
+    "auc2": 0.8005307411912667,
+    "delta": -0.015804538810972102,
+    "se": 0.0010355402822912415,
+    "z": -15.26211880044193,
+    "p": 1.3673526756642425e-52,
+    "ci_low": -0.017834160468803376,
+    "ci_high": -0.013774917153140828
+   }
+  },
+  "L_hard - U1": {
+   "pooled": {
+    "auc1": 0.8036480630610691,
+    "auc2": 0.7905631666773291,
+    "delta": 0.013084896383739997,
+    "se": 0.0005952696900023072,
+    "z": 21.981459166330612,
+    "p": 4.333093504333032e-107,
+    "ci_low": 0.011918189230247152,
+    "ci_high": 0.014251603537232841
+   },
+   "tl2": {
+    "auc1": 0.7989529603571323,
+    "auc2": 0.7864757514664946,
+    "delta": 0.012477208890637637,
+    "se": 0.0011117644718205508,
+    "z": 11.222888666522863,
+    "p": 3.148160445586957e-29,
+    "ci_low": 0.010298190566578162,
+    "ci_high": 0.014656227214697112
+   }
+  },
+  "L_soft - U1": {
+   "pooled": {
+    "auc1": 0.8128155706217409,
+    "auc2": 0.7905631666773291,
+    "delta": 0.022252403944411858,
+    "se": 0.0005591288436594295,
+    "z": 39.79834736976295,
+    "p": 0.0,
+    "ci_low": 0.02115653154812185,
+    "ci_high": 0.023348276340701867
+   },
+   "tl2": {
+    "auc1": 0.8095501067144106,
+    "auc2": 0.7864757514664946,
+    "delta": 0.023074355247916012,
+    "se": 0.0010314493935121576,
+    "z": 22.37080693735852,
+    "p": 7.575408698348491e-111,
+    "ci_low": 0.0210527515847565,
+    "ci_high": 0.025095958911075522
+   }
+  },
+  "E_hard - U1": {
+   "pooled": {
+    "auc1": 0.7874191603736502,
+    "auc2": 0.7905631666773291,
+    "delta": -0.003144006303678837,
+    "se": 0.0007460077610045027,
+    "z": -4.214441816859142,
+    "p": 2.5039669104897972e-05,
+    "ci_low": -0.004606154647435026,
+    "ci_high": -0.0016818579599226474
+   },
+   "tl2": {
+    "auc1": 0.7817736430055078,
+    "auc2": 0.7864757514664946,
+    "delta": -0.004702108460986842,
+    "se": 0.0013833779659343478,
+    "z": -3.3990048828130566,
+    "p": 0.000676315089307663,
+    "ci_low": -0.007413479451224442,
+    "ci_high": -0.0019907374707492428
+   }
+  },
+  "E_soft - U1": {
+   "pooled": {
+    "auc1": 0.7895551761376636,
+    "auc2": 0.7905631666773291,
+    "delta": -0.0010079905396654931,
+    "se": 0.0007148534496326348,
+    "z": -1.4100659935032869,
+    "p": 0.1585201974491759,
+    "ci_low": -0.002409077555169675,
+    "ci_high": 0.00039309647583868866
+   },
+   "tl2": {
+    "auc1": 0.7847262023802946,
+    "auc2": 0.7864757514664946,
+    "delta": -0.001749549086200064,
+    "se": 0.0013193379771371313,
+    "z": -1.32608104709944,
+    "p": 0.18481285324587415,
+    "ci_low": -0.00433540400482477,
+    "ci_high": 0.0008363058324246425
+   }
+  },
+  "L_soft - L_hard": {
+   "pooled": {
+    "auc1": 0.8128155706217409,
+    "auc2": 0.8036480630610691,
+    "delta": 0.009167507560671861,
+    "se": 0.0002784942469018619,
+    "z": 32.91812187381516,
+    "p": 1.2099242887596266e-237,
+    "ci_low": 0.008621668866842607,
+    "ci_high": 0.009713346254501116
+   },
+   "tl2": {
+    "auc1": 0.8095501067144106,
+    "auc2": 0.7989529603571323,
+    "delta": 0.010597146357278375,
+    "se": 0.0005209494891081368,
+    "z": 20.34198435518315,
+    "p": 5.4672966804261256e-92,
+    "ci_low": 0.009576104120861885,
+    "ci_high": 0.011618188593694866
+   }
+  },
+  "E_soft - E_hard": {
+   "pooled": {
+    "auc1": 0.7895551761376636,
+    "auc2": 0.7874191603736502,
+    "delta": 0.0021360157640133437,
+    "se": 0.0002323633579988395,
+    "z": 9.192567117333585,
+    "p": 3.835759787037083e-20,
+    "ci_low": 0.001680591951008831,
+    "ci_high": 0.0025914395770178563
+   },
+   "tl2": {
+    "auc1": 0.7847262023802946,
+    "auc2": 0.7817736430055078,
+    "delta": 0.0029525593747867784,
+    "se": 0.0004260791987998476,
+    "z": 6.929602250246802,
+    "p": 4.2202549969199675e-12,
+    "ci_low": 0.002117459490577395,
+    "ci_high": 0.003787659258996162
+   }
+  },
+  "L_hard - f5_v3": {
+   "pooled": {
+    "auc1": 0.8036480630610691,
+    "auc2": 0.8036480623485829,
+    "delta": 7.124861811647065e-10,
+    "se": 8.765037838821065e-10,
+    "z": 0.8128729096970322,
+    "p": 0.41629092792260447,
+    "ci_low": -1.0054296675573012e-09,
+    "ci_high": 2.4304020298867143e-09
+   },
+   "tl2": {
+    "auc1": 0.7989529603571323,
+    "auc2": 0.7989529603571323,
+    "delta": 0.0,
+    "se": 0.0,
+    "z": 0.0,
+    "p": 1.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+   }
+  },
+  "E_soft - L_soft": {
+   "pooled": {
+    "auc1": 0.7895551761376636,
+    "auc2": 0.8128155706217409,
+    "delta": -0.02326039448407735,
+    "se": 0.0005227460799621362,
+    "z": -44.49654502576501,
+    "p": 0.0,
+    "ci_low": -0.024284957973862632,
+    "ci_high": -0.02223583099429207
+   },
+   "tl2": {
+    "auc1": 0.7847262023802946,
+    "auc2": 0.8095501067144106,
+    "delta": -0.024823904334116076,
+    "se": 0.0009681727334821134,
+    "z": -25.63995398304066,
+    "p": 5.472632611322014e-145,
+    "ci_low": -0.026721488022554713,
+    "ci_high": -0.02292632064567744
+   }
+  }
+ },
+ "tests": {
+  "H1": {
+   "contrast": "L_soft - L_hard",
+   "population": "TL2",
+   "delta": 0.010597146357278375,
+   "se": 0.0005209494891081368,
+   "p_raw": 5.4672966804261256e-92,
+   "p_holm": 1.6401890041278377e-91,
+   "label": "higher",
+   "ci_low": 0.009576104120861885,
+   "ci_high": 0.011618188593694866
+  },
+  "H2": {
+   "contrast": "L_soft - st7",
+   "population": "TL2",
+   "delta": 0.009019365523143974,
+   "se": 0.00040996676718281207,
+   "p_raw": 2.8648575782940616e-107,
+   "p_holm": 1.1459430313176247e-106,
+   "label": "higher",
+   "ci_low": 0.008215845424607345,
+   "ci_high": 0.009822885621680603,
+   "tost_p": 1.0,
+   "tost_label": "not equivalent",
+   "tost_p_pooled_descriptive": 1.0
+  },
+  "H3": {
+   "contrast": "E_soft - E_hard",
+   "population": "TL2",
+   "delta": 0.0029525593747867784,
+   "se": 0.0004260791987998476,
+   "p_raw": 4.2202549969199675e-12,
+   "p_holm": 8.440509993839935e-12,
+   "label": "higher",
+   "ci_low": 0.002117459490577395,
+   "ci_high": 0.003787659258996162
+  },
+  "H4": {
+   "contrast": "E_soft - U1",
+   "population": "TL2",
+   "delta": -0.001749549086200064,
+   "se": 0.0013193379771371313,
+   "p_raw": 0.18481285324587415,
+   "p_holm": 0.18481285324587415,
+   "label": "not significant",
+   "ci_low": -0.00433540400482477,
+   "ci_high": 0.0008363058324246425,
+   "tost_p": 0.7150250042643573,
+   "tost_label": "not equivalent",
+   "tost_p_pooled_descriptive": 0.5044592324989784
+  }
+ },
+ "holm": {
+  "family": [
+   "H1",
+   "H2",
+   "H3",
+   "H4"
+  ],
+  "m": 4,
+  "alpha": 0.05,
+  "raw_p": {
+   "H1": 5.4672966804261256e-92,
+   "H2": 2.8648575782940616e-107,
+   "H3": 4.2202549969199675e-12,
+   "H4": 0.18481285324587415
+  },
+  "adjusted_p": {
+   "H2": 1.1459430313176247e-106,
+   "H1": 1.6401890041278377e-91,
+   "H3": 8.440509993839935e-12,
+   "H4": 0.18481285324587415
+  },
+  "population": "TL2 rows (primary lens), two-sided"
+ },
+ "leak": {
+  "lgbm": {
+   "tl2": {
+    "auc_soft": 0.8042512413563065,
+    "auc_hard": 0.7959052029566884,
+    "auc_leaky": 0.8082578358636128,
+    "auc_clean": 0.7959387586958914,
+    "D": 0.008346038399618116,
+    "se_D": 0.0011178852223887722,
+    "L": 0.012319077167721404,
+    "se_L": 0.0007845592919653511,
+    "D_minus_L": -0.0039730387681032875,
+    "se_D_minus_L": 0.0011225968189645579,
+    "ci_low": -0.006173288102433052,
+    "ci_high": -0.001772789433773523,
+    "n": 18374,
+    "n_pos": 1511
+   },
+   "all_fold1": {
+    "auc_soft": 0.8104782898379141,
+    "auc_hard": 0.8023890926748658,
+    "auc_leaky": 0.8135691215992581,
+    "auc_clean": 0.8016444019666193,
+    "D": 0.008089197163048345,
+    "se_D": 0.0005990710261163036,
+    "L": 0.011924719632638747,
+    "se_L": 0.00040840701756122375,
+    "D_minus_L": -0.0038355224695904022,
+    "se_D_minus_L": 0.0005899730867139709,
+    "ci_low": -0.004991848471397711,
+    "ci_high": -0.002679196467783093,
+    "n": 61503,
+    "n_pos": 4965
+   }
+  },
+  "ebm": {
+   "tl2": {
+    "auc_soft": 0.7833186610373088,
+    "auc_hard": 0.7809826321380858,
+    "auc_leaky": 0.7845348309161624,
+    "auc_clean": 0.7820938569331632,
+    "D": 0.0023360288992230194,
+    "se_D": 0.0009320368497232706,
+    "L": 0.0024409739829991395,
+    "se_L": 0.0004191822030884173,
+    "D_minus_L": -0.00010494508377612011,
+    "se_D_minus_L": 0.0008841791225274641,
+    "ci_low": -0.0018379043198121774,
+    "ci_high": 0.0016280141522599372,
+    "n": 18374,
+    "n_pos": 1511
+   },
+   "all_fold1": {
+    "auc_soft": 0.789986675628191,
+    "auc_hard": 0.7883086447895893,
+    "auc_leaky": 0.7912594393732176,
+    "auc_clean": 0.7886339079417467,
+    "D": 0.0016780308386017406,
+    "se_D": 0.0005064261838611096,
+    "L": 0.002625531431470929,
+    "se_L": 0.00026518655001421716,
+    "D_minus_L": -0.0009475005928691882,
+    "se_D_minus_L": 0.0004920395169548526,
+    "ci_low": -0.0019118803250711847,
+    "ci_high": 1.687913933280823e-05,
+    "n": 61503,
+    "n_pos": 4965
+   }
+  }
+ },
+ "leak_adjusted_tests": {
+  "H2": {
+   "contrast": "L_soft - st7",
+   "pooled_tl2_delta": 0.009019365523143974,
+   "se_diff": 0.00040996676718281207,
+   "L_fold1_tl2": 0.012319077167721404,
+   "se_L": 0.0007845592919653511,
+   "adjusted": -0.00329971164457743,
+   "se": 0.0011945260591481632,
+   "se_rule": "pooled TL2 difference minus L (fold-1 TL2); SE = SE_diff + SE_L (Cauchy-Schwarz bound, valid for any correlation; they share the fold-1 rows)",
+   "ci_low": -0.005640939699102392,
+   "ci_high": -0.0009584835900524678,
+   "tost_p": 0.9728983563508714,
+   "tost_label": "not equivalent"
+  },
+  "H4": {
+   "contrast": "E_soft - U1",
+   "pooled_tl2_delta": -0.001749549086200064,
+   "se_diff": 0.0013193379771371313,
+   "L_fold1_tl2": 0.0024409739829991395,
+   "se_L": 0.0004191822030884173,
+   "adjusted": -0.0041905230691992035,
+   "se": 0.0017385201802255486,
+   "se_rule": "pooled TL2 difference minus L (fold-1 TL2); SE = SE_diff + SE_L (Cauchy-Schwarz bound, valid for any correlation; they share the fold-1 rows)",
+   "ci_low": -0.007597960008837362,
+   "ci_high": -0.0007830861295610443,
+   "tost_p": 0.9667615789876607,
+   "tost_label": "not equivalent"
+  }
+ },
+ "next_to_H4": {
+  "E_hard - U1": {
+   "pooled": {
+    "auc1": 0.7874191603736502,
+    "auc2": 0.7905631666773291,
+    "delta": -0.003144006303678837,
+    "se": 0.0007460077610045027,
+    "z": -4.214441816859142,
+    "p": 2.5039669104897972e-05,
+    "ci_low": -0.004606154647435026,
+    "ci_high": -0.0016818579599226474
+   },
+   "tl2": {
+    "auc1": 0.7817736430055078,
+    "auc2": 0.7864757514664946,
+    "delta": -0.004702108460986842,
+    "se": 0.0013833779659343478,
+    "z": -3.3990048828130566,
+    "p": 0.000676315089307663,
+    "ci_low": -0.007413479451224442,
+    "ci_high": -0.0019907374707492428
+   }
+  }
+ },
+ "shares": {
+  "pooled": {
+   "L_hard": {
+    "raw": {
+     "estimate": 0.9061281413214495,
+     "numerator": 0.013084896383739997,
+     "denominator": 0.014440448085695334,
+     "se_num": 0.0005952696900023072,
+     "se_den": 0.0005650341496926373,
+     "cov_num_den": 3.1517886111300144e-07,
+     "den_z": 25.556770495288706,
+     "ci_low": 0.876671769421916,
+     "ci_high": 0.9346251630994994,
+     "ci": "bounded"
+    }
+   },
+   "L_soft": {
+    "raw": {
+     "estimate": 1.5409773860448988,
+     "numerator": 0.022252403944411858,
+     "denominator": 0.014440448085695334,
+     "se_num": 0.0005591288436594295,
+     "se_den": 0.0005650341496926373,
+     "cov_num_den": 2.916515849943913e-07,
+     "den_z": 25.556770495288706,
+     "ci_low": 1.4881285793504722,
+     "ci_high": 1.6012506518558816,
+     "ci": "bounded"
+    },
+    "leak_adjusted": {
+     "estimate": 0.715191401990059,
+     "numerator": 0.010327684311773111,
+     "denominator": 0.014440448085695334,
+     "se_num": 0.0009675358612206532,
+     "se_den": 0.0005650341496926373,
+     "cov_num_den": 2.916515849943913e-07,
+     "den_z": 25.556770495288706,
+     "ci_low": 0.6015717235757764,
+     "ci_high": 0.8264644372145862,
+     "ci": "bounded",
+     "L": 0.011924719632638747,
+     "se_L": 0.00040840701756122375,
+     "L_population": "all_fold1",
+     "rule": "numerator minus L; numerator SE = SE_num + SE_L; Cov(L, denominator) = 0"
+    }
+   },
+   "E_hard": {
+    "raw": {
+     "estimate": -0.21772221229016295,
+     "numerator": -0.003144006303678837,
+     "denominator": 0.014440448085695334,
+     "se_num": 0.0007460077610045027,
+     "se_den": 0.0005650341496926373,
+     "cov_num_den": 2.682539321020228e-07,
+     "den_z": 25.556770495288706,
+     "ci_low": -0.33710589086937404,
+     "ci_high": -0.11085670611398415,
+     "ci": "bounded"
+    }
+   },
+   "E_soft": {
+    "raw": {
+     "estimate": -0.0698032729790432,
+     "numerator": -0.0010079905396654931,
+     "denominator": 0.014440448085695334,
+     "se_num": 0.0007148534496326348,
+     "se_den": 0.0005650341496926373,
+     "cov_num_den": 2.582053965225554e-07,
+     "den_z": 25.556770495288706,
+     "ci_low": -0.1759634436162582,
+     "ci_high": 0.02596139119666909,
+     "ci": "bounded"
+    },
+    "leak_adjusted": {
+     "estimate": -0.2516211373479316,
+     "numerator": -0.003633521971136422,
+     "denominator": 0.014440448085695334,
+     "se_num": 0.000980039999646852,
+     "se_den": 0.0005650341496926373,
+     "cov_num_den": 2.582053965225554e-07,
+     "den_z": 25.556770495288706,
+     "ci_low": -0.40149251947088255,
+     "ci_high": -0.11429661928780789,
+     "ci": "bounded",
+     "L": 0.002625531431470929,
+     "se_L": 0.00026518655001421716,
+     "L_population": "all_fold1",
+     "rule": "numerator minus L; numerator SE = SE_num + SE_L; Cov(L, denominator) = 0"
+    }
+   },
+   "stacking_only": {
+    "raw": {
+     "estimate": 6.7629346394151115,
+     "numerator": 0.009167507560671861,
+     "denominator": 0.0013555517019553376,
+     "se_num": 0.0002784942469018619,
+     "se_den": 0.00020797084393808828,
+     "cov_num_den": 3.611271667186349e-08,
+     "den_z": 6.517989138702911,
+     "ci_low": 5.364874350384407,
+     "ci_high": 9.339594431453504,
+     "ci": "bounded"
+    },
+    "leak_adjusted": {
+     "estimate": -2.034014687886637,
+     "numerator": -0.0027572120719668858,
+     "denominator": 0.0013555517019553376,
+     "se_num": 0.0006869012644630857,
+     "se_den": 0.00020797084393808828,
+     "cov_num_den": 3.611271667186349e-08,
+     "den_z": 6.517989138702911,
+     "ci_low": -3.702952836468631,
+     "ci_high": -0.9354799764493261,
+     "ci": "bounded",
+     "L": 0.011924719632638747,
+     "se_L": 0.00040840701756122375,
+     "L_population": "all_fold1",
+     "rule": "numerator minus L; numerator SE = SE_num + SE_L; Cov(L, denominator) = 0"
+    }
+   }
+  },
+  "tl2": {
+   "L_hard": {
+    "raw": {
+     "estimate": 0.8877422989962384,
+     "numerator": 0.012477208890637637,
+     "denominator": 0.014054989724772038,
+     "se_num": 0.0011117644718205508,
+     "se_den": 0.001048333956743195,
+     "cov_num_den": 1.090621273777615e-06,
+     "den_z": 13.406977456340297,
+     "ci_low": 0.8280221610613334,
+     "ci_high": 0.9428925756990031,
+     "ci": "bounded"
+    }
+   },
+   "L_soft": {
+    "raw": {
+     "estimate": 1.6417198233341477,
+     "numerator": 0.023074355247916012,
+     "denominator": 0.014054989724772038,
+     "se_num": 0.0010314493935121576,
+     "se_den": 0.001048333956743195,
+     "cov_num_den": 9.974095930215573e-07,
+     "den_z": 13.406977456340297,
+     "ci_low": 1.5345420553049285,
+     "ci_high": 1.7809631297723887,
+     "ci": "bounded"
+    },
+    "leak_adjusted": {
+     "estimate": 0.765228455573919,
+     "numerator": 0.010755278080194608,
+     "denominator": 0.014054989724772038,
+     "se_num": 0.0018160086854775086,
+     "se_den": 0.001048333956743195,
+     "cov_num_den": 9.974095930215573e-07,
+     "den_z": 13.406977456340297,
+     "ci_low": 0.5430386618024035,
+     "ci_high": 0.9812018255000052,
+     "ci": "bounded",
+     "L": 0.012319077167721404,
+     "se_L": 0.0007845592919653511,
+     "L_population": "tl2",
+     "rule": "numerator minus L; numerator SE = SE_num + SE_L; Cov(L, denominator) = 0"
+    }
+   },
+   "E_hard": {
+    "raw": {
+     "estimate": -0.3345508287849785,
+     "numerator": -0.004702108460986842,
+     "denominator": 0.014054989724772038,
+     "se_num": 0.0013833779659343478,
+     "se_den": 0.001048333956743195,
+     "cov_num_den": 9.139263687854678e-07,
+     "den_z": 13.406977456340297,
+     "ci_low": -0.5908237686056779,
+     "ci_high": -0.12921090960875772,
+     "ci": "bounded"
+    }
+   },
+   "E_soft": {
+    "raw": {
+     "estimate": -0.12447885914256265,
+     "numerator": -0.001749549086200064,
+     "denominator": 0.014054989724772038,
+     "se_num": 0.0013193379771371313,
+     "se_den": 0.001048333956743195,
+     "cov_num_den": 8.836565532646579e-07,
+     "den_z": 13.406977456340297,
+     "ci_low": -0.34402828410039116,
+     "ci_high": 0.054515702620973217,
+     "ci": "bounded"
+    },
+    "leak_adjusted": {
+     "estimate": -0.29815198383342617,
+     "numerator": -0.0041905230691992035,
+     "denominator": 0.014054989724772038,
+     "se_num": 0.0017385201802255486,
+     "se_den": 0.001048333956743195,
+     "cov_num_den": 8.836565532646579e-07,
+     "den_z": 13.406977456340297,
+     "ci_low": -0.5924997608368516,
+     "ci_high": -0.05194448187041083,
+     "ci": "bounded",
+     "L": 0.0024409739829991395,
+     "se_L": 0.0004191822030884173,
+     "L_population": "tl2",
+     "rule": "numerator minus L; numerator SE = SE_num + SE_L; Cov(L, denominator) = 0"
+    }
+   },
+   "stacking_only": {
+    "raw": {
+     "estimate": 6.716488201665955,
+     "numerator": 0.010597146357278375,
+     "denominator": 0.0015777808341344013,
+     "se_num": 0.0005209494891081368,
+     "se_den": 0.00039215019840367475,
+     "cov_num_den": 1.285486990578721e-07,
+     "den_z": 4.023409501147957,
+     "ci_low": 4.746301880686218,
+     "ci_high": 12.346047033752681,
+     "ci": "bounded"
+    },
+    "leak_adjusted": {
+     "estimate": -1.0913624840599048,
+     "numerator": -0.0017219308104430286,
+     "denominator": 0.0015777808341344013,
+     "se_num": 0.001305508781073488,
+     "se_den": 0.00039215019840367475,
+     "cov_num_den": 1.285486990578721e-07,
+     "den_z": 4.023409501147957,
+     "ci_low": -3.869602337512744,
+     "ci_high": 0.48756695351468193,
+     "ci": "bounded",
+     "L": 0.012319077167721404,
+     "se_L": 0.0007845592919653511,
+     "L_population": "tl2",
+     "rule": "numerator minus L; numerator SE = SE_num + SE_L; Cov(L, denominator) = 0"
+    }
+   }
+  }
+ },
+ "reading": {
+  "H1": "soft labels score higher OOF, within the proxy leak estimate: L_soft - L_hard on TL2 +0.01060 (95 % CI +0.00958 to +0.01162, Holm p 1.64e-91); fold-1 TL2 D - L -0.00397 (95 % CI -0.00617 to -0.00177)",
+  "H3": "soft labels score higher OOF, within the proxy leak estimate: E_soft - E_hard on TL2 +0.00295 (95 % CI +0.00212 to +0.00379, Holm p 8.44e-12); fold-1 TL2 D - L -0.00010 (95 % CI -0.00184 to +0.00163)",
+  "H2": "L_soft - st7 on TL2 +0.00902 (95 % CI +0.00822 to +0.00982; Holm: higher; TOST p 1); leak-adjusted -0.00330 (95 % CI -0.00564 to -0.00096, TOST p 0.973)",
+  "H4": "E_soft - U1 on TL2 -0.00175 (95 % CI -0.00434 to +0.00084; Holm: not significant; TOST p 0.715); leak-adjusted -0.00419 (95 % CI -0.00760 to -0.00078, TOST p 0.967); E_hard - U1 on TL2 -0.00470 (95 % CI -0.00741 to -0.00199)",
+  "rules": "raw soft-label numbers are never written as gains; 'distillation adds' is never written; labels from configs/st7_distill.yaml evaluation.reading_rules"
+ },
+ "parity_all_folds": {
+  "max_abs_L_hard_minus_f5_v3": 4.751134907721166e-08,
+  "spearman_L_hard_f5_v3": 0.9999999999999418
+ },
+ "ebm_lists": {
+  "E_soft": {
+   "u": 36,
+   "q": 16,
+   "union_features": [
+    "EXT_SOURCE_1__group_mean",
+    "EXT_SOURCE_1_oof_imputed",
+    "EXT_SOURCE_1_oof_residual",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_2__standardized",
+    "EXT_SOURCE_3__group_diff",
+    "EXT_SOURCE_3__standardized",
+    "OCCUPATION_TYPE__target_mean",
+    "ORGANIZATION_TYPE__target_mean",
+    "_gender_education_income_cohort__target_mean",
+    "a2_ext_max",
+    "a2_ext_min",
+    "a2_ext_weighted",
+    "b2_active_debt_credit_ratio_max",
+    "b2_debt_credit_ratio_max",
+    "downpayment_gap",
+    "ext_source_2_3_product",
+    "ext_source_max",
+    "ext_source_mean",
+    "ext_source_min",
+    "ll2_inst_last",
+    "ll2_inst_max",
+    "ll2_inst_mean",
+    "ll2_inst_min",
+    "ll_bureau_last",
+    "ll_bureau_max",
+    "ll_bureau_mean",
+    "ll_prev_max",
+    "ll_prev_mean",
+    "ll_prev_min",
+    "lpd_rate_argmax",
+    "lpd_rate_exp",
+    "lpd_t_exp",
+    "lpd_t_p_infeasible",
+    "lpd_y_ord",
+    "neighbors_target_mean_500"
+   ],
+   "union_pairs": [
+    [
+     "EXT_SOURCE_3__group_diff",
+     "lpd_rate_argmax"
+    ],
+    [
+     "EXT_SOURCE_3__group_diff",
+     "lpd_rate_exp"
+    ],
+    [
+     "EXT_SOURCE_3__standardized",
+     "lpd_rate_argmax"
+    ],
+    [
+     "EXT_SOURCE_3__standardized",
+     "lpd_rate_exp"
+    ],
+    [
+     "a2_ext_min",
+     "ll_prev_max"
+    ],
+    [
+     "a2_ext_weighted",
+     "ll_prev_max"
+    ],
+    [
+     "b2_active_debt_credit_ratio_max",
+     "ll_prev_mean"
+    ],
+    [
+     "b2_debt_credit_ratio_max",
+     "lpd_rate_argmax"
+    ],
+    [
+     "b2_debt_credit_ratio_max",
+     "lpd_rate_exp"
+    ],
+    [
+     "ext_source_mean",
+     "ll_prev_max"
+    ],
+    [
+     "ext_source_min",
+     "ll2_inst_max"
+    ],
+    [
+     "ext_source_min",
+     "ll_prev_max"
+    ],
+    [
+     "ll_bureau_max",
+     "ll_prev_mean"
+    ],
+    [
+     "ll_bureau_max",
+     "lpd_rate_argmax"
+    ],
+    [
+     "ll_bureau_max",
+     "lpd_rate_exp"
+    ],
+    [
+     "ll_prev_max",
+     "neighbors_target_mean_500"
+    ]
+   ],
+   "folds_per_feature": {
+    "EXT_SOURCE_1_oof_residual": 5,
+    "EXT_SOURCE_2": 5,
+    "ORGANIZATION_TYPE__target_mean": 5,
+    "_gender_education_income_cohort__target_mean": 5,
+    "a2_ext_max": 5,
+    "a2_ext_min": 5,
+    "a2_ext_weighted": 5,
+    "downpayment_gap": 5,
+    "ext_source_2_3_product": 5,
+    "ext_source_max": 5,
+    "ext_source_mean": 5,
+    "ext_source_min": 5,
+    "ll2_inst_last": 5,
+    "ll2_inst_max": 5,
+    "ll2_inst_mean": 5,
+    "ll2_inst_min": 5,
+    "ll_bureau_last": 5,
+    "ll_bureau_max": 5,
+    "ll_bureau_mean": 5,
+    "ll_prev_max": 5,
+    "ll_prev_mean": 5,
+    "ll_prev_min": 5,
+    "lpd_rate_argmax": 5,
+    "lpd_rate_exp": 5,
+    "lpd_t_exp": 5,
+    "neighbors_target_mean_500": 5,
+    "EXT_SOURCE_1_oof_imputed": 4,
+    "EXT_SOURCE_3__standardized": 3,
+    "b2_debt_credit_ratio_max": 3,
+    "lpd_t_p_infeasible": 3,
+    "lpd_y_ord": 2,
+    "EXT_SOURCE_1__group_mean": 1,
+    "EXT_SOURCE_2__standardized": 1,
+    "EXT_SOURCE_3__group_diff": 1,
+    "OCCUPATION_TYPE__target_mean": 1,
+    "b2_active_debt_credit_ratio_max": 1
+   },
+   "overlap_counts": [
+    [
+     30,
+     27,
+     28,
+     27,
+     27
+    ],
+    [
+     27,
+     30,
+     29,
+     27,
+     28
+    ],
+    [
+     28,
+     29,
+     30,
+     28,
+     28
+    ],
+    [
+     27,
+     27,
+     28,
+     30,
+     27
+    ],
+    [
+     27,
+     28,
+     28,
+     27,
+     30
+    ]
+   ],
+   "per_fold_features": {
+    "1": [
+     "ext_source_mean",
+     "neighbors_target_mean_500",
+     "ll_prev_mean",
+     "a2_ext_weighted",
+     "ll_bureau_mean",
+     "lpd_rate_argmax",
+     "ll_prev_max",
+     "lpd_rate_exp",
+     "ll2_inst_mean",
+     "ll2_inst_last",
+     "a2_ext_min",
+     "ext_source_min",
+     "ext_source_2_3_product",
+     "ext_source_max",
+     "ll_bureau_max",
+     "_gender_education_income_cohort__target_mean",
+     "a2_ext_max",
+     "ll2_inst_max",
+     "ll2_inst_min",
+     "downpayment_gap",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_1_oof_residual",
+     "ll_bureau_last",
+     "EXT_SOURCE_3__group_diff",
+     "EXT_SOURCE_1_oof_imputed",
+     "b2_active_debt_credit_ratio_max",
+     "ORGANIZATION_TYPE__target_mean",
+     "ll_prev_min",
+     "lpd_t_exp",
+     "lpd_t_p_infeasible"
+    ],
+    "2": [
+     "neighbors_target_mean_500",
+     "ext_source_mean",
+     "ll_prev_mean",
+     "ll_bureau_mean",
+     "a2_ext_weighted",
+     "ll2_inst_mean",
+     "ll_prev_max",
+     "lpd_rate_argmax",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ll2_inst_last",
+     "a2_ext_max",
+     "ext_source_2_3_product",
+     "_gender_education_income_cohort__target_mean",
+     "downpayment_gap",
+     "ll_prev_min",
+     "ext_source_min",
+     "a2_ext_min",
+     "ll2_inst_min",
+     "EXT_SOURCE_1_oof_residual",
+     "ll_bureau_last",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_3__standardized",
+     "lpd_t_p_infeasible",
+     "ORGANIZATION_TYPE__target_mean",
+     "b2_debt_credit_ratio_max",
+     "ext_source_max",
+     "lpd_t_exp",
+     "lpd_y_ord"
+    ],
+    "3": [
+     "ext_source_mean",
+     "neighbors_target_mean_500",
+     "ll_prev_mean",
+     "ll_bureau_mean",
+     "ll2_inst_mean",
+     "a2_ext_weighted",
+     "lpd_rate_argmax",
+     "ll_prev_max",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ll2_inst_last",
+     "ext_source_2_3_product",
+     "_gender_education_income_cohort__target_mean",
+     "downpayment_gap",
+     "a2_ext_min",
+     "ext_source_min",
+     "ll2_inst_min",
+     "a2_ext_max",
+     "EXT_SOURCE_1_oof_residual",
+     "ext_source_max",
+     "ll_bureau_last",
+     "ll_prev_min",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_1_oof_imputed",
+     "lpd_t_exp",
+     "lpd_t_p_infeasible",
+     "EXT_SOURCE_3__standardized",
+     "ORGANIZATION_TYPE__target_mean",
+     "b2_debt_credit_ratio_max"
+    ],
+    "4": [
+     "neighbors_target_mean_500",
+     "ext_source_mean",
+     "ll_bureau_mean",
+     "ll_prev_mean",
+     "a2_ext_weighted",
+     "ll2_inst_mean",
+     "ll_prev_max",
+     "lpd_rate_argmax",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ll2_inst_last",
+     "_gender_education_income_cohort__target_mean",
+     "ext_source_2_3_product",
+     "a2_ext_max",
+     "a2_ext_min",
+     "downpayment_gap",
+     "ll2_inst_min",
+     "EXT_SOURCE_1_oof_residual",
+     "ext_source_min",
+     "ll_bureau_last",
+     "EXT_SOURCE_2",
+     "lpd_t_exp",
+     "ext_source_max",
+     "ll_prev_min",
+     "EXT_SOURCE_1_oof_imputed",
+     "ORGANIZATION_TYPE__target_mean",
+     "EXT_SOURCE_3__standardized",
+     "EXT_SOURCE_2__standardized",
+     "OCCUPATION_TYPE__target_mean"
+    ],
+    "5": [
+     "ext_source_mean",
+     "neighbors_target_mean_500",
+     "a2_ext_weighted",
+     "ll_prev_mean",
+     "ll_bureau_mean",
+     "ll2_inst_mean",
+     "ll_prev_max",
+     "lpd_rate_argmax",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ext_source_2_3_product",
+     "_gender_education_income_cohort__target_mean",
+     "downpayment_gap",
+     "ll2_inst_last",
+     "a2_ext_max",
+     "ll_prev_min",
+     "ext_source_min",
+     "EXT_SOURCE_1_oof_residual",
+     "a2_ext_min",
+     "ext_source_max",
+     "EXT_SOURCE_2",
+     "ll2_inst_min",
+     "ll_bureau_last",
+     "lpd_t_exp",
+     "EXT_SOURCE_1_oof_imputed",
+     "ORGANIZATION_TYPE__target_mean",
+     "lpd_y_ord",
+     "EXT_SOURCE_1__group_mean",
+     "b2_debt_credit_ratio_max"
+    ]
+   },
+   "per_fold_pairs": {
+    "1": [
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ll_bureau_max",
+      "ll_prev_mean"
+     ],
+     [
+      "b2_active_debt_credit_ratio_max",
+      "ll_prev_mean"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "EXT_SOURCE_3__group_diff",
+      "lpd_rate_argmax"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_exp"
+     ],
+     [
+      "EXT_SOURCE_3__group_diff",
+      "lpd_rate_exp"
+     ]
+    ],
+    "2": [
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "ll_prev_mean"
+     ],
+     [
+      "a2_ext_weighted",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "lpd_rate_argmax"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_exp"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "lpd_rate_exp"
+     ]
+    ],
+    "3": [
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "lpd_rate_argmax"
+     ],
+     [
+      "b2_debt_credit_ratio_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_exp"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "lpd_rate_exp"
+     ],
+     [
+      "b2_debt_credit_ratio_max",
+      "lpd_rate_exp"
+     ]
+    ],
+    "4": [
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "ll_prev_mean"
+     ],
+     [
+      "a2_ext_weighted",
+      "ll_prev_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "lpd_rate_argmax"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_exp"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "lpd_rate_exp"
+     ]
+    ],
+    "5": [
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "a2_ext_weighted",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "b2_debt_credit_ratio_max",
+      "lpd_rate_argmax"
+     ],
+     [
+      "ext_source_min",
+      "ll2_inst_max"
+     ],
+     [
+      "ll_bureau_max",
+      "lpd_rate_exp"
+     ],
+     [
+      "b2_debt_credit_ratio_max",
+      "lpd_rate_exp"
+     ]
+    ]
+   },
+   "restored_per_fold": {
+    "1": [
+     "ext_source_2_3_product"
+    ],
+    "2": [
+     "ext_source_2_3_product"
+    ],
+    "3": [
+     "ext_source_2_3_product"
+    ],
+    "4": [
+     "ext_source_2_3_product"
+    ],
+    "5": [
+     "ext_source_2_3_product"
+    ]
+   }
+  },
+  "E_hard": {
+   "u": 36,
+   "q": 21,
+   "union_features": [
+    "EXT_SOURCE_1__group_mean",
+    "EXT_SOURCE_1_oof_imputed",
+    "EXT_SOURCE_1_oof_residual",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_2__standardized",
+    "EXT_SOURCE_3__group_diff",
+    "EXT_SOURCE_3__standardized",
+    "OCCUPATION_TYPE__target_mean",
+    "ORGANIZATION_TYPE__target_mean",
+    "_gender_education_income_cohort__target_mean",
+    "a2_ext_max",
+    "a2_ext_min",
+    "a2_ext_weighted",
+    "b2_active_debt_credit_ratio_max",
+    "b2_debt_credit_ratio_max",
+    "downpayment_gap",
+    "ext_source_2_3_product",
+    "ext_source_max",
+    "ext_source_mean",
+    "ext_source_min",
+    "ll2_inst_last",
+    "ll2_inst_max",
+    "ll2_inst_mean",
+    "ll2_inst_min",
+    "ll_bureau_last",
+    "ll_bureau_max",
+    "ll_bureau_mean",
+    "ll_prev_max",
+    "ll_prev_mean",
+    "ll_prev_min",
+    "lpd_rate_argmax",
+    "lpd_rate_exp",
+    "lpd_t_exp",
+    "lpd_t_p_infeasible",
+    "lpd_y_ord",
+    "neighbors_target_mean_500"
+   ],
+   "union_pairs": [
+    [
+     "EXT_SOURCE_3__group_diff",
+     "ll2_inst_max"
+    ],
+    [
+     "EXT_SOURCE_3__standardized",
+     "ll2_inst_last"
+    ],
+    [
+     "EXT_SOURCE_3__standardized",
+     "ll2_inst_max"
+    ],
+    [
+     "a2_ext_min",
+     "ll2_inst_max"
+    ],
+    [
+     "a2_ext_min",
+     "ll_prev_max"
+    ],
+    [
+     "a2_ext_weighted",
+     "ll2_inst_max"
+    ],
+    [
+     "a2_ext_weighted",
+     "ll_prev_max"
+    ],
+    [
+     "ext_source_mean",
+     "ll2_inst_max"
+    ],
+    [
+     "ext_source_mean",
+     "ll_prev_max"
+    ],
+    [
+     "ext_source_min",
+     "ll2_inst_max"
+    ],
+    [
+     "ext_source_min",
+     "ll_prev_max"
+    ],
+    [
+     "ll2_inst_last",
+     "ll_bureau_max"
+    ],
+    [
+     "ll2_inst_max",
+     "ll_bureau_last"
+    ],
+    [
+     "ll2_inst_max",
+     "ll_bureau_max"
+    ],
+    [
+     "ll2_inst_max",
+     "ll_bureau_mean"
+    ],
+    [
+     "ll2_inst_max",
+     "neighbors_target_mean_500"
+    ],
+    [
+     "ll2_inst_mean",
+     "ll_bureau_max"
+    ],
+    [
+     "ll_bureau_last",
+     "ll_prev_max"
+    ],
+    [
+     "ll_bureau_max",
+     "ll_prev_max"
+    ],
+    [
+     "ll_bureau_max",
+     "ll_prev_mean"
+    ],
+    [
+     "ll_prev_max",
+     "neighbors_target_mean_500"
+    ]
+   ],
+   "folds_per_feature": {
+    "EXT_SOURCE_1_oof_residual": 5,
+    "EXT_SOURCE_2": 5,
+    "ORGANIZATION_TYPE__target_mean": 5,
+    "_gender_education_income_cohort__target_mean": 5,
+    "a2_ext_max": 5,
+    "a2_ext_min": 5,
+    "a2_ext_weighted": 5,
+    "downpayment_gap": 5,
+    "ext_source_2_3_product": 5,
+    "ext_source_max": 5,
+    "ext_source_mean": 5,
+    "ext_source_min": 5,
+    "ll2_inst_last": 5,
+    "ll2_inst_max": 5,
+    "ll2_inst_mean": 5,
+    "ll2_inst_min": 5,
+    "ll_bureau_last": 5,
+    "ll_bureau_max": 5,
+    "ll_bureau_mean": 5,
+    "ll_prev_max": 5,
+    "ll_prev_mean": 5,
+    "ll_prev_min": 5,
+    "lpd_rate_argmax": 5,
+    "lpd_rate_exp": 5,
+    "lpd_t_exp": 5,
+    "neighbors_target_mean_500": 5,
+    "EXT_SOURCE_1_oof_imputed": 4,
+    "EXT_SOURCE_3__standardized": 3,
+    "b2_debt_credit_ratio_max": 3,
+    "lpd_t_p_infeasible": 3,
+    "lpd_y_ord": 2,
+    "EXT_SOURCE_1__group_mean": 1,
+    "EXT_SOURCE_2__standardized": 1,
+    "EXT_SOURCE_3__group_diff": 1,
+    "OCCUPATION_TYPE__target_mean": 1,
+    "b2_active_debt_credit_ratio_max": 1
+   },
+   "overlap_counts": [
+    [
+     30,
+     27,
+     28,
+     27,
+     27
+    ],
+    [
+     27,
+     30,
+     29,
+     27,
+     28
+    ],
+    [
+     28,
+     29,
+     30,
+     28,
+     28
+    ],
+    [
+     27,
+     27,
+     28,
+     30,
+     27
+    ],
+    [
+     27,
+     28,
+     28,
+     27,
+     30
+    ]
+   ],
+   "per_fold_features": {
+    "1": [
+     "ext_source_mean",
+     "neighbors_target_mean_500",
+     "ll_prev_mean",
+     "a2_ext_weighted",
+     "ll_bureau_mean",
+     "lpd_rate_argmax",
+     "ll_prev_max",
+     "lpd_rate_exp",
+     "ll2_inst_mean",
+     "ll2_inst_last",
+     "a2_ext_min",
+     "ext_source_min",
+     "ext_source_2_3_product",
+     "ext_source_max",
+     "ll_bureau_max",
+     "_gender_education_income_cohort__target_mean",
+     "a2_ext_max",
+     "ll2_inst_max",
+     "ll2_inst_min",
+     "downpayment_gap",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_1_oof_residual",
+     "ll_bureau_last",
+     "EXT_SOURCE_3__group_diff",
+     "EXT_SOURCE_1_oof_imputed",
+     "b2_active_debt_credit_ratio_max",
+     "ORGANIZATION_TYPE__target_mean",
+     "ll_prev_min",
+     "lpd_t_exp",
+     "lpd_t_p_infeasible"
+    ],
+    "2": [
+     "neighbors_target_mean_500",
+     "ext_source_mean",
+     "ll_prev_mean",
+     "ll_bureau_mean",
+     "a2_ext_weighted",
+     "ll2_inst_mean",
+     "ll_prev_max",
+     "lpd_rate_argmax",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ll2_inst_last",
+     "a2_ext_max",
+     "ext_source_2_3_product",
+     "_gender_education_income_cohort__target_mean",
+     "downpayment_gap",
+     "ll_prev_min",
+     "ext_source_min",
+     "a2_ext_min",
+     "ll2_inst_min",
+     "EXT_SOURCE_1_oof_residual",
+     "ll_bureau_last",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_3__standardized",
+     "lpd_t_p_infeasible",
+     "ORGANIZATION_TYPE__target_mean",
+     "b2_debt_credit_ratio_max",
+     "ext_source_max",
+     "lpd_t_exp",
+     "lpd_y_ord"
+    ],
+    "3": [
+     "ext_source_mean",
+     "neighbors_target_mean_500",
+     "ll_prev_mean",
+     "ll_bureau_mean",
+     "ll2_inst_mean",
+     "a2_ext_weighted",
+     "lpd_rate_argmax",
+     "ll_prev_max",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ll2_inst_last",
+     "ext_source_2_3_product",
+     "_gender_education_income_cohort__target_mean",
+     "downpayment_gap",
+     "a2_ext_min",
+     "ext_source_min",
+     "ll2_inst_min",
+     "a2_ext_max",
+     "EXT_SOURCE_1_oof_residual",
+     "ext_source_max",
+     "ll_bureau_last",
+     "ll_prev_min",
+     "EXT_SOURCE_2",
+     "EXT_SOURCE_1_oof_imputed",
+     "lpd_t_exp",
+     "lpd_t_p_infeasible",
+     "EXT_SOURCE_3__standardized",
+     "ORGANIZATION_TYPE__target_mean",
+     "b2_debt_credit_ratio_max"
+    ],
+    "4": [
+     "neighbors_target_mean_500",
+     "ext_source_mean",
+     "ll_bureau_mean",
+     "ll_prev_mean",
+     "a2_ext_weighted",
+     "ll2_inst_mean",
+     "ll_prev_max",
+     "lpd_rate_argmax",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ll2_inst_last",
+     "_gender_education_income_cohort__target_mean",
+     "ext_source_2_3_product",
+     "a2_ext_max",
+     "a2_ext_min",
+     "downpayment_gap",
+     "ll2_inst_min",
+     "EXT_SOURCE_1_oof_residual",
+     "ext_source_min",
+     "ll_bureau_last",
+     "EXT_SOURCE_2",
+     "lpd_t_exp",
+     "ext_source_max",
+     "ll_prev_min",
+     "EXT_SOURCE_1_oof_imputed",
+     "ORGANIZATION_TYPE__target_mean",
+     "EXT_SOURCE_3__standardized",
+     "EXT_SOURCE_2__standardized",
+     "OCCUPATION_TYPE__target_mean"
+    ],
+    "5": [
+     "ext_source_mean",
+     "neighbors_target_mean_500",
+     "a2_ext_weighted",
+     "ll_prev_mean",
+     "ll_bureau_mean",
+     "ll2_inst_mean",
+     "ll_prev_max",
+     "lpd_rate_argmax",
+     "ll2_inst_max",
+     "lpd_rate_exp",
+     "ll_bureau_max",
+     "ext_source_2_3_product",
+     "_gender_education_income_cohort__target_mean",
+     "downpayment_gap",
+     "ll2_inst_last",
+     "a2_ext_max",
+     "ll_prev_min",
+     "ext_source_min",
+     "EXT_SOURCE_1_oof_residual",
+     "a2_ext_min",
+     "ext_source_max",
+     "EXT_SOURCE_2",
+     "ll2_inst_min",
+     "ll_bureau_last",
+     "lpd_t_exp",
+     "EXT_SOURCE_1_oof_imputed",
+     "ORGANIZATION_TYPE__target_mean",
+     "lpd_y_ord",
+     "EXT_SOURCE_1__group_mean",
+     "b2_debt_credit_ratio_max"
+    ]
+   },
+   "per_fold_pairs": {
+    "1": [
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_mean",
+      "ll2_inst_max"
+     ],
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ll2_inst_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll2_inst_mean",
+      "ll_bureau_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll2_inst_max"
+     ],
+     [
+      "ext_source_min",
+      "ll2_inst_max"
+     ],
+     [
+      "EXT_SOURCE_3__group_diff",
+      "ll2_inst_max"
+     ]
+    ],
+    "2": [
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ll2_inst_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_mean",
+      "ll2_inst_max"
+     ],
+     [
+      "a2_ext_weighted",
+      "ll_prev_max"
+     ],
+     [
+      "a2_ext_weighted",
+      "ll2_inst_max"
+     ],
+     [
+      "ll2_inst_mean",
+      "ll_bureau_max"
+     ],
+     [
+      "ll_bureau_max",
+      "ll_prev_max"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_max"
+     ],
+     [
+      "ext_source_min",
+      "ll2_inst_max"
+     ]
+    ],
+    "3": [
+     [
+      "ext_source_mean",
+      "ll_prev_max"
+     ],
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ll_bureau_max",
+      "ll_prev_mean"
+     ],
+     [
+      "ll2_inst_mean",
+      "ll_bureau_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll2_inst_max"
+     ],
+     [
+      "ext_source_min",
+      "ll2_inst_max"
+     ],
+     [
+      "ll2_inst_last",
+      "ll_bureau_max"
+     ]
+    ],
+    "4": [
+     [
+      "ll_prev_max",
+      "neighbors_target_mean_500"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_mean"
+     ],
+     [
+      "a2_ext_weighted",
+      "ll2_inst_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll2_inst_max"
+     ],
+     [
+      "ext_source_min",
+      "ll2_inst_max"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_last"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "ll2_inst_max"
+     ],
+     [
+      "EXT_SOURCE_3__standardized",
+      "ll2_inst_last"
+     ]
+    ],
+    "5": [
+     [
+      "ll_bureau_max",
+      "ll_prev_mean"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_mean"
+     ],
+     [
+      "ll2_inst_mean",
+      "ll_bureau_max"
+     ],
+     [
+      "ll_bureau_max",
+      "ll_prev_max"
+     ],
+     [
+      "ext_source_min",
+      "ll_prev_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll_prev_max"
+     ],
+     [
+      "ll_bureau_last",
+      "ll_prev_max"
+     ],
+     [
+      "ll2_inst_max",
+      "ll_bureau_max"
+     ],
+     [
+      "ext_source_min",
+      "ll2_inst_max"
+     ],
+     [
+      "a2_ext_min",
+      "ll2_inst_max"
+     ]
+    ]
+   },
+   "restored_per_fold": {
+    "1": [
+     "ext_source_2_3_product"
+    ],
+    "2": [
+     "ext_source_2_3_product"
+    ],
+    "3": [
+     "ext_source_2_3_product"
+    ],
+    "4": [
+     "ext_source_2_3_product"
+    ],
+    "5": [
+     "ext_source_2_3_product"
+    ]
+   }
+  }
+ },
+ "ebm_selection_per_fold": {
+  "1": {
+   "columns": [
+    289,
+    689,
+    1486,
+    712,
+    1492,
+    1507,
+    1487,
+    1508,
+    1525,
+    1530,
+    708,
+    291,
+    298,
+    292,
+    1493,
+    677,
+    709,
+    1526,
+    1527,
+    286,
+    28,
+    691,
+    1497,
+    684,
+    690,
+    865,
+    671,
+    1488,
+    1503,
+    1506
+   ],
+   "names": [
+    "ext_source_mean",
+    "neighbors_target_mean_500",
+    "ll_prev_mean",
+    "a2_ext_weighted",
+    "ll_bureau_mean",
+    "lpd_rate_argmax",
+    "ll_prev_max",
+    "lpd_rate_exp",
+    "ll2_inst_mean",
+    "ll2_inst_last",
+    "a2_ext_min",
+    "ext_source_min",
+    "ext_source_2_3_product",
+    "ext_source_max",
+    "ll_bureau_max",
+    "_gender_education_income_cohort__target_mean",
+    "a2_ext_max",
+    "ll2_inst_max",
+    "ll2_inst_min",
+    "downpayment_gap",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_1_oof_residual",
+    "ll_bureau_last",
+    "EXT_SOURCE_3__group_diff",
+    "EXT_SOURCE_1_oof_imputed",
+    "b2_active_debt_credit_ratio_max",
+    "ORGANIZATION_TYPE__target_mean",
+    "ll_prev_min",
+    "lpd_t_exp",
+    "lpd_t_p_infeasible"
+   ],
+   "scores": [
+    52218.43504238129,
+    39210.88031578064,
+    37178.03872823715,
+    28494.46359539032,
+    27133.575134277344,
+    22754.354820251465,
+    20123.289610385895,
+    16203.200031757355,
+    13578.758487224579,
+    13501.745200157166,
+    12525.107466697693,
+    12283.743793487549,
+    11400.495222091675,
+    10595.277597904205,
+    9781.599143981934,
+    9117.524640083313,
+    8864.737813472748,
+    7866.676948547363,
+    7339.754159927368,
+    7196.928423404694,
+    7028.093996524811,
+    6814.4794154167175,
+    5434.17079782486,
+    4923.576251029968,
+    4831.846539974213,
+    4387.704212188721,
+    4360.132771015167,
+    4257.953732967377,
+    3743.569082736969,
+    3634.330551624298
+   ],
+   "gain_raw": [
+    52218.43504238129,
+    39210.88031578064,
+    37178.03872823715,
+    28494.46359539032,
+    27133.575134277344,
+    22754.354820251465,
+    20123.289610385895,
+    16203.200031757355,
+    13578.758487224579,
+    13501.745200157166,
+    12525.107466697693,
+    12283.743793487549,
+    11295.279222488403,
+    10595.277597904205,
+    9781.599143981934,
+    9117.524640083313,
+    8864.737813472748,
+    7866.676948547363,
+    7339.754159927368,
+    7196.928423404694,
+    7028.093996524811,
+    6814.4794154167175,
+    5434.17079782486,
+    4923.576251029968,
+    4831.846539974213,
+    4387.704212188721,
+    4360.132771015167,
+    4257.953732967377,
+    3743.569082736969,
+    3634.330551624298
+   ],
+   "restorable_all": [
+    "AMT_REQ_CREDIT_BUREAU_DAY",
+    "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "APARTMENTS_AVG",
+    "APARTMENTS_MEDI",
+    "APARTMENTS_MODE",
+    "BASEMENTAREA_AVG",
+    "BASEMENTAREA_MEDI",
+    "BASEMENTAREA_MODE",
+    "COMMONAREA_AVG",
+    "COMMONAREA_MEDI",
+    "COMMONAREA_MODE",
+    "DAYS_EMPLOYED",
+    "ELEVATORS_AVG",
+    "ELEVATORS_MEDI",
+    "ELEVATORS_MODE",
+    "ENTRANCES_AVG",
+    "ENTRANCES_MEDI",
+    "ENTRANCES_MODE",
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_3",
+    "FLOORSMAX_AVG",
+    "FLOORSMAX_MEDI",
+    "FLOORSMAX_MODE",
+    "FLOORSMIN_AVG",
+    "FLOORSMIN_MEDI",
+    "FLOORSMIN_MODE",
+    "LANDAREA_AVG",
+    "LANDAREA_MEDI",
+    "LANDAREA_MODE",
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAPARTMENTS_MEDI",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAREA_AVG",
+    "LIVINGAREA_MEDI",
+    "LIVINGAREA_MODE",
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAPARTMENTS_MEDI",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAREA_AVG",
+    "NONLIVINGAREA_MEDI",
+    "NONLIVINGAREA_MODE",
+    "OWN_CAR_AGE",
+    "TOTALAREA_MODE",
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_AVG",
+    "YEARS_BUILD_MEDI",
+    "YEARS_BUILD_MODE",
+    "annuity_to_max_installment",
+    "bureau_active_debt_ratio",
+    "bureau_active_debt_ratio_12m",
+    "bureau_active_debt_ratio_6m",
+    "bureau_active_debt_ratio_historical",
+    "bureau_active_debt_ratio_recent_minus_historical_trend",
+    "bureau_active_debt_to_credit",
+    "bureau_active_most_recent_days_credit",
+    "bureau_active_overdue_flag",
+    "bureau_balance_closed",
+    "bureau_balance_dpd",
+    "bureau_balance_months",
+    "bureau_closed_debt_to_credit",
+    "bureau_credit_count",
+    "bureau_credit_limit",
+    "bureau_debt",
+    "bureau_debt_to_credit",
+    "bureau_overdue_count",
+    "card_dpd_12m_mean",
+    "card_dpd_180d_mean",
+    "card_dpd_365d_mean",
+    "card_dpd_3m_mean",
+    "card_dpd_60d_mean",
+    "card_dpd_6m_mean",
+    "card_dpd_90d_mean",
+    "card_dpd_mean",
+    "card_drawings_mean",
+    "card_utilization_12m_mean",
+    "card_utilization_180d_mean",
+    "card_utilization_365d_mean",
+    "card_utilization_3m_mean",
+    "card_utilization_60d_mean",
+    "card_utilization_6m_mean",
+    "card_utilization_90d_mean",
+    "card_utilization_historical_mean",
+    "card_utilization_mean",
+    "card_utilization_recent_minus_all_trend",
+    "card_utilization_recent_minus_historical_trend",
+    "days_employed_to_birth",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_std",
+    "installment_dbd_1000d_mean",
+    "installment_dbd_180d_mean",
+    "installment_dbd_365d_mean",
+    "installment_dbd_60d_mean",
+    "installment_dbd_90d_mean",
+    "installment_dbd_last_2_mean",
+    "installment_dbd_last_3_mean",
+    "installment_dbd_last_5_mean",
+    "installment_dpd_1000d_mean",
+    "installment_dpd_180d_mean",
+    "installment_dpd_365d_mean",
+    "installment_dpd_60d_mean",
+    "installment_dpd_90d_mean",
+    "installment_dpd_last_2_mean",
+    "installment_dpd_last_3_mean",
+    "installment_dpd_last_5_mean",
+    "installment_dpd_mean",
+    "installment_late_count",
+    "installment_late_days_12m_mean",
+    "installment_late_days_6m_mean",
+    "installment_late_days_historical_mean",
+    "installment_late_days_recent_minus_historical_trend",
+    "installment_max_due",
+    "installment_payment_ratio_1000d_mean",
+    "installment_payment_ratio_180d_mean",
+    "installment_payment_ratio_365d_mean",
+    "installment_payment_ratio_60d_mean",
+    "installment_payment_ratio_90d_mean",
+    "installment_payment_ratio_last_2_mean",
+    "installment_payment_ratio_last_3_mean",
+    "installment_payment_ratio_last_5_mean",
+    "installment_payment_ratio_mean",
+    "installment_time_weighted_payment_ratio",
+    "installment_underpayment_amount_1000d_mean",
+    "installment_underpayment_amount_180d_mean",
+    "installment_underpayment_amount_365d_mean",
+    "installment_underpayment_amount_60d_mean",
+    "installment_underpayment_amount_90d_mean",
+    "installment_underpayment_amount_last_2_mean",
+    "installment_underpayment_amount_last_3_mean",
+    "installment_underpayment_amount_last_5_mean",
+    "installment_underpayment_ratio_1000d_mean",
+    "installment_underpayment_ratio_12m_mean",
+    "installment_underpayment_ratio_180d_mean",
+    "installment_underpayment_ratio_365d_mean",
+    "installment_underpayment_ratio_60d_mean",
+    "installment_underpayment_ratio_6m_mean",
+    "installment_underpayment_ratio_90d_mean",
+    "installment_underpayment_ratio_historical_mean",
+    "installment_underpayment_ratio_last_2_mean",
+    "installment_underpayment_ratio_last_3_mean",
+    "installment_underpayment_ratio_last_5_mean",
+    "installment_underpayment_ratio_mean",
+    "installment_underpayment_ratio_recent_minus_historical_trend",
+    "pos_completed_count",
+    "pos_dpd_12m_mean",
+    "pos_dpd_180d_mean",
+    "pos_dpd_365d_mean",
+    "pos_dpd_3m_mean",
+    "pos_dpd_60d_mean",
+    "pos_dpd_6m_mean",
+    "pos_dpd_90d_mean",
+    "pos_dpd_def_12m_mean",
+    "pos_dpd_def_180d_mean",
+    "pos_dpd_def_365d_mean",
+    "pos_dpd_def_3m_mean",
+    "pos_dpd_def_60d_mean",
+    "pos_dpd_def_6m_mean",
+    "pos_dpd_def_90d_mean",
+    "pos_dpd_def_historical_mean",
+    "pos_dpd_def_mean",
+    "pos_dpd_def_recent_minus_historical_trend",
+    "pos_dpd_historical_mean",
+    "pos_dpd_mean",
+    "pos_dpd_recent_minus_12m_trend",
+    "pos_dpd_recent_minus_historical_trend",
+    "previous_annuity_180d_mean",
+    "previous_annuity_365d_mean",
+    "previous_annuity_60d_mean",
+    "previous_annuity_90d_mean",
+    "previous_annuity_mean",
+    "previous_application_count",
+    "previous_approved_count",
+    "previous_credit_180d_mean",
+    "previous_credit_365d_mean",
+    "previous_credit_60d_mean",
+    "previous_credit_90d_mean",
+    "previous_credit_mean",
+    "previous_days_decision_mean",
+    "previous_first_2_amt_annuity_mean",
+    "previous_first_2_amt_credit_mean",
+    "previous_first_2_cnt_payment_mean",
+    "previous_first_2_effective_interest_rate_mean",
+    "previous_last_1_amt_annuity_mean",
+    "previous_last_1_amt_credit_mean",
+    "previous_last_1_approved_rate",
+    "previous_last_1_cnt_payment_mean",
+    "previous_last_1_effective_interest_rate_mean",
+    "previous_last_1_refused_rate",
+    "previous_last_3_amt_annuity_mean",
+    "previous_last_3_amt_credit_mean",
+    "previous_last_3_approved_rate",
+    "previous_last_3_cnt_payment_mean",
+    "previous_last_3_effective_interest_rate_mean",
+    "previous_last_3_refused_rate",
+    "previous_last_5_amt_annuity_mean",
+    "previous_last_5_amt_credit_mean",
+    "previous_last_5_approved_rate",
+    "previous_last_5_cnt_payment_mean",
+    "previous_last_5_effective_interest_rate_mean",
+    "previous_last_5_refused_rate",
+    "previous_refused_180d_rate",
+    "previous_refused_365d_rate",
+    "previous_refused_60d_rate",
+    "previous_refused_90d_rate",
+    "previous_refused_count",
+    "previous_refused_rate",
+    "previous_refused_to_approved_ratio",
+    "previous_yearly_effective_interest_mean"
+   ],
+   "n_restorable": 218,
+   "n_two_valued_flags": 218,
+   "n_candidates": 1302,
+   "restored": {
+    "ext_source_2_3_product": {
+     "col": 298,
+     "flag": 644,
+     "flag_copies": [
+      644
+     ],
+     "flag_hi": 2.499364137649536,
+     "flag_lo": 0.0,
+     "value_at_hi": 0.0,
+     "copies_identical": true
+    }
+   },
+   "config_version": {
+    "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+    "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+   }
+  },
+  "2": {
+   "columns": [
+    689,
+    289,
+    1486,
+    1492,
+    712,
+    1525,
+    1487,
+    1507,
+    1526,
+    1508,
+    1493,
+    1530,
+    709,
+    298,
+    677,
+    286,
+    1488,
+    291,
+    708,
+    1527,
+    691,
+    1497,
+    28,
+    366,
+    1506,
+    671,
+    798,
+    292,
+    1503,
+    1514
+   ],
+   "names": [
+    "neighbors_target_mean_500",
+    "ext_source_mean",
+    "ll_prev_mean",
+    "ll_bureau_mean",
+    "a2_ext_weighted",
+    "ll2_inst_mean",
+    "ll_prev_max",
+    "lpd_rate_argmax",
+    "ll2_inst_max",
+    "lpd_rate_exp",
+    "ll_bureau_max",
+    "ll2_inst_last",
+    "a2_ext_max",
+    "ext_source_2_3_product",
+    "_gender_education_income_cohort__target_mean",
+    "downpayment_gap",
+    "ll_prev_min",
+    "ext_source_min",
+    "a2_ext_min",
+    "ll2_inst_min",
+    "EXT_SOURCE_1_oof_residual",
+    "ll_bureau_last",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_3__standardized",
+    "lpd_t_p_infeasible",
+    "ORGANIZATION_TYPE__target_mean",
+    "b2_debt_credit_ratio_max",
+    "ext_source_max",
+    "lpd_t_exp",
+    "lpd_y_ord"
+   ],
+   "scores": [
+    63528.21738195419,
+    61718.77616548538,
+    24569.054094791412,
+    23832.671813488007,
+    23091.303866386414,
+    22225.260741233826,
+    19036.75477361679,
+    18631.29274559021,
+    16594.113312721252,
+    13834.705406188965,
+    11208.858343601227,
+    9402.34424829483,
+    8891.874750614166,
+    8244.945027828217,
+    8022.360650539398,
+    7948.3591837883,
+    6554.683580875397,
+    6411.287028312683,
+    6345.13981962204,
+    5956.456961154938,
+    5837.718923091888,
+    4849.072093009949,
+    4748.1721386909485,
+    4669.731150150299,
+    4409.78151845932,
+    4353.28999376297,
+    4289.893829345703,
+    4154.134010314941,
+    3936.6427125930786,
+    3639.437467098236
+   ],
+   "gain_raw": [
+    63528.21738195419,
+    61718.77616548538,
+    24569.054094791412,
+    23832.671813488007,
+    23091.303866386414,
+    22225.260741233826,
+    19036.75477361679,
+    18631.29274559021,
+    16594.113312721252,
+    13834.705406188965,
+    11208.858343601227,
+    9402.34424829483,
+    8891.874750614166,
+    8196.669028759003,
+    8022.360650539398,
+    7948.3591837883,
+    6554.683580875397,
+    6411.287028312683,
+    6345.13981962204,
+    5956.456961154938,
+    5837.718923091888,
+    4849.072093009949,
+    4748.1721386909485,
+    4669.731150150299,
+    4409.78151845932,
+    4353.28999376297,
+    4289.893829345703,
+    4154.134010314941,
+    3936.6427125930786,
+    3639.437467098236
+   ],
+   "restorable_all": [
+    "AMT_REQ_CREDIT_BUREAU_DAY",
+    "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "APARTMENTS_AVG",
+    "APARTMENTS_MEDI",
+    "APARTMENTS_MODE",
+    "BASEMENTAREA_AVG",
+    "BASEMENTAREA_MEDI",
+    "BASEMENTAREA_MODE",
+    "COMMONAREA_AVG",
+    "COMMONAREA_MEDI",
+    "COMMONAREA_MODE",
+    "DAYS_EMPLOYED",
+    "ELEVATORS_AVG",
+    "ELEVATORS_MEDI",
+    "ELEVATORS_MODE",
+    "ENTRANCES_AVG",
+    "ENTRANCES_MEDI",
+    "ENTRANCES_MODE",
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_3",
+    "FLOORSMAX_AVG",
+    "FLOORSMAX_MEDI",
+    "FLOORSMAX_MODE",
+    "FLOORSMIN_AVG",
+    "FLOORSMIN_MEDI",
+    "FLOORSMIN_MODE",
+    "LANDAREA_AVG",
+    "LANDAREA_MEDI",
+    "LANDAREA_MODE",
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAPARTMENTS_MEDI",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAREA_AVG",
+    "LIVINGAREA_MEDI",
+    "LIVINGAREA_MODE",
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAPARTMENTS_MEDI",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAREA_AVG",
+    "NONLIVINGAREA_MEDI",
+    "NONLIVINGAREA_MODE",
+    "OWN_CAR_AGE",
+    "TOTALAREA_MODE",
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_AVG",
+    "YEARS_BUILD_MEDI",
+    "YEARS_BUILD_MODE",
+    "annuity_to_max_installment",
+    "bureau_active_debt_ratio",
+    "bureau_active_debt_ratio_12m",
+    "bureau_active_debt_ratio_6m",
+    "bureau_active_debt_ratio_historical",
+    "bureau_active_debt_ratio_recent_minus_historical_trend",
+    "bureau_active_debt_to_credit",
+    "bureau_active_most_recent_days_credit",
+    "bureau_active_overdue_flag",
+    "bureau_balance_closed",
+    "bureau_balance_dpd",
+    "bureau_balance_months",
+    "bureau_closed_debt_to_credit",
+    "bureau_credit_count",
+    "bureau_credit_limit",
+    "bureau_debt",
+    "bureau_debt_to_credit",
+    "bureau_overdue_count",
+    "card_dpd_12m_mean",
+    "card_dpd_180d_mean",
+    "card_dpd_365d_mean",
+    "card_dpd_3m_mean",
+    "card_dpd_60d_mean",
+    "card_dpd_6m_mean",
+    "card_dpd_90d_mean",
+    "card_dpd_mean",
+    "card_drawings_mean",
+    "card_utilization_12m_mean",
+    "card_utilization_180d_mean",
+    "card_utilization_365d_mean",
+    "card_utilization_3m_mean",
+    "card_utilization_60d_mean",
+    "card_utilization_6m_mean",
+    "card_utilization_90d_mean",
+    "card_utilization_historical_mean",
+    "card_utilization_mean",
+    "card_utilization_recent_minus_all_trend",
+    "card_utilization_recent_minus_historical_trend",
+    "days_employed_to_birth",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_std",
+    "installment_dbd_1000d_mean",
+    "installment_dbd_180d_mean",
+    "installment_dbd_365d_mean",
+    "installment_dbd_60d_mean",
+    "installment_dbd_90d_mean",
+    "installment_dbd_last_2_mean",
+    "installment_dbd_last_3_mean",
+    "installment_dbd_last_5_mean",
+    "installment_dpd_1000d_mean",
+    "installment_dpd_180d_mean",
+    "installment_dpd_365d_mean",
+    "installment_dpd_60d_mean",
+    "installment_dpd_90d_mean",
+    "installment_dpd_last_2_mean",
+    "installment_dpd_last_3_mean",
+    "installment_dpd_last_5_mean",
+    "installment_dpd_mean",
+    "installment_late_count",
+    "installment_late_days_12m_mean",
+    "installment_late_days_6m_mean",
+    "installment_late_days_historical_mean",
+    "installment_late_days_recent_minus_historical_trend",
+    "installment_max_due",
+    "installment_payment_ratio_1000d_mean",
+    "installment_payment_ratio_180d_mean",
+    "installment_payment_ratio_365d_mean",
+    "installment_payment_ratio_60d_mean",
+    "installment_payment_ratio_90d_mean",
+    "installment_payment_ratio_last_2_mean",
+    "installment_payment_ratio_last_3_mean",
+    "installment_payment_ratio_last_5_mean",
+    "installment_payment_ratio_mean",
+    "installment_time_weighted_payment_ratio",
+    "installment_underpayment_amount_1000d_mean",
+    "installment_underpayment_amount_180d_mean",
+    "installment_underpayment_amount_365d_mean",
+    "installment_underpayment_amount_60d_mean",
+    "installment_underpayment_amount_90d_mean",
+    "installment_underpayment_amount_last_2_mean",
+    "installment_underpayment_amount_last_3_mean",
+    "installment_underpayment_amount_last_5_mean",
+    "installment_underpayment_ratio_1000d_mean",
+    "installment_underpayment_ratio_12m_mean",
+    "installment_underpayment_ratio_180d_mean",
+    "installment_underpayment_ratio_365d_mean",
+    "installment_underpayment_ratio_60d_mean",
+    "installment_underpayment_ratio_6m_mean",
+    "installment_underpayment_ratio_90d_mean",
+    "installment_underpayment_ratio_historical_mean",
+    "installment_underpayment_ratio_last_2_mean",
+    "installment_underpayment_ratio_last_3_mean",
+    "installment_underpayment_ratio_last_5_mean",
+    "installment_underpayment_ratio_mean",
+    "installment_underpayment_ratio_recent_minus_historical_trend",
+    "pos_completed_count",
+    "pos_dpd_12m_mean",
+    "pos_dpd_180d_mean",
+    "pos_dpd_365d_mean",
+    "pos_dpd_3m_mean",
+    "pos_dpd_60d_mean",
+    "pos_dpd_6m_mean",
+    "pos_dpd_90d_mean",
+    "pos_dpd_def_12m_mean",
+    "pos_dpd_def_180d_mean",
+    "pos_dpd_def_365d_mean",
+    "pos_dpd_def_3m_mean",
+    "pos_dpd_def_60d_mean",
+    "pos_dpd_def_6m_mean",
+    "pos_dpd_def_90d_mean",
+    "pos_dpd_def_historical_mean",
+    "pos_dpd_def_mean",
+    "pos_dpd_def_recent_minus_historical_trend",
+    "pos_dpd_historical_mean",
+    "pos_dpd_mean",
+    "pos_dpd_recent_minus_12m_trend",
+    "pos_dpd_recent_minus_historical_trend",
+    "previous_annuity_180d_mean",
+    "previous_annuity_365d_mean",
+    "previous_annuity_60d_mean",
+    "previous_annuity_90d_mean",
+    "previous_annuity_mean",
+    "previous_application_count",
+    "previous_approved_count",
+    "previous_credit_180d_mean",
+    "previous_credit_365d_mean",
+    "previous_credit_60d_mean",
+    "previous_credit_90d_mean",
+    "previous_credit_mean",
+    "previous_days_decision_mean",
+    "previous_first_2_amt_annuity_mean",
+    "previous_first_2_amt_credit_mean",
+    "previous_first_2_cnt_payment_mean",
+    "previous_first_2_effective_interest_rate_mean",
+    "previous_last_1_amt_annuity_mean",
+    "previous_last_1_amt_credit_mean",
+    "previous_last_1_approved_rate",
+    "previous_last_1_cnt_payment_mean",
+    "previous_last_1_effective_interest_rate_mean",
+    "previous_last_1_refused_rate",
+    "previous_last_3_amt_annuity_mean",
+    "previous_last_3_amt_credit_mean",
+    "previous_last_3_approved_rate",
+    "previous_last_3_cnt_payment_mean",
+    "previous_last_3_effective_interest_rate_mean",
+    "previous_last_3_refused_rate",
+    "previous_last_5_amt_annuity_mean",
+    "previous_last_5_amt_credit_mean",
+    "previous_last_5_approved_rate",
+    "previous_last_5_cnt_payment_mean",
+    "previous_last_5_effective_interest_rate_mean",
+    "previous_last_5_refused_rate",
+    "previous_refused_180d_rate",
+    "previous_refused_365d_rate",
+    "previous_refused_60d_rate",
+    "previous_refused_90d_rate",
+    "previous_refused_count",
+    "previous_refused_rate",
+    "previous_refused_to_approved_ratio",
+    "previous_yearly_effective_interest_mean"
+   ],
+   "n_restorable": 218,
+   "n_two_valued_flags": 218,
+   "n_candidates": 1302,
+   "restored": {
+    "ext_source_2_3_product": {
+     "col": 298,
+     "flag": 644,
+     "flag_copies": [
+      644
+     ],
+     "flag_hi": 2.5038976669311523,
+     "flag_lo": 0.0,
+     "value_at_hi": 0.0,
+     "copies_identical": true
+    }
+   },
+   "config_version": {
+    "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+    "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+   }
+  },
+  "3": {
+   "columns": [
+    289,
+    689,
+    1486,
+    1492,
+    1525,
+    712,
+    1507,
+    1487,
+    1526,
+    1508,
+    1493,
+    1530,
+    298,
+    677,
+    286,
+    708,
+    291,
+    1527,
+    709,
+    691,
+    292,
+    1497,
+    1488,
+    28,
+    690,
+    1503,
+    1506,
+    366,
+    671,
+    798
+   ],
+   "names": [
+    "ext_source_mean",
+    "neighbors_target_mean_500",
+    "ll_prev_mean",
+    "ll_bureau_mean",
+    "ll2_inst_mean",
+    "a2_ext_weighted",
+    "lpd_rate_argmax",
+    "ll_prev_max",
+    "ll2_inst_max",
+    "lpd_rate_exp",
+    "ll_bureau_max",
+    "ll2_inst_last",
+    "ext_source_2_3_product",
+    "_gender_education_income_cohort__target_mean",
+    "downpayment_gap",
+    "a2_ext_min",
+    "ext_source_min",
+    "ll2_inst_min",
+    "a2_ext_max",
+    "EXT_SOURCE_1_oof_residual",
+    "ext_source_max",
+    "ll_bureau_last",
+    "ll_prev_min",
+    "EXT_SOURCE_2",
+    "EXT_SOURCE_1_oof_imputed",
+    "lpd_t_exp",
+    "lpd_t_p_infeasible",
+    "EXT_SOURCE_3__standardized",
+    "ORGANIZATION_TYPE__target_mean",
+    "b2_debt_credit_ratio_max"
+   ],
+   "scores": [
+    66409.46933412552,
+    61069.02921438217,
+    25868.977157592773,
+    22558.386387825012,
+    22002.3385181427,
+    21458.988380908966,
+    19903.886453151703,
+    19839.015544891357,
+    17464.56409931183,
+    13863.756407260895,
+    11034.489112377167,
+    10565.45121383667,
+    8946.89971446991,
+    8639.719740867615,
+    6967.594006538391,
+    6784.545172691345,
+    6662.670567512512,
+    6654.65075969696,
+    6430.224474906921,
+    6314.775903224945,
+    5989.30593252182,
+    5577.905504703522,
+    5307.103164672852,
+    5028.908586502075,
+    4550.416845798492,
+    4356.043809890747,
+    3830.304174423218,
+    3642.8054485321045,
+    3596.859775543213,
+    3370.083906650543
+   ],
+   "gain_raw": [
+    66409.46933412552,
+    61069.02921438217,
+    25868.977157592773,
+    22558.386387825012,
+    22002.3385181427,
+    21458.988380908966,
+    19903.886453151703,
+    19839.015544891357,
+    17464.56409931183,
+    13863.756407260895,
+    11034.489112377167,
+    10565.45121383667,
+    8908.476315498352,
+    8639.719740867615,
+    6967.594006538391,
+    6784.545172691345,
+    6662.670567512512,
+    6654.65075969696,
+    6430.224474906921,
+    6314.775903224945,
+    5989.30593252182,
+    5577.905504703522,
+    5307.103164672852,
+    5028.908586502075,
+    4550.416845798492,
+    4356.043809890747,
+    3830.304174423218,
+    3642.8054485321045,
+    3596.859775543213,
+    3370.083906650543
+   ],
+   "restorable_all": [
+    "AMT_REQ_CREDIT_BUREAU_DAY",
+    "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "APARTMENTS_AVG",
+    "APARTMENTS_MEDI",
+    "APARTMENTS_MODE",
+    "BASEMENTAREA_AVG",
+    "BASEMENTAREA_MEDI",
+    "BASEMENTAREA_MODE",
+    "COMMONAREA_AVG",
+    "COMMONAREA_MEDI",
+    "COMMONAREA_MODE",
+    "DAYS_EMPLOYED",
+    "ELEVATORS_AVG",
+    "ELEVATORS_MEDI",
+    "ELEVATORS_MODE",
+    "ENTRANCES_AVG",
+    "ENTRANCES_MEDI",
+    "ENTRANCES_MODE",
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_3",
+    "FLOORSMAX_AVG",
+    "FLOORSMAX_MEDI",
+    "FLOORSMAX_MODE",
+    "FLOORSMIN_AVG",
+    "FLOORSMIN_MEDI",
+    "FLOORSMIN_MODE",
+    "LANDAREA_AVG",
+    "LANDAREA_MEDI",
+    "LANDAREA_MODE",
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAPARTMENTS_MEDI",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAREA_AVG",
+    "LIVINGAREA_MEDI",
+    "LIVINGAREA_MODE",
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAPARTMENTS_MEDI",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAREA_AVG",
+    "NONLIVINGAREA_MEDI",
+    "NONLIVINGAREA_MODE",
+    "OWN_CAR_AGE",
+    "TOTALAREA_MODE",
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_AVG",
+    "YEARS_BUILD_MEDI",
+    "YEARS_BUILD_MODE",
+    "annuity_to_max_installment",
+    "bureau_active_debt_ratio",
+    "bureau_active_debt_ratio_12m",
+    "bureau_active_debt_ratio_6m",
+    "bureau_active_debt_ratio_historical",
+    "bureau_active_debt_ratio_recent_minus_historical_trend",
+    "bureau_active_debt_to_credit",
+    "bureau_active_most_recent_days_credit",
+    "bureau_active_overdue_flag",
+    "bureau_balance_closed",
+    "bureau_balance_dpd",
+    "bureau_balance_months",
+    "bureau_closed_debt_to_credit",
+    "bureau_credit_count",
+    "bureau_credit_limit",
+    "bureau_debt",
+    "bureau_debt_to_credit",
+    "bureau_overdue_count",
+    "card_dpd_12m_mean",
+    "card_dpd_180d_mean",
+    "card_dpd_365d_mean",
+    "card_dpd_3m_mean",
+    "card_dpd_60d_mean",
+    "card_dpd_6m_mean",
+    "card_dpd_90d_mean",
+    "card_dpd_mean",
+    "card_drawings_mean",
+    "card_utilization_12m_mean",
+    "card_utilization_180d_mean",
+    "card_utilization_365d_mean",
+    "card_utilization_3m_mean",
+    "card_utilization_60d_mean",
+    "card_utilization_6m_mean",
+    "card_utilization_90d_mean",
+    "card_utilization_historical_mean",
+    "card_utilization_mean",
+    "card_utilization_recent_minus_all_trend",
+    "card_utilization_recent_minus_historical_trend",
+    "days_employed_to_birth",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_std",
+    "installment_dbd_1000d_mean",
+    "installment_dbd_180d_mean",
+    "installment_dbd_365d_mean",
+    "installment_dbd_60d_mean",
+    "installment_dbd_90d_mean",
+    "installment_dbd_last_2_mean",
+    "installment_dbd_last_3_mean",
+    "installment_dbd_last_5_mean",
+    "installment_dpd_1000d_mean",
+    "installment_dpd_180d_mean",
+    "installment_dpd_365d_mean",
+    "installment_dpd_60d_mean",
+    "installment_dpd_90d_mean",
+    "installment_dpd_last_2_mean",
+    "installment_dpd_last_3_mean",
+    "installment_dpd_last_5_mean",
+    "installment_dpd_mean",
+    "installment_late_count",
+    "installment_late_days_12m_mean",
+    "installment_late_days_6m_mean",
+    "installment_late_days_historical_mean",
+    "installment_late_days_recent_minus_historical_trend",
+    "installment_max_due",
+    "installment_payment_ratio_1000d_mean",
+    "installment_payment_ratio_180d_mean",
+    "installment_payment_ratio_365d_mean",
+    "installment_payment_ratio_60d_mean",
+    "installment_payment_ratio_90d_mean",
+    "installment_payment_ratio_last_2_mean",
+    "installment_payment_ratio_last_3_mean",
+    "installment_payment_ratio_last_5_mean",
+    "installment_payment_ratio_mean",
+    "installment_time_weighted_payment_ratio",
+    "installment_underpayment_amount_1000d_mean",
+    "installment_underpayment_amount_180d_mean",
+    "installment_underpayment_amount_365d_mean",
+    "installment_underpayment_amount_60d_mean",
+    "installment_underpayment_amount_90d_mean",
+    "installment_underpayment_amount_last_2_mean",
+    "installment_underpayment_amount_last_3_mean",
+    "installment_underpayment_amount_last_5_mean",
+    "installment_underpayment_ratio_1000d_mean",
+    "installment_underpayment_ratio_12m_mean",
+    "installment_underpayment_ratio_180d_mean",
+    "installment_underpayment_ratio_365d_mean",
+    "installment_underpayment_ratio_60d_mean",
+    "installment_underpayment_ratio_6m_mean",
+    "installment_underpayment_ratio_90d_mean",
+    "installment_underpayment_ratio_historical_mean",
+    "installment_underpayment_ratio_last_2_mean",
+    "installment_underpayment_ratio_last_3_mean",
+    "installment_underpayment_ratio_last_5_mean",
+    "installment_underpayment_ratio_mean",
+    "installment_underpayment_ratio_recent_minus_historical_trend",
+    "pos_completed_count",
+    "pos_dpd_12m_mean",
+    "pos_dpd_180d_mean",
+    "pos_dpd_365d_mean",
+    "pos_dpd_3m_mean",
+    "pos_dpd_60d_mean",
+    "pos_dpd_6m_mean",
+    "pos_dpd_90d_mean",
+    "pos_dpd_def_12m_mean",
+    "pos_dpd_def_180d_mean",
+    "pos_dpd_def_365d_mean",
+    "pos_dpd_def_3m_mean",
+    "pos_dpd_def_60d_mean",
+    "pos_dpd_def_6m_mean",
+    "pos_dpd_def_90d_mean",
+    "pos_dpd_def_historical_mean",
+    "pos_dpd_def_mean",
+    "pos_dpd_def_recent_minus_historical_trend",
+    "pos_dpd_historical_mean",
+    "pos_dpd_mean",
+    "pos_dpd_recent_minus_12m_trend",
+    "pos_dpd_recent_minus_historical_trend",
+    "previous_annuity_180d_mean",
+    "previous_annuity_365d_mean",
+    "previous_annuity_60d_mean",
+    "previous_annuity_90d_mean",
+    "previous_annuity_mean",
+    "previous_application_count",
+    "previous_approved_count",
+    "previous_credit_180d_mean",
+    "previous_credit_365d_mean",
+    "previous_credit_60d_mean",
+    "previous_credit_90d_mean",
+    "previous_credit_mean",
+    "previous_days_decision_mean",
+    "previous_first_2_amt_annuity_mean",
+    "previous_first_2_amt_credit_mean",
+    "previous_first_2_cnt_payment_mean",
+    "previous_first_2_effective_interest_rate_mean",
+    "previous_last_1_amt_annuity_mean",
+    "previous_last_1_amt_credit_mean",
+    "previous_last_1_approved_rate",
+    "previous_last_1_cnt_payment_mean",
+    "previous_last_1_effective_interest_rate_mean",
+    "previous_last_1_refused_rate",
+    "previous_last_3_amt_annuity_mean",
+    "previous_last_3_amt_credit_mean",
+    "previous_last_3_approved_rate",
+    "previous_last_3_cnt_payment_mean",
+    "previous_last_3_effective_interest_rate_mean",
+    "previous_last_3_refused_rate",
+    "previous_last_5_amt_annuity_mean",
+    "previous_last_5_amt_credit_mean",
+    "previous_last_5_approved_rate",
+    "previous_last_5_cnt_payment_mean",
+    "previous_last_5_effective_interest_rate_mean",
+    "previous_last_5_refused_rate",
+    "previous_refused_180d_rate",
+    "previous_refused_365d_rate",
+    "previous_refused_60d_rate",
+    "previous_refused_90d_rate",
+    "previous_refused_count",
+    "previous_refused_rate",
+    "previous_refused_to_approved_ratio",
+    "previous_yearly_effective_interest_mean"
+   ],
+   "n_restorable": 218,
+   "n_two_valued_flags": 218,
+   "n_candidates": 1302,
+   "restored": {
+    "ext_source_2_3_product": {
+     "col": 298,
+     "flag": 644,
+     "flag_copies": [
+      644
+     ],
+     "flag_hi": 2.5035908222198486,
+     "flag_lo": 0.0,
+     "value_at_hi": 0.0,
+     "copies_identical": true
+    }
+   },
+   "config_version": {
+    "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+    "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+   }
+  },
+  "4": {
+   "columns": [
+    689,
+    289,
+    1492,
+    1486,
+    712,
+    1525,
+    1487,
+    1507,
+    1526,
+    1508,
+    1493,
+    1530,
+    677,
+    298,
+    709,
+    708,
+    286,
+    1527,
+    691,
+    291,
+    1497,
+    28,
+    1503,
+    292,
+    1488,
+    690,
+    671,
+    366,
+    364,
+    673
+   ],
+   "names": [
+    "neighbors_target_mean_500",
+    "ext_source_mean",
+    "ll_bureau_mean",
+    "ll_prev_mean",
+    "a2_ext_weighted",
+    "ll2_inst_mean",
+    "ll_prev_max",
+    "lpd_rate_argmax",
+    "ll2_inst_max",
+    "lpd_rate_exp",
+    "ll_bureau_max",
+    "ll2_inst_last",
+    "_gender_education_income_cohort__target_mean",
+    "ext_source_2_3_product",
+    "a2_ext_max",
+    "a2_ext_min",
+    "downpayment_gap",
+    "ll2_inst_min",
+    "EXT_SOURCE_1_oof_residual",
+    "ext_source_min",
+    "ll_bureau_last",
+    "EXT_SOURCE_2",
+    "lpd_t_exp",
+    "ext_source_max",
+    "ll_prev_min",
+    "EXT_SOURCE_1_oof_imputed",
+    "ORGANIZATION_TYPE__target_mean",
+    "EXT_SOURCE_3__standardized",
+    "EXT_SOURCE_2__standardized",
+    "OCCUPATION_TYPE__target_mean"
+   ],
+   "scores": [
+    61304.87784099579,
+    60611.25552034378,
+    28517.63935804367,
+    26109.645071983337,
+    23678.57105255127,
+    22346.471306324005,
+    22150.874512672424,
+    18353.605986118317,
+    15666.373612880707,
+    13690.734969615936,
+    13012.42247915268,
+    9432.169251918793,
+    8931.890400886536,
+    8194.850926399231,
+    8041.078186988831,
+    7713.348381996155,
+    7657.262148857117,
+    6813.765904903412,
+    5974.151195526123,
+    5786.77348279953,
+    5413.227333068848,
+    5383.883251190186,
+    4818.322574138641,
+    4678.92960357666,
+    4265.252542972565,
+    4153.677350521088,
+    4152.3958377838135,
+    4146.708633422852,
+    3925.6652789115906,
+    3496.3435015678406
+   ],
+   "gain_raw": [
+    61304.87784099579,
+    60611.25552034378,
+    28517.63935804367,
+    26109.645071983337,
+    23678.57105255127,
+    22346.471306324005,
+    22150.874512672424,
+    18353.605986118317,
+    15666.373612880707,
+    13690.734969615936,
+    13012.42247915268,
+    9432.169251918793,
+    8931.890400886536,
+    8179.414726257324,
+    8041.078186988831,
+    7713.348381996155,
+    7657.262148857117,
+    6813.765904903412,
+    5974.151195526123,
+    5786.77348279953,
+    5413.227333068848,
+    5383.883251190186,
+    4818.322574138641,
+    4678.92960357666,
+    4265.252542972565,
+    4153.677350521088,
+    4152.3958377838135,
+    4146.708633422852,
+    3925.6652789115906,
+    3496.3435015678406
+   ],
+   "restorable_all": [
+    "AMT_REQ_CREDIT_BUREAU_DAY",
+    "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "APARTMENTS_AVG",
+    "APARTMENTS_MEDI",
+    "APARTMENTS_MODE",
+    "BASEMENTAREA_AVG",
+    "BASEMENTAREA_MEDI",
+    "BASEMENTAREA_MODE",
+    "COMMONAREA_AVG",
+    "COMMONAREA_MEDI",
+    "COMMONAREA_MODE",
+    "DAYS_EMPLOYED",
+    "ELEVATORS_AVG",
+    "ELEVATORS_MEDI",
+    "ELEVATORS_MODE",
+    "ENTRANCES_AVG",
+    "ENTRANCES_MEDI",
+    "ENTRANCES_MODE",
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_3",
+    "FLOORSMAX_AVG",
+    "FLOORSMAX_MEDI",
+    "FLOORSMAX_MODE",
+    "FLOORSMIN_AVG",
+    "FLOORSMIN_MEDI",
+    "FLOORSMIN_MODE",
+    "LANDAREA_AVG",
+    "LANDAREA_MEDI",
+    "LANDAREA_MODE",
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAPARTMENTS_MEDI",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAREA_AVG",
+    "LIVINGAREA_MEDI",
+    "LIVINGAREA_MODE",
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAPARTMENTS_MEDI",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAREA_AVG",
+    "NONLIVINGAREA_MEDI",
+    "NONLIVINGAREA_MODE",
+    "OWN_CAR_AGE",
+    "TOTALAREA_MODE",
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_AVG",
+    "YEARS_BUILD_MEDI",
+    "YEARS_BUILD_MODE",
+    "annuity_to_max_installment",
+    "bureau_active_debt_ratio",
+    "bureau_active_debt_ratio_12m",
+    "bureau_active_debt_ratio_6m",
+    "bureau_active_debt_ratio_historical",
+    "bureau_active_debt_ratio_recent_minus_historical_trend",
+    "bureau_active_debt_to_credit",
+    "bureau_active_most_recent_days_credit",
+    "bureau_active_overdue_flag",
+    "bureau_balance_closed",
+    "bureau_balance_dpd",
+    "bureau_balance_months",
+    "bureau_closed_debt_to_credit",
+    "bureau_credit_count",
+    "bureau_credit_limit",
+    "bureau_debt",
+    "bureau_debt_to_credit",
+    "bureau_overdue_count",
+    "card_dpd_12m_mean",
+    "card_dpd_180d_mean",
+    "card_dpd_365d_mean",
+    "card_dpd_3m_mean",
+    "card_dpd_60d_mean",
+    "card_dpd_6m_mean",
+    "card_dpd_90d_mean",
+    "card_dpd_mean",
+    "card_drawings_mean",
+    "card_utilization_12m_mean",
+    "card_utilization_180d_mean",
+    "card_utilization_365d_mean",
+    "card_utilization_3m_mean",
+    "card_utilization_60d_mean",
+    "card_utilization_6m_mean",
+    "card_utilization_90d_mean",
+    "card_utilization_historical_mean",
+    "card_utilization_mean",
+    "card_utilization_recent_minus_all_trend",
+    "card_utilization_recent_minus_historical_trend",
+    "days_employed_to_birth",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_std",
+    "installment_dbd_1000d_mean",
+    "installment_dbd_180d_mean",
+    "installment_dbd_365d_mean",
+    "installment_dbd_60d_mean",
+    "installment_dbd_90d_mean",
+    "installment_dbd_last_2_mean",
+    "installment_dbd_last_3_mean",
+    "installment_dbd_last_5_mean",
+    "installment_dpd_1000d_mean",
+    "installment_dpd_180d_mean",
+    "installment_dpd_365d_mean",
+    "installment_dpd_60d_mean",
+    "installment_dpd_90d_mean",
+    "installment_dpd_last_2_mean",
+    "installment_dpd_last_3_mean",
+    "installment_dpd_last_5_mean",
+    "installment_dpd_mean",
+    "installment_late_count",
+    "installment_late_days_12m_mean",
+    "installment_late_days_6m_mean",
+    "installment_late_days_historical_mean",
+    "installment_late_days_recent_minus_historical_trend",
+    "installment_max_due",
+    "installment_payment_ratio_1000d_mean",
+    "installment_payment_ratio_180d_mean",
+    "installment_payment_ratio_365d_mean",
+    "installment_payment_ratio_60d_mean",
+    "installment_payment_ratio_90d_mean",
+    "installment_payment_ratio_last_2_mean",
+    "installment_payment_ratio_last_3_mean",
+    "installment_payment_ratio_last_5_mean",
+    "installment_payment_ratio_mean",
+    "installment_time_weighted_payment_ratio",
+    "installment_underpayment_amount_1000d_mean",
+    "installment_underpayment_amount_180d_mean",
+    "installment_underpayment_amount_365d_mean",
+    "installment_underpayment_amount_60d_mean",
+    "installment_underpayment_amount_90d_mean",
+    "installment_underpayment_amount_last_2_mean",
+    "installment_underpayment_amount_last_3_mean",
+    "installment_underpayment_amount_last_5_mean",
+    "installment_underpayment_ratio_1000d_mean",
+    "installment_underpayment_ratio_12m_mean",
+    "installment_underpayment_ratio_180d_mean",
+    "installment_underpayment_ratio_365d_mean",
+    "installment_underpayment_ratio_60d_mean",
+    "installment_underpayment_ratio_6m_mean",
+    "installment_underpayment_ratio_90d_mean",
+    "installment_underpayment_ratio_historical_mean",
+    "installment_underpayment_ratio_last_2_mean",
+    "installment_underpayment_ratio_last_3_mean",
+    "installment_underpayment_ratio_last_5_mean",
+    "installment_underpayment_ratio_mean",
+    "installment_underpayment_ratio_recent_minus_historical_trend",
+    "pos_completed_count",
+    "pos_dpd_12m_mean",
+    "pos_dpd_180d_mean",
+    "pos_dpd_365d_mean",
+    "pos_dpd_3m_mean",
+    "pos_dpd_60d_mean",
+    "pos_dpd_6m_mean",
+    "pos_dpd_90d_mean",
+    "pos_dpd_def_12m_mean",
+    "pos_dpd_def_180d_mean",
+    "pos_dpd_def_365d_mean",
+    "pos_dpd_def_3m_mean",
+    "pos_dpd_def_60d_mean",
+    "pos_dpd_def_6m_mean",
+    "pos_dpd_def_90d_mean",
+    "pos_dpd_def_historical_mean",
+    "pos_dpd_def_mean",
+    "pos_dpd_def_recent_minus_historical_trend",
+    "pos_dpd_historical_mean",
+    "pos_dpd_mean",
+    "pos_dpd_recent_minus_12m_trend",
+    "pos_dpd_recent_minus_historical_trend",
+    "previous_annuity_180d_mean",
+    "previous_annuity_365d_mean",
+    "previous_annuity_60d_mean",
+    "previous_annuity_90d_mean",
+    "previous_annuity_mean",
+    "previous_application_count",
+    "previous_approved_count",
+    "previous_credit_180d_mean",
+    "previous_credit_365d_mean",
+    "previous_credit_60d_mean",
+    "previous_credit_90d_mean",
+    "previous_credit_mean",
+    "previous_days_decision_mean",
+    "previous_first_2_amt_annuity_mean",
+    "previous_first_2_amt_credit_mean",
+    "previous_first_2_cnt_payment_mean",
+    "previous_first_2_effective_interest_rate_mean",
+    "previous_last_1_amt_annuity_mean",
+    "previous_last_1_amt_credit_mean",
+    "previous_last_1_approved_rate",
+    "previous_last_1_cnt_payment_mean",
+    "previous_last_1_effective_interest_rate_mean",
+    "previous_last_1_refused_rate",
+    "previous_last_3_amt_annuity_mean",
+    "previous_last_3_amt_credit_mean",
+    "previous_last_3_approved_rate",
+    "previous_last_3_cnt_payment_mean",
+    "previous_last_3_effective_interest_rate_mean",
+    "previous_last_3_refused_rate",
+    "previous_last_5_amt_annuity_mean",
+    "previous_last_5_amt_credit_mean",
+    "previous_last_5_approved_rate",
+    "previous_last_5_cnt_payment_mean",
+    "previous_last_5_effective_interest_rate_mean",
+    "previous_last_5_refused_rate",
+    "previous_refused_180d_rate",
+    "previous_refused_365d_rate",
+    "previous_refused_60d_rate",
+    "previous_refused_90d_rate",
+    "previous_refused_count",
+    "previous_refused_rate",
+    "previous_refused_to_approved_ratio",
+    "previous_yearly_effective_interest_mean"
+   ],
+   "n_restorable": 218,
+   "n_two_valued_flags": 218,
+   "n_candidates": 1302,
+   "restored": {
+    "ext_source_2_3_product": {
+     "col": 298,
+     "flag": 644,
+     "flag_copies": [
+      644
+     ],
+     "flag_hi": 2.4987781047821045,
+     "flag_lo": 0.0,
+     "value_at_hi": 0.0,
+     "copies_identical": true
+    }
+   },
+   "config_version": {
+    "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+    "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+   }
+  },
+  "5": {
+   "columns": [
+    289,
+    689,
+    712,
+    1486,
+    1492,
+    1525,
+    1487,
+    1507,
+    1526,
+    1508,
+    1493,
+    298,
+    677,
+    286,
+    1530,
+    709,
+    1488,
+    291,
+    691,
+    708,
+    292,
+    28,
+    1527,
+    1497,
+    1503,
+    690,
+    671,
+    1514,
+    679,
+    798
+   ],
+   "names": [
+    "ext_source_mean",
+    "neighbors_target_mean_500",
+    "a2_ext_weighted",
+    "ll_prev_mean",
+    "ll_bureau_mean",
+    "ll2_inst_mean",
+    "ll_prev_max",
+    "lpd_rate_argmax",
+    "ll2_inst_max",
+    "lpd_rate_exp",
+    "ll_bureau_max",
+    "ext_source_2_3_product",
+    "_gender_education_income_cohort__target_mean",
+    "downpayment_gap",
+    "ll2_inst_last",
+    "a2_ext_max",
+    "ll_prev_min",
+    "ext_source_min",
+    "EXT_SOURCE_1_oof_residual",
+    "a2_ext_min",
+    "ext_source_max",
+    "EXT_SOURCE_2",
+    "ll2_inst_min",
+    "ll_bureau_last",
+    "lpd_t_exp",
+    "EXT_SOURCE_1_oof_imputed",
+    "ORGANIZATION_TYPE__target_mean",
+    "lpd_y_ord",
+    "EXT_SOURCE_1__group_mean",
+    "b2_debt_credit_ratio_max"
+   ],
+   "scores": [
+    70219.98496294022,
+    59183.32961320877,
+    24632.33370733261,
+    24383.4906539917,
+    23611.537594795227,
+    21051.437360286713,
+    19766.57794523239,
+    17398.97983455658,
+    17305.79266023636,
+    13735.636920928955,
+    13627.707207202911,
+    9259.260398387909,
+    8548.680052757263,
+    8515.956443786621,
+    8276.08432340622,
+    8108.842608451843,
+    7715.34712934494,
+    7030.346322059631,
+    7016.250586032867,
+    5946.482421398163,
+    5821.465177059174,
+    5803.864278316498,
+    5739.70810508728,
+    5334.869084358215,
+    4665.471107006073,
+    4529.3089056015015,
+    4025.7600502967834,
+    3954.3686542510986,
+    3940.626609802246,
+    3919.9825258255005
+   ],
+   "gain_raw": [
+    70219.98496294022,
+    59183.32961320877,
+    24632.33370733261,
+    24383.4906539917,
+    23611.537594795227,
+    21051.437360286713,
+    19766.57794523239,
+    17398.97983455658,
+    17305.79266023636,
+    13735.636920928955,
+    13627.707207202911,
+    9192.204799175262,
+    8548.680052757263,
+    8515.956443786621,
+    8276.08432340622,
+    8108.842608451843,
+    7715.34712934494,
+    7030.346322059631,
+    7016.250586032867,
+    5946.482421398163,
+    5821.465177059174,
+    5803.864278316498,
+    5739.70810508728,
+    5334.869084358215,
+    4665.471107006073,
+    4529.3089056015015,
+    4025.7600502967834,
+    3954.3686542510986,
+    3940.626609802246,
+    3919.9825258255005
+   ],
+   "restorable_all": [
+    "AMT_REQ_CREDIT_BUREAU_DAY",
+    "AMT_REQ_CREDIT_BUREAU_HOUR",
+    "AMT_REQ_CREDIT_BUREAU_MON",
+    "AMT_REQ_CREDIT_BUREAU_QRT",
+    "AMT_REQ_CREDIT_BUREAU_WEEK",
+    "AMT_REQ_CREDIT_BUREAU_YEAR",
+    "APARTMENTS_AVG",
+    "APARTMENTS_MEDI",
+    "APARTMENTS_MODE",
+    "BASEMENTAREA_AVG",
+    "BASEMENTAREA_MEDI",
+    "BASEMENTAREA_MODE",
+    "COMMONAREA_AVG",
+    "COMMONAREA_MEDI",
+    "COMMONAREA_MODE",
+    "DAYS_EMPLOYED",
+    "ELEVATORS_AVG",
+    "ELEVATORS_MEDI",
+    "ELEVATORS_MODE",
+    "ENTRANCES_AVG",
+    "ENTRANCES_MEDI",
+    "ENTRANCES_MODE",
+    "EXT_SOURCE_1",
+    "EXT_SOURCE_3",
+    "FLOORSMAX_AVG",
+    "FLOORSMAX_MEDI",
+    "FLOORSMAX_MODE",
+    "FLOORSMIN_AVG",
+    "FLOORSMIN_MEDI",
+    "FLOORSMIN_MODE",
+    "LANDAREA_AVG",
+    "LANDAREA_MEDI",
+    "LANDAREA_MODE",
+    "LIVINGAPARTMENTS_AVG",
+    "LIVINGAPARTMENTS_MEDI",
+    "LIVINGAPARTMENTS_MODE",
+    "LIVINGAREA_AVG",
+    "LIVINGAREA_MEDI",
+    "LIVINGAREA_MODE",
+    "NONLIVINGAPARTMENTS_AVG",
+    "NONLIVINGAPARTMENTS_MEDI",
+    "NONLIVINGAPARTMENTS_MODE",
+    "NONLIVINGAREA_AVG",
+    "NONLIVINGAREA_MEDI",
+    "NONLIVINGAREA_MODE",
+    "OWN_CAR_AGE",
+    "TOTALAREA_MODE",
+    "YEARS_BEGINEXPLUATATION_AVG",
+    "YEARS_BEGINEXPLUATATION_MEDI",
+    "YEARS_BEGINEXPLUATATION_MODE",
+    "YEARS_BUILD_AVG",
+    "YEARS_BUILD_MEDI",
+    "YEARS_BUILD_MODE",
+    "annuity_to_max_installment",
+    "bureau_active_debt_ratio",
+    "bureau_active_debt_ratio_12m",
+    "bureau_active_debt_ratio_6m",
+    "bureau_active_debt_ratio_historical",
+    "bureau_active_debt_ratio_recent_minus_historical_trend",
+    "bureau_active_debt_to_credit",
+    "bureau_active_most_recent_days_credit",
+    "bureau_active_overdue_flag",
+    "bureau_balance_closed",
+    "bureau_balance_dpd",
+    "bureau_balance_months",
+    "bureau_closed_debt_to_credit",
+    "bureau_credit_count",
+    "bureau_credit_limit",
+    "bureau_debt",
+    "bureau_debt_to_credit",
+    "bureau_overdue_count",
+    "card_dpd_12m_mean",
+    "card_dpd_180d_mean",
+    "card_dpd_365d_mean",
+    "card_dpd_3m_mean",
+    "card_dpd_60d_mean",
+    "card_dpd_6m_mean",
+    "card_dpd_90d_mean",
+    "card_dpd_mean",
+    "card_drawings_mean",
+    "card_utilization_12m_mean",
+    "card_utilization_180d_mean",
+    "card_utilization_365d_mean",
+    "card_utilization_3m_mean",
+    "card_utilization_60d_mean",
+    "card_utilization_6m_mean",
+    "card_utilization_90d_mean",
+    "card_utilization_historical_mean",
+    "card_utilization_mean",
+    "card_utilization_recent_minus_all_trend",
+    "card_utilization_recent_minus_historical_trend",
+    "days_employed_to_birth",
+    "ext_source_1_2_product",
+    "ext_source_1_2_ratio",
+    "ext_source_1_3_product",
+    "ext_source_1_3_ratio",
+    "ext_source_2_3_product",
+    "ext_source_2_3_ratio",
+    "ext_source_std",
+    "installment_dbd_1000d_mean",
+    "installment_dbd_180d_mean",
+    "installment_dbd_365d_mean",
+    "installment_dbd_60d_mean",
+    "installment_dbd_90d_mean",
+    "installment_dbd_last_2_mean",
+    "installment_dbd_last_3_mean",
+    "installment_dbd_last_5_mean",
+    "installment_dpd_1000d_mean",
+    "installment_dpd_180d_mean",
+    "installment_dpd_365d_mean",
+    "installment_dpd_60d_mean",
+    "installment_dpd_90d_mean",
+    "installment_dpd_last_2_mean",
+    "installment_dpd_last_3_mean",
+    "installment_dpd_last_5_mean",
+    "installment_dpd_mean",
+    "installment_late_count",
+    "installment_late_days_12m_mean",
+    "installment_late_days_6m_mean",
+    "installment_late_days_historical_mean",
+    "installment_late_days_recent_minus_historical_trend",
+    "installment_max_due",
+    "installment_payment_ratio_1000d_mean",
+    "installment_payment_ratio_180d_mean",
+    "installment_payment_ratio_365d_mean",
+    "installment_payment_ratio_60d_mean",
+    "installment_payment_ratio_90d_mean",
+    "installment_payment_ratio_last_2_mean",
+    "installment_payment_ratio_last_3_mean",
+    "installment_payment_ratio_last_5_mean",
+    "installment_payment_ratio_mean",
+    "installment_time_weighted_payment_ratio",
+    "installment_underpayment_amount_1000d_mean",
+    "installment_underpayment_amount_180d_mean",
+    "installment_underpayment_amount_365d_mean",
+    "installment_underpayment_amount_60d_mean",
+    "installment_underpayment_amount_90d_mean",
+    "installment_underpayment_amount_last_2_mean",
+    "installment_underpayment_amount_last_3_mean",
+    "installment_underpayment_amount_last_5_mean",
+    "installment_underpayment_ratio_1000d_mean",
+    "installment_underpayment_ratio_12m_mean",
+    "installment_underpayment_ratio_180d_mean",
+    "installment_underpayment_ratio_365d_mean",
+    "installment_underpayment_ratio_60d_mean",
+    "installment_underpayment_ratio_6m_mean",
+    "installment_underpayment_ratio_90d_mean",
+    "installment_underpayment_ratio_historical_mean",
+    "installment_underpayment_ratio_last_2_mean",
+    "installment_underpayment_ratio_last_3_mean",
+    "installment_underpayment_ratio_last_5_mean",
+    "installment_underpayment_ratio_mean",
+    "installment_underpayment_ratio_recent_minus_historical_trend",
+    "pos_completed_count",
+    "pos_dpd_12m_mean",
+    "pos_dpd_180d_mean",
+    "pos_dpd_365d_mean",
+    "pos_dpd_3m_mean",
+    "pos_dpd_60d_mean",
+    "pos_dpd_6m_mean",
+    "pos_dpd_90d_mean",
+    "pos_dpd_def_12m_mean",
+    "pos_dpd_def_180d_mean",
+    "pos_dpd_def_365d_mean",
+    "pos_dpd_def_3m_mean",
+    "pos_dpd_def_60d_mean",
+    "pos_dpd_def_6m_mean",
+    "pos_dpd_def_90d_mean",
+    "pos_dpd_def_historical_mean",
+    "pos_dpd_def_mean",
+    "pos_dpd_def_recent_minus_historical_trend",
+    "pos_dpd_historical_mean",
+    "pos_dpd_mean",
+    "pos_dpd_recent_minus_12m_trend",
+    "pos_dpd_recent_minus_historical_trend",
+    "previous_annuity_180d_mean",
+    "previous_annuity_365d_mean",
+    "previous_annuity_60d_mean",
+    "previous_annuity_90d_mean",
+    "previous_annuity_mean",
+    "previous_application_count",
+    "previous_approved_count",
+    "previous_credit_180d_mean",
+    "previous_credit_365d_mean",
+    "previous_credit_60d_mean",
+    "previous_credit_90d_mean",
+    "previous_credit_mean",
+    "previous_days_decision_mean",
+    "previous_first_2_amt_annuity_mean",
+    "previous_first_2_amt_credit_mean",
+    "previous_first_2_cnt_payment_mean",
+    "previous_first_2_effective_interest_rate_mean",
+    "previous_last_1_amt_annuity_mean",
+    "previous_last_1_amt_credit_mean",
+    "previous_last_1_approved_rate",
+    "previous_last_1_cnt_payment_mean",
+    "previous_last_1_effective_interest_rate_mean",
+    "previous_last_1_refused_rate",
+    "previous_last_3_amt_annuity_mean",
+    "previous_last_3_amt_credit_mean",
+    "previous_last_3_approved_rate",
+    "previous_last_3_cnt_payment_mean",
+    "previous_last_3_effective_interest_rate_mean",
+    "previous_last_3_refused_rate",
+    "previous_last_5_amt_annuity_mean",
+    "previous_last_5_amt_credit_mean",
+    "previous_last_5_approved_rate",
+    "previous_last_5_cnt_payment_mean",
+    "previous_last_5_effective_interest_rate_mean",
+    "previous_last_5_refused_rate",
+    "previous_refused_180d_rate",
+    "previous_refused_365d_rate",
+    "previous_refused_60d_rate",
+    "previous_refused_90d_rate",
+    "previous_refused_count",
+    "previous_refused_rate",
+    "previous_refused_to_approved_ratio",
+    "previous_yearly_effective_interest_mean"
+   ],
+   "n_restorable": 218,
+   "n_two_valued_flags": 218,
+   "n_candidates": 1302,
+   "restored": {
+    "ext_source_2_3_product": {
+     "col": 298,
+     "flag": 644,
+     "flag_copies": [
+      644
+     ],
+     "flag_hi": 2.5025746822357178,
+     "flag_lo": 0.0,
+     "value_at_hi": 0.0,
+     "copies_identical": true
+    }
+   },
+   "config_version": {
+    "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+    "git_blob_hash_object": "b5a1d8b998d5ae85ee971a8180ea5df9d452c1cf"
+   }
+  }
+ },
+ "ebm_shape_missing_bins": {
+  "lpd_rate_argmax": {
+   "missing_score_deployable": 0.8091457944924039,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 118793.00000000032,
+   "restored_in_a_fold": false,
+   "block": "lpd"
+  },
+  "lpd_rate_exp": {
+   "missing_score_deployable": -0.5425770229468745,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 117164.00000000038,
+   "restored_in_a_fold": false,
+   "block": "lpd"
+  },
+  "lpd_t_exp": {
+   "missing_score_deployable": -0.3065812929884305,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 117116.00000000038,
+   "restored_in_a_fold": false,
+   "block": "lpd"
+  },
+  "ll_bureau_mean": {
+   "missing_score_deployable": 0.14424889185922404,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 176080.0,
+   "restored_in_a_fold": false,
+   "block": "ll"
+  },
+  "ll_prev_mean": {
+   "missing_score_deployable": -0.03197066944233452,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 65816.00000000009,
+   "restored_in_a_fold": false,
+   "block": "ll"
+  },
+  "a2_ext_weighted": {
+   "missing_score_deployable": 0.11541101577378836,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 2639.999999999999,
+   "restored_in_a_fold": false,
+   "block": "v2"
+  },
+  "ll2_inst_last": {
+   "missing_score_deployable": 0.0035662735531760887,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 61739.99999999996,
+   "restored_in_a_fold": false,
+   "block": "ll2"
+  },
+  "ll_prev_max": {
+   "missing_score_deployable": 0.19960726660744277,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 65816.00000000009,
+   "restored_in_a_fold": false,
+   "block": "ll"
+  },
+  "ll_bureau_max": {
+   "missing_score_deployable": 0.046412914203227455,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 176080.0,
+   "restored_in_a_fold": false,
+   "block": "ll"
+  },
+  "ll_prev_min": {
+   "missing_score_deployable": -0.013431620303157556,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 65816.00000000009,
+   "restored_in_a_fold": false,
+   "block": "ll"
+  },
+  "b2_debt_credit_ratio_max": {
+   "missing_score_deployable": 0.053492280721373166,
+   "folds_with_missing_bin": [
+    2,
+    3,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 126220.00000000026,
+   "restored_in_a_fold": false,
+   "block": "v2"
+  },
+  "ext_source_2_3_product": {
+   "missing_score_deployable": 0.028157441828663327,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 245580.0000000022,
+   "restored_in_a_fold": true,
+   "block": "base"
+  },
+  "ll2_inst_mean": {
+   "missing_score_deployable": -0.03765109004264452,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 61739.99999999996,
+   "restored_in_a_fold": false,
+   "block": "ll2"
+  },
+  "ll_bureau_last": {
+   "missing_score_deployable": 0.015341583597456653,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 176080.0,
+   "restored_in_a_fold": false,
+   "block": "ll"
+  },
+  "lpd_y_ord": {
+   "missing_score_deployable": -0.1268468918508727,
+   "folds_with_missing_bin": [
+    2,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 46873.00000000019,
+   "restored_in_a_fold": false,
+   "block": "lpd"
+  },
+  "ll2_inst_max": {
+   "missing_score_deployable": 0.05812758431997361,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 61739.99999999996,
+   "restored_in_a_fold": false,
+   "block": "ll2"
+  },
+  "ll2_inst_min": {
+   "missing_score_deployable": 0.02274574134863363,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 61739.99999999996,
+   "restored_in_a_fold": false,
+   "block": "ll2"
+  },
+  "a2_ext_min": {
+   "missing_score_deployable": 0.06403512164105732,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 688.0000000000001,
+   "restored_in_a_fold": false,
+   "block": "v2"
+  },
+  "b2_active_debt_credit_ratio_max": {
+   "missing_score_deployable": 0.010838965766906968,
+   "folds_with_missing_bin": [
+    1
+   ],
+   "missing_bin_fit_weight_sum": 83806.99999999997,
+   "restored_in_a_fold": false,
+   "block": "v2"
+  },
+  "a2_ext_max": {
+   "missing_score_deployable": -0.05239300282746353,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "missing_bin_fit_weight_sum": 688.0000000000001,
+   "restored_in_a_fold": false,
+   "block": "v2"
+  },
+  "lpd_t_p_infeasible": {
+   "missing_score_deployable": -0.03102922309393657,
+   "folds_with_missing_bin": [
+    1,
+    2,
+    3
+   ],
+   "missing_bin_fit_weight_sum": 70234.00000000028,
+   "restored_in_a_fold": false,
+   "block": "lpd"
+  }
+ }
+}

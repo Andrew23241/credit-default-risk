@@ -1,0 +1,43 @@
+2026-12-27 11:40:02 N2 queue (PID 4990): results/push/queue_n2.pid taken
+2026-12-27 11:40:02 N2 queue (PID 4990) waiting for the R2 queue (PID file results/push/queue_r2.pid: absent, PID none)
+2026-12-27 11:40:02 R2 queue ended (PID file gone, PID none not alive) after 0 min
+2026-12-27 11:40:03 free disk on C: 5113 MB (guard 3072 MB)
+2026-12-27 11:40:03 N2 run, attempt 1 (LightGBM n_jobs 16, EBM n_jobs 8 per config; threads env unset; log results/revision_r6_n2.log)
+2026-12-27 13:38:39 N2 exit 3 (0 done, 2 config guard/settings/refusal incl. run.lock and config version, 3 check or fold-1 gate if a fresh gate.json says stopped, 4 Kaggle step failed)
+2026-12-27 13:38:39 gate: ask the user (results/revision/r6_n2/gate.json, written by this attempt)
+{
+ "stage": "fold-1 gate",
+ "fold1_seconds": {
+  "L_hard": 206.9,
+  "L_soft": 1310.5,
+  "E_hard": 211.4,
+  "E_soft": 928.4
+ },
+ "elapsed_s": 7114.4,
+ "elapsed_includes_skipped_fit_seconds": 0.0,
+ "projected_s": 17743.2,
+ "limit_s": 7200.0,
+ "rule": "stop if a check failed or elapsed + 4.0 x (fold-1 seconds of the four arms) > 120.0 min; fold-1 AUROCs are not used",
+ "checks_ok": true,
+ "time_ok": false,
+ "accept_gate_flag": false,
+ "smoke": false,
+ "written_at": "2026-12-27T13:38:38",
+ "code_sha256": {
+  "scripts/revision/r6_n2_distill.py": "35577b22086943a226c1cf4e971310f8c1f92e476cde24e952beaafa3bf23aec",
+  "results/push/queue_n2.sh": "654c4824779ab2b36f0f5005dcc9a6b16881c6cd6a122f77ad83d61c9c2511d5",
+  "scripts/push/kaggle_watch.py": "e3fd77f1289334de0136526a3f90602181b0ddf13513ea283272a5c73404c2a3",
+  "scripts/push/stack_multi.py": "f4f1c6887805805843ae3d2230e4c554f6fce30c78000d67bfbe0dda4e91e899",
+  "scripts/push/run_push.py": "97749b25e36cedc5ae1aa39b8c14859c1ce0d1dbd432b7432684f2d4d09768e0",
+  "src/traditional_models.py": "f3c3979ecb1cc05e1e110e02a00d044d0990fea0bb90f2235f22e8899e86fff8",
+  "src/metrics.py": "8777662502c92f8b220560a0c08ec5316c09990e6fe05aa6c4104def4dbef758",
+  "src/folds.py": "6a438a2d919d830aeabc92281a6eabe9e97bf8af45febe0318ec35192adad6c7",
+  "scripts/findings/s4_ebm.py": "a13d5fe6eacdf20d44255a6fbaa9c8da57bfb4201eca5f821b31d84c21388261"
+ },
+ "config_version": {
+  "sha256": "a59edeea06be63e2e7c61dec13069da40a36ec9e2baaf6d36d8626677b9dbd64",
+  "git_bl
+[13:38:38   7114.4s] GATE: elapsed 118.6 min + 4.0 x 44.3 min = 295.7 min (limit 120.0), checks ok: stopped
+2026-12-27 13:38:39 done (exit 3)
+2026-12-27 14:25:23 manual resume with --accept-gate (user go-ahead 2026-12-27 ~14:30: 'Resume N2, then light mods')
+2026-12-27 16:00:01 manual resume exited 0

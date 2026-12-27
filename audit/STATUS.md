@@ -1,6 +1,6 @@
 # STATUS — running checklist
 
-Last update: 2026-12-27 15:10 (post-Q&A revision plan R0–R7; R0–R4 and R6 N1 done; N2 distillation running (resumed 2026-12-27 14:25 after the fold-1 gate stop, with the owner's go-ahead); light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
+Last update: 2026-12-27 19:45 (post-Q&A revision plan R0–R7; R0–R4, R6 N1 and R6 N2 done; light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
@@ -82,7 +82,15 @@ Last update: 2026-12-27 15:10 (post-Q&A revision plan R0–R7; R0–R4 and R6 N1
     - I8 prior-shift correction lowers ECE in 5 of 5 folds at every non-base prior, for both models.
     - Disclosed additions after the results were seen: the exact-MLE recalibration diagnostic and the decimal-stability check (summary.json `deviations_or_interpretations`).
     - Open: a stale `scripts/revision/__pycache__/r6_n1_st7_posthoc.cpython-314.pyc` (gitignored, never loaded for a script run); deleting it needs the owner's OK.
-  - [ ] **N2 distillation** (`configs/st7_distill.yaml`, 100385a; runner 3c3f2e8). Fold 1 passed parity; the fold-1 gate projected 295.7 min > 120 min and stopped the queue (exit 3, 13:38). The owner chose to resume (2026-12-27); resumed with `--accept-gate` at 14:25.
+  - [x] **N2 distillation of st7** — done 2026-12-27 16:00. Pre-registration `configs/st7_distill.yaml` (100385a); runner `scripts/revision/r6_n2_distill.py` and queue (3c3f2e8). Outputs: `results/revision/r6_n2/summary.json`, `tables/st7_distill.csv`, `results/revision/r6_n2/figures/ebm_student_shapes.*`.
+    - **Gate stop and resume (disclosed).** Fold 1 passed parity (L_hard AUROC 0.8023891 vs 0.8023891). The fold-1 gate projected 295.7 min against the 120-min limit and stopped the queue at 13:38 (exit 3; checks ok). The owner chose "Resume N2, then light mods"; the run resumed at 14:25 with `--accept-gate` (logged in `results/push_queue_n2.log`; `gate.json` records `accept_gate_flag` true, `time_ok` false). Folds 2–5 ran 14:25–15:58.
+    - **Readings** (`summary.json` `reading`; raw soft-label numbers are never written as gains):
+      - H1: L_soft − L_hard on TL2 +0.01060 (Holm p 1.64e-91), but within the proxy leak estimate (fold-1 TL2 D − L −0.00397).
+      - H2: L_soft − st7 on TL2 +0.00902 raw; leak-adjusted −0.00330 (95 % CI −0.00564 to −0.00096; TOST p 0.973). The LightGBM student does not match st7 once the leak is removed.
+      - H3: E_soft − E_hard on TL2 +0.00295 (Holm p 8.44e-12), within the proxy leak estimate.
+      - H4: E_soft − U1 on TL2 −0.00175 (not significant; TOST p 0.715); leak-adjusted −0.00419 (TOST p 0.967). The EBM student is not shown equivalent to U1.
+    - **Kaggle** (descriptive only; `tables/kaggle_submissions.csv`), public / private: n2_lgbm_student 0.80178 / 0.80010; n2_ebm_student 0.78352 / 0.78239 (st7 0.80330 / 0.80217).
+    - Local only (never commit): `models/` (180 MB), `parts/`, `leak_c/`, `teacher_e1.npz`, the oof/test npy files.
   - [ ] **Light-mods batch 1** (`configs/light_mods_b1.yaml`, 029b6c5): runs after N2, 90-min ceiling.
 - [ ] R7 report clean-up — not started
 - Open risks: [R0_inventory.md](R0_inventory.md) §5. In particular, U1/f5_v3/st7 already contain the 10 legacy external columns (risk 8), and `features_v2` picks levels using test applicants' rows (risk 1).

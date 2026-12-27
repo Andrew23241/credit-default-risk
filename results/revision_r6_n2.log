@@ -1,0 +1,179 @@
+[11:40:03      0.0s] code: scripts/revision/r6_n2_distill.py sha256 35577b22086943a2..., 9 of 9 code files hashed
+[11:40:03      0.2s] config configs/st7_distill.yaml: sha256 a59edeea06be63e2..., blob b5a1d8b998d5, last commit 100385a947bcfcb3bafb2d375aeabc71b6f85cc0 prereg(R6 N2): conf
+[11:40:04      1.4s] settings: 43 compared with code/files, enforced ones ok; smoke=False, LightGBM n_jobs 16, EBM n_jobs 8, budget {'max_estimators': 5000, 'patience': 200, 'ebm_max_rounds': None, 'leak_trees': 821}, submit=True
+[11:40:04      1.4s] S0_checks_teacher: start
+[11:40:05      2.0s] check folds_sha256_and_valid_rows: ok {"folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14", "meta_folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14", "valid_rows_match_folds_csv": true}
+[11:40:05      2.0s] check oof_combiners_rows_and_expit_c_lr_eq_st7_oof: ok {"rows_eq_arange": true, "allclose": true, "max_abs": 2.220446049250313e-16}
+[11:40:05      2.1s] check c_lr_auroc_reproduces_st7_references: ok {"pooled": 0.8050036147630243, "pooled_ref": 0.8050036147630243, "tl2": 0.8005307411912665, "tl2_ref": 0.8005307411912665, "tol": 1e-09, "config_values": [0.8050036, 0.8005307]}
+[11:40:05      2.2s] check tl2_mask_and_u1: ok {"tl2_ids_eq_train_ids": true, "tl2_sum": 91849, "u1_nan": 0, "u1_auroc": 0.790563166677329, "u1_ref": 0.790563166677329, "config_value": 0.7905632}
+[11:40:07      4.1s] check c_lr_crossfit_on_rebuilt_members: ok {"max_abs_diff": 0.0, "tol": 1e-06, "members": ["f5_v3", "f5_v2lllpd_lr02", "f5m_xgb", "f5m_cat", "f5m_lin", "f5v_hist", "f5v_noext", "f5m_dae", "f5m_tabm", "f5m_mlp", "nn"], "members_ok": true}
+[11:40:07      4.2s] check per_fold_columns_rows_test: ok {"folds": [{"fold": 1, "blocks": {"base": {"columns": 696, "shapes": [[246008, 696], [61503, 696], [48744, 696]], "ok": true}, "v2": {"columns": 790}, "ll": {"columns": 12, "shapes": [[246008, 12], [61503, 12], [48744, 12]], "ok": true}, "lpd": {"columns": 21, "shapes": [[246008, 21], [61503, 21], [
+[11:40:07      4.3s] check f5_v3_reference_descriptive: ok {"auroc": 0.8036480623485829, "config_value": 0.8036481, "enforced": false}
+[11:40:13      9.7s] teacher fold 1: AUROC(T) 0.805551 vs AUROC(c_lr) 0.805577 |diff| 2.59e-05
+[11:40:13     10.0s] teacher fold 2: AUROC(T) 0.803279 vs AUROC(c_lr) 0.803312 |diff| 3.25e-05
+[11:40:13     10.2s] teacher fold 3: AUROC(T) 0.806154 vs AUROC(c_lr) 0.806154 |diff| 1.34e-07
+[11:40:13     10.4s] teacher fold 4: AUROC(T) 0.804182 vs AUROC(c_lr) 0.804249 |diff| 6.71e-05
+[11:40:14     10.6s] teacher fold 5: AUROC(T) 0.805689 vs AUROC(c_lr) 0.805761 |diff| 7.12e-05
+[11:40:14     10.6s] S0_checks_teacher: done (9.2s)
+[11:40:18     15.0s] fold 1: matrices fit (246008, 1531) valid (61503, 1531) test (48744, 1531) (3.6s) {'rss_gb': 4.838, 'peak_rss_gb': 6.853, 'children_rss_gb': 0.0, 'children_peak_rss_gb': 0.0}
+[11:40:18     15.0s] S1_S3_fold1_arms: start
+[11:40:18     15.0s] L_hard_fold1: fit (rows 246008, n_jobs 16)
+[11:43:45    222.1s] L_hard_fold1: 207s, best 1864, refit 2071 trees {'rss_gb': 4.857, 'peak_rss_gb': 8.296, 'children_rss_gb': 0.0, 'children_peak_rss_gb': 0.0}
+[11:43:45    222.3s] parity (fold 1): AUROC(L_hard) 0.8023891 vs 0.8023891 (|diff| 7.33e-09), Spearman vs f5_v3 1.00000, trees 2071 vs 2071: ok
+[11:43:45    222.3s] L_soft_fold1: fit (rows 246008, n_jobs 16)
+[12:05:36   1533.2s] L_soft_fold1: 1310s, best 5000, refit 5556 trees {'rss_gb': 4.876, 'peak_rss_gb': 8.304, 'children_rss_gb': 0.0, 'children_peak_rss_gb': 0.0}
+[12:05:42   1539.3s] fold 1: EBM features ['ext_source_mean', 'neighbors_target_mean_500', 'll_prev_mean', 'a2_ext_weighted', 'll_bureau_mean', 'lpd_rate_argmax']... restored ['ext_source_2_3_product'] (218 restorable of 218 two-valued flags)
+[12:05:43   1540.3s] E_hard_fold1: EBM fit (rows 246008 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_497ca5fae17d4c41a041e1fc85469012\\21284-1935461249584-4525c2f20e3343af8e6bf0a1f308bf22.pkl'
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_497ca5fae17d4c41a041e1fc85469012\\21284-1935461249584-93724e7efe3c4a929e54fb2387ed1bc3.pkl'
+[12:09:15   1751.7s] E_hard_fold1: 211s, 10 pairs {'rss_gb': 4.718, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.367, 'children_peak_rss_gb': 1.596}
+[12:09:15   1752.0s] E_soft_fold1: EBM fit (rows 492016 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_ca12d141e3b645b3a957e173955054a3\\21284-1935461249584-96dcbe20b722485a84c8744e4ebcc6c4.pkl'
+[12:24:43   2680.4s] E_soft_fold1: 928s, 10 pairs {'rss_gb': 4.828, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.379, 'children_peak_rss_gb': 1.82}
+[12:24:44   2680.5s] S1_S3_fold1_arms: done (2665.5s)
+[12:24:44   2680.5s] S4_leak_fold1: start
+[12:25:58   2754.7s] leak_teacher_clean_j2: train folds [3, 4, 5] (184506 rows), 74s {'rss_gb': 5.549, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.379, 'children_peak_rss_gb': 1.82}
+[12:27:13   2829.8s] leak_teacher_leaky_j2: train folds [1, 4, 5] (184507 rows), 74s {'rss_gb': 5.545, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.379, 'children_peak_rss_gb': 1.82}
+[12:28:28   2904.9s] leak_teacher_clean_j3: train folds [2, 4, 5] (184506 rows), 75s {'rss_gb': 5.545, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.379, 'children_peak_rss_gb': 1.82}
+[12:29:44   2980.9s] leak_teacher_leaky_j3: train folds [1, 2, 5] (184507 rows), 75s {'rss_gb': 5.556, 'peak_rss_gb': 8.304, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[12:31:01   3058.3s] leak_teacher_clean_j4: train folds [2, 3, 5] (184506 rows), 77s {'rss_gb': 5.548, 'peak_rss_gb': 8.304, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[12:32:18   3135.0s] leak_teacher_leaky_j4: train folds [1, 2, 3] (184507 rows), 76s {'rss_gb': 5.549, 'peak_rss_gb': 8.304, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[12:33:34   3210.9s] leak_teacher_clean_j5: train folds [2, 3, 4] (184506 rows), 75s {'rss_gb': 5.554, 'peak_rss_gb': 8.304, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[12:34:51   3288.2s] leak_teacher_leaky_j5: train folds [1, 3, 4] (184507 rows), 77s {'rss_gb': 5.553, 'peak_rss_gb': 8.304, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[12:51:54   4310.4s] leak_L_clean: 1022s refit 5556 trees
+[13:09:28   5364.9s] leak_L_leaky: 1054s refit 5547 trees
+[13:09:29   5366.2s] leak_E_clean: EBM fit (rows 492016 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_e91087944ed44a4c8bb44db70c4a0317\\21284-1935461249584-5ce5087b36ba45fb97ea3e541b0c6847.pkl'
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_e91087944ed44a4c8bb44db70c4a0317\\21284-1935461249584-f8f355ef42254c8c9f233ccfe114e8dd.pkl'
+[13:24:35   6272.1s] leak_E_clean: 906s, 10 pairs {'rss_gb': 4.714, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.374, 'children_peak_rss_gb': 1.82}
+[13:24:36   6272.4s] leak_E_leaky: EBM fit (rows 492016 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_5fdcbfc3073942b58ed6dab7f5eb046a\\21284-1935461249584-8ce1642fe7454b10b02df33b3fccf2aa.pkl'
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_21284_55ab7094222c418aa648af2947da28ee_5fdcbfc3073942b58ed6dab7f5eb046a\\21284-1935461249584-fd95323f4b724ed9ac5c44fd9a757022.pkl'
+[13:38:37   7114.3s] leak_E_leaky: 842s, 10 pairs {'rss_gb': 2.8, 'peak_rss_gb': 8.304, 'children_rss_gb': 1.376, 'children_peak_rss_gb': 1.82}
+[13:38:38   7114.4s] S4_leak_fold1: done (4433.9s)
+[13:38:38   7114.4s] GATE: elapsed 118.6 min + 4.0 x 44.3 min = 295.7 min (limit 120.0), checks ok: stopped
+[13:38:38   7114.4s] gate: ask the user; exit 3
+[14:25:24      0.0s] code: scripts/revision/r6_n2_distill.py sha256 35577b22086943a2..., 9 of 9 code files hashed
+[14:25:24      0.1s] config configs/st7_distill.yaml: sha256 a59edeea06be63e2..., blob b5a1d8b998d5, last commit 100385a947bcfcb3bafb2d375aeabc71b6f85cc0 prereg(R6 N2): conf
+[14:25:25      1.1s] settings: 43 compared with code/files, enforced ones ok; smoke=False, LightGBM n_jobs 16, EBM n_jobs 8, budget {'max_estimators': 5000, 'patience': 200, 'ebm_max_rounds': None, 'leak_trees': 821}, submit=True
+[14:25:25      1.1s] S0_checks_teacher: start
+[14:25:25      1.5s] check folds_sha256_and_valid_rows: ok {"folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14", "meta_folds_sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14", "valid_rows_match_folds_csv": true}
+[14:25:25      1.5s] check oof_combiners_rows_and_expit_c_lr_eq_st7_oof: ok {"rows_eq_arange": true, "allclose": true, "max_abs": 2.220446049250313e-16}
+[14:25:25      1.6s] check c_lr_auroc_reproduces_st7_references: ok {"pooled": 0.8050036147630243, "pooled_ref": 0.8050036147630243, "tl2": 0.8005307411912665, "tl2_ref": 0.8005307411912665, "tol": 1e-09, "config_values": [0.8050036, 0.8005307]}
+[14:25:25      1.7s] check tl2_mask_and_u1: ok {"tl2_ids_eq_train_ids": true, "tl2_sum": 91849, "u1_nan": 0, "u1_auroc": 0.790563166677329, "u1_ref": 0.790563166677329, "config_value": 0.7905632}
+[14:25:27      3.1s] check c_lr_crossfit_on_rebuilt_members: ok {"max_abs_diff": 0.0, "tol": 1e-06, "members": ["f5_v3", "f5_v2lllpd_lr02", "f5m_xgb", "f5m_cat", "f5m_lin", "f5v_hist", "f5v_noext", "f5m_dae", "f5m_tabm", "f5m_mlp", "nn"], "members_ok": true}
+[14:25:27      3.2s] check per_fold_columns_rows_test: ok {"folds": [{"fold": 1, "blocks": {"base": {"columns": 696, "shapes": [[246008, 696], [61503, 696], [48744, 696]], "ok": true}, "v2": {"columns": 790}, "ll": {"columns": 12, "shapes": [[246008, 12], [61503, 12], [48744, 12]], "ok": true}, "lpd": {"columns": 21, "shapes": [[246008, 21], [61503, 21], [
+[14:25:27      3.2s] check f5_v3_reference_descriptive: ok {"auroc": 0.8036480623485829, "config_value": 0.8036481, "enforced": false}
+[14:25:27      3.3s] teacher e1: loaded teacher_e1.npz (resume)
+[14:25:27      3.4s] teacher fold 1: AUROC(T) 0.805551 vs AUROC(c_lr) 0.805577 |diff| 2.59e-05
+[14:25:27      3.6s] teacher fold 2: AUROC(T) 0.803279 vs AUROC(c_lr) 0.803312 |diff| 3.25e-05
+[14:25:27      3.8s] teacher fold 3: AUROC(T) 0.806154 vs AUROC(c_lr) 0.806154 |diff| 1.34e-07
+[14:25:28      4.0s] teacher fold 4: AUROC(T) 0.804182 vs AUROC(c_lr) 0.804249 |diff| 6.71e-05
+[14:25:28      4.2s] teacher fold 5: AUROC(T) 0.805689 vs AUROC(c_lr) 0.805761 |diff| 7.12e-05
+[14:25:28      4.2s] S0_checks_teacher: done (3.1s)
+[14:25:28      4.2s] fold 1 and the leak stage: done earlier
+[14:25:28      4.2s] parity (fold 1): AUROC(L_hard) 0.8023891 vs 0.8023891 (|diff| 7.33e-09), Spearman vs f5_v3 1.00000, trees 2071 vs 2071: ok
+[14:25:28      4.2s] GATE: elapsed 0.1 min + 4.0 x 44.3 min = 177.2 min (limit 120.0), checks ok: passed
+[14:25:28      4.2s] S1_S3_folds2_5: start
+[14:25:32      8.8s] fold 2: matrices fit (246009, 1531) valid (61502, 1531) test (48744, 1531) (3.8s) {'rss_gb': 4.839, 'peak_rss_gb': 6.853, 'children_rss_gb': 0.0, 'children_peak_rss_gb': 0.0}
+[14:25:32      8.8s] L_hard_fold2: fit (rows 246009, n_jobs 16)
+[14:28:17    173.2s] L_hard_fold2: 164s, best 2098, refit 2331 trees {'rss_gb': 4.86, 'peak_rss_gb': 8.302, 'children_rss_gb': 0.0, 'children_peak_rss_gb': 0.0}
+[14:28:17    173.3s] L_soft_fold2: fit (rows 246009, n_jobs 16)
+[14:36:35    670.9s] L_soft_fold2: 497s, best 4996, refit 5551 trees {'rss_gb': 4.877, 'peak_rss_gb': 8.329, 'children_rss_gb': 0.0, 'children_peak_rss_gb': 0.0}
+[14:36:37    673.3s] fold 2: EBM features ['neighbors_target_mean_500', 'ext_source_mean', 'll_prev_mean', 'll_bureau_mean', 'a2_ext_weighted', 'll2_inst_mean']... restored ['ext_source_2_3_product'] (218 restorable of 218 two-valued flags)
+[14:36:37    673.8s] E_hard_fold2: EBM fit (rows 246009 after duplication, n_jobs 8)
+[14:37:54    750.5s] E_hard_fold2: 77s, 10 pairs {'rss_gb': 5.096, 'peak_rss_gb': 8.329, 'children_rss_gb': 1.371, 'children_peak_rss_gb': 1.596}
+[14:37:54    750.8s] E_soft_fold2: EBM fit (rows 492018 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_8576_4e3190deb88c41c385dde53a7fb1f390_fd6794c399914dea9036ffef9be9fba6\\8576-2331252814384-e1c13bf0afbd45bdb5113099a9d03a9b.pkl'
+[14:47:26   1322.4s] E_soft_fold2: 572s, 10 pairs {'rss_gb': 5.202, 'peak_rss_gb': 8.329, 'children_rss_gb': 1.38, 'children_peak_rss_gb': 1.821}
+[14:47:31   1327.3s] fold 3: matrices fit (246009, 1531) valid (61502, 1531) test (48744, 1531) (4.6s) {'rss_gb': 5.043, 'peak_rss_gb': 8.329, 'children_rss_gb': 1.38, 'children_peak_rss_gb': 1.821}
+[14:47:31   1327.3s] L_hard_fold3: fit (rows 246009, n_jobs 16)
+[14:49:53   1469.8s] L_hard_fold3: 142s, best 1336, refit 1484 trees {'rss_gb': 4.874, 'peak_rss_gb': 8.404, 'children_rss_gb': 1.379, 'children_peak_rss_gb': 1.821}
+[14:49:54   1469.9s] L_soft_fold3: fit (rows 246009, n_jobs 16)
+[14:58:10   1966.5s] L_soft_fold3: 496s, best 5000, refit 5556 trees {'rss_gb': 4.882, 'peak_rss_gb': 8.418, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[14:58:13   1969.0s] fold 3: EBM features ['ext_source_mean', 'neighbors_target_mean_500', 'll_prev_mean', 'll_bureau_mean', 'll2_inst_mean', 'a2_ext_weighted']... restored ['ext_source_2_3_product'] (218 restorable of 218 two-valued flags)
+[14:58:13   1969.5s] E_hard_fold3: EBM fit (rows 246009 after duplication, n_jobs 8)
+[14:59:33   2049.7s] E_hard_fold3: 80s, 10 pairs {'rss_gb': 5.111, 'peak_rss_gb': 8.418, 'children_rss_gb': 1.372, 'children_peak_rss_gb': 1.597}
+[14:59:34   2050.1s] E_soft_fold3: EBM fit (rows 492018 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_8576_4e3190deb88c41c385dde53a7fb1f390_dcb1147b39414bc091a85048206bbcbc\\8576-2331252814384-80dbd45bad9346a789fc56443c50d46f.pkl'
+[15:12:12   2808.3s] E_soft_fold3: 758s, 10 pairs {'rss_gb': 5.222, 'peak_rss_gb': 8.418, 'children_rss_gb': 1.38, 'children_peak_rss_gb': 1.821}
+[15:12:16   2811.9s] fold 4: matrices fit (246009, 1531) valid (61502, 1531) test (48744, 1531) (3.4s) {'rss_gb': 5.06, 'peak_rss_gb': 8.418, 'children_rss_gb': 1.38, 'children_peak_rss_gb': 1.821}
+[15:12:16   2811.9s] L_hard_fold4: fit (rows 246009, n_jobs 16)
+[15:15:03   2979.5s] L_hard_fold4: 167s, best 2033, refit 2259 trees {'rss_gb': 4.88, 'peak_rss_gb': 8.436, 'children_rss_gb': 1.38, 'children_peak_rss_gb': 1.821}
+[15:15:03   2979.5s] L_soft_fold4: fit (rows 246009, n_jobs 16)
+[15:23:01   3457.6s] L_soft_fold4: 478s, best 5000, refit 5556 trees {'rss_gb': 4.886, 'peak_rss_gb': 8.445, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[15:23:05   3461.6s] fold 4: EBM features ['neighbors_target_mean_500', 'ext_source_mean', 'll_bureau_mean', 'll_prev_mean', 'a2_ext_weighted', 'll2_inst_mean']... restored ['ext_source_2_3_product'] (218 restorable of 218 two-valued flags)
+[15:23:06   3462.2s] E_hard_fold4: EBM fit (rows 246009 after duplication, n_jobs 8)
+[15:25:00   3576.8s] E_hard_fold4: 115s, 10 pairs {'rss_gb': 5.108, 'peak_rss_gb': 8.445, 'children_rss_gb': 1.367, 'children_peak_rss_gb': 1.594}
+[15:25:01   3577.2s] E_soft_fold4: EBM fit (rows 492018 after duplication, n_jobs 8)
+[15:33:10   4065.8s] E_soft_fold4: 489s, 10 pairs {'rss_gb': 5.221, 'peak_rss_gb': 8.445, 'children_rss_gb': 1.378, 'children_peak_rss_gb': 1.818}
+[15:33:13   4068.9s] fold 5: matrices fit (246009, 1531) valid (61502, 1531) test (48744, 1531) (2.9s) {'rss_gb': 5.059, 'peak_rss_gb': 8.445, 'children_rss_gb': 1.378, 'children_peak_rss_gb': 1.818}
+[15:33:13   4068.9s] L_hard_fold5: fit (rows 246009, n_jobs 16)
+[15:36:14   4250.2s] L_hard_fold5: 181s, best 2437, refit 2708 trees {'rss_gb': 4.889, 'peak_rss_gb': 8.447, 'children_rss_gb': 1.376, 'children_peak_rss_gb': 1.818}
+[15:36:14   4250.2s] L_soft_fold5: fit (rows 246009, n_jobs 16)
+[15:43:06   4662.0s] L_soft_fold5: 411s, best 4998, refit 5553 trees {'rss_gb': 4.892, 'peak_rss_gb': 8.447, 'children_rss_gb': 0.045, 'children_peak_rss_gb': 0.045}
+[15:43:08   4664.0s] fold 5: EBM features ['ext_source_mean', 'neighbors_target_mean_500', 'a2_ext_weighted', 'll_prev_mean', 'll_bureau_mean', 'll2_inst_mean']... restored ['ext_source_2_3_product'] (218 restorable of 218 two-valued flags)
+[15:43:08   4664.5s] E_hard_fold5: EBM fit (rows 246009 after duplication, n_jobs 8)
+[15:44:27   4743.3s] E_hard_fold5: 79s, 10 pairs {'rss_gb': 5.122, 'peak_rss_gb': 8.447, 'children_rss_gb': 1.373, 'children_peak_rss_gb': 1.597}
+[15:44:27   4743.5s] E_soft_fold5: EBM fit (rows 492018 after duplication, n_jobs 8)
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_8576_4e3190deb88c41c385dde53a7fb1f390_a5793327de784c768321c88e199960d9\\8576-2331252814384-aa98917398fc4f3fa5202794f7683ab0.pkl'
+Traceback (most recent call last):
+  File "C:\Users\andrew\Desktop\credit-default-risk\.venv\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py", line 397, in main
+    cache[rtype][name] -= 1
+    ~~~~~~~~~~~~^^^^^^
+KeyError: 'C:\\Users\\andrew\\AppData\\Local\\Temp\\joblib_memmapping_folder_8576_4e3190deb88c41c385dde53a7fb1f390_a5793327de784c768321c88e199960d9\\8576-2331252814384-519c435ad4b64d16acd77f4752a4958d.pkl'
+[15:57:22   5518.8s] E_soft_fold5: 775s, 10 pairs {'rss_gb': 5.231, 'peak_rss_gb': 8.447, 'children_rss_gb': 1.377, 'children_peak_rss_gb': 1.821}
+[15:57:23   5519.2s] S1_S3_folds2_5: done (5514.9s)
+[15:57:23   5519.3s] S5_analysis_files: start
+[15:57:23   5519.6s] analysis on 307511 rows (91849 TL2)
+[15:58:37   5593.7s] S5_analysis_files: done (74.4s)
+[15:58:37   5593.7s] analysis written: results/revision/r6_n2/summary.json, tables/st7_distill.csv
+[15:58:37   5593.7s] reading H1: soft labels score higher OOF, within the proxy leak estimate: L_soft - L_hard on TL2 +0.01060 (95 % CI +0.00958 to +0.01162, Holm p 1.64e-91); fold-1 TL2 D - L -0.00397 (95 % CI -0.00617 to -0.00177)
+[15:58:37   5593.7s] reading H2: L_soft - st7 on TL2 +0.00902 (95 % CI +0.00822 to +0.00982; Holm: higher; TOST p 1); leak-adjusted -0.00330 (95 % CI -0.00564 to -0.00096, TOST p 0.973)
+[15:58:37   5593.7s] reading H3: soft labels score higher OOF, within the proxy leak estimate: E_soft - E_hard on TL2 +0.00295 (95 % CI +0.00212 to +0.00379, Holm p 8.44e-12); fold-1 TL2 D - L -0.00010 (95 % CI -0.00184 to +0.00163)
+[15:58:37   5593.7s] reading H4: E_soft - U1 on TL2 -0.00175 (95 % CI -0.00434 to +0.00084; Holm: not significant; TOST p 0.715); leak-adjusted -0.00419 (95 % CI -0.00760 to -0.00078, TOST p 0.967); E_hard - U1 on TL2 -0.00470 (95 % CI -0.00741 to -0.00199)
+[15:58:37   5593.7s] kaggle n2_lgbm_student: submit submission_n2_lgbm_student.csv (327 chars)
+[15:59:18   5634.7s] kaggle n2_lgbm_student: public 0.80178 private 0.80010 ref 60545429
+[15:59:18   5634.7s] kaggle n2_ebm_student: submit submission_n2_ebm_student.csv (351 chars)
+[15:59:59   5675.6s] kaggle n2_ebm_student: public 0.78352 private 0.78239 ref 60545456
+[15:59:59   5675.6s] done; peak memory {'rss_gb': 1.835, 'peak_rss_gb': 8.447, 'children_rss_gb': 1.377, 'children_peak_rss_gb': 1.821}

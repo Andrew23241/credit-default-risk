@@ -301,5 +301,19 @@
   "private": "0.80220",
   "ref": "60408118",
   "cv": 0.8050154280689306
+ },
+ "distil:n2_lgbm_student@1798358316": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_n2\\submission_n2_lgbm_student.csv",
+  "public": "0.80178",
+  "private": "0.80010",
+  "ref": "60545429",
+  "cv": 0.8128155706217409
+ },
+ "distil:n2_ebm_student@1798358316": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_n2\\submission_n2_ebm_student.csv",
+  "public": "0.78352",
+  "private": "0.78239",
+  "ref": "60545456",
+  "cv": 0.7895551761376636
  }
 }
