@@ -554,6 +554,16 @@ def pooled(npz_paths, key, n):
     return v
 
 
+PLACEBO_KINDS = ("real", "permutation", "country", "random_mapping", "noise", "test", "protocol_check")
+
+
+def _variant_order(kind, name):
+    """Sort key of a placebo row: kind (PLACEBO_KINDS), then the trailing number (perm2 before perm10), then name."""
+    digits = name[len(name.rstrip("0123456789")):]
+    k = PLACEBO_KINDS.index(kind) if kind in PLACEBO_KINDS else len(PLACEBO_KINDS)
+    return k, int(digits) if digits else -1, name
+
+
 def contrast_se(y, mats_a, mats_b):
     """DeLong SE of mean_s[AUC(A_s) - AUC(B_s)] from the joint covariance of all vectors on the same rows."""
     sc = np.vstack(mats_a + mats_b)
@@ -563,7 +573,7 @@ def contrast_se(y, mats_a, mats_b):
     return float(np.sqrt(max(L @ cov @ L, 0.0))), aucs
 
 
-def analyse_lc(cfg, out, tables_dir, smoke):
+def analyse_lc(cfg, out, tables_dir, smoke, seeds=()):
     lc = cfg["r21_learning_curve"]
     fracs = list(lc["fractions"])
     files = sorted(out.glob("lc_fold*.npz"))
@@ -598,9 +608,12 @@ def analyse_lc(cfg, out, tables_dir, smoke):
             tq = float(tdist.ppf(0.975, df))
             p = float(2 * tdist.sf(abs(dl.mean() / se_c), df)) if se_c > 0 else float("nan")
             lo_t, hi_t = r1._t_ci(dl, 0.95)
+            # subsample_t_ci_*: the subsample-paired t-interval (df = 4, SD over subsamples only; reported, not the
+            # decision interval). The decision uses ci_low / ci_high (combined SE) and Holm (post-run rename, RC-5).
             rows.append({"comparison": f"{a} - {b}", "role": role, "fraction": f, "n_subsamples": S,
                          "auroc_a_mean": float(np.mean(aucs[:S])), "auroc_b_mean": float(np.mean(aucs[S:])),
-                         "delta_mean": float(dl.mean()), "delta_sd": sd, "t_ci_low": lo_t, "t_ci_high": hi_t,
+                         "delta_mean": float(dl.mean()), "delta_sd": sd,
+                         "subsample_t_ci_low": lo_t, "subsample_t_ci_high": hi_t,
                          "se_delong": se_d, "se_combined": se_c, "ci_low": float(dl.mean() - tq * se_c),
                          "ci_high": float(dl.mean() + tq * se_c), "p": p, "n_rows": int(cover.sum())})
     df = pd.DataFrame(rows)
@@ -618,14 +631,19 @@ def analyse_lc(cfg, out, tables_dir, smoke):
         df["label"] = "partial (descriptive)"
         df["note"] = f"learning curve stopped after {len(files)} of 5 folds; gate: {json.dumps(gate)}"
     r1f = [] if smoke else sorted(R1_OUT.glob("fold*_preds.npz"))
-    a42, i42 = pooled(r1f, "All_rebuilt|42", n), pooled(r1f, "I|42", n)
-    if r1f and np.isfinite(a42).all() and np.isfinite(i42).all():
-        r = delong_test(y_all, a42, i42)            # reference_full_data: reported next to the curve, no Holm
+    refs = [("reference (R1, full data, seed 42)", pooled(r1f, "All_rebuilt|42", n), pooled(r1f, "I|42", n))]
+    if r1f and seeds:                               # post-run addition (SC5): the pre-registered 10-seed average
+        refs.append((f"reference (R1, full data, {len(seeds)}-seed average)",
+                     _r1_seedavg("All_rebuilt", seeds, n), _r1_seedavg("I", seeds, n)))
+    for role_r, a_ref, i_ref in refs:
+        if not (r1f and np.isfinite(a_ref).all() and np.isfinite(i_ref).all()):
+            continue
+        r = delong_test(y_all, a_ref, i_ref)        # reference_full_data: reported next to the curve, no Holm
         df = pd.concat([df, pd.DataFrame([{
-            "comparison": "R - I", "role": "reference (R1, full data, seed 42)", "fraction": 1.0,
+            "comparison": "R - I", "role": role_r, "fraction": 1.0,
             "n_subsamples": 1, "auroc_a_mean": r["auc1"], "auroc_b_mean": r["auc2"], "delta_mean": r["delta"],
             "se_delong": r["se"], "se_combined": r["se"], "ci_low": r["ci_low"], "ci_high": r["ci_high"],
-            "p": r["p"], "n_rows": n, "label": "reference"}])], ignore_index=True)
+            "p": r["p"], "n_rows": n, "label": "reference", "n_folds": len(r1f)}])], ignore_index=True)
     tables_dir.mkdir(parents=True, exist_ok=True)
     df.to_csv(tables_dir / "external_learning_curve.csv", index=False)
     print(df[["comparison", "fraction", "delta_mean", "ci_low", "ci_high", "p_holm", "label"]].round(5)
@@ -679,6 +697,11 @@ def analyse_subgroups(cfg, out, tables_dir, seeds, smoke):
     for c, g in df.groupby("comparison"):
         df.loc[g.index, "p_holm"] = r1._holm(g["p"].to_numpy())
     df["label"] = np.where(df["p_holm"] < 0.05, np.where(df["delta"] > 0, "helps", "hurts"), "not significant")
+    # post-run (RC-6 / SC14a): the non-primary comparisons are descriptive (r22_subgroups.descriptive): no Holm p,
+    # no test label, as in tables/external_woe_controls.csv. Holm is within a comparison, so primary rows are unchanged.
+    desc = ~df["primary"].astype(bool)
+    df.loc[desc, "p_holm"] = np.nan
+    df.loc[desc, "label"] = "descriptive"
     df.to_csv(tables_dir / "external_subgroups.csv", index=False)
     print(df[df["primary"]][["comparison", "subset", "n", "delta", "ci_low", "ci_high", "p_holm", "label"]]
           .round(5).to_string(index=False), flush=True)
@@ -713,15 +736,60 @@ def analyse_full(cfg, out, tables_dir, seeds, smoke):
                 I, I_src = r1v, "r1"
         dl = delong_test(yy, np.mean(T, axis=0), np.mean(I, axis=0))
         delta_m = float(cfg_margin())
-        p_tost = float(max(1 - norm.cdf((dl["delta"] + delta_m) / dl["se"]),
+        alpha = cfg_alpha()
+        # p_TOST: R1's formula max(1 - Phi((D + d)/SE), Phi((D - d)/SE)), 1 - Phi via the normal survival function
+        # (R1 amendment 3 item 6). Post-run fix (SC2 / R2-RC-1): 1 - norm.cdf rounded the upper tail to 0.
+        p_tost = float(max(norm.sf((dl["delta"] + delta_m) / dl["se"]),
                            norm.cdf((dl["delta"] - delta_m) / dl["se"]))) if dl["se"] > 0 else float("nan")
         paired = ([roc_auc_score(yy, T[j]) - roc_auc_score(yy, I[j]) for j in range(len(t_seeds))]
                   if len(I) == len(T) else [])
-        lo, hi = r1._t_ci(paired, 0.95) if paired else (float("nan"), float("nan"))
+        nan = float("nan")
+        lo, hi = r1._t_ci(paired, 0.95) if paired else (nan, nan)
+        lo90, hi90 = r1._t_ci(paired, 0.90) if paired else (nan, nan)    # R1: seed-paired 90 % t-interval
+        # Post-run (SC1 / R2-RC-2): R1's label and seed check. R1 assigns them inline in its analyse()
+        # (scripts/revision/r1_external_ablation.py, the label loop after the Holm step); that code is not an
+        # importable helper, so it is replicated here exactly. _holm, _t_ci and _sd are R1's own, imported.
+        holm_p = float(r1._holm([dl["p"]], 1)[0])                         # a family of 1: Holm p = DeLong p
+        eq = p_tost < alpha
+        lab = ("helps" if dl["delta"] > 0 else "hurts") if holm_p < 0.05 else None
+        if lab and eq:
+            lab = f"{lab}, < delta"
+        label = lab or ("equivalent" if eq else "inconclusive")
+        seed_check = None
+        if len(paired) > 1:
+            seed_in = (lo90 > -delta_m) and (hi90 < delta_m)
+            seed_check = "seed-unstable" if (eq and not seed_in) else "ok"
+        ci90 = (dl["delta"] - 1.645 * dl["se"], dl["delta"] + 1.645 * dl["se"])   # R1 prereg: Delta +/- 1.645 SE
         res["te_prior"] = {"seeds": t_seeds, "arm_I_source": I_src, **dl,
-                           "ci90_low": dl["delta"] - 1.645 * dl["se"], "ci90_high": dl["delta"] + 1.645 * dl["se"],
+                           "ci90_low": ci90[0], "ci90_high": ci90[1],
                            "p_tost": p_tost, "seed_paired_mean": float(np.mean(paired)) if paired else None,
-                           "seed_paired_ci95": [lo, hi]}
+                           "seed_paired_ci95": [lo, hi],
+                           "seed_paired_sd": r1._sd(paired) if paired else None,
+                           "seed_paired_ci90": [lo90, hi90],
+                           "delta_margin": delta_m, "alpha": alpha, "holm_m": 1, "holm_p": holm_p,
+                           "label": label, "seed_check": seed_check}
+        # Post-run addition (SC1): tables/external_te_prior.csv, R1 column names (tables/external_tost.csv first,
+        # then the tables/external_per_source.csv names). Not in the pre-registered outputs list.
+        te_row = {"learner": f"LightGBM default (300 trees), {len(t_seeds)} seeds", "arm": "T", "reference": "I",
+                  "n_rows": int(len(yy)), "delong_delta": dl["delta"],
+                  "delong_ci90_low": ci90[0], "delong_ci90_high": ci90[1],
+                  "seed_ci90_low": lo90, "seed_ci90_high": hi90, "p_tost": p_tost,
+                  "holm_family": "R2.3 T - I (family of 1)", "holm_m": 1, "holm_p": holm_p, "label": label,
+                  "seed_check": seed_check, "delta_margin": delta_m,
+                  "arm_I_source": ("R1 arm-I fits, same seeds (seed-paired)" if I_src == "r1"
+                                   else "R2 I|42 only (no seed pairing)"),
+                  "n_seeds": len(t_seeds), "delong_auroc": dl["auc1"], "delong_auroc_ref": dl["auc2"],
+                  "delong_se": dl["se"], "delong_ci95_low": dl["ci_low"], "delong_ci95_high": dl["ci_high"],
+                  "delong_p": dl["p"], "delta_seed_mean": float(np.mean(paired)) if paired else nan,
+                  "delta_seed_sd": r1._sd(paired) if paired else nan, "seed_ci95_low": lo, "seed_ci95_high": hi,
+                  "note": ("DeLong on the seed-averaged OOF predictions; delong_ci90 = delta +/- 1.645 SE, as R1's "
+                           "pre-registration specifies (configs/external_equivalence.yaml analysis); R1's code "
+                           "(tables/external_tost.csv) used norm.ppf(0.95) = "
+                           f"{norm.ppf(0.95):.7f}, which moves each bound by "
+                           f"{abs(1.645 - norm.ppf(0.95)) * dl['se']:.2g} here; seed_ci = seed-paired t-interval "
+                           f"(df = {max(len(paired) - 1, 1)}); label and seed_check by R1's rules")}
+        tables_dir.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame([te_row]).to_csv(tables_dir / "external_te_prior.csv", index=False)
     # R2.4: placebo variants (seed 42, appended) vs I|42
     rows = []
     for key in sorted(k for k in keys if k.endswith("|42") and k != "I|42" and not k.startswith("T|")):
@@ -737,19 +805,60 @@ def analyse_full(cfg, out, tables_dir, seeds, smoke):
     pl = pd.DataFrame(rows)
     if not pl.empty and (pl["kind"] == "real").any():
         real = float(pl.loc[pl["kind"] == "real", "delta"].iloc[0])
-        perm = pl.loc[pl["kind"] == "permutation", "delta"].to_numpy()
+        perm = pl.loc[pl["kind"] == "permutation", "delta"].to_numpy()     # key order, as in the run's analysis
         res["placebo"] = {"delta_real": real, "n_perm": int(len(perm)),
                           "perm_p_one_sided": float((1 + (perm >= real).sum()) / (1 + len(perm))),
                           "perm_delta_mean": float(perm.mean()) if len(perm) else None,
                           "perm_delta_sd": float(perm.std(ddof=1)) if len(perm) > 1 else None}
+        pp = res["placebo"]
+        # post-run (SC14b): rows by kind, then by the numeric index within a kind (perm1, perm2, ..., perm20)
+        pl = pl.iloc[sorted(range(len(pl)), key=lambda i: _variant_order(pl["kind"].iloc[i],
+                                                                         pl["variant"].iloc[i]))]
+        pl = pl.reset_index(drop=True)
+        pl["p_method"] = "DeLong, two-sided (this variant vs I|42; not the placebo test)"
+        pl["reference"] = "I|42 (arm-I encoding of this run)"
+        # post-run (SC3): the pre-registered test and the protocol check as rows of the table
+        extra = [{"variant": "permutation_test", "kind": "test", "delta": real, "p": pp["perm_p_one_sided"],
+                  "p_method": (f"permutation, one-sided: (1 + #{{j: Delta_perm_j >= Delta_real}}) / "
+                               f"(1 + {pp['n_perm']}) = {1 + int((perm >= real).sum())}/{1 + pp['n_perm']}"),
+                  "reference": f"Delta of perm1-perm{pp['n_perm']} (benchmark permuted across occupations)",
+                  "n_perm": pp["n_perm"], "perm_delta_mean": pp["perm_delta_mean"],
+                  "perm_delta_sd": pp["perm_delta_sd"]}]
         if not smoke:
             r1v = pooled(sorted(R1_OUT.glob("fold*_preds.npz")), "B_rebuilt|42", n)[ok]
             if np.isfinite(r1v).all():
                 b = pooled(files, "B_app|42", n)[ok]
                 res["protocol_check"] = delong_test(yy, b, r1v)
+                pc = res["protocol_check"]
+                extra.append({"variant": "protocol_check", "kind": "protocol_check", "auroc": pc["auc1"],
+                              "auroc_I": pc["auc2"], "delta": pc["delta"], "se": pc["se"], "ci_low": pc["ci_low"],
+                              "ci_high": pc["ci_high"], "p": pc["p"],
+                              "p_method": "DeLong, two-sided (B_app|42 vs R1 B_rebuilt|42; descriptive)",
+                              "reference": "R1 B_rebuilt|42 (full protocol, re-encoded); auroc_I = its AUROC"})
+        # post-run notes (SC11): country years, and country_CZE vs the as-built CZE wage
+        av_p = ROOT / "results" / "revision" / "r2_country_availability.json"
+        av = json.loads(av_p.read_text(encoding="utf-8")) if av_p.exists() else {}
+        yrs = {c["country"]: c["years"] for c in av.get("countries", []) if c.get("available")}
+        used = [v.replace("country_", "") for v in pl.loc[pl["kind"] == "country", "variant"]]
+        pp["country_years"] = {c: ("2023 (BLS OEWS; the existing column ext2_occ_wage_rel_us)" if c == "USA"
+                                   else yrs.get(c)) for c in used}
+        cw, _ = country_wages()
+        if "CZE" in cw:
+            t_occ = occ_table()
+            common = [o for o in t_occ.index if o in cw["CZE"]]
+            dmax = max(abs(cw["CZE"][o] - float(t_occ.loc[o, OCC_TABLE_COLS[WAGE]])) for o in common)
+            pp["country_CZE_vs_as_built_wage"] = {"n_occupations": len(common), "max_abs_diff": float(dmax),
+                                                  "as_built_column": OCC_TABLE_COLS[WAGE]}
+            pp["country_note"] = (
+                f"country_CZE's major-group rebuild equals the as-built CZE relative wage ({OCC_TABLE_COLS[WAGE]}, "
+                f"the source of {WAGE}) for {len(common)} of {len(t_occ)} occupations (max |diff| {dmax:.3g}). Its "
+                f"2-column block [wage, log income - log wage] is therefore (up to float rounding) columns 1 and 5 "
+                f"of B_app, not an independent benchmark. Years: "
+                + "; ".join(f"{c} {pp['country_years'][c]}" for c in used) + ".")
+        pl = pd.concat([pl, pd.DataFrame(extra)], ignore_index=True)
         tables_dir.mkdir(parents=True, exist_ok=True)
         pl.to_csv(tables_dir / "external_placebo.csv", index=False)
-        print(pl.round(5).to_string(index=False), flush=True)
+        print(pl.drop(columns=["p_method", "reference"]).round(5).to_string(index=False), flush=True)
     print(json.dumps({k: v for k, v in res.items() if k != "rows"}, indent=1, default=float), flush=True)
     return res, pl
 
@@ -812,9 +921,13 @@ def analyse_woe(cfg, out, tables_dir, smoke):
         rows.append({**row(a, b, P[a][ok], P[b][ok], "descriptive (additional)"), "label": "descriptive"})
     perm_keys = sorted((kk for kk in P if kk.startswith("W_perm")), key=lambda t: int(t[6:]))
     perm_d = [roc_auc_score(yy, P[kk][ok]) - roc_auc_score(yy, P["W0"][ok]) for kk in perm_keys]
-    for kk, dv in zip(perm_keys, perm_d):
+    def fold_deltas(va, vb):                      # per-fold AUROC deltas (as in row())
+        return {f"delta_fold{k}": float(roc_auc_score(yy[fo == k], va[fo == k]) - roc_auc_score(yy[fo == k], vb[fo == k]))
+                for k in sorted(set(fo))}
+
+    for kk, dv in zip(perm_keys, perm_d):         # per-fold deltas: post-run addition (SC14c)
         rows.append({"contrast": f"{kk} - W0", "role": "permutation", "a": kk, "b": "W0", "n_rows": int(len(yy)),
-                     "delta": float(dv), "label": "descriptive"})
+                     "delta": float(dv), **fold_deltas(P[kk][ok], P["W0"][ok]), "label": "descriptive"})
     real = roc_auc_score(yy, P["W_ext6"][ok]) - roc_auc_score(yy, P["W0"][ok])
     res = {"n_rows": int(len(yy)), "n_folds": len(files),
            "primary": {r["test"]: {kk: r[kk] for kk in ("contrast", "delta", "se", "ci90_low", "ci90_high", "p",
@@ -823,6 +936,12 @@ def analyse_woe(cfg, out, tables_dir, smoke):
                            "p_one_sided": float((1 + sum(dv >= real for dv in perm_d)) / (1 + len(perm_d))),
                            "perm_deltas": [float(v) for v in perm_d]},
            "W_reg_vs_W_rrc_max_abs_diff": float(np.max(np.abs(P["W_reg"][ok] - P["W_rrc"][ok])))}
+    # post-run (SC4): the pre-registered permutation test as a row (p = permutation p, one-sided)
+    pperm = res["permutation"]["p_one_sided"]
+    rows.append({"contrast": "W_ext6 - W0 vs W_perm_j - W0 (permutation test, one-sided p)", "role": "permutation_test",
+                 "a": "W_ext6", "b": "W0", "n_rows": int(len(yy)), "delta": float(real), "p": pperm,
+                 "label": "p <= 0.05" if pperm <= 0.05 else "p > 0.05", "n_perm": len(perm_d)})
+    tol = float(wc.get("parity_tolerance", 1e-12))
     if not smoke:
         r1f = sorted(R1_OUT.glob("fold*_preds.npz"))
         b_ = pooled(r1f, "woe_b|All_rebuilt", n)[ok]
@@ -830,7 +949,31 @@ def analyse_woe(cfg, out, tables_dir, smoke):
         if np.isfinite(b_).all() and np.isfinite(i_).all():
             res["r1_woe_b_minus_woe_I"] = float(roc_auc_score(yy, b_) - roc_auc_score(yy, i_))
             res["W0_vs_r1_woe_I_max_abs_diff"] = float(np.max(np.abs(P["W0"][ok] - i_)))
-    tol = float(wc.get("parity_tolerance", 1e-12))
+            # post-run (SC4): R1's woe_b - woe|I next to W_ext6 - W0, and their difference (the indirect channel
+            # through the re-encoding; descriptive). SE of the difference from the joint DeLong covariance.
+            rows.append({**row("R1 woe_b", "woe|I", b_, i_, "reference (R1)"), "label": "reference"})
+            aucs4, cov4 = _delong_components(yy, np.vstack([b_, i_, P["W_ext6"][ok], P["W0"][ok]]))
+            L4 = np.array([1.0, -1.0, -1.0, 1.0])
+            d_ind, se_ind = float(L4 @ aucs4), float(np.sqrt(max(L4 @ cov4 @ L4, 0.0)))
+            fb, fe = fold_deltas(b_, i_), fold_deltas(P["W_ext6"][ok], P["W0"][ok])
+            z95 = float(norm.ppf(0.975))
+            interpretable = res["W0_vs_r1_woe_I_max_abs_diff"] <= tol
+            rows.append({"contrast": "(R1 woe_b - woe|I) - (W_ext6 - W0)", "role": "descriptive (indirect channel)",
+                         "a": "R1 woe_b - woe|I", "b": "W_ext6 - W0", "n_rows": int(len(yy)), "delta": d_ind,
+                         "se": se_ind, "ci95_low": d_ind - z95 * se_ind, "ci95_high": d_ind + z95 * se_ind,
+                         "p": float(2 * norm.sf(abs(d_ind / se_ind))) if se_ind > 0 else float("nan"),
+                         **{k: fb[k] - fe[k] for k in fb},
+                         "label": "descriptive" if interpretable else "not interpretable (W0 parity failed)"})
+            res["indirect_channel"] = {"r1_woe_b_minus_woe_I": res["r1_woe_b_minus_woe_I"],
+                                       "W_ext6_minus_W0": float(real), "difference": d_ind, "se": se_ind,
+                                       "interpretable": bool(interpretable),
+                                       # post-run (round-2 review RPT-7): the basis of 'interpretable'
+                                       "interpretable_basis": (
+                                           f"W0 vs R1 woe|I max |diff| {res['W0_vs_r1_woe_I_max_abs_diff']:g} "
+                                           f"{'<=' if interpretable else '>'} parity_tolerance {tol:g}"),
+                                       "note": ("SE, 95% CI and p (two-sided z) of the difference from the joint "
+                                                "DeLong covariance of the 4 prediction vectors; descriptive, not a "
+                                                "test; the CI and p are in tables/external_woe_controls.csv")}
     par = res.get("W0_vs_r1_woe_I_max_abs_diff")
     res["parity_W0_vs_r1_woe_I"] = {"tolerance": tol, "max_abs_diff": par,
                                     "result": None if par is None else ("pass" if par <= tol else "fail")}
@@ -846,12 +989,110 @@ def analyse_woe(cfg, out, tables_dir, smoke):
                     "forced_not_added_already_in_top30": rr.get("forced_not_added_already_in_top30")}
     res["forced_per_fold"] = forced
     h1, h2 = res["primary"]["H1"]["label"], res["primary"]["H2"]["label"]
+    # post-run (SC6): the reading is the exact pre-registered sentence of woe_b_controls.reading_rule
+    quoted = str(wc.get("reading_rule", "")).split('"')[1::2]
+    s_int = next((q for q in quoted if q.startswith("The WoE (b) gain comes from internal information")), None)
+    s_ext = next((q for q in quoted if q.startswith("External content adds to the")), None)
+    if s_int is None or s_ext is None:
+        raise RuntimeError("woe_b_controls.reading_rule: pre-registered sentences not found")
     if h1 in ("equivalent", "hurts, < delta") and h2.startswith("helps"):    # "equivalent (and not helps)"
-        res["reading"] = "internal information forced into the list, not external content (reading rule met)"
+        res["reading"], met = s_int, "internal information"
     elif h1.startswith("helps") and res["permutation"]["p_one_sided"] <= 0.05:
-        res["reading"] = "external content adds to the scorecard (reading rule met)"
+        res["reading"], met = s_ext, "external content"
     else:
-        res["reading"] = "neither reading rule is met; described as it is"
+        res["reading"], met = "neither reading rule is met; described as it is", None
+    res["reading_basis"] = {"rule_met": met, "H1_label": h1, "H2_label": h2,
+                            "permutation_p_one_sided": res["permutation"]["p_one_sided"],
+                            "source": "configs/external_r2.yaml woe_b_controls.reading_rule (amendment 1)"}
+    # reading notes: (a) the pre-registered H1 binning caveat; (b) where OCCUPATION_TYPE was forced, checked
+    # against R1's arm-I top-30 (results/external_v2/woe_top30_fold{k}.json, key "I") and the fits.jsonl records
+    t_occ = occ_table()
+    n_dist = {c: int(t_occ[c].nunique()) for c in OCC_TABLE_COLS.values()}
+    notes = [("(a) H1 binning caveat (pre-registered with H1, woe_b_controls.primary): through the scorecard's "
+              "binning, OCCUPATION_TYPE has top 9 + other + missing, coarser than the 13-18 values of the external "
+              f"occupation columns. Over the {len(t_occ)} mapped occupations the four occupation-level columns take "
+              + ", ".join(f"{v} ({k})" for k, v in n_dist.items()) + " distinct values.")]
+    occ_fold = {}
+    for k in sorted(int(x) for x in set(fo)):
+        tp = R1_OUT / f"woe_top{r1.WOE_TOP_K}_fold{k}.json"
+        top_i = json.loads(tp.read_text(encoding="utf-8")).get("I", []) if tp.exists() else []
+        in_top = [t[0] for t in top_i if str(t[0]).startswith("OCCUPATION_TYPE")]
+        rw = [forced.get(f"fold{k}:{v}", {}) for v in ("W_int4", "W_int4_ext6")]
+        occ_fold[k] = {"occupation_columns_in_arm_I_top30": in_top,
+                       "forced_in_W_int4_and_W_int4_ext6": all("OCCUPATION_TYPE" in (r.get("forced_added") or [])
+                                                               for r in rw),
+                       "not_added_already_in_top30": all("OCCUPATION_TYPE" in
+                                                         (r.get("forced_not_added_already_in_top30") or [])
+                                                         for r in rw)}
+    not_f = [k for k, v in occ_fold.items() if v["not_added_already_in_top30"]]
+    yes_f = [k for k, v in occ_fold.items() if v["forced_in_W_int4_and_W_int4_ext6"]]
+    consistent = (len(not_f) + len(yes_f) == len(occ_fold)
+                  and all(bool(v["occupation_columns_in_arm_I_top30"]) == v["not_added_already_in_top30"]
+                          for v in occ_fold.values()))
+    # post-run (round-2 review RPT-1): which contrasts have OCCUPATION_TYPE on one side only, per fold. A WoE arm
+    # contains it if it is in arm I's top-30 of the fold (the base shared by every arm) or was forced (fits.jsonl).
+    folds_k = sorted(occ_fold)
+    occ_arm = {}
+    for line in ((out / "fits.jsonl").read_text(encoding="utf-8").splitlines()
+                 if (out / "fits.jsonl").exists() else []):
+        rr = json.loads(line)
+        if rr.get("stage") == "full" and str(rr.get("key", "")).startswith(WOE_PREFIX) and int(rr["fold"]) in occ_fold:
+            k = int(rr["fold"])
+            occ_arm[(rr["key"][len(WOE_PREFIX):], k)] = (
+                bool(occ_fold[k]["occupation_columns_in_arm_I_top30"])
+                or "OCCUPATION_TYPE" in (rr.get("forced_added") or []))
+
+    def one_side(a, b):                           # folds where exactly one of a, b contains OCCUPATION_TYPE
+        if not all((a, k) in occ_arm and (b, k) in occ_arm for k in folds_k):
+            return None
+        return [k for k in folds_k if occ_arm[(a, k)] != occ_arm[(b, k)]]
+    one, tag = {}, {}
+    for r in rows:
+        if r["role"] in ("primary", "descriptive", "descriptive (additional)"):
+            one[r["contrast"]] = one_side(r["a"], r["b"])
+            tag[r["contrast"]] = r.get("test") or r["role"]
+    perm_one = [one_side(kk, "W0") for kk in perm_keys] + [one_side("W_ext6", "W0")]
+    c_perm = "permutation test (W_perm_j - W0 vs W_ext6 - W0)"
+    one[c_perm] = sorted(set().union(*perm_one)) if all(v is not None for v in perm_one) else None
+    tag[c_perm] = "permutation_test"
+    # indirect channel: R1's woe|I and woe_b use arm I's top-30 of the fold as their base and force only the external
+    # columns; checked from R1's fits.jsonl (every base variable used: n_variables = top-k + n_forced_external)
+    if "indirect_channel" in res and (R1_OUT / "fits.jsonl").exists():
+        r1_ok = {}
+        for line in (R1_OUT / "fits.jsonl").read_text(encoding="utf-8").splitlines():
+            rr = json.loads(line)
+            if rr.get("key") in ("woe|I", "woe_b|All_rebuilt") and int(rr.get("fold", 0)) in occ_fold:
+                r1_ok[(rr["key"], int(rr["fold"]))] = (rr.get("n_variables") ==
+                                                       r1.WOE_TOP_K + int(rr.get("n_forced_external") or 0))
+        c_ind = "(R1 woe_b - woe|I) - (W_ext6 - W0)"
+        if all(r1_ok.get((kk, k)) for kk in ("woe|I", "woe_b|All_rebuilt") for k in folds_k):
+            one[c_ind] = one_side("W_ext6", "W0")  # R1 woe_b and woe|I contain it exactly where W0 does
+        else:
+            one[c_ind] = None
+        tag[c_ind] = "descriptive (indirect channel)"
+    aff = [c for c, v in one.items() if v]
+    unaff = [c for c, v in one.items() if v == []]
+    unk = [c for c, v in one.items() if v is None]
+
+    def lab(c):
+        return f"{c} ({tag[c]})" if tag[c] in ("H1", "H2") else c
+    notes.append(
+        f"(b) OCCUPATION_TYPE was not forced in folds {', '.join(map(str, not_f)) or 'none'}, because "
+        f"OCCUPATION_TYPE__target_mean is already among arm I's top-30 there "
+        f"(results/external_v2/woe_top30_fold{{k}}.json, key I); it was forced in folds "
+        f"{', '.join(map(str, yes_f)) or 'none'} (W_int4 and W_int4_ext6; fits.jsonl). The scorecard bins an "
+        f"encoded categorical on its raw categories (r1_external_ablation.fit_woe via raw_source), so W_int4 and "
+        f"W_int4_ext6 contain OCCUPATION_TYPE in the same binned form in all folds, and every arm contains it in "
+        f"folds {', '.join(map(str, not_f)) or 'none'} (shared top-30 base). The fold difference matters for the "
+        f"contrasts with OCCUPATION_TYPE on one side only: "
+        + ("; ".join(f"{c} ({tag[c]}; folds {', '.join(map(str, one[c]))})" for c in aff) or "none")
+        + ". It does not matter, because OCCUPATION_TYPE is on both sides or on neither in every fold, for: "
+        + ("; ".join(lab(c) for c in unaff) or "none")
+        + (f". Not determined for: {'; '.join(unk)}" if unk else "")
+        + f". Top-30 list and fits.jsonl agree: {consistent}.")
+    res["reading_notes"] = notes
+    res["occupation_forced_per_fold"] = occ_fold
+    res["occupation_one_side_folds"] = one
     df = pd.DataFrame(rows)
     tables_dir.mkdir(parents=True, exist_ok=True)
     df.to_csv(tables_dir / "external_woe_controls.csv", index=False)
@@ -864,109 +1105,371 @@ def cfg_margin():
     return yaml.safe_load(r1.CFG_PATH.read_text(encoding="utf-8"))["margin"]["delta_auroc"]
 
 
+def cfg_alpha():
+    """TOST alpha of R1's margin (configs/external_equivalence.yaml), as analyse_woe reads it."""
+    return float(yaml.safe_load(r1.CFG_PATH.read_text(encoding="utf-8"))["margin"]["alpha"])
+
+
+def analyse_checks(out, smoke):
+    """Post-run (SC13 / P4): the r23 TE check and the I|42 parity, summarised from fits.jsonl (last record per
+    (stage, fold, key)); the pooled I|42 parity is recomputed from the saved predictions."""
+    fp = out / "fits.jsonl"
+    if not fp.exists():
+        return None, None
+    last = {}
+    for line in fp.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            last[(r.get("stage"), r.get("fold"), r.get("key"))] = r
+    te = [r for r in last.values() if r.get("te_check") is not None]
+    # one check per encoding: lc per (fold, fraction, subsample); full per fold, copied onto its T|seed records
+    distinct = {(r["stage"], r["fold"], r.get("fraction"), r.get("subsample")) for r in te}
+    by_stage = {}
+    for r in te:
+        by_stage[r["stage"]] = by_stage.get(r["stage"], 0) + 1
+    thr = 1e-6                                     # r23_te_prior.check (also the raise in with_te)
+    mx = max((float(r["te_check"]) for r in te), default=None)
+    te_check = {"n_records": len(te), "n_records_by_stage": by_stage, "n_distinct": len(distinct),
+                "n_distinct_rule": "lc: one per (fold, fraction, subsample); full: one per fold (shared by its T|s fits)",
+                "max_abs_diff": mx, "threshold": thr,
+                "result": None if mx is None else ("pass" if mx <= thr else "fail"), "source": "fits.jsonl te_check"}
+    per_fold = {f"fold{r['fold']}": r.get("parity_vs_r1_max_abs_diff")
+                for r in sorted(last.values(), key=lambda r: r["fold"])
+                if r.get("stage") == "full" and r.get("key") == "I|42"}
+    parity = {"per_fold_fits_jsonl": per_fold, "pooled_max_abs_diff_recomputed": None,
+              "source": "fits.jsonl parity_vs_r1_max_abs_diff; pooled: full_fold*.npz I|42 vs results/external_v2 I|42"}
+    files = sorted(out.glob("full_fold*.npz"))
+    r1f = [] if smoke else sorted(R1_OUT.glob("fold*_preds.npz"))
+    if files and r1f and (out / "y.npy").exists():
+        n = len(np.load(out / "y.npy"))
+        a, b = pooled(files, "I|42", n), pooled(r1f, "I|42", n)
+        m = np.isfinite(a) & np.isfinite(b)
+        parity["pooled_max_abs_diff_recomputed"] = float(np.max(np.abs(a[m] - b[m]))) if m.any() else None
+        parity["pooled_n_rows"] = int(m.sum())
+    return te_check, parity
+
+
+def lc_statements(cfg, lc):
+    """Post-run (SC9): r21 pattern_statement and r24 conditional_small_n, evaluated from the learning-curve table."""
+    if lc is None:
+        return None, None
+    sub = lc[~lc["role"].astype(str).str.startswith("reference")]
+    fr3 = sorted(cfg["r21_learning_curve"]["fractions"])[:3]
+    ri = sub[(sub["comparison"] == "R - I") & sub["fraction"].isin(fr3)].sort_values("fraction")
+    partial = bool((sub["label"] == "partial (descriptive)").any())
+    helps3 = bool(ri["label"].astype(str).str.startswith("helps").any())
+    r1_label = None
+    sp = R1_OUT / "summary.json"
+    if sp.exists():
+        for r in json.loads(sp.read_text(encoding="utf-8")).get("comparisons", []):
+            if r.get("holm_family") == r1.FAM_ARMS and r.get("arm") == "All_rebuilt":
+                r1_label = r.get("label")
+    met = (not partial) and helps3 and r1_label is not None and not str(r1_label).startswith("helps")
+    pattern = {
+        "met": bool(met),
+        "reason": (f"R - I at the 3 smallest fractions ({', '.join(f'{f:g}' for f in ri['fraction'])}): Holm p "
+                   f"{', '.join(f'{v:.4g}' for v in ri['p_holm'])} (minimum {ri['p_holm'].min():.4g}); labels "
+                   f"{', '.join(ri['label'].astype(str))}. Required: 'helps' at >= 1 of them AND R1 All_rebuilt vs I "
+                   f"(LightGBM default) not 'helps'; R1's label is '{r1_label}'."
+                   + (" The curve is partial (gate stop), so no pattern statement." if partial else "")),
+        "rule": "configs/external_r2.yaml r21_learning_curve.pattern_statement"}
+    parts, trig = [], False
+    for c in ("R - I", "R_app - I"):
+        g = sub[sub["comparison"] == c]
+        if g.empty:
+            continue
+        trig = trig or bool(g["label"].astype(str).str.startswith("helps").any())
+        # post-run (round-2 review RPT-3): name every fraction where the minimum is attained (ties)
+        pmin = g["p_holm"].min()
+        at = g.loc[g["p_holm"] == pmin, "fraction"]
+        where = ("at every fraction" if len(at) == len(g)
+                 else "at " + ", ".join(f"{f:g}" for f in sorted(at)))
+        parts.append(f"{c}: {int(g['label'].astype(str).str.startswith('helps').sum())} of {len(g)} fractions "
+                     f"'helps' (minimum Holm p {pmin:.4g} {where})")
+    small_n = {"triggered": bool(trig),
+               "reason": "; ".join(parts) + (". Trigger: 'helps' for R - I or R_app - I at any fraction."),
+               "rule": "configs/external_r2.yaml r24_placebo.conditional_small_n"}
+    return pattern, small_n
+
+
+def _fig_style(plt):
+    """Report figure style (P10): >= 7 pt text, recessive axes and grid, the R1 inks."""
+    plt.rcParams.update({"font.size": 7.5, "axes.titlesize": 8, "axes.labelsize": 7.5, "xtick.labelsize": 7,
+                         "ytick.labelsize": 7, "legend.fontsize": 7, "axes.edgecolor": AXIS,
+                         "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2, "text.color": INK,
+                         "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+                         "pdf.fonttype": 42})
+
+
 def plot_lc(df, fig_dir):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": AXIS, "axes.labelcolor": INK, "xtick.color": INK2,
-                         "ytick.color": INK2, "text.color": INK})
-    comps = [("R - I", "All rebuilt, re-encoded (R) vs I", SLOT1, "o"),
-             ("T - I", "External TE prior (T) vs I", SLOT2, "D"),
-             ("R_app - I", "All rebuilt, appended (R_app) vs I", INK2, "s")]
-    from matplotlib.ticker import FixedLocator, NullLocator
+    from matplotlib.lines import Line2D
+    from matplotlib.ticker import FixedLocator, MultipleLocator, NullLocator
+    _fig_style(plt)
+    comps = [("R - I", "R − I: all rebuilt, re-encoded", SLOT1, "o"),
+             ("T - I", "T − I: external TE prior", SLOT2, "D"),
+             ("R_app - I", "R_app − I: all rebuilt, appended", INK2, "s")]
     ref = df[df["role"].astype(str).str.startswith("reference")]
     df = df[~df["role"].astype(str).str.startswith("reference")]
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.9), gridspec_kw={"width_ratios": [1, 1.5]})
+    r42 = ref[ref["role"].astype(str).str.contains("seed 42")]
+    ravg = ref[ref["role"].astype(str).str.contains("seed average")]
+    fig, axes = plt.subplots(1, 2, figsize=(6.27, 3.95), gridspec_kw={"width_ratios": [1, 1.45]})
     a0, a1 = axes
-    g = df[df["comparison"] == "R - I"]
-    a0.plot(g["fraction"] * 100, g["auroc_b_mean"], color=INK, marker="o", ms=4, lw=1.5)
+    g = df[df["comparison"] == "R - I"].sort_values("fraction")
+    a0.plot(g["fraction"] * 100, g["auroc_b_mean"], color=INK, marker="o", ms=3.5, lw=1.4,
+            label="mean of 5 subsamples")
+    if not r42.empty:
+        a0.plot([100.0], [r42["auroc_b_mean"].iloc[0]], color=INK, marker="o", mfc="white", mew=1.1, ms=4.5, lw=0,
+                label="full data (R1, seed 42)")
     a0.set_xscale("log")
-    a0.set_xlabel("training rows used (% of the outer-training fold)")
-    a0.set_ylabel("pooled OOF AUROC, arm I (mean of subsamples)")
-    a0.set_title("(a) internal-only model vs training size", fontsize=9, loc="left")
+    a0.set_xlabel("training rows (% of the outer-training fold)")
+    a0.set_ylabel("pooled OOF AUROC of arm I")
+    a0.set_title("(a) internal-only model vs training size", loc="left")
+    a0.legend(loc="lower right", frameon=False, handlelength=1.6, borderaxespad=0.2)
     for j, (c, lab, col, mk) in enumerate(comps):
         g = df[df["comparison"] == c].sort_values("fraction")
         if g.empty:
             continue
-        x = g["fraction"].to_numpy() * 100 * (1 + 0.06 * (j - 1))
+        x = g["fraction"].to_numpy() * 100 * (1 + 0.07 * (j - 1))
         a1.errorbar(x, g["delta_mean"], yerr=[g["delta_mean"] - g["ci_low"], g["ci_high"] - g["delta_mean"]],
-                    color=col, marker=mk, ms=5, lw=0, elinewidth=1.4, capsize=0, label=lab, zorder=3)
-        a1.plot(x, g["delta_mean"], color=col, lw=1, alpha=0.6, zorder=2)
-    if not ref.empty:
-        r = ref.iloc[0]
-        a1.errorbar([100.0], [r["delta_mean"]], yerr=[[r["delta_mean"] - r["ci_low"]], [r["ci_high"] - r["delta_mean"]]],
-                    color=SLOT1, marker="o", mfc="white", ms=5, lw=0, elinewidth=1.4, capsize=0, zorder=3,
-                    label="R vs I at 100 % (R1, seed 42, DeLong)")
-        a0.plot([100.0], [r["auroc_b_mean"]], color=INK, marker="o", mfc="white", ms=4, lw=0)
-    a1.axhline(0, color=AXIS, lw=1, zorder=1)
+                    color=col, marker=mk, ms=3.8, lw=0, elinewidth=1.1, capsize=0, label=lab, zorder=3)
+        a1.plot(x, g["delta_mean"], color=col, lw=0.8, alpha=0.6, zorder=2)
+    for rr, xr, mk, lab in ((r42, 100.0 / 1.07, "o", "R − I, full data: R1, seed 42"),
+                            (ravg, 100.0 * 1.07, "^", "R − I, full data: R1, 10-seed average")):
+        if rr.empty:
+            continue
+        r = rr.iloc[0]
+        a1.errorbar([xr], [r["delta_mean"]], yerr=[[r["delta_mean"] - r["ci_low"]], [r["ci_high"] - r["delta_mean"]]],
+                    color=SLOT1, marker=mk, mfc="white", mew=1.1, ms=4.5, lw=0, elinewidth=1.1, capsize=0, zorder=3,
+                    label=lab)
+    a1.axhline(0, color=AXIS, lw=0.8, zorder=1)
     a1.set_xscale("log")
-    a1.set_xlabel("training rows used (% of the outer-training fold)")
-    a1.set_ylabel("ΔAUROC vs I (mean of 5 subsamples)")
-    a1.set_title("(b) external arms minus I, 95 % CI (subsample + DeLong)", fontsize=9, loc="left")
+    a1.set_xlabel("training rows (% of the outer-training fold)")
+    a1.set_ylabel("ΔAUROC vs I")
+    a1.set_title("(b) external arm minus I, 95 % CI", loc="left")
+    a1.yaxis.set_major_locator(MultipleLocator(0.001))
+    a1.yaxis.set_minor_locator(MultipleLocator(0.0005))
     h, lab = a1.get_legend_handles_labels()
-    fig.legend(h, lab, frameon=False, fontsize=8, loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.0))
+    fig.legend(h, lab, frameon=False, loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.115),
+               handlelength=1.6, columnspacing=1.6)
+    n_sig = int(df["label"].astype(str).str.match(r"(helps|hurts)").sum())
+    fig.text(0.5, 0.012, "Filled markers: mean of 5 stratified subsamples; 95 % CI from the subsample SD and the "
+             f"DeLong SE (t, df 4).\nHolm over the {df['fraction'].nunique()} fractions: {n_sig} of {len(df)} "
+             "comparisons significant. Open markers at 100 %: R1 full-data runs,\nDeLong CI (seed 42; the average "
+             "of the 10 seeds' predictions). In (a), arm I at 100 % is R1's I|42.",
+             ha="center", va="bottom", fontsize=7, color=INK2, linespacing=1.3)
     ticks = [0.5, 1, 2, 5, 10, 25] + ([100] if not ref.empty else [])
     for ax in axes:
         ax.xaxis.set_major_locator(FixedLocator(ticks))
         ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticklabels([f"{t:g}" for t in ticks])
-        ax.grid(True, color=GRID, lw=0.6)
+        ax.grid(True, which="major", color=GRID, lw=0.5)
         ax.set_axisbelow(True)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    a1.grid(True, which="minor", axis="y", color=GRID, lw=0.4)
+    fig.tight_layout(rect=(0, 0.28, 1, 1), w_pad=1.2)
     fig_dir.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(fig_dir / f"external_learning_curve.{ext}", dpi=200)
     plt.close(fig)
 
 
+def _years(s):
+    """'2015;2016;2017' -> '2015–2017'; '2015;2017' -> '2015, 2017'."""
+    try:
+        y = sorted(int(v) for v in str(s).split(";"))
+    except ValueError:
+        return str(s)
+    if len(y) > 2 and y == list(range(y[0], y[-1] + 1)):
+        return f"{y[0]}–{y[-1]}"
+    return ", ".join(map(str, y))
+
+
 def plot_placebo(pl, res, fig_dir):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": AXIS, "xtick.color": INK2, "ytick.color": INK2,
-                         "text.color": INK})
-    groups = [("real", "real benchmark (B rebuilt)"), ("permutation", "permuted across occupations"),
-              ("country", "other country / source"), ("random_mapping", "random ISCO mapping"),
-              ("noise", "random 19-level code")]
-    fig, ax = plt.subplots(figsize=(7.2, 3.0))
-    for yi, (kind, lab) in enumerate(groups):
+    from matplotlib.ticker import MultipleLocator
+    _fig_style(plt)
+    pp = (res or {}).get("placebo", {})
+    groups = [("real", "Real benchmark: B rebuilt, 5 columns (B_app)", SLOT1, 0.0),
+              ("permutation", "Benchmark permuted across occupations", SLOT2, 0.42),
+              ("country", "Other country or source, 2 columns", INK2, 0.8),
+              ("random_mapping", "Random ISCO major group, 2 columns", INK2, 0.6),
+              ("noise", "Random 19-level code, 1 column", INK2, 0.6)]
+    fig, ax = plt.subplots(figsize=(6.27, 4.9))
+    y, heads = 0.0, []
+    for kind, lab, col, step in groups:
         g = pl[pl["kind"] == kind]
         if g.empty:
             continue
-        yy = np.full(len(g), -yi) + (np.linspace(-0.18, 0.18, len(g)) if len(g) > 1 else 0)
-        col = SLOT1 if kind == "real" else INK2
-        if kind in ("real", "country"):
-            ax.errorbar(g["delta"], yy, xerr=[g["delta"] - g["ci_low"], g["ci_high"] - g["delta"]], fmt="o",
-                        color=col, ms=5, elinewidth=1.2, capsize=0, zorder=3)
-            if kind == "country":
-                for xv, yv, nm in zip(g["ci_high"], yy, g["variant"]):
-                    ax.annotate(nm.replace("country_", ""), (xv, yv), xytext=(4, -3), textcoords="offset points",
-                                fontsize=7, color=INK2)
-        else:
-            ax.scatter(g["delta"], yy, s=18, color=col, alpha=0.8, zorder=3, edgecolors="white", linewidths=0.5)
-    ax.axvline(0, color=AXIS, lw=1)
-    ax.set_yticks([-i for i in range(len(groups))])
-    ax.set_yticklabels([lab for _, lab in groups])
-    ax.set_xlabel("ΔAUROC vs I (seed 42, full data, appended block; DeLong 95 % CI)")
-    if res and "placebo" in res:
-        p = res["placebo"]
-        ax.set_title(f"Permutation placebo: one-sided p = {p['perm_p_one_sided']:.3f} "
-                     f"({p['n_perm']} permutations)", fontsize=9, loc="left")
-    ax.grid(True, axis="x", color=GRID, lw=0.6)
+        heads.append((y, f"{lab} ({len(g)})" if len(g) > 1 else lab))
+        yy = -(y + 0.95 + step * np.arange(len(g)))
+        small = kind == "permutation"
+        ax.errorbar(g["delta"], yy, xerr=[g["delta"] - g["ci_low"], g["ci_high"] - g["delta"]], fmt="o", color=col,
+                    ms=2.6 if small else (4.5 if kind == "real" else 3.4), elinewidth=0.7 if small else 1.1,
+                    capsize=0, zorder=3, alpha=0.9 if small else 1.0)
+        if kind == "country":
+            yrs = pp.get("country_years", {})
+            for yv, nm in zip(yy, g["variant"]):
+                c = nm.replace("country_", "")
+                txt = {"CZE": f"CZE {_years(yrs.get('CZE', ''))} (= B wage)", "USA": "USA, BLS 2023"}.get(
+                    c, f"{c} {_years(yrs.get(c, ''))}")
+                ax.annotate(txt, (1.01, yv), xycoords=("axes fraction", "data"), va="center", ha="left",
+                            fontsize=7, color=INK2, annotation_clip=False)
+        y += 0.95 + step * (len(g) - 1) + 1.0
+    for yh, lab in heads:
+        ax.annotate(lab, (0.0, -yh), xycoords=("axes fraction", "data"), va="center", ha="left", fontsize=7.5,
+                    color=INK, fontweight="bold", bbox={"fc": "white", "ec": "none", "pad": 0.6}, zorder=4)
+    ax.axvline(0, color=AXIS, lw=0.8, zorder=1)
+    if "delta_real" in pp:
+        ax.axvline(pp["delta_real"], color=INK2, lw=1.0, ls=(0, (4, 3)), zorder=2)
+        ax.annotate(f"real Δ = {pp['delta_real']:.6f}", (pp["delta_real"], 1.0), xycoords=("data", "axes fraction"),
+                    xytext=(3, 1), textcoords="offset points", ha="left", va="bottom", fontsize=7, color=INK2)
+    ax.set_yticks([])
+    ax.set_ylim(-(y - 1.0) - 0.3, 0.6)
+    ax.xaxis.set_major_locator(MultipleLocator(0.0004))
+    ax.xaxis.set_minor_locator(MultipleLocator(0.0002))
+    ax.set_xlabel("ΔAUROC vs I (full data, seed 42, appended block); bars: DeLong 95 % CI")
+    if pp:
+        perm = pl.loc[pl["kind"] == "permutation", "delta"].to_numpy()
+        ax.set_title(f"Permutation placebo: one-sided p = {pp['perm_p_one_sided']:.3f} "
+                     f"({int((perm >= pp['delta_real']).sum())} of {len(perm)} permuted Δ ≥ real Δ)",
+                     loc="left", pad=12)
+    note = ("Per-variant CIs and p-values are DeLong (descriptive); the test is the permutation p = "
+            f"(1 + #{{permuted Δ ≥ real Δ}}) / {1 + int(pp.get('n_perm', 0))}.")
+    if pp.get("country_CZE_vs_as_built_wage"):
+        cz = pp["country_CZE_vs_as_built_wage"]
+        note += (f"\nCZE major-group rebuild = as-built CZE wage (max |diff| {cz['max_abs_diff']:.1e} over "
+                 f"{cz['n_occupations']} occupations), so its block is 2 of B_app's 5 columns.")
+    fig.text(0.01, 0.01, note, ha="left", va="bottom", fontsize=7, color=INK2, linespacing=1.3)
+    ax.grid(True, axis="x", which="both", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     for sp in ("top", "right", "left"):
         ax.spines[sp].set_visible(False)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.065, 1, 1))
     fig_dir.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(fig_dir / f"external_placebo.{ext}", dpi=200)
     plt.close(fig)
 
 
+POST_RUN_CHANGES = [   # analyse stage only (2026-12-27, after the 3-angle review of the run); no model was refitted
+    {"id": "SC2 / R2-RC-1",
+     "date": "2026-12-27",
+     "change": "full.te_prior.p_tost uses norm.sf for the upper one-sided p (was 1 - norm.cdf).",
+     "reason": "1 - norm.cdf((d + delta)/SE) rounded to 0, so max() returned the other tail; R1 amendment 3 item 6 "
+               "and analyse_woe already use norm.sf. The label is unchanged. ci90 keeps Delta +/- 1.645 SE (R1's "
+               "pre-registered formula)."},
+    {"id": "SC1 / R2-RC-2",
+     "date": "2026-12-27",
+     "change": "full.te_prior gains R1's label, holm_p (family of 1), seed_paired_sd, seed_paired_ci90 and seed_check; "
+               "new table tables/external_te_prior.csv (R1 column names).",
+     "reason": "r23_te_prior.full_data: 'same analysis and labels as R1'. The table is an addition to the "
+               "pre-registered outputs list (configs/external_r2.yaml outputs)."},
+    {"id": "SC5 / R2-RC-3 / P5",
+     "date": "2026-12-27",
+     "change": "tables/external_learning_curve.csv: second reference row 'reference (R1, full data, 10-seed average)'; "
+               "n_folds = 5 on both reference rows; both reference points in the figure.",
+     "reason": "r21_learning_curve.reference_full_data asks for seed 42 and the 10-seed average."},
+    {"id": "RC-5",
+     "date": "2026-12-27",
+     "change": "tables/external_learning_curve.csv: t_ci_low / t_ci_high renamed subsample_t_ci_low / "
+               "subsample_t_ci_high (values unchanged).",
+     "reason": "The interval uses the subsample SD only (df = 4); the decision uses ci_low / ci_high (combined SE) "
+               "and Holm over the 6 fractions."},
+    {"id": "RC-6 / SC14a",
+     "date": "2026-12-27",
+     "change": "tables/external_subgroups.csv: rows with primary == False get label 'descriptive' and an empty "
+               "p_holm. Primary rows unchanged.",
+     "reason": "r22_subgroups.descriptive; same convention as tables/external_woe_controls.csv."},
+    {"id": "SC3 / SC14b",
+     "date": "2026-12-27",
+     "change": "tables/external_placebo.csv: rows sorted by kind and number; rows 'permutation_test' (kind test) and "
+               "'protocol_check'; new columns p_method, reference, n_perm, perm_delta_mean, perm_delta_sd.",
+     "reason": "The pre-registered permutation test and protocol check were only in summary.json; the per-variant p "
+               "is a DeLong p and p_method says so."},
+    {"id": "SC4 / SC14c",
+     "date": "2026-12-27",
+     "change": "tables/external_woe_controls.csv: per-fold deltas for the W_perm rows (from the saved per-fold "
+               "predictions); rows 'permutation_test', 'R1 woe_b - woe|I' (reference (R1)) and the indirect channel "
+               "(R1 woe_b - woe|I) - (W_ext6 - W0) (descriptive; SE, 95% CI and two-sided z p from the joint DeLong "
+               "covariance of the 4 prediction vectors, beyond the requested delta; not a test); new column "
+               "n_perm. summary.json woe_b_controls.indirect_channel.",
+     "reason": "woe_b_controls.permutation_test and .descriptive (per-fold deltas of every contrast; W_ext6 - W0 next "
+               "to R1's woe_b - woe|I)."},
+    {"id": "SC6",
+     "date": "2026-12-27",
+     "change": "woe_b_controls.reading is the exact pre-registered sentence; reading_basis, reading_notes (H1 binning "
+               "caveat; folds where OCCUPATION_TYPE was or was not forced) and occupation_forced_per_fold added.",
+     "reason": "woe_b_controls.reading_rule and the H1 caveat ('stated when H1 is read')."},
+    {"id": "SC9 / SC13 / P4",
+     "date": "2026-12-27",
+     "change": "summary.json: pattern_statement, conditional_small_n, te_check and parity_I42_vs_r1.",
+     "reason": "The conditions were evaluated (both inactive) and the checks 'reported', but only in fits.jsonl / "
+               "logs."},
+    {"id": "P10",
+     "date": "2026-12-27",
+     "change": "figures/external_learning_curve and figures/external_placebo redrawn (6.27 in wide, >= 7 pt text, "
+               "both reference points, Delta_real line, DeLong CIs for every placebo variant, country years).",
+     "reason": "Readability and fidelity to r24_placebo.tests ('each Delta with its DeLong CI')."},
+    {"id": "SC11",
+     "date": "2026-12-27",
+     "change": "full.placebo: country_years, country_CZE_vs_as_built_wage and country_note.",
+     "reason": "country_CZE reproduces the as-built CZE wage, so it is not an independent benchmark."},
+    {"id": "P3",
+     "date": "2026-12-27",
+     "change": "summary.json: analyse_script_sha256 (SHA-256 of this script when the analyse stage ran).",
+     "reason": "The analyse stage recorded no code version."},
+    {"id": "SC8 (R2.5, scripts/revision/r2_validity.py, not this script)",
+     "date": "2026-12-27",
+     "change": "tables/external_validity_merged.csv: coverage_pct_test filled for the 10 legacy rows (legacy builder "
+               "src.external_data.add_external_features on application_test.csv; the same computation reproduces the "
+               "legacy train coverage of all 10 rows exactly). No other cell changed.",
+     "reason": "r25_validity.columns: coverage % (train, test), computed the same way for both halves."},
+    {"id": "RPT-1 (review round 2)",
+     "date": "2026-12-27",
+     "change": "woe_b_controls.reading_notes (b) lists, computed from the arm-I top-30 lists and fits.jsonl, the "
+               "contrasts with OCCUPATION_TYPE on one side only in some folds and those with it on both sides or on "
+               "neither in every fold; new key woe_b_controls.occupation_one_side_folds (contrast -> folds).",
+     "reason": "Round 1's note (b) named only W_int4 - W0 as affected by the folds where OCCUPATION_TYPE was forced."},
+    {"id": "RPT-8 / D1 (review round 2; R2.5, scripts/revision/r2_validity.py, not this script)",
+     "date": "2026-12-27",
+     "change": "r2_validity.py also prints a record of the SC8 computation (per legacy column: audit train coverage, "
+               "recomputed train coverage, test coverage; the train check; the script's SHA-256). r2_validity.py was "
+               "re-run with its output in a new log, results/revision_r2_validity_rerun_20261227.log; the 2026-12-24 "
+               "log results/revision_r2_validity.log (tracked, commit 4551c07; it prints no test coverage) is kept "
+               "unchanged.",
+     "reason": "The SC8 re-run of r2_validity.py had no log in the repository."},
+    {"id": "RPT-3 (review round 2)",
+     "date": "2026-12-27",
+     "change": "conditional_small_n.reason names every fraction where the minimum Holm p is attained ('at every "
+               "fraction' when all are tied).",
+     "reason": "R_app - I has Holm p 1 at all 6 fractions; 'at 0.005' only reflected idxmin taking the first tie."},
+    {"id": "RPT-7 (review round 2)",
+     "date": "2026-12-27",
+     "change": "woe_b_controls.indirect_channel gains interpretable_basis (the W0 parity value against "
+               "parity_tolerance) and a note that its SE, 95% CI and p are descriptive (joint DeLong covariance).",
+     "reason": "'interpretable': true had no stated basis; the CI and p were not mentioned in the SC4 entry."},
+    {"id": "RC1-N1 (review round 2)",
+     "date": "2026-12-27",
+     "change": "tables/external_te_prior.csv note: delong_ci90 uses 1.645 as R1's pre-registration specifies, while "
+               "R1's code (tables/external_tost.csv) used norm.ppf(0.95); the note gives the computed effect on each "
+               "bound. No number changed.",
+     "reason": "The table uses R1's column names, so a reader comparing it with tables/external_tost.csv should know "
+               "the two CI formulas differ (by about 1e-8 here)."},
+    {"id": "RPT-11 (review round 2)",
+     "date": "2026-12-27",
+     "change": "Every post_run_changes entry carries its date.",
+     "reason": "The date was only in a code comment."},
+]
+
+
 def analyse(cfg, out, tables_dir, fig_dir, seeds, smoke):
-    lc = analyse_lc(cfg, out, tables_dir, smoke)
+    lc = analyse_lc(cfg, out, tables_dir, smoke, seeds)
     if lc is not None:
         plot_lc(lc, fig_dir)
     sg = analyse_subgroups(cfg, out, tables_dir, seeds, smoke)
@@ -974,11 +1477,18 @@ def analyse(cfg, out, tables_dir, fig_dir, seeds, smoke):
     if pl is not None and not pl.empty:
         plot_placebo(pl, res, fig_dir)
     woe = analyse_woe(cfg, out, tables_dir, smoke)
+    te_check, parity = analyse_checks(out, smoke)
+    pattern, small_n = lc_statements(cfg, lc)
+    import hashlib
     summary = {"config": str(CFG_PATH.relative_to(ROOT)), "amendments": len(cfg.get("amendments") or []),
                "learning_curve_rows": None if lc is None else int(len(lc)),
                "subgroup_rows": None if sg is None else int(len(sg)), "full": res, "woe_b_controls": woe,
                "lc_gate": (json.loads((out / "lc_gate.json").read_text(encoding="utf-8"))
-                           if (out / "lc_gate.json").exists() else None)}
+                           if (out / "lc_gate.json").exists() else None),
+               "pattern_statement": pattern, "conditional_small_n": small_n, "te_check": te_check,
+               "parity_I42_vs_r1": parity,
+               "analyse_script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               "post_run_changes": POST_RUN_CHANGES}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=float), encoding="utf-8")
     return 0
 

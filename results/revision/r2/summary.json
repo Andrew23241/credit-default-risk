@@ -1,0 +1,670 @@
+{
+ "config": "configs\\external_r2.yaml",
+ "amendments": 1,
+ "learning_curve_rows": 26,
+ "subgroup_rows": 77,
+ "full": {
+  "n_folds": 5,
+  "rows": 307511,
+  "te_prior": {
+   "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "arm_I_source": "r1",
+   "auc1": 0.7862345952382739,
+   "auc2": 0.7863085926282517,
+   "delta": -7.399738997782013e-05,
+   "se": 6.900259267725276e-05,
+   "z": -1.0723856467818482,
+   "p": 0.28354685209041575,
+   "ci_low": -0.0002092399864651228,
+   "ci_high": 6.124520650948256e-05,
+   "ci90_low": -0.0001875066549319009,
+   "ci90_high": 3.951187497626067e-05,
+   "p_tost": 2.3140729772760355e-41,
+   "seed_paired_mean": -6.8809079844101e-05,
+   "seed_paired_ci95": [
+    -0.0002994082197268075,
+    0.00016179006003860555
+   ],
+   "seed_paired_sd": 0.00032235536968753745,
+   "seed_paired_ci90": [
+    -0.0002556724298049464,
+    0.00011805427011674435
+   ],
+   "delta_margin": 0.001,
+   "alpha": 0.05,
+   "holm_m": 1,
+   "holm_p": 0.28354685209041575,
+   "label": "equivalent",
+   "seed_check": "ok"
+  },
+  "placebo": {
+   "delta_real": 0.00010873736126992828,
+   "n_perm": 20,
+   "perm_p_one_sided": 0.8095238095238095,
+   "perm_delta_mean": 0.00023963216646835094,
+   "perm_delta_sd": 0.0001441287010929933,
+   "country_years": {
+    "CZE": "2014;2015;2016;2017;2018",
+    "KAZ": "2015;2016;2017",
+    "RUS": "2015;2017",
+    "USA": "2023 (BLS OEWS; the existing column ext2_occ_wage_rel_us)"
+   },
+   "country_CZE_vs_as_built_wage": {
+    "n_occupations": 18,
+    "max_abs_diff": 4.440892098500626e-16,
+    "as_built_column": "isco_wage_rel_mean_2014_2018"
+   },
+   "country_note": "country_CZE's major-group rebuild equals the as-built CZE relative wage (isco_wage_rel_mean_2014_2018, the source of ext2_occ_wage_rel_cze) for 18 of 18 occupations (max |diff| 4.44e-16). Its 2-column block [wage, log income - log wage] is therefore (up to float rounding) columns 1 and 5 of B_app, not an independent benchmark. Years: CZE 2014;2015;2016;2017;2018; KAZ 2015;2016;2017; RUS 2015;2017; USA 2023 (BLS OEWS; the existing column ext2_occ_wage_rel_us)."
+  },
+  "protocol_check": {
+   "auc1": 0.7848985809049328,
+   "auc2": 0.7848264500862567,
+   "delta": 7.213081867607496e-05,
+   "se": 0.00026445468800648394,
+   "z": 0.2727530346306678,
+   "p": 0.7850430639949769,
+   "ci_low": -0.00044619084535941014,
+   "ci_high": 0.0005904524827115601
+  }
+ },
+ "woe_b_controls": {
+  "n_rows": 307511,
+  "n_folds": 5,
+  "primary": {
+   "H1": {
+    "contrast": "W_int4_ext6 - W_int4",
+    "delta": -4.783133491281788e-05,
+    "se": 4.097038323259503e-05,
+    "ci90_low": -0.00011522161837054359,
+    "ci90_high": 1.9558948544907826e-05,
+    "p": 0.24302414745131617,
+    "p_holm": 0.24302414745131617,
+    "p_tost": 8.891690308870983e-120,
+    "label": "equivalent"
+   },
+   "H2": {
+    "contrast": "W_rrc - W0",
+    "delta": 0.0006239717443939918,
+    "se": 0.0001201660408213237,
+    "ci90_low": 0.0004263161963126389,
+    "ci90_high": 0.0008216272924753448,
+    "p": 2.0740003615571644e-07,
+    "p_holm": 4.1480007231143287e-07,
+    "p_tost": 0.0008762986111663811,
+    "label": "helps, < delta"
+   }
+  },
+  "permutation": {
+   "delta_real_W_ext6_minus_W0": 0.0008631093243288701,
+   "n_perm": 20,
+   "p_one_sided": 0.7142857142857143,
+   "perm_deltas": [
+    0.0009428648851392829,
+    0.0008739527940427871,
+    0.0008858698379370367,
+    0.0008354318010755923,
+    0.0008422930430164177,
+    0.0009596275475629579,
+    0.0009290641702747182,
+    0.0010020415650332515,
+    0.0008046281734463978,
+    0.0008895645062867441,
+    0.0008641229071724155,
+    0.0008303231326474148,
+    0.0009430958731597716,
+    0.0008792162144699578,
+    0.0009207333543332918,
+    0.0007894827121605053,
+    0.0009639687258752305,
+    0.0009537358568197929,
+    0.0010355970992950159,
+    0.0008119132021688902
+   ]
+  },
+  "W_reg_vs_W_rrc_max_abs_diff": 0.0,
+  "r1_woe_b_minus_woe_I": 0.0009177407698680584,
+  "W0_vs_r1_woe_I_max_abs_diff": 0.0,
+  "indirect_channel": {
+   "r1_woe_b_minus_woe_I": 0.0009177407698680584,
+   "W_ext6_minus_W0": 0.0008631093243288701,
+   "difference": 5.4631445539188306e-05,
+   "se": 5.071959130673608e-05,
+   "interpretable": true,
+   "interpretable_basis": "W0 vs R1 woe|I max |diff| 0 <= parity_tolerance 1e-12",
+   "note": "SE, 95% CI and p (two-sided z) of the difference from the joint DeLong covariance of the 4 prediction vectors; descriptive, not a test; the CI and p are in tables/external_woe_controls.csv"
+  },
+  "parity_W0_vs_r1_woe_I": {
+   "tolerance": 1e-12,
+   "max_abs_diff": 0.0,
+   "result": "pass"
+  },
+  "forced_per_fold": {
+   "fold1:W0": {
+    "n_base": 30,
+    "forced_added": [],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold1:W_rrc": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold1:W_reg": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold1:W_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold1:W_int4": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation"
+    ],
+    "forced_not_added_already_in_top30": [
+     "OCCUPATION_TYPE"
+    ]
+   },
+   "fold1:W_int4_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation",
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": [
+     "OCCUPATION_TYPE"
+    ]
+   },
+   "fold2:W0": {
+    "n_base": 30,
+    "forced_added": [],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold2:W_rrc": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold2:W_reg": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold2:W_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold2:W_int4": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation"
+    ],
+    "forced_not_added_already_in_top30": [
+     "OCCUPATION_TYPE"
+    ]
+   },
+   "fold2:W_int4_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation",
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": [
+     "OCCUPATION_TYPE"
+    ]
+   },
+   "fold3:W0": {
+    "n_base": 30,
+    "forced_added": [],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold3:W_rrc": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold3:W_reg": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold3:W_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold3:W_int4": {
+    "n_base": 30,
+    "forced_added": [
+     "OCCUPATION_TYPE",
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold3:W_int4_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "OCCUPATION_TYPE",
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation",
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold4:W0": {
+    "n_base": 30,
+    "forced_added": [],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold4:W_rrc": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold4:W_reg": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold4:W_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold4:W_int4": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation"
+    ],
+    "forced_not_added_already_in_top30": [
+     "OCCUPATION_TYPE"
+    ]
+   },
+   "fold4:W_int4_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation",
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": [
+     "OCCUPATION_TYPE"
+    ]
+   },
+   "fold5:W0": {
+    "n_base": 30,
+    "forced_added": [],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold5:W_rrc": {
+    "n_base": 30,
+    "forced_added": [
+     "REGION_RATING_CLIENT"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold5:W_reg": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold5:W_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold5:W_int4": {
+    "n_base": 30,
+    "forced_added": [
+     "OCCUPATION_TYPE",
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation"
+    ],
+    "forced_not_added_already_in_top30": []
+   },
+   "fold5:W_int4_ext6": {
+    "n_base": 30,
+    "forced_added": [
+     "OCCUPATION_TYPE",
+     "REGION_RATING_CLIENT",
+     "AMT_INCOME_TOTAL",
+     "income_vs_occupation",
+     "ext2_occ_wage_rel_cze",
+     "ext2_occ_wage_rel_logchange_cze",
+     "ext2_occ_emp_share_cze",
+     "ext2_occ_wage_rel_us",
+     "ext2_log_income_minus_log_occ_wage_rel_cze",
+     "ext2_scn_region_disp_income_rel"
+    ],
+    "forced_not_added_already_in_top30": []
+   }
+  },
+  "reading": "The WoE (b) gain comes from internal information forced into the list, not from external content",
+  "reading_basis": {
+   "rule_met": "internal information",
+   "H1_label": "equivalent",
+   "H2_label": "helps, < delta",
+   "permutation_p_one_sided": 0.7142857142857143,
+   "source": "configs/external_r2.yaml woe_b_controls.reading_rule (amendment 1)"
+  },
+  "reading_notes": [
+   "(a) H1 binning caveat (pre-registered with H1, woe_b_controls.primary): through the scorecard's binning, OCCUPATION_TYPE has top 9 + other + missing, coarser than the 13-18 values of the external occupation columns. Over the 18 mapped occupations the four occupation-level columns take 13 (isco_wage_rel_mean_2014_2018), 13 (isco_wage_rel_logchange_2014_2018), 18 (isco_employment_share_mean_2014_2018), 18 (us_wage_rel_2023) distinct values.",
+   "(b) OCCUPATION_TYPE was not forced in folds 1, 2, 4, because OCCUPATION_TYPE__target_mean is already among arm I's top-30 there (results/external_v2/woe_top30_fold{k}.json, key I); it was forced in folds 3, 5 (W_int4 and W_int4_ext6; fits.jsonl). The scorecard bins an encoded categorical on its raw categories (r1_external_ablation.fit_woe via raw_source), so W_int4 and W_int4_ext6 contain OCCUPATION_TYPE in the same binned form in all folds, and every arm contains it in folds 1, 2, 4 (shared top-30 base). The fold difference matters for the contrasts with OCCUPATION_TYPE on one side only: W_int4 - W0 (descriptive; folds 3, 5); W_ext6 - W_int4 (descriptive; folds 3, 5); W_int4_ext6 - W0 (descriptive (additional); folds 3, 5). It does not matter, because OCCUPATION_TYPE is on both sides or on neither in every fold, for: W_int4_ext6 - W_int4 (H1); W_rrc - W0 (H2); W_reg - W_rrc; W_ext6 - W0; W_reg - W0; permutation test (W_perm_j - W0 vs W_ext6 - W0); (R1 woe_b - woe|I) - (W_ext6 - W0). Top-30 list and fits.jsonl agree: True."
+  ],
+  "occupation_forced_per_fold": {
+   "1": {
+    "occupation_columns_in_arm_I_top30": [
+     "OCCUPATION_TYPE__target_mean"
+    ],
+    "forced_in_W_int4_and_W_int4_ext6": false,
+    "not_added_already_in_top30": true
+   },
+   "2": {
+    "occupation_columns_in_arm_I_top30": [
+     "OCCUPATION_TYPE__target_mean"
+    ],
+    "forced_in_W_int4_and_W_int4_ext6": false,
+    "not_added_already_in_top30": true
+   },
+   "3": {
+    "occupation_columns_in_arm_I_top30": [],
+    "forced_in_W_int4_and_W_int4_ext6": true,
+    "not_added_already_in_top30": false
+   },
+   "4": {
+    "occupation_columns_in_arm_I_top30": [
+     "OCCUPATION_TYPE__target_mean"
+    ],
+    "forced_in_W_int4_and_W_int4_ext6": false,
+    "not_added_already_in_top30": true
+   },
+   "5": {
+    "occupation_columns_in_arm_I_top30": [],
+    "forced_in_W_int4_and_W_int4_ext6": true,
+    "not_added_already_in_top30": false
+   }
+  },
+  "occupation_one_side_folds": {
+   "W_int4_ext6 - W_int4": [],
+   "W_rrc - W0": [],
+   "W_reg - W_rrc": [],
+   "W_ext6 - W0": [],
+   "W_int4 - W0": [
+    3,
+    5
+   ],
+   "W_ext6 - W_int4": [
+    3,
+    5
+   ],
+   "W_reg - W0": [],
+   "W_int4_ext6 - W0": [
+    3,
+    5
+   ],
+   "permutation test (W_perm_j - W0 vs W_ext6 - W0)": [],
+   "(R1 woe_b - woe|I) - (W_ext6 - W0)": []
+  }
+ },
+ "lc_gate": {
+  "fold1_s": 2472.9,
+  "projected_h": 3.43,
+  "ceiling_h": 6.0,
+  "decision": "continue"
+ },
+ "pattern_statement": {
+  "met": false,
+  "reason": "R - I at the 3 smallest fractions (0.005, 0.01, 0.02): Holm p 1, 1, 1 (minimum 1); labels not significant, not significant, not significant. Required: 'helps' at >= 1 of them AND R1 All_rebuilt vs I (LightGBM default) not 'helps'; R1's label is 'equivalent'.",
+  "rule": "configs/external_r2.yaml r21_learning_curve.pattern_statement"
+ },
+ "conditional_small_n": {
+  "triggered": false,
+  "reason": "R - I: 0 of 6 fractions 'helps' (minimum Holm p 0.9127 at 0.05); R_app - I: 0 of 6 fractions 'helps' (minimum Holm p 1 at every fraction). Trigger: 'helps' for R - I or R_app - I at any fraction.",
+  "rule": "configs/external_r2.yaml r24_placebo.conditional_small_n"
+ },
+ "te_check": {
+  "n_records": 200,
+  "n_records_by_stage": {
+   "full": 50,
+   "lc": 150
+  },
+  "n_distinct": 155,
+  "n_distinct_rule": "lc: one per (fold, fraction, subsample); full: one per fold (shared by its T|s fits)",
+  "max_abs_diff": 0.0,
+  "threshold": 1e-06,
+  "result": "pass",
+  "source": "fits.jsonl te_check"
+ },
+ "parity_I42_vs_r1": {
+  "per_fold_fits_jsonl": {
+   "fold1": 0.0,
+   "fold2": 0.0,
+   "fold3": 0.0,
+   "fold4": 0.0,
+   "fold5": 0.0
+  },
+  "pooled_max_abs_diff_recomputed": 0.0,
+  "source": "fits.jsonl parity_vs_r1_max_abs_diff; pooled: full_fold*.npz I|42 vs results/external_v2 I|42",
+  "pooled_n_rows": 307511
+ },
+ "analyse_script_sha256": "69203dd9caba0b7d3fbcf8f0ec4e01a7b7f10ad73467f6460fe619e0396b5276",
+ "post_run_changes": [
+  {
+   "id": "SC2 / R2-RC-1",
+   "date": "2026-12-27",
+   "change": "full.te_prior.p_tost uses norm.sf for the upper one-sided p (was 1 - norm.cdf).",
+   "reason": "1 - norm.cdf((d + delta)/SE) rounded to 0, so max() returned the other tail; R1 amendment 3 item 6 and analyse_woe already use norm.sf. The label is unchanged. ci90 keeps Delta +/- 1.645 SE (R1's pre-registered formula)."
+  },
+  {
+   "id": "SC1 / R2-RC-2",
+   "date": "2026-12-27",
+   "change": "full.te_prior gains R1's label, holm_p (family of 1), seed_paired_sd, seed_paired_ci90 and seed_check; new table tables/external_te_prior.csv (R1 column names).",
+   "reason": "r23_te_prior.full_data: 'same analysis and labels as R1'. The table is an addition to the pre-registered outputs list (configs/external_r2.yaml outputs)."
+  },
+  {
+   "id": "SC5 / R2-RC-3 / P5",
+   "date": "2026-12-27",
+   "change": "tables/external_learning_curve.csv: second reference row 'reference (R1, full data, 10-seed average)'; n_folds = 5 on both reference rows; both reference points in the figure.",
+   "reason": "r21_learning_curve.reference_full_data asks for seed 42 and the 10-seed average."
+  },
+  {
+   "id": "RC-5",
+   "date": "2026-12-27",
+   "change": "tables/external_learning_curve.csv: t_ci_low / t_ci_high renamed subsample_t_ci_low / subsample_t_ci_high (values unchanged).",
+   "reason": "The interval uses the subsample SD only (df = 4); the decision uses ci_low / ci_high (combined SE) and Holm over the 6 fractions."
+  },
+  {
+   "id": "RC-6 / SC14a",
+   "date": "2026-12-27",
+   "change": "tables/external_subgroups.csv: rows with primary == False get label 'descriptive' and an empty p_holm. Primary rows unchanged.",
+   "reason": "r22_subgroups.descriptive; same convention as tables/external_woe_controls.csv."
+  },
+  {
+   "id": "SC3 / SC14b",
+   "date": "2026-12-27",
+   "change": "tables/external_placebo.csv: rows sorted by kind and number; rows 'permutation_test' (kind test) and 'protocol_check'; new columns p_method, reference, n_perm, perm_delta_mean, perm_delta_sd.",
+   "reason": "The pre-registered permutation test and protocol check were only in summary.json; the per-variant p is a DeLong p and p_method says so."
+  },
+  {
+   "id": "SC4 / SC14c",
+   "date": "2026-12-27",
+   "change": "tables/external_woe_controls.csv: per-fold deltas for the W_perm rows (from the saved per-fold predictions); rows 'permutation_test', 'R1 woe_b - woe|I' (reference (R1)) and the indirect channel (R1 woe_b - woe|I) - (W_ext6 - W0) (descriptive; SE, 95% CI and two-sided z p from the joint DeLong covariance of the 4 prediction vectors, beyond the requested delta; not a test); new column n_perm. summary.json woe_b_controls.indirect_channel.",
+   "reason": "woe_b_controls.permutation_test and .descriptive (per-fold deltas of every contrast; W_ext6 - W0 next to R1's woe_b - woe|I)."
+  },
+  {
+   "id": "SC6",
+   "date": "2026-12-27",
+   "change": "woe_b_controls.reading is the exact pre-registered sentence; reading_basis, reading_notes (H1 binning caveat; folds where OCCUPATION_TYPE was or was not forced) and occupation_forced_per_fold added.",
+   "reason": "woe_b_controls.reading_rule and the H1 caveat ('stated when H1 is read')."
+  },
+  {
+   "id": "SC9 / SC13 / P4",
+   "date": "2026-12-27",
+   "change": "summary.json: pattern_statement, conditional_small_n, te_check and parity_I42_vs_r1.",
+   "reason": "The conditions were evaluated (both inactive) and the checks 'reported', but only in fits.jsonl / logs."
+  },
+  {
+   "id": "P10",
+   "date": "2026-12-27",
+   "change": "figures/external_learning_curve and figures/external_placebo redrawn (6.27 in wide, >= 7 pt text, both reference points, Delta_real line, DeLong CIs for every placebo variant, country years).",
+   "reason": "Readability and fidelity to r24_placebo.tests ('each Delta with its DeLong CI')."
+  },
+  {
+   "id": "SC11",
+   "date": "2026-12-27",
+   "change": "full.placebo: country_years, country_CZE_vs_as_built_wage and country_note.",
+   "reason": "country_CZE reproduces the as-built CZE wage, so it is not an independent benchmark."
+  },
+  {
+   "id": "P3",
+   "date": "2026-12-27",
+   "change": "summary.json: analyse_script_sha256 (SHA-256 of this script when the analyse stage ran).",
+   "reason": "The analyse stage recorded no code version."
+  },
+  {
+   "id": "SC8 (R2.5, scripts/revision/r2_validity.py, not this script)",
+   "date": "2026-12-27",
+   "change": "tables/external_validity_merged.csv: coverage_pct_test filled for the 10 legacy rows (legacy builder src.external_data.add_external_features on application_test.csv; the same computation reproduces the legacy train coverage of all 10 rows exactly). No other cell changed.",
+   "reason": "r25_validity.columns: coverage % (train, test), computed the same way for both halves."
+  },
+  {
+   "id": "RPT-1 (review round 2)",
+   "date": "2026-12-27",
+   "change": "woe_b_controls.reading_notes (b) lists, computed from the arm-I top-30 lists and fits.jsonl, the contrasts with OCCUPATION_TYPE on one side only in some folds and those with it on both sides or on neither in every fold; new key woe_b_controls.occupation_one_side_folds (contrast -> folds).",
+   "reason": "Round 1's note (b) named only W_int4 - W0 as affected by the folds where OCCUPATION_TYPE was forced."
+  },
+  {
+   "id": "RPT-8 / D1 (review round 2; R2.5, scripts/revision/r2_validity.py, not this script)",
+   "date": "2026-12-27",
+   "change": "r2_validity.py also prints a record of the SC8 computation (per legacy column: audit train coverage, recomputed train coverage, test coverage; the train check; the script's SHA-256). r2_validity.py was re-run with its output in a new log, results/revision_r2_validity_rerun_20261227.log; the 2026-12-24 log results/revision_r2_validity.log (tracked, commit 4551c07; it prints no test coverage) is kept unchanged.",
+   "reason": "The SC8 re-run of r2_validity.py had no log in the repository."
+  },
+  {
+   "id": "RPT-3 (review round 2)",
+   "date": "2026-12-27",
+   "change": "conditional_small_n.reason names every fraction where the minimum Holm p is attained ('at every fraction' when all are tied).",
+   "reason": "R_app - I has Holm p 1 at all 6 fractions; 'at 0.005' only reflected idxmin taking the first tie."
+  },
+  {
+   "id": "RPT-7 (review round 2)",
+   "date": "2026-12-27",
+   "change": "woe_b_controls.indirect_channel gains interpretable_basis (the W0 parity value against parity_tolerance) and a note that its SE, 95% CI and p are descriptive (joint DeLong covariance).",
+   "reason": "'interpretable': true had no stated basis; the CI and p were not mentioned in the SC4 entry."
+  },
+  {
+   "id": "RC1-N1 (review round 2)",
+   "date": "2026-12-27",
+   "change": "tables/external_te_prior.csv note: delong_ci90 uses 1.645 as R1's pre-registration specifies, while R1's code (tables/external_tost.csv) used norm.ppf(0.95); the note gives the computed effect on each bound. No number changed.",
+   "reason": "The table uses R1's column names, so a reader comparing it with tables/external_tost.csv should know the two CI formulas differ (by about 1e-8 here)."
+  },
+  {
+   "id": "RPT-11 (review round 2)",
+   "date": "2026-12-27",
+   "change": "Every post_run_changes entry carries its date.",
+   "reason": "The date was only in a code comment."
+  }
+ ]
+}

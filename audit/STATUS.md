@@ -1,6 +1,6 @@
 # STATUS — running checklist
 
-Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1, R3 and R4 done; R2 running (started 2026-12-26 16:24); N1 pre-registered (c447f03), implementation running) · Branch `final-upgrade`
+Last update: 2026-12-27 15:10 (post-Q&A revision plan R0–R7; R0–R4 done; N1 run and in final review; N2 distillation running (resumed 2026-12-27 14:25 after the fold-1 gate stop, with the owner's go-ahead); light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
@@ -36,10 +36,16 @@ Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1, R3 and R4
     - st7hazswap 0.80346 / 0.80220
   - **Superseded claim:** the R3 single-seed "rebuilt − internal +0.00005, p 0.86" is replaced by the R1 equivalence result (README updated).
   - **After R1 (push track, not FB1 evidence):** queue16 ran the cf screen, which failed its fold-1 rule (`docs/plan_beyond_u1.md`, "Result 2026-12-25: cf screen"; baa3426). Its 610 MB of cf matrices are local and uncommitted; deleting them needs the user's OK.
-- [ ] R2 where/why external data could matter. Pre-registered in `configs/external_r2.yaml` (ac8140a).
-  - Done: R2.5 validity table (`tables/external_validity_merged.csv`, 4551c07).
-  - R2.1 learning curve, R2.2 subgroups, R2.3 external TE prior and R2.4 placebo wait for the user's go and time ceiling (about 8 h).
-  - Optional: a pre-registered amendment adding the exact WoE (b) controls (about +6 min).
+- [x] **R2 where/why external data could matter** — done 2026-12-27. Pre-registration `configs/external_r2.yaml` (ac8140a); amendment 1 (a0a9e2c) adds the exact WoE (b) controls. Runs: R2.5 validity 2026-12-24 (4551c07); full stage 2026-12-26 16:24–18:59 at a0a9e2c (clean); learning curve 18:59–22:34 at 100385a (clean; gate fold1 2472.9 s, projected 3.43 h, ceiling 6 h); analyse 22:34–22:41. Review record: [R2_review.md](R2_review.md) (three review rounds plus verifiers; every must-fix and should-fix finding fixed or disclosed).
+  - **Headline:** nothing shows external data helping (`results/revision/r2/summary.json`).
+    - R2.1 learning curve: 0 of 24 contrasts significant (`tables/external_learning_curve.csv`); minimum Holm p 0.913 (R − I at 5 %). Pattern statement not met.
+    - R2.2 subgroups: 0 of 21 primary contrasts significant (`tables/external_subgroups.csv`); the 56 other rows are descriptive.
+    - R2.3 external TE prior, T − I: Δ −0.0000740 (SE 0.0000690, p 0.284), 90 % CI [−0.000188, +0.0000395], p_TOST 2.31e-41 → **equivalent**, seed check ok (`tables/external_te_prior.csv`).
+    - R2.4 placebo: real Δ +0.000109; 16 of 20 permutations ≥ it, p 17/21 = 0.810 (`tables/external_placebo.csv`).
+    - WoE (b) controls: H1 W_int4_ext6 − W_int4 −0.0000478, p_TOST 8.89e-120 → equivalent; H2 W_rrc − W0 +0.000624, Holm p 4.15e-07 → helps, < δ; permutation p 0.714. The pre-registered reading "The WoE (b) gain comes from internal information forced into the list, not from external content" is met, with reading notes (a) binning and (b) per-fold forcing (`tables/external_woe_controls.csv`).
+    - Parity: I|42 vs R1 and W0 vs R1 woe|I both 0.0; TE check max 0.0.
+  - **Post-run changes** (analyse stage only, 19 entries in `summary.json` `post_run_changes`): the one wrong number fixed is p_TOST (6.33e-55 from a 1 − Φ underflow → 2.31e-41 via `norm.sf`); the rest are added rows/columns/keys and text. No model was refitted.
+  - **Open:** the owner's decision on the empty `data/external/ilostat_multi/processed/` and on the superseded `results/revision_r2_validity_sc8.log`.
 - [x] **R3 macro scenario overlay (IFRS 9 style)** — done 2026-12-26. Pre-specification `configs/macro_overlay.yaml` (4994130; amendment 1 in 6819431: NPL code FB.AST.NPER.ZS, after a first run, disclosed). Code: `src/macro_overlay.py`, `scripts/revision/r3_fetch_worldbank.py`. Outputs: `tables/macro_scenarios.csv`, `figures/macro_scenario_ecl.{pdf,png}`, `results/revision/r3_macro/summary.json`. Review record: [R3_review.md](R3_review.md).
   - **Scope:** scenario overlay only. It is not a model feature and is not validated on labels. No IFRS 9 staging, no lifetime PD, no discounting, no prepayment. Home Credit has no dates, so baseline = training default rate by construction.
   - **CZE primary satellite** (logit NPL on unemployment, World Bank WDI, n 18, 2008–2025): slope +0.2637 (HAC SE 0.0423), R² 0.684, DW 0.29 (`results/revision/r3_macro/run.log`).
@@ -63,7 +69,7 @@ Last update: 2026-12-26 16:45 (post-Q&A revision plan R0–R7; R0, R1, R3 and R4
   - Three review rounds; every issue applied (15, then 11, then 6 minor). The figures were viewed after the last render.
   - Report §3.1 now includes both PDFs, with distinct labels `fig:ipo` and `fig:ipo-final`, in place of the two TikZ drawings that clashed. The stale `\todo` was removed. Copies and sources are in `report/latex/figures/` and `SOURCES.txt`.
   - **Open:**
-    - The R2.3 box says "Planned: no result yet". `ipo.py` refuses to render once `results/revision/r2/summary.json` exists, until that box is updated.
+    - The R2.3 box update (R2 result, p_TOST 2.31e-41) is in the working tree with the R7 report changes.
     - The overview caption uses phase names (R1, R2.3, R3). Swap them for section references when R7 restructures the external-data section.
     - The slides still need the overview figure (FB2).
 - [ ] R5 paper baselines (FB3) — needs P1–P5 PDFs (or approval to look them up online) and the teammate's OOF + folds; checkpoint before runs

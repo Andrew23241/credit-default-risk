@@ -1,0 +1,692 @@
+Relational tables:   0%|          | 0/6 [00:00<?, ?table/s]Relational tables:   0%|          | 0/6 [00:00<?, ?table/s, bureau]Relational tables:  17%|█▋        | 1/6 [00:12<01:02, 12.42s/table, bureau]Relational tables:  17%|█▋        | 1/6 [00:12<01:02, 12.42s/table, bureau_balance]Relational tables:  33%|███▎      | 2/6 [01:07<02:28, 37.23s/table, bureau_balance]Relational tables:  33%|███▎      | 2/6 [01:07<02:28, 37.23s/table, previous_application]Relational tables:  50%|█████     | 3/6 [03:30<04:16, 85.59s/table, previous_application]Relational tables:  50%|█████     | 3/6 [03:30<04:16, 85.59s/table, POS_CASH_balance]    Relational tables:  67%|██████▋   | 4/6 [03:47<01:57, 58.58s/table, POS_CASH_balance]Relational tables:  67%|██████▋   | 4/6 [03:47<01:57, 58.58s/table, installments_payments]Relational tables:  83%|████████▎ | 5/6 [04:29<00:52, 52.52s/table, installments_payments]Relational tables:  83%|████████▎ | 5/6 [04:29<00:52, 52.52s/table, credit_card_balance]  Relational tables: 100%|██████████| 6/6 [04:33<00:00, 36.28s/table, credit_card_balance]Relational tables: 100%|██████████| 6/6 [04:33<00:00, 45.64s/table, credit_card_balance]
+data loaded in 285s; rows 307511
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:06,  3.30batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:06,  3.05batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.01batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  2.94batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:05,  2.92batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:02<00:05,  2.93batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  2.85batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:04,  2.72batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:03<00:04,  2.78batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:03<00:03,  2.90batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:03,  3.00batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:04<00:03,  2.87batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:04<00:02,  2.93batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:02,  3.05batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:05<00:01,  3.05batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:05<00:01,  3.01batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:05<00:01,  2.79batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:06<00:01,  1.86batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:07<00:00,  2.06batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:07<00:00,  2.30batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:07<00:15,  7.86s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:06,  3.13batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:06,  2.99batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:06,  2.94batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  3.01batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:05,  2.99batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.09batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  3.07batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:04,  3.02batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:04,  2.96batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:03<00:03,  3.02batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:03,  2.98batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:04<00:03,  2.96batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:04<00:02,  3.00batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:02,  2.98batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.06batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:05<00:01,  3.11batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:05<00:01,  3.15batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.15batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:06<00:00,  3.03batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:06<00:00,  3.02batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:14<00:07,  7.34s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:06,  3.15batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:06,  3.08batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.04batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  3.02batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:05,  2.88batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:02<00:05,  2.75batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:05,  2.69batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:05,  2.56batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:03<00:04,  2.59batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:03<00:04,  2.62batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:03,  2.72batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:04<00:03,  2.72batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:04<00:02,  2.76batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:05<00:02,  2.83batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:05<00:02,  2.92batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:05<00:01,  2.96batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:06<00:01,  2.83batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:06<00:01,  2.92batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:06<00:00,  2.97batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:07<00:00,  3.03batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:22<00:00,  7.36s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:28<00:57, 28.70s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [01:03<00:32, 32.41s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [02:03<00:00, 45.14s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:01<00:26,  1.76s/batch]Neighbor target batches:  12%|█▎        | 2/16 [00:03<00:20,  1.47s/batch]Neighbor target batches:  19%|█▉        | 3/16 [00:04<00:20,  1.61s/batch]Neighbor target batches:  25%|██▌       | 4/16 [00:06<00:18,  1.57s/batch]Neighbor target batches:  31%|███▏      | 5/16 [00:08<00:18,  1.68s/batch]Neighbor target batches:  38%|███▊      | 6/16 [00:09<00:15,  1.56s/batch]Neighbor target batches:  44%|████▍     | 7/16 [00:10<00:13,  1.48s/batch]Neighbor target batches:  50%|█████     | 8/16 [00:12<00:11,  1.43s/batch]Neighbor target batches:  56%|█████▋    | 9/16 [00:13<00:09,  1.41s/batch]Neighbor target batches:  62%|██████▎   | 10/16 [00:15<00:08,  1.46s/batch]Neighbor target batches:  69%|██████▉   | 11/16 [00:16<00:07,  1.53s/batch]Neighbor target batches:  75%|███████▌  | 12/16 [00:18<00:06,  1.53s/batch]Neighbor target batches:  81%|████████▏ | 13/16 [00:19<00:04,  1.54s/batch]Neighbor target batches:  88%|████████▊ | 14/16 [00:21<00:02,  1.42s/batch]Neighbor target batches:  94%|█████████▍| 15/16 [00:22<00:01,  1.35s/batch]                                                                           [full] fold 1 I|42: n_features 617, fit_s 55.69, encoder_s 194.7, parity_vs_r1_max_abs_diff 0.0, AUROC 0.78306
+[full] fold 1 T|42: seed 42, n_features 617, fit_s 44.06, te_check 0.0, AUROC 0.78329
+[full] fold 1 T|1: seed 1, n_features 617, fit_s 50.86, te_check 0.0, AUROC 0.78282
+[full] fold 1 T|2: seed 2, n_features 617, fit_s 76.63, te_check 0.0, AUROC 0.78297
+[full] fold 1 T|3: seed 3, n_features 617, fit_s 48.99, te_check 0.0, AUROC 0.78303
+[full] fold 1 T|4: seed 4, n_features 617, fit_s 46.77, te_check 0.0, AUROC 0.78248
+[full] fold 1 T|5: seed 5, n_features 617, fit_s 49.79, te_check 0.0, AUROC 0.78344
+[full] fold 1 T|6: seed 6, n_features 617, fit_s 43.71, te_check 0.0, AUROC 0.78384
+[full] fold 1 T|7: seed 7, n_features 617, fit_s 57.1, te_check 0.0, AUROC 0.78428
+[full] fold 1 T|8: seed 8, n_features 617, fit_s 50.8, te_check 0.0, AUROC 0.78318
+[full] fold 1 T|9: seed 9, n_features 617, fit_s 50.11, te_check 0.0, AUROC 0.78292
+[full] fold 1 B_app|42: n_features 627, fit_s 53.05, n_block 5, AUROC 0.78331
+[full] fold 1 perm1|42: n_features 627, fit_s 52.33, n_block 5, AUROC 0.78429
+[full] fold 1 perm2|42: n_features 627, fit_s 55.13, n_block 5, AUROC 0.78339
+[full] fold 1 perm3|42: n_features 627, fit_s 53.97, n_block 5, AUROC 0.78332
+[full] fold 1 perm4|42: n_features 627, fit_s 50.87, n_block 5, AUROC 0.78330
+[full] fold 1 perm5|42: n_features 627, fit_s 46.32, n_block 5, AUROC 0.78349
+[full] fold 1 perm6|42: n_features 627, fit_s 49.73, n_block 5, AUROC 0.78387
+[full] fold 1 perm7|42: n_features 627, fit_s 47.31, n_block 5, AUROC 0.78366
+[full] fold 1 perm8|42: n_features 627, fit_s 47.67, n_block 5, AUROC 0.78399
+[full] fold 1 perm9|42: n_features 627, fit_s 52.63, n_block 5, AUROC 0.78269
+[full] fold 1 perm10|42: n_features 627, fit_s 47.14, n_block 5, AUROC 0.78320
+[full] fold 1 perm11|42: n_features 627, fit_s 47.07, n_block 5, AUROC 0.78317
+[full] fold 1 perm12|42: n_features 627, fit_s 56.38, n_block 5, AUROC 0.78398
+[full] fold 1 perm13|42: n_features 627, fit_s 50.45, n_block 5, AUROC 0.78340
+[full] fold 1 perm14|42: n_features 627, fit_s 49.51, n_block 5, AUROC 0.78377
+[full] fold 1 perm15|42: n_features 627, fit_s 50.39, n_block 5, AUROC 0.78340
+[full] fold 1 perm16|42: n_features 627, fit_s 54.22, n_block 5, AUROC 0.78389
+[full] fold 1 perm17|42: n_features 627, fit_s 48.45, n_block 5, AUROC 0.78348
+[full] fold 1 perm18|42: n_features 627, fit_s 49.66, n_block 5, AUROC 0.78364
+[full] fold 1 perm19|42: n_features 627, fit_s 48.7, n_block 5, AUROC 0.78482
+[full] fold 1 perm20|42: n_features 627, fit_s 48.14, n_block 5, AUROC 0.78351
+[full] fold 1 country_CZE|42: n_features 621, fit_s 48.19, n_block 2, AUROC 0.78369
+[full] fold 1 country_USA|42: n_features 621, fit_s 51.08, n_block 2, AUROC 0.78325
+[full] fold 1 country_RUS|42: n_features 621, fit_s 50.26, n_block 2, AUROC 0.78309
+[full] fold 1 country_KAZ|42: n_features 621, fit_s 72.81, n_block 2, AUROC 0.78305
+[full] fold 1 randmap1|42: n_features 621, fit_s 71.04, n_block 2, AUROC 0.78278
+[full] fold 1 randmap2|42: n_features 621, fit_s 61.94, n_block 2, AUROC 0.78322
+[full] fold 1 randmap3|42: n_features 621, fit_s 52.6, n_block 2, AUROC 0.78300
+[full] fold 1 randmap4|42: n_features 621, fit_s 51.25, n_block 2, AUROC 0.78289
+[full] fold 1 randmap5|42: n_features 621, fit_s 60.48, n_block 2, AUROC 0.78290
+[full] fold 1 noise1|42: n_features 618, fit_s 65.62, n_block 1, AUROC 0.78278
+[full] fold 1 noise2|42: n_features 618, fit_s 60.24, n_block 1, AUROC 0.78296
+[full] fold 1 noise3|42: n_features 618, fit_s 55.88, n_block 1, AUROC 0.78303
+[full] fold 1 noise4|42: n_features 618, fit_s 50.39, n_block 1, AUROC 0.78282
+[full] fold 1 noise5|42: n_features 618, fit_s 22.24, n_block 1, AUROC 0.78272
+[full] fold 1 woe:W0: learner woe_scorecard, n_base 30, n_variables 30, forced_added [], forced_not_added_already_in_top30 [], fit_s 2.5, parity_vs_r1_woe_I_max_abs_diff 0.0, AUROC 0.76163
+[full] fold 1 woe:W_rrc: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['REGION_RATING_CLIENT'], forced_not_added_already_in_top30 [], fit_s 2.5, AUROC 0.76221
+[full] fold 1 woe:W_reg: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.4, AUROC 0.76221
+[full] fold 1 woe:W_ext6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.6, AUROC 0.76229
+[full] fold 1 woe:W_int4: learner woe_scorecard, n_base 30, n_variables 33, forced_added ['REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation'], forced_not_added_already_in_top30 ['OCCUPATION_TYPE'], fit_s 2.5, AUROC 0.76236
+[full] fold 1 woe:W_int4_ext6: learner woe_scorecard, n_base 30, n_variables 39, forced_added ['REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation', 'ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 ['OCCUPATION_TYPE'], fit_s 2.8, AUROC 0.76235
+[full] fold 1 woe:W_perm1: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.8, AUROC 0.76252
+[full] fold 1 woe:W_perm2: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.76235
+[full] fold 1 woe:W_perm3: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.76239
+[full] fold 1 woe:W_perm4: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.76235
+[full] fold 1 woe:W_perm5: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.0, AUROC 0.76229
+[full] fold 1 woe:W_perm6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76247
+[full] fold 1 woe:W_perm7: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.6, AUROC 0.76238
+[full] fold 1 woe:W_perm8: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.6, AUROC 0.76251
+[full] fold 1 woe:W_perm9: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.5, AUROC 0.76231
+[full] fold 1 woe:W_perm10: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.76247
+[full] fold 1 woe:W_perm11: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.5, AUROC 0.76243
+[full] fold 1 woe:W_perm12: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.6, AUROC 0.76230
+[full] fold 1 woe:W_perm13: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.6, AUROC 0.76232
+[full] fold 1 woe:W_perm14: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.76249
+[full] fold 1 woe:W_perm15: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.7, AUROC 0.76253
+[full] fold 1 woe:W_perm16: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.7, AUROC 0.76219
+[full] fold 1 woe:W_perm17: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.5, AUROC 0.76247
+[full] fold 1 woe:W_perm18: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.76245
+[full] fold 1 woe:W_perm19: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.76246
+[full] fold 1 woe:W_perm20: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.76225
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.45batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.49batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.49batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.50batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.52batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.54batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.52batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.51batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:08,  1.50batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.49batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.50batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.46batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.34batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:05,  1.38batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.39batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.42batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.43batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.45batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.45batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.47batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:14<00:29, 14.58s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.46batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:13,  1.44batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.45batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.44batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.46batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.45batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.45batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.45batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.44batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.45batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.45batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.44batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.45batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.45batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.45batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.45batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.40batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.33batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.32batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:14<00:00,  1.31batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:29<00:14, 14.88s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:17,  1.17batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:15,  1.22batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:14,  1.22batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:03<00:13,  1.22batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:04<00:12,  1.26batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:11,  1.28batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:05<00:10,  1.35batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:06<00:09,  1.40batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.43batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:07<00:07,  1.45batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:08<00:06,  1.45batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.48batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:09<00:05,  1.51batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:10<00:04,  1.52batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:03,  1.53batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:11<00:03,  1.50batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:12<00:02,  1.50batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.50batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:13<00:01,  1.49batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:14<00:00,  1.49batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:44<00:00, 14.92s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:50<01:41, 50.90s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [01:54<00:58, 58.23s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [02:51<00:00, 57.70s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:10,  1.38batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:09,  1.41batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:09,  1.40batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:03<00:09,  1.26batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:03<00:08,  1.33batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:04<00:07,  1.38batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:05<00:06,  1.40batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:05<00:05,  1.42batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:06<00:04,  1.43batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:07<00:04,  1.42batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:07<00:03,  1.41batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:08<00:02,  1.42batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:09<00:02,  1.42batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:10<00:01,  1.39batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:10<00:00,  1.40batch/s]                                                                           [full] fold 2 I|42: n_features 617, fit_s 43.22, encoder_s 260.4, parity_vs_r1_max_abs_diff 0.0, AUROC 0.79053
+[full] fold 2 T|42: seed 42, n_features 617, fit_s 45.31, te_check 0.0, AUROC 0.78948
+[full] fold 2 T|1: seed 1, n_features 617, fit_s 40.32, te_check 0.0, AUROC 0.79063
+[full] fold 2 T|2: seed 2, n_features 617, fit_s 18.73, te_check 0.0, AUROC 0.78957
+[full] fold 2 T|3: seed 3, n_features 617, fit_s 17.94, te_check 0.0, AUROC 0.78985
+[full] fold 2 T|4: seed 4, n_features 617, fit_s 19.9, te_check 0.0, AUROC 0.78926
+[full] fold 2 T|5: seed 5, n_features 617, fit_s 21.12, te_check 0.0, AUROC 0.79013
+[full] fold 2 T|6: seed 6, n_features 617, fit_s 22.11, te_check 0.0, AUROC 0.79019
+[full] fold 2 T|7: seed 7, n_features 617, fit_s 21.79, te_check 0.0, AUROC 0.78948
+[full] fold 2 T|8: seed 8, n_features 617, fit_s 25.62, te_check 0.0, AUROC 0.79019
+[full] fold 2 T|9: seed 9, n_features 617, fit_s 23.01, te_check 0.0, AUROC 0.79036
+[full] fold 2 B_app|42: n_features 627, fit_s 20.79, n_block 5, AUROC 0.79009
+[full] fold 2 perm1|42: n_features 627, fit_s 21.67, n_block 5, AUROC 0.79000
+[full] fold 2 perm2|42: n_features 627, fit_s 19.95, n_block 5, AUROC 0.79064
+[full] fold 2 perm3|42: n_features 627, fit_s 18.14, n_block 5, AUROC 0.79028
+[full] fold 2 perm4|42: n_features 627, fit_s 17.96, n_block 5, AUROC 0.79125
+[full] fold 2 perm5|42: n_features 627, fit_s 17.96, n_block 5, AUROC 0.79038
+[full] fold 2 perm6|42: n_features 627, fit_s 18.1, n_block 5, AUROC 0.79012
+[full] fold 2 perm7|42: n_features 627, fit_s 18.73, n_block 5, AUROC 0.78977
+[full] fold 2 perm8|42: n_features 627, fit_s 18.76, n_block 5, AUROC 0.78978
+[full] fold 2 perm9|42: n_features 627, fit_s 17.59, n_block 5, AUROC 0.78987
+[full] fold 2 perm10|42: n_features 627, fit_s 17.65, n_block 5, AUROC 0.79044
+[full] fold 2 perm11|42: n_features 627, fit_s 18.36, n_block 5, AUROC 0.79033
+[full] fold 2 perm12|42: n_features 627, fit_s 18.53, n_block 5, AUROC 0.78983
+[full] fold 2 perm13|42: n_features 627, fit_s 20.35, n_block 5, AUROC 0.79001
+[full] fold 2 perm14|42: n_features 627, fit_s 20.28, n_block 5, AUROC 0.79043
+[full] fold 2 perm15|42: n_features 627, fit_s 20.02, n_block 5, AUROC 0.79042
+[full] fold 2 perm16|42: n_features 627, fit_s 19.67, n_block 5, AUROC 0.78962
+[full] fold 2 perm17|42: n_features 627, fit_s 17.96, n_block 5, AUROC 0.79018
+[full] fold 2 perm18|42: n_features 627, fit_s 17.68, n_block 5, AUROC 0.79056
+[full] fold 2 perm19|42: n_features 627, fit_s 17.63, n_block 5, AUROC 0.79015
+[full] fold 2 perm20|42: n_features 627, fit_s 17.82, n_block 5, AUROC 0.78942
+[full] fold 2 country_CZE|42: n_features 621, fit_s 17.28, n_block 2, AUROC 0.78976
+[full] fold 2 country_USA|42: n_features 621, fit_s 17.5, n_block 2, AUROC 0.78986
+[full] fold 2 country_RUS|42: n_features 621, fit_s 16.74, n_block 2, AUROC 0.79068
+[full] fold 2 country_KAZ|42: n_features 621, fit_s 17.19, n_block 2, AUROC 0.79018
+[full] fold 2 randmap1|42: n_features 621, fit_s 16.92, n_block 2, AUROC 0.78993
+[full] fold 2 randmap2|42: n_features 621, fit_s 16.28, n_block 2, AUROC 0.79001
+[full] fold 2 randmap3|42: n_features 621, fit_s 16.03, n_block 2, AUROC 0.78976
+[full] fold 2 randmap4|42: n_features 621, fit_s 16.39, n_block 2, AUROC 0.79023
+[full] fold 2 randmap5|42: n_features 621, fit_s 16.22, n_block 2, AUROC 0.78976
+[full] fold 2 noise1|42: n_features 618, fit_s 16.2, n_block 1, AUROC 0.79028
+[full] fold 2 noise2|42: n_features 618, fit_s 16.13, n_block 1, AUROC 0.79030
+[full] fold 2 noise3|42: n_features 618, fit_s 16.15, n_block 1, AUROC 0.79056
+[full] fold 2 noise4|42: n_features 618, fit_s 16.37, n_block 1, AUROC 0.79052
+[full] fold 2 noise5|42: n_features 618, fit_s 16.32, n_block 1, AUROC 0.78991
+[full] fold 2 woe:W0: learner woe_scorecard, n_base 30, n_variables 30, forced_added [], forced_not_added_already_in_top30 [], fit_s 1.6, parity_vs_r1_woe_I_max_abs_diff 0.0, AUROC 0.76917
+[full] fold 2 woe:W_rrc: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['REGION_RATING_CLIENT'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.76962
+[full] fold 2 woe:W_reg: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.76962
+[full] fold 2 woe:W_ext6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76961
+[full] fold 2 woe:W_int4: learner woe_scorecard, n_base 30, n_variables 33, forced_added ['REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation'], forced_not_added_already_in_top30 ['OCCUPATION_TYPE'], fit_s 1.9, AUROC 0.76963
+[full] fold 2 woe:W_int4_ext6: learner woe_scorecard, n_base 30, n_variables 39, forced_added ['REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation', 'ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 ['OCCUPATION_TYPE'], fit_s 2.0, AUROC 0.76954
+[full] fold 2 woe:W_perm1: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76978
+[full] fold 2 woe:W_perm2: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76976
+[full] fold 2 woe:W_perm3: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76971
+[full] fold 2 woe:W_perm4: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76978
+[full] fold 2 woe:W_perm5: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.0, AUROC 0.76962
+[full] fold 2 woe:W_perm6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76985
+[full] fold 2 woe:W_perm7: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.1, AUROC 0.76996
+[full] fold 2 woe:W_perm8: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76982
+[full] fold 2 woe:W_perm9: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76976
+[full] fold 2 woe:W_perm10: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76980
+[full] fold 2 woe:W_perm11: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76974
+[full] fold 2 woe:W_perm12: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76979
+[full] fold 2 woe:W_perm13: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.0, AUROC 0.76987
+[full] fold 2 woe:W_perm14: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76975
+[full] fold 2 woe:W_perm15: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76962
+[full] fold 2 woe:W_perm16: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76981
+[full] fold 2 woe:W_perm17: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76989
+[full] fold 2 woe:W_perm18: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76976
+[full] fold 2 woe:W_perm19: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76985
+[full] fold 2 woe:W_perm20: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.76961
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:05,  3.47batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:05,  3.37batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.45batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:04,  3.48batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:04,  3.52batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.50batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  3.47batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:03,  3.49batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:03,  3.49batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:02<00:03,  3.48batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:02,  3.52batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:03<00:02,  3.50batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:03<00:02,  3.53batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:01,  3.51batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.54batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:04<00:01,  3.47batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:04<00:01,  3.49batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.52batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:05<00:00,  3.46batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:05<00:00,  3.50batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:06<00:12,  6.05s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:05,  3.53batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:05,  3.53batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.53batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:04,  3.53batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:04,  3.55batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.52batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:01<00:03,  3.53batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:03,  3.51batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:03,  3.51batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:02<00:03,  3.52batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:02,  3.52batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:03<00:02,  3.52batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:03<00:02,  3.50batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:03<00:02,  3.48batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.46batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:04<00:01,  3.49batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:04<00:01,  3.47batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.48batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:05<00:00,  3.47batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:05<00:00,  3.49batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:12<00:06,  6.03s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:05,  3.43batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:05,  3.47batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.45batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  3.39batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:04,  3.34batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.37batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  3.35batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:03,  3.32batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:03,  3.33batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:02<00:03,  3.28batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:03,  3.33batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:03<00:02,  3.37batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:03<00:02,  3.36batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:02,  3.32batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.34batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:04<00:01,  3.36batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:05<00:01,  3.34batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.37batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:05<00:00,  3.38batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:05<00:00,  3.40batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:18<00:00,  6.13s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:21<00:43, 21.76s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [00:49<00:25, 25.36s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [01:15<00:00, 25.81s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:04,  3.30batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:00<00:04,  3.29batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:00<00:04,  3.18batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:01<00:03,  3.20batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:01<00:03,  3.23batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:01<00:03,  3.26batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:02<00:02,  3.26batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:02<00:02,  3.26batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:02<00:02,  3.20batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:03<00:01,  3.21batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:03<00:01,  3.23batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:03<00:01,  3.19batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:04<00:00,  3.21batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:04<00:00,  3.19batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:04<00:00,  3.21batch/s]                                                                           [full] fold 3 I|42: n_features 617, fit_s 15.22, encoder_s 113.8, parity_vs_r1_max_abs_diff 0.0, AUROC 0.78182
+[full] fold 3 T|42: seed 42, n_features 617, fit_s 15.25, te_check 0.0, AUROC 0.78209
+[full] fold 3 T|1: seed 1, n_features 617, fit_s 15.48, te_check 0.0, AUROC 0.78177
+[full] fold 3 T|2: seed 2, n_features 617, fit_s 15.47, te_check 0.0, AUROC 0.78162
+[full] fold 3 T|3: seed 3, n_features 617, fit_s 15.91, te_check 0.0, AUROC 0.78187
+[full] fold 3 T|4: seed 4, n_features 617, fit_s 16.36, te_check 0.0, AUROC 0.78126
+[full] fold 3 T|5: seed 5, n_features 617, fit_s 16.32, te_check 0.0, AUROC 0.78057
+[full] fold 3 T|6: seed 6, n_features 617, fit_s 16.12, te_check 0.0, AUROC 0.78162
+[full] fold 3 T|7: seed 7, n_features 617, fit_s 16.33, te_check 0.0, AUROC 0.78233
+[full] fold 3 T|8: seed 8, n_features 617, fit_s 16.27, te_check 0.0, AUROC 0.78195
+[full] fold 3 T|9: seed 9, n_features 617, fit_s 16.28, te_check 0.0, AUROC 0.78137
+[full] fold 3 B_app|42: n_features 627, fit_s 16.37, n_block 5, AUROC 0.78154
+[full] fold 3 perm1|42: n_features 627, fit_s 16.41, n_block 5, AUROC 0.78183
+[full] fold 3 perm2|42: n_features 627, fit_s 16.3, n_block 5, AUROC 0.78191
+[full] fold 3 perm3|42: n_features 627, fit_s 16.43, n_block 5, AUROC 0.78152
+[full] fold 3 perm4|42: n_features 627, fit_s 16.43, n_block 5, AUROC 0.78181
+[full] fold 3 perm5|42: n_features 627, fit_s 16.44, n_block 5, AUROC 0.78172
+[full] fold 3 perm6|42: n_features 627, fit_s 16.58, n_block 5, AUROC 0.78189
+[full] fold 3 perm7|42: n_features 627, fit_s 16.4, n_block 5, AUROC 0.78139
+[full] fold 3 perm8|42: n_features 627, fit_s 16.6, n_block 5, AUROC 0.78211
+[full] fold 3 perm9|42: n_features 627, fit_s 16.47, n_block 5, AUROC 0.78205
+[full] fold 3 perm10|42: n_features 627, fit_s 16.4, n_block 5, AUROC 0.78167
+[full] fold 3 perm11|42: n_features 627, fit_s 16.32, n_block 5, AUROC 0.78148
+[full] fold 3 perm12|42: n_features 627, fit_s 16.44, n_block 5, AUROC 0.78196
+[full] fold 3 perm13|42: n_features 627, fit_s 16.67, n_block 5, AUROC 0.78159
+[full] fold 3 perm14|42: n_features 627, fit_s 16.61, n_block 5, AUROC 0.78205
+[full] fold 3 perm15|42: n_features 627, fit_s 16.89, n_block 5, AUROC 0.78238
+[full] fold 3 perm16|42: n_features 627, fit_s 16.42, n_block 5, AUROC 0.78191
+[full] fold 3 perm17|42: n_features 627, fit_s 16.49, n_block 5, AUROC 0.78212
+[full] fold 3 perm18|42: n_features 627, fit_s 16.56, n_block 5, AUROC 0.78213
+[full] fold 3 perm19|42: n_features 627, fit_s 16.27, n_block 5, AUROC 0.78186
+[full] fold 3 perm20|42: n_features 627, fit_s 16.26, n_block 5, AUROC 0.78180
+[full] fold 3 country_CZE|42: n_features 621, fit_s 16.44, n_block 2, AUROC 0.78211
+[full] fold 3 country_USA|42: n_features 621, fit_s 16.34, n_block 2, AUROC 0.78133
+[full] fold 3 country_RUS|42: n_features 621, fit_s 16.54, n_block 2, AUROC 0.78139
+[full] fold 3 country_KAZ|42: n_features 621, fit_s 16.36, n_block 2, AUROC 0.78215
+[full] fold 3 randmap1|42: n_features 621, fit_s 16.19, n_block 2, AUROC 0.78127
+[full] fold 3 randmap2|42: n_features 621, fit_s 16.57, n_block 2, AUROC 0.78174
+[full] fold 3 randmap3|42: n_features 621, fit_s 16.21, n_block 2, AUROC 0.78213
+[full] fold 3 randmap4|42: n_features 621, fit_s 16.31, n_block 2, AUROC 0.78130
+[full] fold 3 randmap5|42: n_features 621, fit_s 16.32, n_block 2, AUROC 0.78157
+[full] fold 3 noise1|42: n_features 618, fit_s 16.23, n_block 1, AUROC 0.78098
+[full] fold 3 noise2|42: n_features 618, fit_s 16.09, n_block 1, AUROC 0.78145
+[full] fold 3 noise3|42: n_features 618, fit_s 16.21, n_block 1, AUROC 0.78058
+[full] fold 3 noise4|42: n_features 618, fit_s 16.03, n_block 1, AUROC 0.78125
+[full] fold 3 noise5|42: n_features 618, fit_s 16.27, n_block 1, AUROC 0.78165
+[full] fold 3 woe:W0: learner woe_scorecard, n_base 30, n_variables 30, forced_added [], forced_not_added_already_in_top30 [], fit_s 1.6, parity_vs_r1_woe_I_max_abs_diff 0.0, AUROC 0.75572
+[full] fold 3 woe:W_rrc: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['REGION_RATING_CLIENT'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75643
+[full] fold 3 woe:W_reg: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75643
+[full] fold 3 woe:W_ext6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75699
+[full] fold 3 woe:W_int4: learner woe_scorecard, n_base 30, n_variables 34, forced_added ['OCCUPATION_TYPE', 'REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75701
+[full] fold 3 woe:W_int4_ext6: learner woe_scorecard, n_base 30, n_variables 40, forced_added ['OCCUPATION_TYPE', 'REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation', 'ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75687
+[full] fold 3 woe:W_perm1: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75702
+[full] fold 3 woe:W_perm2: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75691
+[full] fold 3 woe:W_perm3: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75700
+[full] fold 3 woe:W_perm4: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75680
+[full] fold 3 woe:W_perm5: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75694
+[full] fold 3 woe:W_perm6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75698
+[full] fold 3 woe:W_perm7: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75701
+[full] fold 3 woe:W_perm8: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75719
+[full] fold 3 woe:W_perm9: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75686
+[full] fold 3 woe:W_perm10: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75695
+[full] fold 3 woe:W_perm11: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75695
+[full] fold 3 woe:W_perm12: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75687
+[full] fold 3 woe:W_perm13: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75703
+[full] fold 3 woe:W_perm14: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.0, AUROC 0.75688
+[full] fold 3 woe:W_perm15: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75706
+[full] fold 3 woe:W_perm16: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75691
+[full] fold 3 woe:W_perm17: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75702
+[full] fold 3 woe:W_perm18: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.9, AUROC 0.75720
+[full] fold 3 woe:W_perm19: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75716
+[full] fold 3 woe:W_perm20: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 1.8, AUROC 0.75686
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:06,  3.31batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:05,  3.32batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.32batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  3.25batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:04,  3.29batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.29batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  3.29batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:03,  3.28batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:03,  3.29batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:03<00:03,  3.28batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:03,  3.29batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:03<00:02,  3.30batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:03<00:02,  3.30batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:02,  3.30batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.29batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:04<00:01,  3.29batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:05<00:01,  3.28batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.19batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:05<00:00,  3.23batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:06<00:00,  3.25batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:06<00:12,  6.45s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:05,  3.34batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:05,  3.37batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.38batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  3.36batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:04,  3.31batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.31batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  3.34batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:03,  3.34batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:03,  3.35batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:02<00:03,  3.34batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:02,  3.34batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:03<00:02,  3.35batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:03<00:02,  3.34batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:02,  3.36batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.36batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:04<00:01,  3.34batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:05<00:01,  3.33batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.34batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:05<00:00,  3.35batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:05<00:00,  3.34batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:12<00:06,  6.36s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:06,  3.31batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:00<00:05,  3.30batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:00<00:05,  3.30batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:01<00:05,  3.30batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:01<00:04,  3.31batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:01<00:04,  3.30batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:02<00:04,  3.29batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:02<00:03,  3.29batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:02<00:03,  3.31batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:03<00:03,  3.31batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:03<00:03,  3.31batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:03<00:02,  3.31batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:03<00:02,  3.31batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:04<00:02,  3.31batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:04<00:01,  3.28batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:04<00:01,  3.29batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:05<00:01,  3.30batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:05<00:00,  3.30batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:05<00:00,  3.31batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:06<00:00,  3.31batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:19<00:00,  6.35s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:21<00:43, 21.55s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [00:49<00:25, 25.22s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [01:15<00:00, 25.65s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:05,  2.96batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:00<00:04,  3.11batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:00<00:04,  3.17batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:01<00:03,  3.22batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:01<00:03,  3.22batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:01<00:03,  3.24batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:02<00:02,  3.25batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:02<00:02,  3.25batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:02<00:02,  3.25batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:03<00:01,  3.23batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:03<00:01,  3.25batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:03<00:01,  3.24batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:04<00:00,  3.24batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:04<00:00,  3.24batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:04<00:00,  3.24batch/s]                                                                           [full] fold 4 I|42: n_features 617, fit_s 15.26, encoder_s 113.9, parity_vs_r1_max_abs_diff 0.0, AUROC 0.78752
+[full] fold 4 T|42: seed 42, n_features 617, fit_s 15.13, te_check 0.0, AUROC 0.78732
+[full] fold 4 T|1: seed 1, n_features 617, fit_s 16.14, te_check 0.0, AUROC 0.78843
+[full] fold 4 T|2: seed 2, n_features 617, fit_s 15.63, te_check 0.0, AUROC 0.78790
+[full] fold 4 T|3: seed 3, n_features 617, fit_s 16.3, te_check 0.0, AUROC 0.78773
+[full] fold 4 T|4: seed 4, n_features 617, fit_s 16.2, te_check 0.0, AUROC 0.78801
+[full] fold 4 T|5: seed 5, n_features 617, fit_s 16.39, te_check 0.0, AUROC 0.78775
+[full] fold 4 T|6: seed 6, n_features 617, fit_s 16.67, te_check 0.0, AUROC 0.78815
+[full] fold 4 T|7: seed 7, n_features 617, fit_s 16.41, te_check 0.0, AUROC 0.78746
+[full] fold 4 T|8: seed 8, n_features 617, fit_s 16.43, te_check 0.0, AUROC 0.78815
+[full] fold 4 T|9: seed 9, n_features 617, fit_s 16.14, te_check 0.0, AUROC 0.78836
+[full] fold 4 B_app|42: n_features 627, fit_s 16.6, n_block 5, AUROC 0.78777
+[full] fold 4 perm1|42: n_features 627, fit_s 16.57, n_block 5, AUROC 0.78799
+[full] fold 4 perm2|42: n_features 627, fit_s 16.77, n_block 5, AUROC 0.78746
+[full] fold 4 perm3|42: n_features 627, fit_s 16.71, n_block 5, AUROC 0.78789
+[full] fold 4 perm4|42: n_features 627, fit_s 16.43, n_block 5, AUROC 0.78739
+[full] fold 4 perm5|42: n_features 627, fit_s 19.15, n_block 5, AUROC 0.78778
+[full] fold 4 perm6|42: n_features 627, fit_s 47.77, n_block 5, AUROC 0.78791
+[full] fold 4 perm7|42: n_features 627, fit_s 41.13, n_block 5, AUROC 0.78771
+[full] fold 4 perm8|42: n_features 627, fit_s 41.34, n_block 5, AUROC 0.78723
+[full] fold 4 perm9|42: n_features 627, fit_s 47.04, n_block 5, AUROC 0.78781
+[full] fold 4 perm10|42: n_features 627, fit_s 48.17, n_block 5, AUROC 0.78808
+[full] fold 4 perm11|42: n_features 627, fit_s 47.67, n_block 5, AUROC 0.78779
+[full] fold 4 perm12|42: n_features 627, fit_s 54.53, n_block 5, AUROC 0.78705
+[full] fold 4 perm13|42: n_features 627, fit_s 60.42, n_block 5, AUROC 0.78827
+[full] fold 4 perm14|42: n_features 627, fit_s 62.23, n_block 5, AUROC 0.78712
+[full] fold 4 perm15|42: n_features 627, fit_s 25.12, n_block 5, AUROC 0.78830
+[full] fold 4 perm16|42: n_features 627, fit_s 20.73, n_block 5, AUROC 0.78811
+[full] fold 4 perm17|42: n_features 627, fit_s 41.04, n_block 5, AUROC 0.78734
+[full] fold 4 perm18|42: n_features 627, fit_s 43.63, n_block 5, AUROC 0.78805
+[full] fold 4 perm19|42: n_features 627, fit_s 50.18, n_block 5, AUROC 0.78796
+[full] fold 4 perm20|42: n_features 627, fit_s 48.53, n_block 5, AUROC 0.78835
+[full] fold 4 country_CZE|42: n_features 621, fit_s 48.8, n_block 2, AUROC 0.78726
+[full] fold 4 country_USA|42: n_features 621, fit_s 47.54, n_block 2, AUROC 0.78797
+[full] fold 4 country_RUS|42: n_features 621, fit_s 44.33, n_block 2, AUROC 0.78820
+[full] fold 4 country_KAZ|42: n_features 621, fit_s 40.58, n_block 2, AUROC 0.78813
+[full] fold 4 randmap1|42: n_features 621, fit_s 40.76, n_block 2, AUROC 0.78812
+[full] fold 4 randmap2|42: n_features 621, fit_s 40.45, n_block 2, AUROC 0.78748
+[full] fold 4 randmap3|42: n_features 621, fit_s 39.77, n_block 2, AUROC 0.78792
+[full] fold 4 randmap4|42: n_features 621, fit_s 40.08, n_block 2, AUROC 0.78779
+[full] fold 4 randmap5|42: n_features 621, fit_s 41.65, n_block 2, AUROC 0.78787
+[full] fold 4 noise1|42: n_features 618, fit_s 43.01, n_block 1, AUROC 0.78841
+[full] fold 4 noise2|42: n_features 618, fit_s 39.9, n_block 1, AUROC 0.78747
+[full] fold 4 noise3|42: n_features 618, fit_s 41.27, n_block 1, AUROC 0.78784
+[full] fold 4 noise4|42: n_features 618, fit_s 40.28, n_block 1, AUROC 0.78809
+[full] fold 4 noise5|42: n_features 618, fit_s 39.8, n_block 1, AUROC 0.78765
+[full] fold 4 woe:W0: learner woe_scorecard, n_base 30, n_variables 30, forced_added [], forced_not_added_already_in_top30 [], fit_s 2.6, parity_vs_r1_woe_I_max_abs_diff 0.0, AUROC 0.76490
+[full] fold 4 woe:W_rrc: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['REGION_RATING_CLIENT'], forced_not_added_already_in_top30 [], fit_s 2.6, AUROC 0.76585
+[full] fold 4 woe:W_reg: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.6, AUROC 0.76585
+[full] fold 4 woe:W_ext6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76597
+[full] fold 4 woe:W_int4: learner woe_scorecard, n_base 30, n_variables 33, forced_added ['REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation'], forced_not_added_already_in_top30 ['OCCUPATION_TYPE'], fit_s 2.8, AUROC 0.76595
+[full] fold 4 woe:W_int4_ext6: learner woe_scorecard, n_base 30, n_variables 39, forced_added ['REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation', 'ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 ['OCCUPATION_TYPE'], fit_s 3.0, AUROC 0.76594
+[full] fold 4 woe:W_perm1: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76597
+[full] fold 4 woe:W_perm2: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76597
+[full] fold 4 woe:W_perm3: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76588
+[full] fold 4 woe:W_perm4: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76593
+[full] fold 4 woe:W_perm5: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.0, AUROC 0.76598
+[full] fold 4 woe:W_perm6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.76604
+[full] fold 4 woe:W_perm7: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.0, AUROC 0.76593
+[full] fold 4 woe:W_perm8: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.0, AUROC 0.76608
+[full] fold 4 woe:W_perm9: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76592
+[full] fold 4 woe:W_perm10: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76600
+[full] fold 4 woe:W_perm11: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76596
+[full] fold 4 woe:W_perm12: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76587
+[full] fold 4 woe:W_perm13: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.0, AUROC 0.76613
+[full] fold 4 woe:W_perm14: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.76597
+[full] fold 4 woe:W_perm15: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.0, AUROC 0.76602
+[full] fold 4 woe:W_perm16: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.76587
+[full] fold 4 woe:W_perm17: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.76595
+[full] fold 4 woe:W_perm18: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.2, AUROC 0.76594
+[full] fold 4 woe:W_perm19: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.2, AUROC 0.76616
+[full] fold 4 woe:W_perm20: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.76609
+OOF neighbor target folds:   0%|          | 0/3 [00:00<?, ?fold/s]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:12,  1.58batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:11,  1.60batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:11,  1.57batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:10,  1.56batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.57batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.58batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:08,  1.58batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.55batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.53batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.55batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.54batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.55batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.55batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.52batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.51batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.54batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:10<00:02,  1.56batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:11<00:01,  1.58batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.55batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:12<00:00,  1.55batch/s][A
+                                                                           [AOOF neighbor target folds:  33%|███▎      | 1/3 [00:13<00:27, 13.67s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:13,  1.49batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:12,  1.48batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:02<00:12,  1.48batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:11,  1.48batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:10,  1.49batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:04<00:10,  1.48batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:09,  1.48batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:05<00:08,  1.48batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:06<00:08,  1.48batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:07,  1.48batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:07<00:06,  1.48batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:08<00:06,  1.48batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:05,  1.48batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:09<00:04,  1.47batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:10<00:04,  1.48batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:10<00:03,  1.48batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:11<00:02,  1.47batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:12<00:02,  1.45batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:12<00:01,  1.42batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:13<00:00,  1.43batch/s][A
+                                                                           [AOOF neighbor target folds:  67%|██████▋   | 2/3 [00:28<00:14, 14.07s/fold]
+Neighbor target batches:   0%|          | 0/21 [00:00<?, ?batch/s][A
+Neighbor target batches:   5%|▍         | 1/21 [00:00<00:12,  1.60batch/s][A
+Neighbor target batches:  10%|▉         | 2/21 [00:01<00:11,  1.61batch/s][A
+Neighbor target batches:  14%|█▍        | 3/21 [00:01<00:11,  1.62batch/s][A
+Neighbor target batches:  19%|█▉        | 4/21 [00:02<00:10,  1.63batch/s][A
+Neighbor target batches:  24%|██▍       | 5/21 [00:03<00:09,  1.63batch/s][A
+Neighbor target batches:  29%|██▊       | 6/21 [00:03<00:09,  1.63batch/s][A
+Neighbor target batches:  33%|███▎      | 7/21 [00:04<00:08,  1.62batch/s][A
+Neighbor target batches:  38%|███▊      | 8/21 [00:04<00:08,  1.62batch/s][A
+Neighbor target batches:  43%|████▎     | 9/21 [00:05<00:07,  1.62batch/s][A
+Neighbor target batches:  48%|████▊     | 10/21 [00:06<00:06,  1.62batch/s][A
+Neighbor target batches:  52%|█████▏    | 11/21 [00:06<00:06,  1.62batch/s][A
+Neighbor target batches:  57%|█████▋    | 12/21 [00:07<00:05,  1.62batch/s][A
+Neighbor target batches:  62%|██████▏   | 13/21 [00:08<00:04,  1.62batch/s][A
+Neighbor target batches:  67%|██████▋   | 14/21 [00:08<00:04,  1.62batch/s][A
+Neighbor target batches:  71%|███████▏  | 15/21 [00:09<00:03,  1.62batch/s][A
+Neighbor target batches:  76%|███████▌  | 16/21 [00:09<00:03,  1.62batch/s][A
+Neighbor target batches:  81%|████████  | 17/21 [00:10<00:02,  1.62batch/s][A
+Neighbor target batches:  86%|████████▌ | 18/21 [00:11<00:01,  1.60batch/s][A
+Neighbor target batches:  90%|█████████ | 19/21 [00:11<00:01,  1.58batch/s][A
+Neighbor target batches:  95%|█████████▌| 20/21 [00:12<00:00,  1.57batch/s][A
+                                                                           [AOOF neighbor target folds: 100%|██████████| 3/3 [00:41<00:00, 13.68s/fold]                                                                          OOF EXT_SOURCE imputers:   0%|          | 0/3 [00:00<?, ?feature/s]OOF EXT_SOURCE imputers:  33%|███▎      | 1/3 [00:44<01:28, 44.12s/feature]OOF EXT_SOURCE imputers:  67%|██████▋   | 2/3 [01:43<00:53, 53.23s/feature]OOF EXT_SOURCE imputers: 100%|██████████| 3/3 [02:38<00:00, 54.02s/feature]                                                                           Neighbor target batches:   0%|          | 0/16 [00:00<?, ?batch/s]Neighbor target batches:   6%|▋         | 1/16 [00:00<00:10,  1.46batch/s]Neighbor target batches:  12%|█▎        | 2/16 [00:01<00:09,  1.47batch/s]Neighbor target batches:  19%|█▉        | 3/16 [00:02<00:08,  1.47batch/s]Neighbor target batches:  25%|██▌       | 4/16 [00:02<00:08,  1.47batch/s]Neighbor target batches:  31%|███▏      | 5/16 [00:03<00:07,  1.47batch/s]Neighbor target batches:  38%|███▊      | 6/16 [00:04<00:06,  1.47batch/s]Neighbor target batches:  44%|████▍     | 7/16 [00:04<00:06,  1.46batch/s]Neighbor target batches:  50%|█████     | 8/16 [00:05<00:05,  1.46batch/s]Neighbor target batches:  56%|█████▋    | 9/16 [00:06<00:04,  1.46batch/s]Neighbor target batches:  62%|██████▎   | 10/16 [00:06<00:04,  1.46batch/s]Neighbor target batches:  69%|██████▉   | 11/16 [00:07<00:03,  1.46batch/s]Neighbor target batches:  75%|███████▌  | 12/16 [00:08<00:02,  1.46batch/s]Neighbor target batches:  81%|████████▏ | 13/16 [00:08<00:02,  1.46batch/s]Neighbor target batches:  88%|████████▊ | 14/16 [00:09<00:01,  1.45batch/s]Neighbor target batches:  94%|█████████▍| 15/16 [00:10<00:00,  1.46batch/s]                                                                           [full] fold 5 I|42: n_features 615, fit_s 39.92, encoder_s 240.5, parity_vs_r1_max_abs_diff 0.0, AUROC 0.78116
+[full] fold 5 T|42: seed 42, n_features 615, fit_s 39.99, te_check 0.0, AUROC 0.78209
+[full] fold 5 T|1: seed 1, n_features 615, fit_s 40.41, te_check 0.0, AUROC 0.78169
+[full] fold 5 T|2: seed 2, n_features 615, fit_s 40.49, te_check 0.0, AUROC 0.78128
+[full] fold 5 T|3: seed 3, n_features 615, fit_s 40.63, te_check 0.0, AUROC 0.78163
+[full] fold 5 T|4: seed 4, n_features 615, fit_s 40.73, te_check 0.0, AUROC 0.78168
+[full] fold 5 T|5: seed 5, n_features 615, fit_s 41.2, te_check 0.0, AUROC 0.78055
+[full] fold 5 T|6: seed 6, n_features 615, fit_s 40.67, te_check 0.0, AUROC 0.78196
+[full] fold 5 T|7: seed 7, n_features 615, fit_s 40.54, te_check 0.0, AUROC 0.78233
+[full] fold 5 T|8: seed 8, n_features 615, fit_s 40.16, te_check 0.0, AUROC 0.78133
+[full] fold 5 T|9: seed 9, n_features 615, fit_s 40.27, te_check 0.0, AUROC 0.78188
+[full] fold 5 B_app|42: n_features 625, fit_s 41.5, n_block 5, AUROC 0.78186
+[full] fold 5 perm1|42: n_features 625, fit_s 42.55, n_block 5, AUROC 0.78149
+[full] fold 5 perm2|42: n_features 625, fit_s 40.9, n_block 5, AUROC 0.78251
+[full] fold 5 perm3|42: n_features 625, fit_s 40.58, n_block 5, AUROC 0.78175
+[full] fold 5 perm4|42: n_features 625, fit_s 40.94, n_block 5, AUROC 0.78208
+[full] fold 5 perm5|42: n_features 625, fit_s 42.56, n_block 5, AUROC 0.78190
+[full] fold 5 perm6|42: n_features 625, fit_s 40.88, n_block 5, AUROC 0.78162
+[full] fold 5 perm7|42: n_features 625, fit_s 41.69, n_block 5, AUROC 0.78123
+[full] fold 5 perm8|42: n_features 625, fit_s 40.74, n_block 5, AUROC 0.78247
+[full] fold 5 perm9|42: n_features 625, fit_s 40.54, n_block 5, AUROC 0.78219
+[full] fold 5 perm10|42: n_features 625, fit_s 40.66, n_block 5, AUROC 0.78230
+[full] fold 5 perm11|42: n_features 625, fit_s 40.9, n_block 5, AUROC 0.78156
+[full] fold 5 perm12|42: n_features 625, fit_s 41.14, n_block 5, AUROC 0.78157
+[full] fold 5 perm13|42: n_features 625, fit_s 40.45, n_block 5, AUROC 0.78124
+[full] fold 5 perm14|42: n_features 625, fit_s 40.82, n_block 5, AUROC 0.78235
+[full] fold 5 perm15|42: n_features 625, fit_s 40.55, n_block 5, AUROC 0.78167
+[full] fold 5 perm16|42: n_features 625, fit_s 40.02, n_block 5, AUROC 0.78157
+[full] fold 5 perm17|42: n_features 625, fit_s 36.13, n_block 5, AUROC 0.78217
+[full] fold 5 perm18|42: n_features 625, fit_s 21.14, n_block 5, AUROC 0.78174
+[full] fold 5 perm19|42: n_features 625, fit_s 45.19, n_block 5, AUROC 0.78177
+[full] fold 5 perm20|42: n_features 625, fit_s 41.35, n_block 5, AUROC 0.78170
+[full] fold 5 country_CZE|42: n_features 619, fit_s 43.79, n_block 2, AUROC 0.78217
+[full] fold 5 country_USA|42: n_features 619, fit_s 40.19, n_block 2, AUROC 0.78136
+[full] fold 5 country_RUS|42: n_features 619, fit_s 40.87, n_block 2, AUROC 0.78102
+[full] fold 5 country_KAZ|42: n_features 619, fit_s 40.92, n_block 2, AUROC 0.78271
+[full] fold 5 randmap1|42: n_features 619, fit_s 40.42, n_block 2, AUROC 0.78188
+[full] fold 5 randmap2|42: n_features 619, fit_s 40.69, n_block 2, AUROC 0.78117
+[full] fold 5 randmap3|42: n_features 619, fit_s 41.5, n_block 2, AUROC 0.78143
+[full] fold 5 randmap4|42: n_features 619, fit_s 40.59, n_block 2, AUROC 0.78153
+[full] fold 5 randmap5|42: n_features 619, fit_s 47.26, n_block 2, AUROC 0.78088
+[full] fold 5 noise1|42: n_features 616, fit_s 40.68, n_block 1, AUROC 0.78177
+[full] fold 5 noise2|42: n_features 616, fit_s 40.94, n_block 1, AUROC 0.78111
+[full] fold 5 noise3|42: n_features 616, fit_s 40.41, n_block 1, AUROC 0.78212
+[full] fold 5 noise4|42: n_features 616, fit_s 40.84, n_block 1, AUROC 0.78198
+[full] fold 5 noise5|42: n_features 616, fit_s 42.07, n_block 1, AUROC 0.78181
+[full] fold 5 woe:W0: learner woe_scorecard, n_base 30, n_variables 30, forced_added [], forced_not_added_already_in_top30 [], fit_s 2.6, parity_vs_r1_woe_I_max_abs_diff 0.0, AUROC 0.75765
+[full] fold 5 woe:W_rrc: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['REGION_RATING_CLIENT'], forced_not_added_already_in_top30 [], fit_s 2.8, AUROC 0.75807
+[full] fold 5 woe:W_reg: learner woe_scorecard, n_base 30, n_variables 31, forced_added ['ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.8, AUROC 0.75807
+[full] fold 5 woe:W_ext6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.75851
+[full] fold 5 woe:W_int4: learner woe_scorecard, n_base 30, n_variables 34, forced_added ['OCCUPATION_TYPE', 'REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation'], forced_not_added_already_in_top30 [], fit_s 3.2, AUROC 0.75857
+[full] fold 5 woe:W_int4_ext6: learner woe_scorecard, n_base 30, n_variables 40, forced_added ['OCCUPATION_TYPE', 'REGION_RATING_CLIENT', 'AMT_INCOME_TOTAL', 'income_vs_occupation', 'ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.8, AUROC 0.75857
+[full] fold 5 woe:W_perm1: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.75846
+[full] fold 5 woe:W_perm2: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.2, AUROC 0.75843
+[full] fold 5 woe:W_perm3: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.75848
+[full] fold 5 woe:W_perm4: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.2, AUROC 0.75837
+[full] fold 5 woe:W_perm5: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.75843
+[full] fold 5 woe:W_perm6: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75852
+[full] fold 5 woe:W_perm7: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75842
+[full] fold 5 woe:W_perm8: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75846
+[full] fold 5 woe:W_perm9: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75821
+[full] fold 5 woe:W_perm10: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.75830
+[full] fold 5 woe:W_perm11: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75830
+[full] fold 5 woe:W_perm12: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75838
+[full] fold 5 woe:W_perm13: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75842
+[full] fold 5 woe:W_perm14: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.75837
+[full] fold 5 woe:W_perm15: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.4, AUROC 0.75845
+[full] fold 5 woe:W_perm16: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.3, AUROC 0.75824
+[full] fold 5 woe:W_perm17: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.75855
+[full] fold 5 woe:W_perm18: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.75847
+[full] fold 5 woe:W_perm19: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 3.1, AUROC 0.75860
+[full] fold 5 woe:W_perm20: learner woe_scorecard, n_base 30, n_variables 36, forced_added ['ext2_occ_wage_rel_cze', 'ext2_occ_wage_rel_logchange_cze', 'ext2_occ_emp_share_cze', 'ext2_occ_wage_rel_us', 'ext2_log_income_minus_log_occ_wage_rel_cze', 'ext2_scn_region_disp_income_rel'], forced_not_added_already_in_top30 [], fit_s 2.9, AUROC 0.75829

@@ -5,7 +5,10 @@ audit (scripts/audit_external_validity.py: AUROC_max, 5-fold OOF target rate for
 functional dependency, MI on the same 100,000-row stratified subsample), so both halves are computed the same
 way. Label use: TARGET only for the univariate statistics (MI, AUROC), as in the legacy audit; nothing is fitted.
 
-Output: tables/external_validity_merged.csv (legacy rows copied from results/external_validity.csv).
+Output: tables/external_validity_merged.csv (legacy rows copied from results/external_validity.csv, except their test
+coverage, which is computed here: post-run addition, review finding SC8, 2026-12-27). Logs: results/revision_r2_validity.log
+(2026-12-24 run, kept unchanged) and results/revision_r2_validity_rerun_20261227.log (the 2026-12-27 re-run; it also
+prints the SC8 record).
 Usage: .venv/Scripts/python.exe scripts/revision/r2_validity.py
 """
 from __future__ import annotations
@@ -24,6 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from audit_external_validity import (MI_SUBSAMPLE, SEED, _auc, _functional_dependency,  # noqa: E402
                                      _oof_target_rate, _spearman)
+from src.external_data import add_external_features  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
 FEAT = ROOT / "data" / "external" / "features"
@@ -35,6 +39,8 @@ LEGACY_EXTERNAL = ["ext_cpi_mean", "ext_cpi_volatility", "ext_macro_stress_index
                    "ext_occ_wage_volatility", "applicant_income_to_ext_occ_ratio", "ext_oecd_annual_wage_benchmark",
                    "net_disposable_income_after_col", "ext_source_mean_x_occ_wage_ratio",
                    "annuity_to_net_disposable_income"]
+LEGACY_INPUTS = ["SK_ID_CURR", "OCCUPATION_TYPE", "AMT_INCOME_TOTAL", "AMT_ANNUITY",
+                 "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"]      # every column the 10 legacy features read
 REBUILT = {   # feature: (source group, base column, base kind)
     "ext2_occ_wage_rel_cze": ("B rebuilt (ILOSTAT CZE)", "OCCUPATION_TYPE", "categorical"),
     "ext2_occ_wage_rel_logchange_cze": ("B rebuilt (ILOSTAT CZE)", "OCCUPATION_TYPE", "categorical"),
@@ -44,6 +50,15 @@ REBUILT = {   # feature: (source group, base column, base kind)
     "ext2_scn_region_disp_income_rel": ("C rebuilt (OECD regional)", "REGION_RATING_CLIENT", "numeric"),
     "ext2_occ_missing_kind": ("internal (not external)", "OCCUPATION_TYPE", "categorical"),
 }
+
+
+def legacy_coverage(name):
+    """Coverage % of the 10 legacy columns on one application table (post-run addition, SC8): the legacy builder
+    src.external_data.add_external_features (sources A, B, C) on the raw columns it reads. It keeps NaN (no NaN->0
+    fill since P0-02-F), so the non-null share equals the legacy audit's definition, 100 * (non-null rows - NaN->0
+    fills) / n. No label is read; nothing is fitted."""
+    e = add_external_features(pd.read_csv(RAW / name, usecols=LEGACY_INPUTS), sources=("A", "B", "C"))
+    return {c: round(100 * float(e[c].notna().mean()), 4) for c in LEGACY_EXTERNAL}
 
 
 def main():
@@ -100,9 +115,14 @@ def main():
         })
     leg = pd.read_csv(LEGACY, comment="#")
     leg = leg[leg["feature"].isin(LEGACY_EXTERNAL)]          # the 10 external-derived columns of the audit
+    cov_tr, cov_te = legacy_coverage("application_train.csv"), legacy_coverage("application_test.csv")
+    bad = {f: (cov_tr[f], float(v)) for f, v in zip(leg["feature"], leg["coverage_pct"]) if abs(cov_tr[f] - float(v)) > 1e-9}
+    if bad:                                                  # same computation as the audit, checked on train
+        raise RuntimeError(f"legacy train coverage not reproduced (computed, audit): {bad}")
     leg_rows = pd.DataFrame({
         "feature": leg["feature"], "part": "legacy", "source_group": leg["source_group"],
-        "n_unique": leg["n_unique"], "coverage_pct_train": leg["coverage_pct"], "coverage_pct_test": np.nan,
+        "n_unique": leg["n_unique"], "coverage_pct_train": leg["coverage_pct"],
+        "coverage_pct_test": leg["feature"].map(cov_te),
         "mi_target": leg["mi_target"], "auroc_raw": leg["auroc_raw"], "auroc_max": leg["auroc_max"],
         "base_feature": leg["base_feature"], "base_auroc_max": leg["base_auroc_max"],
         "spearman_with_base": leg["spearman_with_base"],
@@ -116,6 +136,21 @@ def main():
         print(out[["feature", "part", "n_unique", "coverage_pct_train", "mi_target", "auroc_max",
                    "base_feature", "base_auroc_max", "spearman_with_base", "function_of_base",
                    "isco_join_confidence"]].round(4).to_string(index=False))
+    # record of the SC8 computation (post-run addition, round-2 review D1 / RPT-8, 2026-12-27); the log of that run
+    # is results/revision_r2_validity_rerun_20261227.log (the 2026-12-24 log results/revision_r2_validity.log is
+    # kept unchanged)
+    import hashlib
+    feats = list(leg["feature"])
+    diffs = [abs(cov_tr[f] - float(v)) for f, v in zip(feats, leg["coverage_pct"])]
+    print(f"\n[SC8] legacy coverage % recomputed with src.external_data.add_external_features (sources A, B, C) on the "
+          f"raw columns {', '.join(LEGACY_INPUTS)} of application_train.csv and application_test.csv; no label is "
+          f"read and nothing is fitted")
+    print(pd.DataFrame({"feature": feats, "coverage_pct_train_audit": leg["coverage_pct"].to_numpy(dtype=float),
+                        "coverage_pct_train_recomputed": [cov_tr[f] for f in feats],
+                        "coverage_pct_test": [cov_te[f] for f in feats]}).to_string(index=False))
+    print(f"[SC8] train coverage reproduced for {sum(d <= 1e-9 for d in diffs)} of {len(feats)} legacy columns "
+          f"(max |diff| {max(diffs):.3g}; the script stops if any differs by more than 1e-9)")
+    print(f"[SC8] scripts/revision/r2_validity.py SHA-256 {hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}")
     return 0
 
 

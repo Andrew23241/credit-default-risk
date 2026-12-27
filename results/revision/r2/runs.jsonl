@@ -1,0 +1,2 @@
+{"run_dir": "results\\runs\\20261226T082424Z_r2_external_full", "stage": "full", "n_jobs": 16, "folds": [1, 2, 3, 4, 5], "ceiling_h": null, "amendments": 1}
+{"run_dir": "results\\runs\\20261226T105931Z_r2_external_lc", "stage": "lc", "n_jobs": 16, "folds": [1, 2, 3, 4, 5], "ceiling_h": 6.0, "amendments": 1}
