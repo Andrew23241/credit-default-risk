@@ -924,4 +924,20 @@ limitations:
     (5e32ccc). Risk 8 (audit/STATUS.md:72): U1, f5_v3 and st7 already contain the 10 legacy external columns.
   - Adapted designs are disclosed (b1_rules joint, unconstrained, not nested; b1_pair arms Su-Liu and Caruana descriptive).
 
-amendments: []
+amendments:
+  - id: 1
+    date: 2026-12-27
+    committed_before: the batch-1 run (no batch-1 run has started; only 5 % smoke runs on code paths, whose outcome
+      numbers were not displayed or inspected)
+    section: modifications.b1_u1enc.descriptive (Wald encompassing test)
+    change: >
+      The Wald model is fitted to the maximum-likelihood estimate. LogisticRegression(C=1e10, max_iter=2000) is run
+      with tol=1e-10, then Newton (IRLS) steps on the unpenalised log-likelihood follow until max |step| < 1e-10 (at
+      most 50 steps). summary.json records the number of Newton steps, the final max |step| and the max |mean score|
+      (X'(y - p) / n) at the solution. SE, z and p are then computed as written (X'WX at the fitted p).
+    reason: >
+      Review finding F1 (implementation review, round 1): at sklearn's default tol=1e-4 lbfgs stops before the MLE, so
+      beta_u, z and p would be off by a material fraction of an SE, although the config's intent ("effectively
+      unpenalised", "classic encompassing Wald test", SE from (X'WX)^-1 at the fitted p) is the MLE.
+    affects: the descriptive Wald row of b1_u1enc only. No label, Holm family, TOST, adoption rule, arm, control or
+      output file changes.
