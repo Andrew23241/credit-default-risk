@@ -1,0 +1,95 @@
+2026-12-27 20:07:14 start light-mods batch 1 (commit 1655df1; config 029b6c5 + amendment 1 9e0fc22; owner approval 2026-12-27: 90-min ceiling, after N2)
+[20:07:14      0.7s] code: scripts/revision/light_mods_b1.py sha256 1f7861c316e635c2..., tracked True, git status ''
+[20:07:15      0.8s] config configs/light_mods_b1.yaml: sha256 9a9c72260e7070e3..., blob db3d6e0341a7, last commit 9e0fc22f165200f6c3c44875feefd47ffc8065d5 prereg(R6 light mods batch 1); amendments 1
+[20:07:16      1.7s] settings: parsed from the config and matched with the code; ceiling 90 min, gate 5.25 x F1 + 5 min
+[20:07:16      2.1s] run log C:\Users\andrew\Desktop\credit-default-risk\results\revision\r6_light_b1\run_log_20261227T120714Z.json
+[20:07:16      2.1s] start: ceiling_s=5400.0, smoke=False
+[20:07:17      3.6s] inputs_loaded: seconds=1.54, rss_gb=0.304, peak_rss_gb=0.36
+[20:07:18      3.8s] P0: ok (28/28 checks)
+[20:07:19      5.5s] P1: max|diff| 1.332e-14 (tol 1e-06), rebuilt pooled AUROC 0.8050036147630243 vs 0.8050036147630243; P2: 1.332e-15 (tol 1e-08); P3 per fold max 7.77e-15, all rows 2.56e-15
+[20:07:34     20.3s] one_time_inputs: seconds=14.72, rss_gb=0.534, peak_rss_gb=1.109
+[20:08:23     69.6s] fit: unit=b1_pair, fold=1, seconds=49.35, rss_gb=0.581, peak_rss_gb=1.123
+[20:08:27     72.9s] fit: unit=b1_gam, fold=1, seconds=3.3, rss_gb=0.607, peak_rss_gb=1.123
+[20:08:27     73.4s] fit: unit=b1_seedsd, fold=1, seconds=0.43, rss_gb=0.611, peak_rss_gb=1.123
+[20:08:28     73.8s] fit: unit=b1_rules, fold=1, seconds=0.4, rss_gb=0.615, peak_rss_gb=1.123
+[20:08:28     74.0s] fit: unit=b1_u1enc, fold=1, seconds=0.18, rss_gb=0.614, peak_rss_gb=1.123
+[20:08:30     75.9s] fit: unit=b1_fwls, fold=1, seconds=1.9, rss_gb=0.62, peak_rss_gb=1.123
+[20:08:30     76.4s] fit: unit=ctl_seedsd_perm, fold=1, seconds=0.5, rss_gb=0.624, peak_rss_gb=1.123
+[20:08:31     76.7s] fit: unit=ctl_rules_perm, fold=1, seconds=0.38, rss_gb=0.628, peak_rss_gb=1.123
+[20:08:31     77.1s] fit: unit=ctl_u1enc_perm, fold=1, seconds=0.32, rss_gb=0.627, peak_rss_gb=1.123
+[20:08:34     79.8s] fit: unit=ctl_fwls_perm, fold=1, seconds=2.74, rss_gb=0.629, peak_rss_gb=1.123
+[20:08:35     80.8s] fit: unit=ctl_gam_noise, fold=1, seconds=0.98, rss_gb=0.662, peak_rss_gb=1.123
+[20:08:35     80.8s] gate: elapsed_s=80.8, F1_s=60.5, caruana_fold1_s=25.57, projected_s=698.3, limit_s=5400, rule=stop if elapsed + 5.25 x F1 + 5 min > 90 min (fit times only), would_stop_if_enforced=False, enforced=True, decision=passed
+[20:09:22    128.4s] fit: unit=b1_pair, fold=2, seconds=47.56, rss_gb=0.657, peak_rss_gb=1.211
+[20:09:26    132.5s] fit: unit=b1_gam, fold=2, seconds=4.14, rss_gb=0.678, peak_rss_gb=1.211
+[20:09:27    133.0s] fit: unit=b1_seedsd, fold=2, seconds=0.54, rss_gb=0.679, peak_rss_gb=1.211
+[20:09:27    133.5s] fit: unit=b1_rules, fold=2, seconds=0.44, rss_gb=0.681, peak_rss_gb=1.211
+[20:09:28    133.8s] fit: unit=b1_u1enc, fold=2, seconds=0.31, rss_gb=0.678, peak_rss_gb=1.211
+[20:09:30    136.0s] fit: unit=b1_fwls, fold=2, seconds=2.22, rss_gb=0.678, peak_rss_gb=1.211
+[20:09:30    136.6s] fit: unit=ctl_seedsd_perm, fold=2, seconds=0.58, rss_gb=0.679, peak_rss_gb=1.211
+[20:09:31    137.1s] fit: unit=ctl_rules_perm, fold=2, seconds=0.44, rss_gb=0.681, peak_rss_gb=1.211
+[20:09:31    137.4s] fit: unit=ctl_u1enc_perm, fold=2, seconds=0.35, rss_gb=0.678, peak_rss_gb=1.211
+[20:09:33    139.4s] fit: unit=ctl_fwls_perm, fold=2, seconds=2.02, rss_gb=0.678, peak_rss_gb=1.211
+[20:09:34    140.5s] fit: unit=ctl_gam_noise, fold=2, seconds=1.06, rss_gb=0.708, peak_rss_gb=1.211
+[20:10:23    188.8s] fit: unit=b1_pair, fold=3, seconds=48.25, rss_gb=0.688, peak_rss_gb=1.257
+[20:10:26    192.0s] fit: unit=b1_gam, fold=3, seconds=3.27, rss_gb=0.709, peak_rss_gb=1.257
+[20:10:26    192.5s] fit: unit=b1_seedsd, fold=3, seconds=0.46, rss_gb=0.711, peak_rss_gb=1.257
+[20:10:27    192.9s] fit: unit=b1_rules, fold=3, seconds=0.39, rss_gb=0.712, peak_rss_gb=1.257
+[20:10:27    193.2s] fit: unit=b1_u1enc, fold=3, seconds=0.26, rss_gb=0.709, peak_rss_gb=1.257
+[20:10:29    195.0s] fit: unit=b1_fwls, fold=3, seconds=1.81, rss_gb=0.713, peak_rss_gb=1.257
+[20:10:29    195.5s] fit: unit=ctl_seedsd_perm, fold=3, seconds=0.47, rss_gb=0.714, peak_rss_gb=1.257
+[20:10:30    195.9s] fit: unit=ctl_rules_perm, fold=3, seconds=0.4, rss_gb=0.716, peak_rss_gb=1.257
+[20:10:30    196.1s] fit: unit=ctl_u1enc_perm, fold=3, seconds=0.24, rss_gb=0.713, peak_rss_gb=1.257
+[20:10:32    197.9s] fit: unit=ctl_fwls_perm, fold=3, seconds=1.8, rss_gb=0.713, peak_rss_gb=1.257
+[20:10:33    199.1s] fit: unit=ctl_gam_noise, fold=3, seconds=1.16, rss_gb=0.743, peak_rss_gb=1.257
+[20:11:17    243.0s] fit: unit=b1_pair, fold=4, seconds=43.91, rss_gb=0.729, peak_rss_gb=1.291
+[20:11:20    246.4s] fit: unit=b1_gam, fold=4, seconds=3.38, rss_gb=0.743, peak_rss_gb=1.291
+[20:11:21    246.9s] fit: unit=b1_seedsd, fold=4, seconds=0.49, rss_gb=0.746, peak_rss_gb=1.291
+[20:11:21    247.2s] fit: unit=b1_rules, fold=4, seconds=0.38, rss_gb=0.747, peak_rss_gb=1.291
+[20:11:21    247.4s] fit: unit=b1_u1enc, fold=4, seconds=0.18, rss_gb=0.744, peak_rss_gb=1.291
+[20:11:23    249.0s] fit: unit=b1_fwls, fold=4, seconds=1.56, rss_gb=0.748, peak_rss_gb=1.291
+[20:11:23    249.5s] fit: unit=ctl_seedsd_perm, fold=4, seconds=0.48, rss_gb=0.75, peak_rss_gb=1.291
+[20:11:24    249.8s] fit: unit=ctl_rules_perm, fold=4, seconds=0.35, rss_gb=0.751, peak_rss_gb=1.291
+[20:11:24    250.1s] fit: unit=ctl_u1enc_perm, fold=4, seconds=0.26, rss_gb=0.748, peak_rss_gb=1.291
+[20:11:25    251.7s] fit: unit=ctl_fwls_perm, fold=4, seconds=1.55, rss_gb=0.748, peak_rss_gb=1.291
+[20:11:26    252.4s] fit: unit=ctl_gam_noise, fold=4, seconds=0.77, rss_gb=0.778, peak_rss_gb=1.291
+[20:12:14    300.3s] fit: unit=b1_pair, fold=5, seconds=47.9, rss_gb=0.764, peak_rss_gb=1.327
+[20:12:17    303.5s] fit: unit=b1_gam, fold=5, seconds=3.16, rss_gb=0.79, peak_rss_gb=1.327
+[20:12:18    304.0s] fit: unit=b1_seedsd, fold=5, seconds=0.48, rss_gb=0.786, peak_rss_gb=1.327
+[20:12:18    304.4s] fit: unit=b1_rules, fold=5, seconds=0.4, rss_gb=0.787, peak_rss_gb=1.327
+[20:12:18    304.6s] fit: unit=b1_u1enc, fold=5, seconds=0.2, rss_gb=0.785, peak_rss_gb=1.327
+[20:12:20    306.5s] fit: unit=b1_fwls, fold=5, seconds=1.91, rss_gb=0.788, peak_rss_gb=1.327
+[20:12:21    307.0s] fit: unit=ctl_seedsd_perm, fold=5, seconds=0.47, rss_gb=0.79, peak_rss_gb=1.327
+[20:12:21    307.3s] fit: unit=ctl_rules_perm, fold=5, seconds=0.33, rss_gb=0.792, peak_rss_gb=1.327
+[20:12:21    307.6s] fit: unit=ctl_u1enc_perm, fold=5, seconds=0.27, rss_gb=0.788, peak_rss_gb=1.327
+[20:12:23    309.2s] fit: unit=ctl_fwls_perm, fold=5, seconds=1.65, rss_gb=0.788, peak_rss_gb=1.327
+[20:12:24    310.0s] fit: unit=ctl_gam_noise, fold=5, seconds=0.81, rss_gb=0.819, peak_rss_gb=1.327
+[20:13:24    370.2s] fit: unit=b1_pair, fold=0, seconds=60.15, rss_gb=0.808, peak_rss_gb=1.381
+[20:13:28    374.2s] fit: unit=b1_gam, fold=0, seconds=3.98, rss_gb=0.833, peak_rss_gb=1.381
+[20:13:29    374.8s] fit: unit=b1_seedsd, fold=0, seconds=0.58, rss_gb=0.834, peak_rss_gb=1.381
+[20:13:29    375.2s] fit: unit=b1_rules, fold=0, seconds=0.44, rss_gb=0.834, peak_rss_gb=1.381
+[20:13:29    375.5s] fit: unit=b1_u1enc, fold=0, seconds=0.24, rss_gb=0.834, peak_rss_gb=1.381
+[20:13:32    378.1s] fit: unit=b1_fwls, fold=0, seconds=2.59, rss_gb=0.836, peak_rss_gb=1.381
+[20:13:32    378.1s] blinding_released_utc: n_fits=61, rss_gb=0.836, peak_rss_gb=1.381
+[20:14:16    422.0s] outputs_written: seconds=43.91, n_arm_rows=18, n_rule_rows=42, rss_gb=0.841, peak_rss_gb=1.381
+[20:14:16    422.0s] adopted: []; pipeline suspect: False; failed: []
+[20:14:16    422.0s]   b1_pair/pairwise_logistic: TL2 not_significant, pooled not_significant, adopted no, status ok
+[20:14:16    422.0s]   b1_pair/su_liu: TL2 raw_p_not_significant (descriptive), pooled raw_p_not_significant (descriptive), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_pair/caruana: TL2 raw_p_not_significant (descriptive), pooled raw_p_not_significant (descriptive), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_pair/pair_rep0: TL2 not_a_test (replicate spread), pooled not_a_test (replicate spread), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_pair/pair_rep1: TL2 not_a_test (replicate spread), pooled not_a_test (replicate spread), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_pair/pair_rep2: TL2 not_a_test (replicate spread), pooled not_a_test (replicate spread), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_gam/spline_additive: TL2 not_significant, pooled not_significant, adopted no, status ok
+[20:14:16    422.0s]   b1_gam/copula_lr: TL2 raw_p_not_significant (descriptive), pooled raw_p_not_significant (descriptive), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_gam/ctl_gam_noise: TL2 raw_p_hurts (control), pooled raw_p_hurts (control), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_seedsd/seedsd_interaction: TL2 raw_p_not_significant (exploratory), pooled raw_p_not_significant (exploratory), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_seedsd/ctl_seedsd_perm: TL2 raw_p_not_significant (control), pooled raw_p_hurts (control), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_rules/rules_joint: TL2 not_significant, pooled not_significant, adopted no, status ok
+[20:14:16    422.0s]   b1_rules/hard_decline: TL2 raw_p_hurts (descriptive), pooled raw_p_hurts (descriptive), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_rules/ctl_rules_perm: TL2 raw_p_not_significant (control), pooled raw_p_not_significant (control), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_u1enc/u1_as_input: TL2 not_significant, pooled not_significant, adopted no, status ok
+[20:14:16    422.0s]   b1_u1enc/ctl_u1enc_perm: TL2 raw_p_not_significant (control), pooled raw_p_not_significant (control), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_fwls/fwls_ext13: TL2 raw_p_not_significant (exploratory), pooled raw_p_not_significant (exploratory), adopted not_eligible, status ok
+[20:14:16    422.0s]   b1_fwls/ctl_fwls_perm: TL2 raw_p_hurts (control), pooled raw_p_hurts (control), adopted not_eligible, status ok
+[20:14:16    422.0s] done: total_s=422.0
+2026-12-27 20:14:16 exit 0
