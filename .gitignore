@@ -22,3 +22,4 @@ results/
 logs/
 # The report snippet folder is named results/ too; keep it tracked.
 !report/latex/sections/results/
+report/latex/main.pdf
