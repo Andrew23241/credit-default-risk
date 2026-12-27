@@ -1,0 +1,927 @@
+# Pre-registration for R6 "CPU-light modifications on current results", batch 1 (docs/CLAUDE_CODE_REVISION_PLAN.md,
+# Phase R6). Path configs/light_mods_b1.yaml, to be committed before any batch-1 run; read only by
+# scripts/revision/light_mods_b1.py. Draft v1 was written 2026-12-26 16:45 (UTC+08:00), draft v2 2026-12-26 21:37 after a
+# design review and a provenance review, and this final version 2026-12-27 after two final checks. No batch-1 fit has
+# run at any of these points. The drafts and the review records are scratch files and are not part of this
+# pre-registration; the scripts behind every number quoted here from scratch work are copied to
+# results/revision/r6_light_b1/disclosed_probes/ (MANIFEST.txt there gives original path, mtime and SHA-256).
+# Any later change must be committed before the run that uses it and listed under `amendments`.
+# Rules are stated in keys, not in comments: comments carry no rule.
+
+created: "2026-12-26"
+version: "final (v3), 2026-12-27"
+status: >
+  pre-registered 2026-12-27 before any batch-1 run. No batch-1 fit has run and no batch-1 statistic exists: no
+  pairwise, Su-Liu or Caruana weights, no spline or copula combiner, no rule flag, rule share or rule default rate, no
+  U1-in-stack fit, no cross-fitted FWLS or seed-spread arm, no negative control. Seen before or while writing, listed
+  in `disclosures`: (1) all saved results of earlier level-2 and post-hoc work (disclosures.seen_before_writing);
+  (2) in-sample outputs of scratch probes run on all OOF labels before v1 (disclosures.probe_scripts): a spline-additive
+  LR in another spec (b1_gam's family), b1_seedsd's exact design, b1_fwls-type varying-weight designs, decile O/E of st7
+  by the ratios behind rules R6 and R7, table-coverage indicators (no bureau / no previous application) fitted next to
+  st7, and a saved in-sample segment table (ea/seg_table.csv); (3) timing-only fits on labels of 2 % samples
+  (combiner/probe_time.py, combiner/probe_dist.py, probe_domain_timing.py; seconds, iteration counts and label-free
+  distribution statistics printed, no metric of a batch-1 design); (4) during review, two rebuilds of c_lr that
+  reproduce st7's known numbers, synthetic-data timings, label-free input checks and the first rows of
+  ea/seg_table.csv (disclosures.seen_during_review). Because of (2), b1_seedsd and b1_fwls are exploratory, b1_gam was
+  respecified, and b1_rules carries a disclosure (user decision of 2026-12-27).
+
+user_decisions:
+  # Verbatim. Non-ASCII characters are written as YAML \u escapes so the file stays ASCII; yaml.safe_load restores
+  # the exact characters of the question as asked.
+  - date: "2026-12-27"
+    question: "Light-mods batch 1 (5 cheap level-2 changes to st7, e.g. pairwise member terms, a smooth link, policy
+      rules; 4 confirmatory arms, Holm m=4) is projected at 40\u201355 min on one process with at most 2 threads. It
+      would run after N2 finishes. Our plan requires your OK for runs over 30 min. Approve a hard wall-clock ceiling
+      for it?"
+    answer: "90 min (Recommended)"
+    applied_as: >
+      common.resources: hard wall-clock ceiling 90 min for the batch run (scripts/revision/light_mods_b1.py, default
+      mode). The fold-1 gate also stops the run if its projection exceeds 90 min. The run starts only after the R6 N2
+      run (scripts/revision/r6_n2_distill.py) has ended, finished or stopped: one heavy job at a time.
+    note: >
+      The question summarised the batch loosely. Batch 1 has 6 modifications (4 confirmatory, 2 exploratory), and
+      b1_pair is a pairwise AUROC objective, not pairwise member terms. The line items in common.resources sum to about
+      36-48 min; the 40-55 min quoted in the question was the draft's total, which had no stated source for the
+      difference. The approved ceiling applies to the whole run as specified here.
+  - date: "2026-12-27"
+    question: "The policy-rules arm (7 fixed lending rules as extra stack inputs) has a disclosure problem. Before the
+      draft, an exploratory script printed st7's observed/expected default ratios by decile of the two ratios behind
+      rules R6 (annuity/income \u2265 0.35) and R7 (credit/goods \u2265 1.2). No rule flag was computed, and 0.35 and
+      1.2 are conventional underwriting cut-offs, but we can't prove the cut-offs weren't influenced. How should that
+      arm count?"
+    answer: "Confirmatory + disclose (Recommended)"
+    applied_as: >
+      b1_rules stays confirmatory with all 7 rules, in the Holm family of 4, with disclosures.b1_rules_related_in_sample.
+    note: >
+      The question wrote the R6 and R7 comparisons as ">=". The binding rules use strict ">" (b1_rules.rule_list),
+      as fixed in draft v1 before any flag statistic was computed; this record corrects the question's paraphrase, and
+      the operator is not changed (disclosures.rule_operator).
+
+standing_user_instructions:
+  - date: "2026-12-21"
+    text: "submit to kaggle anyway, as long as we have new model / predictions"
+    source: >
+      scripts/push/kaggle_watch.py:1-2 (verbatim). The ledger source string of kaggle_watch.record cites it as "new
+      model/predictions". This is the approval the batch-1 uploads rely on (kaggle).
+  - date: "2026-12-26"
+    text: "we can alway try some CPU light modifacations on current results"
+    source: verbatim user words as recorded in the coordinator session and in the header of draft v1 (typos kept).
+  - date: "2026-12-26"
+    text: >
+      The user welcomes more CPU-light modifications on saved predictions (descriptive Kaggle submissions allowed;
+      selection still by OOF + DeLong, TL2 lens).
+    source: >
+      the project's decision record (a paraphrase, not a verbatim quote; not a repository file). It is the reason the
+      Holm family is tested on TL2 rows (selection.lens, disclosures.lens_choice).
+
+coordinator_decisions:
+  - date: "2026-12-27"
+    decision: >
+      b1_seedsd is exploratory and the confirmatory Holm family has m = 4 (review option (a)). Not chosen: option (b),
+      b1_seedsd confirmatory with m = 7 and the screened-out nn_unpooling and rep_earlier entered as untested members
+      with p = 1.
+  - date: "2026-12-27"
+    decision: >
+      The pipeline-suspect rule stays as drafted (negative_controls.pipeline_suspect_rule: any of the 5 permutation /
+      noise controls with pooled delta > 0 and raw two-sided DeLong p < 0.05), with its false-flag bound stated
+      (<= 0.119 under independence or positive dependence of the controls; <= 0.125 in general).
+  - date: "2026-12-27"
+    decision: >
+      The 2 exploratory arms (b1_seedsd, b1_fwls) are uploaded to Kaggle with descriptions starting "EXPLORATORY (not
+      eligible for adoption)", only after the R6 decision commit (kaggle), per the user's standing request to submit
+      new predictions (standing_user_instructions, 2026-12-21).
+
+question: >
+  Is there evidence that the level-2 combiner of the final model st7 (c_lr: StandardScaler + L2 logistic regression,
+  C = 1, on 11 member logits; results/push/stack/st7/summary.json) is misspecified? Four confirmatory checks, one per
+  modification:
+  (1) objective: does an AUROC-targeted pairwise objective rank better than the log-likelihood fit (b1_pair)?
+  (2) link: does a smooth additive link per member beat the linear one (b1_gam)?
+  (3) policy evidence: do 7 conventional lending-policy rules, fixed before any rule-flag statistic was computed, add
+  to st7 (b1_rules; also feeds R6 N6)? They are not claimed to be a-priori in the strict sense: decile O/E of the R6 and
+  R7 ratios had been seen (disclosures.b1_rules_related_in_sample).
+  (4) encompassing: does st7 already contain the earlier pick U1 (b1_u1enc)?
+  Two exploratory checks, chosen or shaped after in-sample probes on the same labels:
+  (5) reliability: should a member's weight shrink on rows where its own seeds disagree (b1_seedsd)?
+  (6) do member weights vary with EXT_SOURCE_1 and EXT_SOURCE_3 (b1_fwls)?
+  A null answer is worded "no misspecification larger than +/- d shown (descriptive)", never "c_lr is correctly
+  specified" (common.tests).
+  st7 itself: pooled OOF AUROC 0.80500 (summary.json combiners.c_lr.auroc 0.8050036147630243), TL2 0.80053
+  (results/push/analysis/gap_members.csv row st7, cash_bb 0.800531).
+
+common:
+  interpreter: >
+    C:/Users/andrew/AppData/Local/Programs/Python/Python311/python.exe (Python 3.11.7; scikit-learn 1.9.0, scipy 1.17.1,
+    numpy 2.3.5, pandas 2.3.3), the push-pipeline interpreter that wrote st7. The .venv (scikit-learn 1.9.1) is not
+    used, so the c_lr parity check is not exposed to a library-version difference. interpret (EBM) and statsmodels are
+    not installed there: no EBM arm, and the Wald test of b1_u1enc is computed with numpy. The Python, numpy, scipy,
+    scikit-learn and pandas versions are written to run_log and summary.json.
+  config_guard: >
+    Settings come only from configs/light_mods_b1.yaml. The script records the file's SHA-256 and git blob id (git
+    hash-object) in the run log and every summary.json, and exits 2 before reading any data if the file is untracked
+    or listed by `git status --porcelain`, or if results/revision/r6_light_b1/disclosed_probes/MANIFEST.txt is
+    untracked or listed there (as configs/st7_posthoc.yaml and configs/st7_distill.yaml config_guard).
+  run_guard: >
+    The default mode exits 2 before reading any data if any of these exists: results/revision/r6_light_b1/<name>/ for
+    the 6 names of test_predictions, tables/light_mods_b1.csv, tables/light_mods_b1_rules.csv. The run log is written
+    as results/revision/r6_light_b1/run_log_<UTC start, YYYYmmddTHHMMSSZ>.json and is never overwritten, so the log of
+    a stopped run stays as the record that no outcome statistic was seen. Outcome files are written only after the
+    blinding release (common.outcome_blinding), so a run stopped before it leaves only its run log; a re-run after
+    any written outcome needs an amendment.
+  folds: >
+    data/processed/folds.csv (never changed). Its SHA-256 3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14
+    must equal results/push/cache/meta.json folds_sha256. The outer fold of train row i is k where i is in
+    meta.folds[k-1].valid (sizes 61,503 / 61,502 x 4).
+  rows: >
+    All 307,511 training rows in meta train order (meta.json train_ids, starting 100002). Test: 48,744 rows in
+    meta.json test_ids order (starting 100001). y = meta.json y (24,825 positives; summary.json n_pos).
+  inputs:
+    members: >
+      The 11 st7 members in summary.json order: f5_v3, f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_lin, f5v_hist,
+      f5v_noext, f5m_dae, f5m_tabm, f5m_mlp, nn. Seeds of the 10 run members are exactly those in summary.json
+      member_folds, per fold: {1, 2, 42} for f5_v2lllpd_lr02, f5m_xgb, f5m_cat and f5m_tabm; {42} for the other 6 run
+      members (f5_v3, f5m_lin, f5v_hist, f5v_noext, f5m_dae, f5m_mlp). nn has one model per fold and no seed files
+      (summary.json member_folds.nn holds per-fold row counts, not seeds). Seeds are never taken from the files found
+      on disk: if scripts/push/stack_multi.load_run_member is used, it is called with seeds = set(member_folds[t]["1"])
+      (P0 asserts that the set is the same in every fold and that the seeds it used per fold equal the listed set),
+      so a seed file added after st7 cannot change Z.
+    member_oof_Z: >
+      Run member t, fold k: p = mean over the listed seeds s of results/push/runs/<t>/fold{k}_seed{s}_valid.npy
+      (float64). Row i of that file is train row meta.folds[k-1].valid[i]. z = logit(clip(p, 1e-7, 1 - 1e-7)).
+      nn: results/push/nn/fold{k}_valid.npy (stored as float32), column index of "nn_logit" in fold{k}_names.json
+      (already a logit), cast to float64 before any use (as scripts/push/stack_multi.py:154), same row alignment.
+      fold{k}_fit.npy is never read. This is the recipe of scripts/push/stack_multi.py (load_run_member,
+      load_nn_member, build_members).
+    member_test_Z: >
+      Run member t: logit(clip(mean over k = 1..5 and the listed seeds of fold{k}_seed{s}_test.npy, 1e-7, 1 - 1e-7)),
+      rows in test_ids order. nn: fold{k}_test.npy[:, nn_logit] cast to float64 (as stack_multi.py:159) BEFORE the
+      mean over k. Exactly scripts/push/stack_multi.py l.526-530.
+    st7_reference: >
+      results/push/stack/st7/oof_combiners.npz: `rows` must equal arange(307,511); `c_lr` is st7's cross-fitted logit,
+      the comparator of every test in this file. results/push/stack/st7/submission_st7.csv: SK_ID_CURR must equal
+      test_ids; TARGET is st7's test probability.
+    tl2: >
+      results/push/analysis/tl2_mask.npz: `ids` must equal train_ids. `tl2` marks 91,849 rows with 7,497 defaults
+      (cash loans with bureau_balance).
+    extra_inputs: listed per modification (U1 files, raw application and relational tables, per-seed run files).
+  crossfit: >
+    As stack_multi.crossfit. For outer fold k = 1..5, every fitted object of a modification is fitted on the rows with
+    fold != k ("fitting rows") and scores the rows with fold == k ("scored rows"). That covers scalers, spline knots,
+    ECDFs, imputation means, pair samples, Caruana bags, Platt maps and logistic weights. Scores are pooled over the 5
+    folds. Labels of fold-k rows never enter fold k's fit.
+  all_rows_fit: >
+    For test predictions, the same arm is refitted on all 307,511 rows, with every statistic taken from these
+    training OOF rows. Nothing is fitted on, or estimated from, Kaggle test rows: no test quantiles, ECDFs, scalers,
+    imputation means or weights, and no adversarial or density-ratio weights.
+  c_lr_rebuild: >
+    The script rebuilds c_lr = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000)) (lbfgs,
+    default tol) on Z with the same cross-fit, plus the all-rows fit applied to member_test_Z. The rebuild is used for
+    the parity checks and as the start values of b1_pair. It is never the comparator.
+  parity_checks:
+    P0: >
+      Input checks, all before any fit. (a) folds.csv SHA-256 == meta folds_sha256 == the value in common.folds, and
+      meta.folds[k-1].valid == the rows with folds.csv fold == k; (b) tl2 ids == train_ids; oof_combiners rows ==
+      arange(307,511); expit(c_lr) allclose results/push/stack/st7/oof.npy; submission_st7 ids == test_ids;
+      (c) every listed seed file exists for valid and test in all 5 folds (including seeds {1, 2, 42} of the 4
+      three-seed members, needed by b1_seedsd), the seed sets of member_folds are the same in every fold, and the
+      seeds actually used equal the listed sets; (d) nn: "nn_logit" is in every fold{k}_names.json (its index is
+      logged), valid arrays have 7 columns and the fold's valid row count, test arrays 48,744 rows; (e) U1
+      (b1_u1enc.extra_inputs): every train id present once, its `fold` equals the meta fold and its TARGET equals y on
+      every row, no NaN in u1_bag3; every test id present once in the test file; (f) application_train.csv and
+      application_test.csv contain every train id and every test id exactly once (rules R5-R7 and b1_fwls read them).
+    P1: max |rebuilt cross-fitted c_lr - oof_combiners.npz['c_lr']| <= 1.0e-6 (logit scale); the rebuilt pooled AUROC is reported next to 0.8050036147630243
+    P2: max |expit(rebuilt all-rows c_lr on member_test_Z) - submission_st7.csv TARGET| <= 1.0e-8
+    P3: (logged, not gating) per-fold rebuilt coef_raw vs summary.json combiners.c_lr.fold_fits[k].coef_raw, max |diff|
+    on_failure: >
+      If P0, P1 or P2 fails, the run stops before any modification or control is fitted and writes only the run log
+      (check results, timings). No outcome statistic is computed.
+  comparator: st7 = oof_combiners.npz['c_lr'] (saved vector), same rows.
+  tests: >
+    src.metrics.delong_test(y, score_mod, score_st7) (default alpha = 0.05) on (a) the 91,849 TL2 rows, (b) all
+    307,511 rows ("pooled"), (c) each outer fold (descriptive). Reported: AUROC of both, delta, SE, 95 % CI, two-sided
+    p, and the 90 % CI delta +/- 1.645 SE (equivalently delong_test(..., alpha=0.10)).
+    TOST (descriptive, not adjusted), as configs/external_equivalence.yaml analysis.tost:
+    p_TOST = max(1 - Phi((delta + d)/SE), Phi((delta - d)/SE)), from the DeLong delta and SE, with 1 - Phi(x)
+    evaluated as scipy.stats.norm.sf(x) (as configs/external_equivalence.yaml amendment 3, change (6)). "equivalent at
+    d" if p_TOST < 0.05 (the 90 % CI lies inside +/- d); otherwise "inconclusive at d", never "different". Two margins,
+    both fixed before any batch-1 result: d = 0.0005 (about 0.38 x st7's cross-fitted gain over its best member,
+    +0.00132; summary.json combiners.c_lr.vs_best_member.delta; 0.0005 / 0.00132 = 0.38) and d = 0.001 (the project
+    convention: configs/external_equivalence.yaml margin.delta_auroc, configs/st7_distill.yaml evaluation.tested).
+    Reported on pooled and TL2 rows. On TL2 (SE up to about 0.000236) equivalence at 0.0005 needs |delta| < about
+    0.00011, so it will often be inconclusive.
+    Wording: per arm, "no misspecification larger than +/- d shown along this direction (descriptive)". Joint
+    sentence, by intersection-union logic (no adjustment needed), stated separately for each lens: "no
+    misspecification larger than +/- d shown along the 4 confirmatory directions (<lens>)" only if the TOSTs of all 4
+    confirmatory arms (b1_pair, b1_gam, b1_rules, b1_u1enc) pass at that d on that lens. The exploratory arms are not
+    part of the joint sentence: their designs were selected on the same labels.
+  fit_failure: >
+    An arm or control whose fit raises an error or gives non-finite scores in any fold or in the all-rows fit is
+    reported as "failed" and listed under "skipped" in summary.json. A failed confirmatory arm counts as p = 1 in its
+    Holm family of 4 on both lenses (labels not_significant, adopted no, no submission), as configs/external_equivalence.yaml
+    amendment 3, change (3). A failed control cannot raise the pipeline-suspect flag and is reported as failed.
+    Non-convergence (n_iter_ == max_iter, or the L-BFGS-B success flag false) is logged, and the arm is evaluated as
+    fitted.
+  outcome_blinding: >
+    Until every fit has finished (the 5 folds and the all-rows fit of every arm, and the 5 folds of every control),
+    labels are used only inside fits on fitting rows; no statistic that uses labels of scored rows is evaluated; and no
+    fitted parameter (coefficient, weight vector, Platt map, spline shape), selection count, AUROC, delta, SE, p-value,
+    TOST, label, Holm adjustment, cosine, rule share, default rate or O/E of any arm or control is printed, logged,
+    written or inspected. (Caruana's bag-row AUROCs are part of its fit on fitting rows and are never printed or
+    written.) Until then the runner writes and prints only: the parity results P0-P3 (c_lr rebuild only; its AUROC is
+    st7's known number), per-fit wall seconds, n_iter / convergence flags and process RSS. Cross-fitted scores stay in
+    memory. Checkable: every run-log event carries a UTC timestamp; when the last fit has finished the runner logs the
+    event `blinding_released_utc`, and all outcome code runs after it, in one function. If the gate or the ceiling
+    (common.resources) or a parity failure stops the run, only the run log is written. Any amendment after such a stop
+    must state that no outcome statistic was seen.
+  resources: >
+    Start condition: the run starts only after the R6 N2 run (scripts/revision/r6_n2_distill.py) has ended, finished
+    or stopped (user decision of 2026-12-27; one heavy job at a time). One Python process; BLAS and OpenMP threads <= 2,
+    set as OMP_NUM_THREADS = MKL_NUM_THREADS = OPENBLAS_NUM_THREADS = 2 in the environment before numpy is first
+    imported; n_jobs <= 2. Memory is logged as process RSS.
+    Projected wall time (estimates, not measured by this script). Per-call timings are synthetic-data timings at the
+    same shapes, 2 threads, as reported by the provenance review and printed by
+    results/revision/r6_light_b1/disclosed_probes/review/wf_n2impl/critic_prov/timing_synth.py (output not saved);
+    every other figure is an allowance.
+    (a) loads, parity checks and c_lr rebuild: allowance 1 min (anchors: st7 summary.json combiners.c_lr.seconds 4.7 s
+    and timing_s.combiners_crossfit 88.9 s for st7's 5 cross-fitted combiners).
+    (b) b1_pair 14-20 min: Caruana 8 bags x 25 steps x 11 candidates = 2,200 roc_auc_score calls per fit x 0.059 s
+    (123,004 rows) = about 130 s per fit, x 6 fits (5 folds + all-rows, whose bags are 1.25 x larger) = about
+    13-14 min; pairwise 3 replicates x 6 fits x about 2.8 s (0.9 s pair build + 1.9 s L-BFGS-B at 5 iterations) =
+    about 1 min, with an allowance of up to 5 min because iteration counts on the real, collinear Z are unknown;
+    Su-Liu and Platt maps under 1 min.
+    (c) b1_gam about 5 min (allowance; one 77-column spline LR took 3.2 s, x 6 fits, plus copula_lr).
+    (d) b1_rules about 5 min (allowance; raw-table reads of the rule columns and grouping, not timed by a saved script).
+    (e) b1_seedsd, b1_u1enc and b1_fwls 2-3 min each (allowance; one 59-column LR took 0.5 s).
+    (f) negative controls 2-5 min (allowance; 25 logistic fits of 12-77 columns, no all-rows fit).
+    (g) tests, tables and submissions about 3 min (allowance).
+    Sum of the line items: about 36-48 min. Draft v2 stated "about 40-55 min" without a source for the difference; the
+    user approved the ceiling against that figure (user_decisions). The Kaggle step (kaggle) is a separate invocation
+    and outside the ceiling: kaggle_watch.submit polls for up to 30 min per file (scripts/push/kaggle_watch.py:139-144),
+    which is wall time, not CPU.
+    Wall-time ceiling: 90 min, approved by the user on 2026-12-27 ("90 min (Recommended)"), counted from process start
+    and written in the run log before the first data read. The run stops at any point where elapsed reaches 90 min.
+    Gate (cost and code-path only, never results): the runner fits fold 1 of every arm and every control first. After
+    the parity checks and those fold-1 fits it computes projected = elapsed + 5.25 x F1 + 5 min and stops if projected
+    exceeds 90 min. F1 is the sum over all arms and controls of their fold-1 fit seconds; an arm's fit seconds cover
+    all its per-fold work (transforms, pair draws, Caruana bags, descriptive arms, Platt maps), and exclude one-time
+    work (file reads, raw-table reads and rule-flag building, member Z), which is inside elapsed. The factor 5.25 is 4
+    remaining folds plus the all-rows refit at 307,511 / 246,008 = 1.25 x a fold fit; controls have no all-rows fit,
+    so it overstates their cost (conservative). The + 5 min covers tests, tables and submissions. Caruana's fold-1
+    seconds and the raw-table read seconds are logged separately. The gate sees fit times only
+    (common.outcome_blinding).
+  determinism: >
+    Every random draw uses numpy.random.default_rng with the seeds and the call order given per arm; lbfgs is
+    deterministic. Index draws refer to the fitting rows (or, within a class, the fitting rows of that class) in
+    ascending train-row order.
+
+modifications:
+
+  b1_pair:
+    role: confirmatory
+    method: AUROC-targeted linear combiner (pairwise logistic / RankNet surrogate of the Wilcoxon statistic)
+    primary_arm:
+      name: pairwise_logistic
+      design: Zs = StandardScaler(Z) fitted on the fitting rows (11 columns)
+      pairs: >
+        For replicate r in {0, 1, 2}: rng = numpy.random.default_rng(20261226 + 100*k + r), with k = outer fold 1..5,
+        and k = 0 for the all-rows fit. In this order: pos = rng.integers(0, n_pos_fit, 2_000_000), then
+        neg = rng.integers(0, n_neg_fit, 2_000_000), indexing the positive and the negative fitting rows (uniform, with
+        replacement within each class). D = Zs[pos] - Zs[neg] (float64).
+      objective: >
+        L(w) = mean(logaddexp(0, -D @ w)) + 1e-6 * ||w||^2, with the analytic gradient. scipy.optimize.minimize,
+        method L-BFGS-B, jac=True, options {maxiter: 1000}, default tolerances. Start: the rebuilt c_lr's coef_std on
+        the same fitting rows (the loss is strictly convex, so the start affects speed only).
+      combine: >
+        w = mean_r (w_r / ||w_r||_2); score = Zs @ w. Convergence flag and iterations are logged; the 3 replicate cosine
+        similarities are computed only after the blinding release (common.outcome_blinding).
+      output_scale: >
+        Platt map on the fitting rows: logistic regression of y on the score, effectively unpenalised
+        (LogisticRegression(C=1e10, max_iter=2000)). The modification's logit = a + b*score. The map is monotone and
+        does not change AUROC.
+    descriptive_arms:
+      su_liu: >
+        Binormal AUROC-optimal direction on rank-Gaussian scores. For member j, s = sorted fitting-row values of z_j
+        and n_fit = their number; for any value x (fitting or scored row),
+        G_j(x) = Phi^-1(clip((searchsorted(s, x, 'left') + searchsorted(s, x, 'right')) / (2 n_fit),
+        1/(n_fit+1), n_fit/(n_fit+1))), the midrank ECDF of scripts/push/stack_multi.py RankAvg (l.219-232) followed
+        by the clip and the inverse normal CDF. Scored-row values below or above every fitting-row value map to the
+        clip bounds. mu_c and Sigma_c are the class means and covariance matrices (ddof 1) of G(Z) on the fitting rows
+        (c = 0, 1). w = solve(Sigma_0 + Sigma_1, mu_1 - mu_0); score = G(Z) @ w; Platt as above.
+      caruana: >
+        Ensemble selection with replacement on member logits. 8 bags; bag b: rng = default_rng(20261226 + 1000 + 100*k
+        + b), rows = rng.choice(n_fit, n_fit // 2, replace=False) indexing the fitting rows. Within a bag, 25 greedy
+        steps start from the empty multiset. Each step adds the member whose inclusion maximises the bag-row AUROC of
+        the mean logit of the multiset (ties: lowest member index). Bag weights = counts / 25; w = mean over bags;
+        score = Z @ w; Platt as above. (The bag-row AUROCs are part of the fit on fitting rows; they are not printed or
+        written.)
+    why: >
+      Logistic MLE gives the AUROC-optimal linear direction only if the linear-logistic model is correctly specified.
+      The likelihood ridge is flat: d_nonneg, another point on it, scores -0.00018 vs c_lr (summary.json combiners
+      d_nonneg.auroc 0.804826 vs c_lr.auroc 0.805004). The c_lr weights move between folds
+      (combiners.c_lr.fold_fits coef_raw: f5m_cat 0.0387 in fold 2 vs 0.1023 in fold 5; f5m_dae +0.0191 in fold 1 vs
+      -0.0156 in fold 2). Caruana is the AutoML-standard combiner. It cannot give the negative suppressor weight
+      c_lr puts on f5v_hist (-0.1383, summary.json c_lr_coefficients).
+    reports: >
+      Per-fold and all-rows w (standardised and raw), cosine(w, c_lr coef_std), Caruana selection counts, and the
+      replicate spread (negative_controls.pair_replicate_spread).
+
+  b1_gam:
+    role: confirmatory
+    method: additive score-of-scores (penalised cubic regression splines of each member logit; a GAM combiner)
+    primary_arm:
+      name: spline_additive
+      design: >
+        Zs = StandardScaler(Z) (fitting rows), then sklearn SplineTransformer(n_knots=6, degree=3, knots="quantile",
+        extrapolation="linear", include_bias=False) fitted on the fitting rows' Zs (7 bases x 11 members = 77 columns),
+        then StandardScaler. The intercept restores the dropped basis, so the spline space contains c_lr's linear
+        model (up to the penalty), also for scored-row values outside the fitting-row range.
+      learner: LogisticRegression(C=1.0, max_iter=2000), lbfgs, the same fixed C as c_lr; convergence (n_iter_) is logged
+      spec_history: >
+        Changed after the in-sample probe ea/aux.py was seen (disclosures.b1_gam_respecification). This spec has not
+        been fitted on labels.
+    descriptive_arms:
+      copula_lr: z_j -> G_j(z_j) as in b1_pair.su_liu (fitting-row midrank ECDF, the same evaluation rule), then the unchanged c_lr pipeline
+    shapes: >
+      From the all-rows fit: f_j on a 41-point grid from the 0.5th to the 99.5th training percentile of z_j, centred
+      at f_j(median), stored in summary.json `shapes` next to c_lr's linear term on the same grid. Nonlinearity index:
+      1 - R^2 of the best linear fit of f_j(z_j) over the training rows. These are the data of a later report
+      figure; no figure is written by this batch.
+    why: >
+      c_lr assumes each member's logit enters linearly. The members' logit scales differ (gap_members.csv
+      oof_logit_std: f5m_dae 1.517, f5m_tabm 3-seed 1.280, f5v_hist 0.887). The flexible alternative tried before was
+      a LightGBM meta-learner. It lost (results/push/analysis/hardness.json routing.gbdt_meta_Z: pooled -0.00046,
+      p 0.00066; TL2 -0.00068, p 0.0038), and its piecewise-constant trees coarsen the score: st7 loses 0.00156 pooled
+      in 20 rank bins (docs/plan_beyond_u1.md l.419-421). Splines bend each link smoothly, with no interactions.
+    caveat: >
+      Test member logits are 5-fold (x seed) averages with a smaller spread than OOF (gap_members.csv f5m_dae
+      oof_logit_std 1.517 vs test_logit_std_avg 1.298). A nonlinear f_j can map test tails differently; the test
+      Spearman vs st7 is reported.
+
+  b1_seedsd:
+    role: exploratory
+    in_holm_family: false
+    eligible_for_adoption: false
+    method: reliability-weighted (heteroscedastic Bates-Granger) combiner; per-row seed spread modulates member weights
+    extra_inputs: >
+      For the 4 three-seed members j in (f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm): OOF sd_j = population SD
+      (ddof 0) over s in {1, 2, 42} of logit(clip(fold{k}_seed{s}_valid.npy, 1e-7, 1 - 1e-7)) for the row's own fold k
+      (same row alignment as member_oof_Z), and OOF l_j = log(sd_j + 1e-4). Test: for each k = 1..5,
+      sd_{j,k} = population SD over s of logit(clip(fold{k}_seed{s}_test.npy, 1e-7, 1 - 1e-7)), and test
+      l_j = mean over k of log(sd_{j,k} + 1e-4). The log is taken BEFORE the mean over the 5 fold models, so test l_j
+      has the same expectation as OOF l_j (one fold model's log seed SD) when a row's seed noise is the same; the mean
+      of SDs followed by a log would be shifted upward (disclosures.review_notes).
+    primary_arm:
+      name: seedsd_interaction
+      design: >
+        ls_j and zs_j = l_j and z_j standardised with fitting-row mean and SD (in the all-rows fit: the training-row
+        constants, applied unchanged to test l_j and test z_j).
+        X = [Z (11), ls (4), zs_j * ls_j for the 4 members (4)] = 19 columns, then StandardScaler (fitting rows).
+      learner: LogisticRegression(C=1.0, max_iter=2000)
+    reading_rule: >
+      Not in the Holm family and not adopted in batch 1, whatever the result. Reported with raw p and the label it
+      would get, as "raw_p_<label> (exploratory)", marked "exploratory: this exact design was fitted in-sample on all
+      OOF labels before pre-registration (ea/vc3.py)". The cross-fitted delta may be quoted only as an optimistically
+      biased estimate for this selected design. Expected power is low even if the in-sample gain were real: +0.00007
+      against the pooled SE range of earlier level-2 contrasts, 0.0000663-0.000138 (hardness.json routing.*), gives z
+      about 0.5-1.1 (about 1.2 at the in-sample pooled +0.00008 and the smallest SE); on TL2, +0.00007 against
+      0.000124-0.000236 gives z about 0.3-0.6.
+    why: >
+      Forecast-combination weights should be inversely proportional to forecaster error variance, which here varies by
+      row. A first-order expansion gives the z_j x l_j terms. eiv1 used seed spread only to build one global
+      attenuation matrix (results/push/stack/eiv1/summary.json: method "regression calibration beta_r = ...",
+      proxy.multi_seed_members = the same 4 three-seed members; scripts/push/stack_eiv.py:1-24;
+      docs/plan_beyond_u1.md:492-502), stack_hier's minvar arm is a global Bates-Granger combination
+      (scripts/push/stack_hier.py:18-19), and the routing gates used between-member disagreement
+      (hardness.json routing.lr_disagreement_within_band3: pooled -0.00005, p 0.48). Within-member seed spread as a
+      per-row weight modifier has not been tried in the repository.
+    caveat: >
+      Test z_j averages 5 x 3 models, OOF z_j only 3. Test l_j matches OOF l_j in expectation (log before mean) but has
+      less row-level noise. The distributions (mean, SD, quantiles) of l_j and ls_j on OOF vs test are reported; nothing
+      is tuned to them.
+
+  b1_rules:
+    role: confirmatory
+    method: >
+      Conventional lending-policy rules as level-2 evidence next to the member logits. This adapts the notch-overlay
+      idea to a joint fit: no nested st7 logit and no sign constraint, so a negative coefficient (st7 already
+      over-prices the rule) is reported as found.
+    rules: >
+      Fixed in draft v1, before any rule-flag statistic was computed; decile O/E of the R6 and R7 ratios and
+      coverage-indicator fits had been seen in-sample (disclosures.b1_rules_related_in_sample). Thresholds and
+      operators are never tuned. Built row by row from data/raw with no fitting; an applicant with no row in a table
+      gets 0 (no record is coded like a clean record; coverage is reported separately, see reports); DAYS_* and
+      MONTHS_BALANCE are used only as duration windows relative to the application (data/raw/
+      HomeCredit_columns_description.csv, unnamed index column values 143, 194, 218 and 219, Special column "time only
+      relative to the application"), never as calendar dates.
+    rule_list:
+      R1_bureau_overdue_now: any bureau.csv row with CREDIT_ACTIVE == "Active" and (CREDIT_DAY_OVERDUE > 0 or AMT_CREDIT_SUM_OVERDUE > 0)
+      R2_bb_serious_13m: >
+        any bureau_balance.csv row (read with dtype={"STATUS": str}; joined on SK_ID_BUREAU to the applicant's bureau
+        rows) with MONTHS_BALANCE in [-12, 0] (13 monthly records including month 0; v1 called this window "12m", the
+        computation is unchanged) and STATUS in {"2", "3", "4", "5"}
+      R3_hc_refusal_12m: any previous_application.csv row with NAME_CONTRACT_STATUS == "Refused" and DAYS_DECISION >= -365
+      R4_hc_late_12m: >
+        at least 2 late instalments in installments_payments.csv. An instalment is a unique
+        (SK_ID_PREV, NUM_INSTALMENT_VERSION, NUM_INSTALMENT_NUMBER, DAYS_INSTALMENT) key with DAYS_INSTALMENT >= -365.
+        It is late if max(DAYS_ENTRY_PAYMENT) over its payment rows with non-missing DAYS_ENTRY_PAYMENT, minus
+        DAYS_INSTALMENT, is > 30. Payment rows with missing DAYS_ENTRY_PAYMENT are ignored; a key whose
+        DAYS_ENTRY_PAYMENT are all missing has no lateness and is not counted as late.
+      R5_credit_hunger: application AMT_REQ_CREDIT_BUREAU_QRT >= 3 (missing -> 0)
+      R6_payment_to_income: >
+        application AMT_ANNUITY / AMT_INCOME_TOTAL > 0.35, strict ">", the ratio computed as a float64 division; a
+        missing, zero-denominator or non-finite ratio -> 0
+      R7_credit_to_goods: >
+        application AMT_CREDIT / AMT_GOODS_PRICE > 1.2, strict ">", the ratio computed as a float64 division (not as
+        AMT_CREDIT > 1.2 * AMT_GOODS_PRICE); missing or zero goods price, or a non-finite ratio -> 0
+    coverage: >
+      Reporting only, not part of the design. Covered population per rule: R1 applicants with >= 1 bureau.csv row;
+      R2 applicants with >= 1 bureau_balance.csv row joined through their bureau rows (any month); R3 >= 1
+      previous_application.csv row; R4 >= 1 installments_payments.csv row; R5 AMT_REQ_CREDIT_BUREAU_QRT not missing;
+      R6 AMT_ANNUITY and AMT_INCOME_TOTAL not missing and AMT_INCOME_TOTAL > 0; R7 AMT_CREDIT not missing and
+      AMT_GOODS_PRICE not missing and > 0.
+    alignment: >
+      Train flags from application_train.csv and the relational tables, aggregated by SK_ID_CURR and reindexed to
+      train_ids. Test flags from application_test.csv, the same way, reindexed to test_ids.
+    primary_arm:
+      name: rules_joint
+      design: "[Z (11), R1..R7 (7)] = 18 columns, StandardScaler (fitting rows)"
+      learner: LogisticRegression(C=1.0, max_iter=2000)
+    descriptive_arms:
+      hard_decline: >
+        score = st7 c_lr logit + 100 * 1{R1 or R2}, which ranks R1/R2 rows above all others (ordered by st7 within).
+        It shows the AUROC cost of a hard rule. It has no fit, is never adopted and is never submitted.
+    reports: >
+      Per rule, on TL2 and pooled, and also within the rule's covered population (all rows and TL2 rows): covered share,
+      flagged share, default rate and mean st7 PD (expit of oof_combiners c_lr) of flagged and unflagged rows, O/E of
+      flagged rows; plus the all-rows coefficient (standardised and raw) with its per-fold range. Test covered and
+      flagged shares are descriptive (label-free). Written to tables/light_mods_b1_rules.csv (columns in outputs), the
+      evidence table for R6 N6 (domain validation).
+    why: >
+      GBDT members shrink rare binary evidence (minimum leaf sizes, L2), and a linear combiner on member logits cannot
+      restore it. The rules are densest where test lives: test is 86.8 % bureau_balance vs 30.0 % in train
+      (results/push/analysis/gap_population.json: train.bb 0.29993, test.bb 0.86802). Counter-evidence: the members
+      already see related aggregates (results/push/cache/fold1_names.json: bureau_active_overdue_flag,
+      bureau_balance_dpd, previous_refused_365d_rate, installment_late_days_12m_mean, AMT_REQ_CREDIT_BUREAU_QRT).
+      Expected effect is small or null.
+    caveat: >
+      Coverage differs strongly between train and test (bureau_balance 30.0 % vs 86.8 %), and R2 can be 1 only on rows
+      with bureau_balance coverage. Because no record is coded 0, a rule coefficient mixes "clean record" and "no
+      record", so per-rule evidence and test transport are read with the covered-population rows of the report.
+
+  b1_u1enc:
+    role: confirmatory
+    method: forecast-encompassing test of the earlier pick U1 by st7 (champion/challenger at level 2)
+    extra_inputs: >
+      results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv u1_bag3, reindexed by SK_ID_CURR to
+      train_ids (asserts in P0). Test: kaggle_test_predictions.csv u1_bag3, reindexed to test_ids (the fold mean of the
+      3-seed bag). u = logit(clip(u1_bag3, 1e-7, 1 - 1e-7)).
+    primary_arm:
+      name: u1_as_input
+      design: "[Z (11), u (1)] = 12 columns, StandardScaler (fitting rows)"
+      learner: LogisticRegression(C=1.0, max_iter=2000)
+    descriptive: >
+      Classic encompassing Wald test, in-sample and descriptive only: LogisticRegression(C=1e10, max_iter=2000)
+      (effectively unpenalised) of y on standardised [Z, u] over all rows. With X = [1, standardised Z, standardised u]
+      (13 columns, intercept included) and W = diag(p (1 - p)) at the fitted p, SE = sqrt(diag((X'WX)^-1)) computed
+      with numpy; z = beta_u / SE_u; two-sided p = 2 * scipy.stats.norm.sf(|z|). Run after the blinding release.
+    why: >
+      U1 was the earlier final pick (OOF 0.79056; summary.json u1_auroc_same_rows 0.790563) and has never been a stack
+      input: no results/push/stack/*/summary.json lists U1 in `members` (checked 2026-12-26; the u1_* keys there are
+      reference AUROCs). U1 and the st7 LightGBM members share the FoldFeatures encoder with U1's own parameters
+      (results/push/cache/meta.json feature_params, written by scripts/push/cache_folds.py:28 and 64-70 from
+      src.predict_kaggle_u1._feature_params; 696 cache columns, cache/fold1_names.json). The difference lies in the
+      members' extra blocks and learners, e.g. results/push/runs/f5_v3/info.json blocks [base, v2, ll, lpd, ll2],
+      1,531 features per fold, against U1's run (results/runs/20261205T174713Z_predict_kaggle_u1/run_meta.json).
+      Prior: about 0. st8's extra members added nothing (results/push_cmp_st8_st7.txt). Either way the answer is a
+      report sentence.
+
+  b1_fwls:
+    role: exploratory
+    in_holm_family: false
+    eligible_for_adoption: false
+    method: feature-weighted linear stacking (varying-coefficient combiner) on EXT_SOURCE_1 and EXT_SOURCE_3
+    extra_inputs: >
+      EXT_SOURCE_1 and EXT_SOURCE_3 from data/raw/application_train.csv and application_test.csv, reindexed by
+      SK_ID_CURR. For each column, on the fitting rows: m = 1{missing}; v = value with missing replaced by the
+      fitting-row mean of the observed values; e = (v - mean_fit(v)) / sd_fit(v). The same constants are applied to
+      the scored rows and, in the all-rows fit, to test.
+    primary_arm:
+      name: fwls_ext13
+      design: >
+        C = [e1, m1, e3, m3]; X = [Z (11), C (4), zs_j * C_c for all 11 x 4 pairs (44)] = 59 columns, with zs = Z
+        standardised on the fitting rows; then StandardScaler.
+      learner: LogisticRegression(C=1.0, max_iter=2000)
+    reports: all-rows interaction coefficients per member and covariate; the same DeLong tests as the confirmatory arms
+    reading_rule: >
+      Not in the Holm family and not adopted in batch 1, whatever the result. Reported with raw p and the label it
+      would get, as "raw_p_<label> (exploratory)", marked "exploratory: covariates chosen after in-sample scans". Its
+      cross-fitted delta may be quoted only as an optimistically biased estimate for this selected design; it says
+      nothing about other EXT-dependent designs.
+
+negative_controls:
+  role: >
+    Descriptive. Never adopted, no test predictions, no submission. Fitted with the same cross-fit, the same learner
+    (LogisticRegression(C=1.0, max_iter=2000)), the same scaler steps and the same folds as the arm they shadow.
+    Each permutation is drawn once on the full 307,511-row training matrix before the cross-fit, so the fitting and
+    scored rows of every fold carry the permuted inputs. Evaluated with the same DeLong tests (pooled, TL2, per fold),
+    after the blinding release (common.outcome_blinding).
+  ctl_seedsd_perm: >
+    b1_seedsd's design with the rows of the 4-column l matrix permuted together: perm =
+    default_rng(20261226 + 5001).permutation(307511); l <- l[perm]; ls_j and zs_j * ls_j recomputed from the permuted
+    l and the unpermuted z.
+  ctl_rules_perm: b1_rules' design with the rows of the 7-column R1..R7 matrix permuted together, perm = default_rng(20261226 + 5002).permutation(307511)
+  ctl_u1enc_perm: b1_u1enc's design with u permuted, perm = default_rng(20261226 + 5003).permutation(307511)
+  ctl_fwls_perm: >
+    b1_fwls' design with the rows of the raw (EXT_SOURCE_1, EXT_SOURCE_3) pair permuted together before m, v and e are
+    built, perm = default_rng(20261226 + 5004).permutation(307511); the interactions are recomputed.
+  ctl_gam_noise: >
+    [Z (11), 66 iid N(0, 1) columns from default_rng(20261226 + 5005).standard_normal((307511, 66))], then
+    StandardScaler; the same extra column count as b1_gam (77 - 11).
+  pair_replicate_spread: >
+    b1_pair has no extra input to permute. Each replicate r alone (w_r / ||w_r||_2, its own Platt map) is scored;
+    reported: per-fold and pooled delta vs st7 per replicate and the max-min spread over the 3 replicates, as a
+    yardstick of pair-sampling noise. Not a test.
+  pipeline_suspect_rule: >
+    If any of the 5 permutation / noise controls (ctl_*) has pooled delta > 0 and raw two-sided DeLong p < 0.05, the
+    batch is flagged "pipeline suspect", nothing is adopted (selection.adoption_rule (iv)), and the flag is reported
+    with the control. Pooled rows are used here (not TL2) because they have the smaller SE, so a leak shows there first.
+    If every control were exactly null with a symmetric delta, each would flag with probability 0.025, so the
+    false-flag probability would be at most 1 - 0.975^5 = 0.119 when the controls are independent or positively
+    dependent, and at most 5 x 0.025 = 0.125 in general (Bonferroni). It is lower in practice because uninformative
+    inputs cost out-of-sample AUROC. This price of the guard is accepted (coordinator_decisions).
+
+selection:
+  family: [b1_pair, b1_gam, b1_rules, b1_u1enc]
+  family_note: >
+    The primary arms of the 4 confirmatory modifications; m = 4 hypotheses. b1_seedsd and b1_fwls (exploratory),
+    descriptive arms and controls are outside the family.
+  lens: >
+    The Holm family is tested on the 91,849 TL2 rows (cash loans with bureau_balance), the test-like lens: the recorded
+    rule for CPU-light modifications ("selection still by OOF + DeLong, TL2 lens"; standing_user_instructions,
+    2026-12-26), as in configs/st7_distill.yaml evaluation.tested ("TL2 rows, the primary lens") and as the earlier
+    pilot level-2 rule (results/push/analysis/stack_hier.json, pilot: true, rule "replace c_lr only if TL2 delta > 0,
+    p < 0.05 and pooled delta >= 0"; scripts/push/stack_hier.py:1 "PILOT" and :22-24; results/push_cmp_st8_st7.txt
+    "rule (TL2, p<0.05)"). Pooled rows give the point-estimate guard (delta_pooled >= 0) and secondary labels. Pooled
+    rows carry 3.31 x the defaults (24,825 vs 7,497) and about half the SE (pooled 0.0000663-0.000138 vs TL2
+    0.000124-0.000236 in hardness.json routing.*.pooled_vs_st7.se and routing.*.tl2_vs_st7.se), so the TL2 test has
+    less power (limitations; disclosures.lens_choice).
+  holm: >
+    Holm step-down over the 4 primary arms of `family`, applied separately to the TL2 p-values (primary) and to the
+    pooled p-values (secondary): sort p ascending, adjusted p_(i) = max over j <= i of min(1, (4 - j + 1) * p_(j)). A
+    failed arm enters with p = 1 (common.fit_failure).
+  labels: >
+    Per lens: helps = Holm-adjusted p < 0.05 and delta > 0; hurts = Holm-adjusted p < 0.05 and delta < 0;
+    not_significant otherwise. The TL2 labels are the primary labels (family-wise error 0.05 over the 4 arms). The
+    pooled labels are secondary: their family-wise error is controlled per lens only, so they are quoted as
+    "secondary (pooled)" and never as findings on their own. A pooled helps label without a TL2 helps label is
+    reported as "pooled-only gain (secondary), not adopted". Arms outside the family get raw-p labels with a marker
+    that cannot be read as a Holm label: "raw_p_helps (descriptive)", "raw_p_hurts (exploratory)",
+    "raw_p_not_significant (control)" and so on.
+  stack_hier_rule_column: >
+    Descriptive only: tables/light_mods_b1.csv column passes_stack_hier_rule_descriptive = (delta_TL2 > 0 and raw TL2
+    p < 0.05 and delta_pooled >= 0) for every arm, i.e. the pilot rule of stack_hier.json without the Holm adjustment.
+    It is never a second path to adoption.
+  adoption_rule: >
+    A confirmatory modification m is ADOPTED if and only if ALL of the following hold:
+    (i) its TL2 label is helps: delta_TL2(m) = AUROC(m) - AUROC(st7 c_lr) on the 91,849 TL2 rows is > 0, and the
+    two-sided paired DeLong p on those rows, Holm-adjusted over the 4 primary arms of `family`, is < 0.05;
+    (ii) it is not worse on all rows: delta_pooled(m), the same contrast on all 307,511 rows, is >= 0 as a point
+    estimate (so in particular its pooled label is not hurts);
+    (iii) parity checks P0-P2 passed;
+    (iv) the batch is not flagged "pipeline suspect" (negative_controls.pipeline_suspect_rule).
+    Nothing else can make a modification adopted: not a descriptive arm, not an exploratory arm (b1_seedsd, b1_fwls),
+    not a control, not a pooled label, not the stack_hier column, not the fold-1 slice and not Kaggle. In
+    tables/light_mods_b1.csv the `adopted` column reads yes / no for the 4 confirmatory primary arms and not_eligible
+    for every other row.
+  several_adopted: >
+    The adopted modification with the largest delta_TL2 becomes the batch-1 candidate (a tie goes to the larger
+    delta_pooled). Its delta_TL2 is then a selected maximum and is reported as such (limitations). Combinations of
+    adopted modifications are not tested in batch 1; that would need a new pre-registration.
+  consequence: >
+    Adoption makes the modification the candidate to replace st7 as the final model. The replacement is a user
+    decision at the R6 checkpoint, recorded in results/revision/r6_light_b1/decision.json and committed before any
+    batch-1 leaderboard score is retrieved (kaggle). If nothing is adopted, st7 stays final, and the batch is reported
+    as specification checks of the combiner.
+
+fold1_screen: >
+  The plan asks for a fold-1 screen first (docs/CLAUDE_CODE_REVISION_PLAN.md:171). Every batch-1 modification is a
+  level-2 refit on saved predictions costing minutes, so fold 1 serves as a cost and code-path gate (parity, fits
+  converge, fit times; common.resources, ceiling 90 min), not as a result gate, as in configs/st7_distill.yaml
+  fold1_screen. Folds 2-5 run whatever happens on fold 1 unless the gate or the ceiling stops the run, and no fold-1
+  outcome statistic is computed before the blinding release (common.outcome_blinding). After the run, the fold-1 slice
+  (delta vs st7 on fold-1 rows, pooled and TL2, with DeLong) is reported per modification as part of the per-fold
+  table; it never gates or changes a label. This reading of the plan is disclosed in the report.
+
+test_predictions: >
+  For each of the 6 primary arms (4 confirmatory + the exploratory b1_seedsd and b1_fwls): the all-rows fit
+  (common.all_rows_fit) is applied to member_test_Z plus the modification's test inputs (b1_seedsd test l_j; b1_rules
+  test flags; b1_u1enc test u; b1_fwls test EXT values with training constants). TARGET = expit(modification logit).
+  File: results/revision/r6_light_b1/<name>/submission_<name>.csv with columns SK_ID_CURR, TARGET, in test_ids order,
+  for name in [b1_pair, b1_gam, b1_seedsd, b1_rules, b1_u1enc, b1_fwls]. Asserts: 48,744 rows, no NaN, ids ==
+  test_ids. Reported: Spearman of TARGET vs submission_st7.csv TARGET, and test score quantiles. Descriptive arms,
+  negative controls and failed arms get no submission file.
+
+outputs:
+  code: scripts/revision/light_mods_b1.py (default mode = the batch run; --kaggle mode = the separate Kaggle step)
+  config: configs/light_mods_b1.yaml (this file), committed before the run
+  pre_registration_commit:
+    - configs/light_mods_b1.yaml
+    - >
+      results/revision/r6_light_b1/disclosed_probes/: the 21 files of disclosures.probe_scripts and MANIFEST.txt
+      (original path, mtime, SHA-256 of each), copied unchanged; force-added (git add -f), since results/ is gitignored
+      (.gitignore:21); precedent results/revision/r3_macro/api_probes/probe_wb.py
+  run:
+    run_log: >
+      results/revision/r6_light_b1/run_log_<UTC start>.json: settings echo, config SHA-256 and git blob id,
+      interpreter and library versions, ceiling, parity P0-P3, per-event UTC timestamps, per-fit seconds, n_iter and
+      convergence, RSS, gate projection, blinding_released_utc; written also when the run stops; never overwritten
+    per_modification:
+      directory: results/revision/r6_light_b1/<name>/ for name in [b1_pair, b1_gam, b1_seedsd, b1_rules, b1_u1enc, b1_fwls]
+      files:
+        - >
+          summary.json: settings echo, config SHA-256 and git blob id, amendments_at_run, role, parity P0-P3, per-fold
+          fits, AUROCs, DeLong TL2 / pooled / per fold, Holm, labels, TOST at both margins, controls, skipped, adoption,
+          test info, timing, versions; plus `chosen` = the primary arm name and `chosen_auroc` = its pooled OOF AUROC,
+          kept so the summary has the keys of the push stack summaries (kaggle_watch.build is not used)
+        - oof.npy (expit of the primary arm's cross-fitted logit, meta train order, float64)
+        - oof_arms.npz (rows = arange(307,511); c_lr_rebuilt; primary and descriptive arms' and the shadowing control's cross-fitted scores, logit scale)
+        - submission_<name>.csv
+    tables:
+      - >
+        tables/light_mods_b1.csv: one row per arm and control. Columns: modification, arm, role, n_design_cols,
+        tl2_auroc, tl2_delta, tl2_ci_low, tl2_ci_high, tl2_ci90_low, tl2_ci90_high, tl2_p, tl2_p_holm, tl2_label,
+        pooled_auroc, pooled_delta, pooled_ci_low, pooled_ci_high, pooled_ci90_low, pooled_ci90_high, pooled_p,
+        pooled_p_holm, pooled_label, p_tost_tl2_d0005, tost_tl2_d0005, p_tost_tl2_d001, tost_tl2_d001,
+        p_tost_pooled_d0005, tost_pooled_d0005, p_tost_pooled_d001, tost_pooled_d001,
+        passes_stack_hier_rule_descriptive, fold1_tl2_delta, fold1_pooled_delta, per_fold_pooled_delta (json),
+        per_fold_tl2_delta (json), adopted (yes / no / not_eligible), status (ok / failed), pipeline_suspect
+        (batch-level, repeated), test_spearman_vs_st7, submission, seconds
+      - >
+        tables/light_mods_b1_rules.csv (b1_rules.reports, the R6 N6 table): one row per rule x sample (train / test) x
+        lens (pooled / tl2; test: all) x population (all / covered). Columns: rule, sample, lens, population, n_rows,
+        covered_share, flagged_share, n_flagged, default_rate_flagged, default_rate_unflagged, mean_pd_flagged,
+        mean_pd_unflagged, oe_flagged, coef_std_allrows, coef_raw_allrows, coef_raw_fold_min, coef_raw_fold_max
+        (label and coefficient columns empty on test rows; coefficient columns repeated on each train row of a rule)
+  decision: >
+    results/revision/r6_light_b1/decision.json (kaggle step (3)): date, adopted (list of names, possibly empty),
+    decision ("replace st7 with <name>", "keep st7", or "nothing adopted; st7 stays final"), the user's words verbatim
+    (null if nothing was adopted), committed (force-added)
+  kaggle_step: rows appended to tables/kaggle_submissions.csv and keys added to results/push/kaggle_submitted.json (kaggle)
+files_touched: >
+  The default mode creates only new paths and modifies no existing file (checked 2026-12-27: results/revision/r6_light_b1/
+  held only disclosed_probes/; tables/light_mods_b1.csv, tables/light_mods_b1_rules.csv and configs/light_mods_b1.yaml
+  did not exist). Outputs live outside results/push/stack and results/push/runs, so scripts/push/kaggle_watch.py scan
+  mode (candidates()) never sees them and stack_multi never re-stacks them. The only existing files this batch touches
+  are tables/kaggle_submissions.csv and results/push/kaggle_submitted.json (both tracked), appended to by the --kaggle
+  mode only, never by the run.
+
+kaggle: >
+  Descriptive only. Approval: the user's standing request of 2026-12-21, "submit to kaggle anyway, as long as we have
+  new model / predictions" (scripts/push/kaggle_watch.py:1-2), and the decision record of 2026-12-26 for CPU-light
+  modifications ("descriptive Kaggle submissions allowed", paraphrase; standing_user_instructions); exploratory arms per
+  coordinator_decisions 2026-12-27. Order, binding:
+  (1) the batch run;
+  (2) a commit of tables/light_mods_b1.csv, tables/light_mods_b1_rules.csv and the 6 results/revision/r6_light_b1/<name>/summary.json,
+  the summaries force-added (git add -f; results/ is gitignored, precedent the tracked results/revision/r3_macro/summary.json);
+  (3) the user's R6 decision for batch 1, bound to the adoption label, written to results/revision/r6_light_b1/decision.json
+  and committed (force-added): "replace st7 with <name>" or "keep st7" if an arm is adopted, with the user's words
+  verbatim; if nothing is adopted, decision.json reads "nothing adopted; st7 stays final" and may be part of commit (2);
+  (4) only then: python -m scripts.revision.light_mods_b1 --kaggle (the interpreter of common.interpreter) uploads the
+  submission files (6, fewer only if an arm failed) and reads their scores back with
+  scripts.push.kaggle_watch.submit(f, desc) unchanged (shape check; de-duplication by file name + description). The
+  --kaggle mode runs config_guard and exits 2 before any upload unless tables/light_mods_b1.csv,
+  tables/light_mods_b1_rules.csv, the 6 summaries and decision.json are tracked and not listed by
+  `git status --porcelain`, and decision.json's `adopted` equals the arms with adopted = yes in tables/light_mods_b1.csv.
+  No batch-1 leaderboard score is retrieved before (3) is committed.
+  The --kaggle mode writes its own ledger row (kaggle_watch.record is not used, because it hard-codes stage "push"):
+  one 7-column row per upload to tables/kaggle_submissions.csv in the header order model, submission_stage,
+  cv_auroc_oof, public_lb, private_lb, source, notes, with model "light_b1_<name>" (+ " (exploratory)" for b1_seedsd
+  and b1_fwls); submission_stage "revision" (as configs/st7_distill.yaml outputs.kaggle); cv_auroc_oof = the primary
+  arm's pooled OOF AUROC, 6 decimals; public_lb and private_lb = the publicScore and privateScore returned by submit;
+  source = "Kaggle CLI late submission <date> UTC (user-approved 2026-12-21: 'submit to kaggle anyway, as long as we
+  have new model / predictions'; uploaded after the R6 decision commit per configs/light_mods_b1.yaml); scores read
+  back via kaggle competitions submissions"; notes = "File <repo-relative path>; Kaggle ref <ref>; <description>.
+  Descriptive only: leaderboard not used for model selection." It adds the key "light_b1:<name>@<int mtime of the
+  submission file>" to results/push/kaggle_submitted.json with the value {file, public, private, ref, cv}, as
+  kaggle_watch.once does. Both ledgers go into a separate commit.
+  Description: starts with "EXPLORATORY (not eligible for adoption)" for b1_seedsd and b1_fwls; names the arm, its
+  role, its TL2 and pooled OOF AUROC and its adoption label; ends with "Descriptive only, not used for selection.";
+  <= 480 characters.
+  kaggle_watch scan mode (python -m scripts.push.kaggle_watch, as in results/push/queue_r1.sh) must not be run on
+  these files; they are outside its scan paths anyway. The Kaggle step is wall time outside the 90-min ceiling
+  (common.resources).
+  The scores never change a label, an adoption, the R6 decision or a setting of this batch. A later batch designed
+  after the batch-1 scores were seen counts as informed by them and must say so in its disclosures.
+
+disclosures:
+  seen_before_writing: >
+    All saved results of earlier level-2 and post-hoc work: the 20 non-smoke stack directories in results/push/stack
+    (eiv1, ko_st_link, ko_st_pm, sh1, sh2, st1_lgb_xgb_nn, st2, st3, st4, st5, st5v3, st6, st7, st7ctl, st7hazswap,
+    st7x2add, st7x2rep, st8, tg1, try_v2ll_lpd), results/push/analysis/stack_hier.json (a pilot; 7 arms besides the
+    c_lr base, 8 keys in `arms`), results/push/analysis/hardness.json (4 routing arms),
+    results/push/analysis/probe_residual.json, results/push/analysis/refit_proxy.json,
+    results/push/analysis/gap_members.csv, gap_population.json and gap_lens_vs_kaggle.json,
+    results/push/analysis/rescreen_tl2.csv, the screens in docs/plan_beyond_u1.md, U4
+    (results/runs/20261205T163217Z_u4_blend_calibrate, results/runs/20261206T013143Z_u4_blend_calibrate), D3
+    (results/findings/d3_calibration_shift), H5 (results/findings/h5_shift_coverage_full) and the QA findings
+    (results/findings/qa_*). Also the in-sample outputs of scratch probe scripts run on all OOF rows by the idea agents
+    of this workflow before v1 (probe_scripts). Their printed output was not saved, with one exception: ea/seg.py wrote
+    ea/seg_table.csv (48 segment rows; columns seg, lev, n, train_share, test_share, tl2_n, rate, meanpd, auc,
+    auc_tl2, best_mem, best_mem_auc, tabm, v3, slope, icpt; segments contract, income, age, ext_miss, n_ext_present,
+    n_bureau, n_prev, hist_depth, repeat, emp_placeholder, gender, occ_missing, goods_missing, educ, region_rating),
+    an aggregate in-sample table now copied to disclosed_probes/ea/seg_table.csv. Nothing was re-run for this
+    pre-registration.
+  probe_scripts: >
+    21 scratch files, copied byte for byte to results/revision/r6_light_b1/disclosed_probes/ (same relative paths,
+    except ea/aux.py, stored as ea/aux_probe.py because AUX is a reserved device name on Windows;
+    MANIFEST.txt lists original path, mtime and full SHA-256; SHA-256 prefixes below, all re-checked 2026-12-27).
+    Idea-agent probes listed in draft v2 (15): ea/aux.py b9b9fa557e9a4b3f, ea/vc3.py 68c6343d0a0036e7,
+    ea/vcnull.py 0b0d0ab035e0cc8e, ea/oe.py f1031fd6ce75a1c4, ea/zxs.py c987512982956b0a, ea/zxs2.py 1bcf371ffb75896a,
+    ea/ceil.py 06f744c2f72240b7, ea/rep.py d623b9537edc2998, ea/fold.py 4fd40e865c8e0d1f, ea/seg.py 139cb8e0ae1b0438,
+    ea/loss.py 1d99c8d416db2a2e, ea/build.py 7c91d0a1dff59431, combiner/probe_dist.py eff6e99f580e0a26,
+    combiner/probe_time.py 58c3a0928f8cde3b, probe_domain_checks.py 88d5e09a6a7d5869.
+    Added in the final version (3): ea/seg_table.csv c04537dc8223e4b7 (the saved output of ea/seg.py, 2026-12-26
+    09:46); probe_domain_timing.py 143e966c92eaa606 (09:48; timing only: a monotone LightGBM on the st7 residual and a
+    4-quantile-knot spline LR on stand-in logits (st7 logit plus noise), both on the labels of 6,150 fold-1 valid rows,
+    about 2 % of all rows; it prints seconds only); dump_stacks.py 35f0d592f175c847 (09:36; prints every stack
+    summary, all already saved results).
+    Review-time scripts (3; under review/): wf_n2impl/critic_stats_parity.py de485bf55273a7ec and
+    wf_n2impl/critic_prov/rebuild_clr.py f0a6227946fb0e8f (c_lr rebuilds, st7's known numbers only),
+    wf_n2impl/critic_prov/timing_synth.py 616568a58b46124d (synthetic data, no repository labels).
+    Times are file times on 2026-12-26 in UTC+08:00. The input frames of the ea/ probes (ea/train_frame.parquet,
+    test_frame.parquet, rep_train.parquet, rep_test.parquet) are row-level and data-derived and are not copied;
+    ea/build.py and ea/rep.py rebuild them from repository files (not re-run to check). The quoted in-sample numbers
+    are as reported by the idea agents and were not re-computed.
+  related_in_sample_numbers: >
+    As reported by the idea agents (in-sample LR on Z as reference, pooled / TL2): b1_gam's family, a spline-additive
+    LR (5 uniform knots, constant extrapolation, unscaled bases; 66 basis columns and no Z), -0.00007 / -0.00013
+    (ea/aux.py). ea/aux.py also fitted "Z + spline(st7-style mean) only" (Z plus a 5-knot spline of the in-sample LR
+    score, a smooth link on the combined score) and "NULL Z + 55 noise cols" (Z plus 55 iid normal columns, a null of
+    the same kind as ctl_gam_noise, which has 66), and Z with nn auxiliary columns (rejected_or_deferred.nn_unpooling);
+    the values of the first two were printed only and are not quoted. b1_seedsd's design +0.00008 / +0.00007 vs a
+    permuted-spread null of +0.00001 / +0.00003 over 2 permutations (ea/vc3.py). b1_fwls's design +0.00049 / +0.00024
+    vs a 5-permutation null of mean +0.00016 / +0.00013 and max +0.00020 / +0.00019 (ea/vcnull.py).
+  fwls_selection: >
+    EXT_SOURCE_1 / EXT_SOURCE_3 were chosen after at least 34 in-sample varying-weight designs (Z x covariate) on all
+    OOF labels: ea/oe.py 11 single covariates, ea/zxs.py 13 segmentations, ea/zxs2.py 5, ea/vcnull.py 4, ea/vc3.py 1.
+    ea/seg_table.csv also holds in-sample segment AUROCs and slopes by EXT missingness (ext_miss, n_ext_present).
+    Cross-fitting does not remove that selection, so b1_fwls is exploratory.
+  b1_seedsd_selection: >
+    ea/vc3.py (file time 2026-12-26 16:28, before v1 at 16:45) fitted Xg = hstack([Z, lsd, Z[:, idx] * lsd]) in-sample
+    on all 307,511 OOF labels: standardised Z, standardised log(SD + 1e-4) (ddof 0, seeds {1, 2, 42}) for the same 4
+    three-seed members, and their products; 19 columns. That is b1_seedsd's primary design up to the final
+    StandardScaler. combiner/probe_dist.py (09:45) also printed the label-free mean seed spread of these members on a
+    2 % sample. The cross-fitted delta on the same rows is strongly correlated with the in-sample delta that was seen.
+    No dated record of an independent earlier proposal exists in the repository (the closest relatives are eiv1's
+    global Sigma, docs/plan_beyond_u1.md:492-502, and stack_hier's global minvar arm). b1_seedsd is therefore
+    exploratory and the confirmatory family is m = 4 (coordinator_decisions). Power, stated in b1_seedsd.reading_rule:
+    +0.00007 gives z about 0.5-1.1 against the pooled SE range 0.0000663-0.000138 (about 1.2 at +0.00008) and about
+    0.3-0.6 against the TL2 range 0.000124-0.000236 (hardness.json routing.*). The same probe round screened out
+    nn_unpooling and rep_earlier on in-sample results (rejected_or_deferred); they were never tested and no claim is
+    made about them, so they do not enter the family.
+  b1_gam_respecification: >
+    The confirmatory spec of b1_gam was changed after ea/aux.py was seen (SplineTransformer(n_knots=5, degree=3,
+    include_bias=False): uniform knots, constant extrapolation, bases on standardised Z with no rescaling, bases used
+    without Z; in-sample -0.00007 / -0.00013). Reasons for the new spec (6 quantile knots, linear extrapolation, final
+    StandardScaler): (i) in a cross-fit, scored-row values can fall outside the fitting-row range, where constant
+    extrapolation flattens each link, so the model no longer contains c_lr's linear term there; linear extrapolation
+    keeps it; (ii) quantile knots place the bases where the skewed member logits lie; (iii) the final StandardScaler
+    puts the C = 1 penalty on a scale comparable to c_lr's. In ea/aux.py itself (fitted and scored on the same rows) no
+    value lay outside the knot range, so (i) does not explain its negative delta. Timeline by file times: 6 quantile
+    knots already appear in combiner/probe_dist.py (09:45, a timing-only fit on a 2 % sample with the default
+    constant extrapolation, the scaler before the spline and no final scaler; no AUROC of it printed), before
+    ea/aux.py (16:29); linear extrapolation and the final StandardScaler were added after ea/aux.py was seen.
+    probe_domain_timing.py (09:48) timed a 4-quantile-knot spline LR on stand-in logits (seconds only). The new spec has
+    not been fitted on labels. It stays confirmatory with this disclosure.
+  b1_rules_related_in_sample: >
+    Before v1, on all OOF labels: ea/oe.py printed the O/E of st7 by deciles of ann_inc = AMT_ANNUITY /
+    AMT_INCOME_TOTAL (R6's ratio) and goods_ratio = AMT_CREDIT / AMT_GOODS_PRICE (R7's ratio), among 16 columns, and an
+    in-sample varying-coefficient probe on log(ann_inc). ea/seg.py (with its saved table ea/seg_table.csv), ea/zxs.py
+    and ea/zxs2.py segmented by n_bureau, n_prev (table coverage) and goods_missing. ea/ceil.py fitted st7 plus the
+    coverage indicators nprev0 = 1{no previous application} and nbur0 = 1{no bureau record}, with and without
+    interactions with st7, in-sample, and printed the AUROC deltas and coefficients. ea/loss.py printed st7's per-row
+    rank loss by nprev0 and nbur0. These bear on R6, R7 and on the "no record coded 0" side of every rule. No rule
+    flag (the R1-R4 conditions, or the thresholds >= 3, > 0.35 and > 1.2 of R5-R7) was computed by any probe script or
+    by any review or check. Whether the R6 and R7 thresholds were influenced by the decile O/E cannot be established
+    from the record (those printed numbers were not saved). The rules are unchanged since v1, and b1_rules stays
+    confirmatory with this disclosure (user_decisions 2026-12-27, "Confirmatory + disclose (Recommended)").
+  rule_operator: >
+    R6 and R7 use strict ">" since v1. The question put to the user on 2026-12-27 paraphrased them as ">="
+    (user_decisions). The operator was not changed after that: no tie count at 0.35 or 1.2 was computed, and changing
+    it now would be a choice made after the disclosure discussion. Exact ties (for example AMT_CREDIT exactly 1.2 x
+    AMT_GOODS_PRICE) are coded 0.
+  lens_choice: >
+    Draft v2 (2026-12-26) tested pooled rows (Holm) with a TL2 point-estimate veto, because pooled rows carry 3.31 x
+    the defaults. The final check of 2026-12-27 found that this contradicts the recorded rule for CPU-light
+    modifications ("selection still by OOF + DeLong, TL2 lens", 2026-12-26) and the project precedents
+    (configs/st7_distill.yaml evaluation.tested; the pilot rule of stack_hier.json), and that the user had not approved
+    the change. The final version therefore tests TL2 (Holm over 4) with the pooled point-estimate guard
+    (selection.lens), fixed before any batch-1 result. If the user chooses the pooled-tested variant before this file
+    is committed, the answer is recorded verbatim under user_decisions and selection is changed in the same commit;
+    after the commit, only by an amendment committed before the run.
+  tost_margin: >
+    The main TOST margin 0.0005 differs from the project convention 0.001 (configs/external_equivalence.yaml,
+    configs/st7_distill.yaml). Both are reported, both fixed before any batch-1 result (common.tests).
+  seen_during_review: >
+    After v1 and before this version; no batch-1 statistic was computed by any of these. (1) Design review: rebuilt
+    c_lr once (review/wf_n2impl/critic_stats_parity.py; system Python 3.11.7, 2 threads): P1 max |diff| 1.33e-14,
+    P2 1.33e-15, P3 per fold <= 7.8e-15, pooled AUROC 0.8050036147630243 reproduced exactly, TL2 0.8005307 on 91,849
+    rows with 7,497 positives (st7's known TL2 AUROC, stack_hier.json arms.c_lr.tl2_auroc). (2) Provenance review:
+    rebuilt c_lr once (review/wf_n2impl/critic_prov/rebuild_clr.py; with the float64 cast of the nn column): the same
+    P1, P2 and P3 values, all-rows coef_raw max |diff| 2.6e-15, the same pooled AUROC, lbfgs n_iter 17-18; and timed
+    the arms on synthetic data at the same shapes, with no repository labels (review/wf_n2impl/critic_prov/
+    timing_synth.py): roc_auc_score on 123,004 rows 0.059 s; pairwise L-BFGS-B on 2e6 x 11 about 2.8 s per replicate
+    fit (5 iterations); 77-column spline LR 3.2 s per fit; 59-column FWLS 0.5 s; c_lr cross-fit 2.2 s. These values
+    are as reported by the reviews; the scripts' printed output was not saved. (3) Final checks, 2026-12-27: arithmetic
+    re-derivations (synthetic normal draws for the Jensen shift, the bounds and ratios quoted here); label-free input
+    checks (ids, fold sizes, seed files, NaN counts; the only label quantities were the known counts 24,825 and 7,497);
+    the header and first 4 rows of ea/seg_table.csv (contract and income segments); label-free category counts of
+    bureau CREDIT_ACTIVE, previous_application NAME_CONTRACT_STATUS and bureau_balance STATUS over all rows, and read
+    times of a few raw-table columns. No rule flag, flag share or threshold tie count was computed. (4) Final
+    revision: SplineTransformer basis counts on synthetic data (66 columns for ea/aux.py's spec, 77 for b1_gam); the
+    contents of ea/seg_table.csv were not opened beyond its header line. The check scripts themselves were scratch and
+    are not kept.
+  review_notes: >
+    b1_seedsd test input: under Gaussian seed noise, a 3-draw ddof-0 SD has E[log SD] = log sigma - 0.49, while the log
+    of the mean of 5 such SDs has expectation about log sigma - 0.35, a shift of about +0.14 log units. A constant
+    shift c in ls_j changes beta * zs_j * ls_j by beta * c * zs_j, a weight change for member j on test; hence the
+    log before the mean (b1_seedsd.extra_inputs). nn auxiliary columns: columns 3-6 of results/push/nn/fold{k}_valid.npy
+    contain NaN in every fold (fold 1: 0, 0, 3295, 8781, 3295, 8781 in columns 1-6), so ea/aux.py added 4 missingness
+    indicators (rejected_or_deferred.nn_unpooling).
+
+rejected_or_deferred:
+  nn_unpooling: >
+    Rejected. nn_prev, nn_bur and nn_rest as separate inputs. The design is spanned by Z + nn_prev + nn_bur, a subset
+    of the in-sample probe "Z + 6 standardised nn aux columns + 4 missingness indicators (10 columns)": +0.00003 /
+    +0.00001, the same as Z + 6 noise columns (+0.00003 / +0.00002; ea/aux.py). The out-of-sample ceiling is therefore
+    about 0. Screened out on an in-sample result; never tested, no claim made (disclosures.b1_seedsd_selection).
+  rep_earlier: >
+    Rejected. Label-free earlier-application term. In-sample +0.00004 / +0.00006 vs a null mean of +0.00000 / +0.00001
+    (ea/vcnull.py). "Earlier" orders applications by partner DAYS_BIRTH differences, which reconstructs relative
+    application timing from DAYS_* (needs a ruling under the no-DAYS-derived-dates rule). The label-free link block was
+    already screened (s_link +0.00105, p 0.099; docs/plan_beyond_u1.md:100). The same-fold vs other-fold diagnostic
+    belongs to R6 N4. Screened out on an in-sample result; never tested, no claim made.
+  mro_monotone_overlay: >
+    Deferred. A level-3 monotone LightGBM on a frozen st7 logit with affordability and delinquency characteristics.
+    It needs a nested st7 logit, inner early stopping, per-fold aff test files and raw-table builds, and it has the
+    highest variance in the pool: an unconstrained tree meta lost (hardness.json gbdt_meta_Z). The aff signal did not
+    confirm (results/push/analysis/C1_aff_folds2-5.json: tl2 delta +0.00013, p 0.761; pooled +0.00033, p 0.135).
+    b1_rules asks the same domain question with 7 parameters. Its fit was timed on 2 % of rows
+    (probe_domain_timing.py, seconds only).
+  dual_score_matrix: >
+    Dropped (CC-U1 arm b). A tensor spline of the st7 and U1 scores needs a nested st7 logit and about 50 columns.
+    It is covered by b1_u1enc (encompassing) and b1_gam (smooth links).
+  ebm_combiner: >
+    Deferred. Not installed in the st7 interpreter; EBM is already planned as the R6 N2 student.
+  seed_spread_pooled_variant: Dropped to keep one arm per modification.
+
+limitations:
+  - >
+    The same 307,511 labels have served more than 20 earlier level-2 experiments (the 20 non-smoke stack directories
+    in results/push/stack, the 4 hardness.json routing arms and the 7 non-base stack_hier.json arms). Holm covers this
+    batch only, so a single helps label is weaker evidence than its p-value suggests.
+  - >
+    Selection of the comparator: st7's c_lr won a pooled-OOF selection over 5 combiners (summary.json rule) and st7
+    was chosen over st1-st8 on these rows. Paired deltas against it carry a small regression-to-the-mean term; for the
+    combiner choice it works against the modifications (they are competing combiners on the same members and rows).
+  - >
+    Winner's curse: several_adopted picks the largest delta_TL2, so the batch-1 candidate's delta is biased upward
+    and is reported as a selected maximum.
+  - >
+    The family was what remained after an in-sample screen on the same labels (b1_seedsd and b1_fwls kept but made
+    exploratory, b1_gam respecified, nn_unpooling and rep_earlier screened out). Of the 4 confirmatory arms, b1_u1enc
+    was not fitted on labels before pre-registration (a label-free Spearman of st7, U1 and f5_v3 on 2 % of rows was
+    seen: probe_domain_checks.py); b1_rules was not fitted either, but decile O/E of the R6 and R7 ratios and
+    coverage-indicator fits had been seen (disclosures.b1_rules_related_in_sample); b1_pair's pairwise objective and
+    a 6-quantile-knot spline LR were fitted on a 2 % labelled sample for timing only (combiner/probe_time.py,
+    combiner/probe_dist.py), and a 4-quantile-knot spline LR on stand-in logits and a monotone LightGBM residual were
+    fitted on the labels of 2 % of rows (probe_domain_timing.py); these printed seconds and iteration counts, and
+    combiner/probe_dist.py also label-free statistics of the member logits (skew, excess kurtosis, SD, mean seed
+    spread, correlations) and st7's known pooled AUROC; b1_gam's family was fitted in-sample in a different spec, with
+    a negative result (ea/aux.py).
+  - >
+    Power: expected effects (|delta| <= about 2e-4) are close to the SE. The tested lens is TL2, where level-2 deltas
+    have SE of about 0.000124-0.000236, about twice the pooled 0.0000663-0.000138 (hardness.json routing.*), because
+    TL2 has 7,497 of the 24,825 defaults. A TL2 helps label is therefore unlikely even for a real gain of the size
+    expected; a pooled-only gain is secondary and not adopted. Null results are the most likely outcome and are
+    reported as specification checks, with TOST at +/- 0.0005 and +/- 0.001; a failed TOST reads "inconclusive".
+  - >
+    "Not worse on all rows" is a point-estimate condition (delta_pooled >= 0), as the pooled guard of the pilot
+    level-2 rule (stack_hier.json, "pooled delta >= 0"). With a true pooled effect of 0 it fails about half the time.
+  - >
+    Pooled labels control the family-wise error per lens only and are secondary.
+  - >
+    DeLong on cross-fitted scores treats the combiner fits as fixed. Fold-to-fold refit variance is shown only by
+    the per-fold deltas, the b1_pair replicate spread and the negative controls.
+  - >
+    Test inputs average 5-15 models and are less noisy than OOF inputs. Nonlinear or interaction arms (b1_gam,
+    b1_seedsd, b1_fwls) transport less reliably than linear c_lr; the test Spearman vs st7 is reported, and Kaggle
+    stays descriptive. b1_rules codes "no record" as 0 and coverage differs strongly between train and test
+    (b1_rules.caveat).
+  - >
+    Inherited: audit/STATUS.md:72 lists as open risk 1 that features_v2 picks levels using test applicants' rows,
+    which affects every v2-based member, while audit/STATUS.md:8 records the features_v2 level check (risk 1) as done
+    (5e32ccc). Risk 8 (audit/STATUS.md:72): U1, f5_v3 and st7 already contain the 10 legacy external columns.
+  - Adapted designs are disclosed (b1_rules joint, unconstrained, not nested; b1_pair arms Su-Liu and Caruana descriptive).
+
+amendments: []
