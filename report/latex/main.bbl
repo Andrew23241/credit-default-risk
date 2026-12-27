@@ -1,0 +1,1635 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{hand1997credit}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=62c90fc853245543a7bc550f3f84351d}{%
+           family={Hand},
+           familyi={H\bibinitperiod},
+           given={David\bibnamedelima J.},
+           giveni={D\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=52f28eee05d5b491887755e66ac5daa2}{%
+           family={Henley},
+           familyi={H\bibinitperiod},
+           given={William\bibnamedelima E.},
+           giveni={W\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+      }
+      \strng{namehash}{f7b2bc03ac63b860c862278f31713880}
+      \strng{fullhash}{f7b2bc03ac63b860c862278f31713880}
+      \strng{fullhashraw}{f7b2bc03ac63b860c862278f31713880}
+      \strng{bibnamehash}{f7b2bc03ac63b860c862278f31713880}
+      \strng{authorbibnamehash}{f7b2bc03ac63b860c862278f31713880}
+      \strng{authornamehash}{f7b2bc03ac63b860c862278f31713880}
+      \strng{authorfullhash}{f7b2bc03ac63b860c862278f31713880}
+      \strng{authorfullhashraw}{f7b2bc03ac63b860c862278f31713880}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of the Royal Statistical Society: Series A (Statistics in Society)}
+      \field{number}{3}
+      \field{title}{Statistical Classification Methods in Consumer Credit Scoring: A Review}
+      \field{volume}{160}
+      \field{year}{1997}
+      \field{pages}{523\bibrangedash 541}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1111/j.1467-985X.1997.00078.x
+      \endverb
+    \endentry
+    \entry{lessmann2015benchmarking}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=9bccaa7649c82b23838f00ba291960cc}{%
+           family={Lessmann},
+           familyi={L\bibinitperiod},
+           given={Stefan},
+           giveni={S\bibinitperiod}}}%
+        {{hash=472b50c96c585262831beb84136b4639}{%
+           family={Baesens},
+           familyi={B\bibinitperiod},
+           given={Bart},
+           giveni={B\bibinitperiod}}}%
+        {{hash=f87003d7c9dc0fe61fc9b22662fb1bd1}{%
+           family={Seow},
+           familyi={S\bibinitperiod},
+           given={Hsin-Vonn},
+           giveni={H\bibinithyphendelim V\bibinitperiod}}}%
+        {{hash=e1381f0ab19da7b1c3fd34cc75fccaea}{%
+           family={Thomas},
+           familyi={T\bibinitperiod},
+           given={Lyn\bibnamedelima C.},
+           giveni={L\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+      }
+      \strng{namehash}{4129914157c4d599b8829b62f1843a5b}
+      \strng{fullhash}{1e2dabc1de381a9069e4d6bcdc514cf1}
+      \strng{fullhashraw}{1e2dabc1de381a9069e4d6bcdc514cf1}
+      \strng{bibnamehash}{1e2dabc1de381a9069e4d6bcdc514cf1}
+      \strng{authorbibnamehash}{1e2dabc1de381a9069e4d6bcdc514cf1}
+      \strng{authornamehash}{4129914157c4d599b8829b62f1843a5b}
+      \strng{authorfullhash}{1e2dabc1de381a9069e4d6bcdc514cf1}
+      \strng{authorfullhashraw}{1e2dabc1de381a9069e4d6bcdc514cf1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{European Journal of Operational Research}
+      \field{number}{1}
+      \field{title}{Benchmarking State-of-the-Art Classification Algorithms for Credit Scoring: An Update of Research}
+      \field{volume}{247}
+      \field{year}{2015}
+      \field{pages}{124\bibrangedash 136}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1016/j.ejor.2015.05.030
+      \endverb
+    \endentry
+    \entry{kaggle_hcdr_dataset}{online}{}{}
+      \name{author}{4}{}{%
+        {{hash=c29e6f891f446ca9e1f4e7e9c1ac5c44}{%
+           family={Montoya},
+           familyi={M\bibinitperiod},
+           given={Anna},
+           giveni={A\bibinitperiod}}}%
+        {{hash=8077945a12a2e8927029ffec0d5ff474}{%
+           family={{inversion}},
+           familyi={i\bibinitperiod}}}%
+        {{hash=b8935d099bfa442f853beea6cddcc16e}{%
+           family={{KirillOdintsov}},
+           familyi={K\bibinitperiod}}}%
+        {{hash=0526bf993bca7ba5c5e3e447da35fc1d}{%
+           family={Kotek},
+           familyi={K\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {Kaggle}%
+      }
+      \strng{namehash}{4c90b8a73d3aa38b53a0ad835bd77b73}
+      \strng{fullhash}{a424e440a108fdb9f2ff177aab252de8}
+      \strng{fullhashraw}{a424e440a108fdb9f2ff177aab252de8}
+      \strng{bibnamehash}{a424e440a108fdb9f2ff177aab252de8}
+      \strng{authorbibnamehash}{a424e440a108fdb9f2ff177aab252de8}
+      \strng{authornamehash}{4c90b8a73d3aa38b53a0ad835bd77b73}
+      \strng{authorfullhash}{a424e440a108fdb9f2ff177aab252de8}
+      \strng{authorfullhashraw}{a424e440a108fdb9f2ff177aab252de8}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Competition dataset: 7 relational tables (application, bureau, bureau\_balance, previous\_application, POS\_CASH\_balance, credit\_card\_balance, installments\_payments)}
+      \field{title}{Home Credit Default Risk}
+      \field{year}{2018}
+      \verb{urlraw}
+      \verb https://www.kaggle.com/competitions/home-credit-default-risk
+      \endverb
+      \verb{url}
+      \verb https://www.kaggle.com/competitions/home-credit-default-risk
+      \endverb
+    \endentry
+    \entry{kaggle_hcdr_leaderboard}{online}{}{}
+      \list{organization}{1}{%
+        {Kaggle}%
+      }
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labeltitlesource}{title}
+      \field{title}{Home Credit Default Risk -- Private Leaderboard}
+      \field{urlday}{3}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2018}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.kaggle.com/competitions/home-credit-default-risk/leaderboard
+      \endverb
+      \verb{url}
+      \verb https://www.kaggle.com/competitions/home-credit-default-risk/leaderboard
+      \endverb
+    \endentry
+    \entry{meth-ke2017lightgbm}{inproceedings}{}{}
+      \name{author}{8}{}{%
+        {{hash=dadd87e1dad07728ce408894042b277e}{%
+           family={Ke},
+           familyi={K\bibinitperiod},
+           given={Guolin},
+           giveni={G\bibinitperiod}}}%
+        {{hash=359e0be87f96079a68d0ebf5355da232}{%
+           family={Meng},
+           familyi={M\bibinitperiod},
+           given={Qi},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=d1cb1c25fa372c0b0885de8a27dc0222}{%
+           family={Finley},
+           familyi={F\bibinitperiod},
+           given={Thomas},
+           giveni={T\bibinitperiod}}}%
+        {{hash=b5857cb363d37a3b1ff2c28da6586fc9}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Taifeng},
+           giveni={T\bibinitperiod}}}%
+        {{hash=06debc36f6b61a405e8f0da1c7ccd6ca}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod}}}%
+        {{hash=a70fde7196864f8be0248eba2f7f29c8}{%
+           family={Ma},
+           familyi={M\bibinitperiod},
+           given={Weidong},
+           giveni={W\bibinitperiod}}}%
+        {{hash=162ccfc475d9d2bc1177357e4913f290}{%
+           family={Ye},
+           familyi={Y\bibinitperiod},
+           given={Qiwei},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=716b89cbb7332599ebb33cc58a52f648}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Tie-Yan},
+           giveni={T\bibinithyphendelim Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{cec83448a93ad6a5cdc6f494a8f2dbcb}
+      \strng{fullhash}{138b620984178bfaf960c59da39eb14f}
+      \strng{fullhashraw}{138b620984178bfaf960c59da39eb14f}
+      \strng{bibnamehash}{cec83448a93ad6a5cdc6f494a8f2dbcb}
+      \strng{authorbibnamehash}{cec83448a93ad6a5cdc6f494a8f2dbcb}
+      \strng{authornamehash}{cec83448a93ad6a5cdc6f494a8f2dbcb}
+      \strng{authorfullhash}{138b620984178bfaf960c59da39eb14f}
+      \strng{authorfullhashraw}{138b620984178bfaf960c59da39eb14f}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
+      \field{title}{{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree}
+      \field{volume}{30}
+      \field{year}{2017}
+      \field{pages}{3146\bibrangedash 3154}
+      \range{pages}{9}
+    \endentry
+    \entry{meth-worldbank-cpi}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=32730e15a7ca0bf0686ea8d4a3a46ab9}{%
+           family={{World Bank}},
+           familyi={W\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {World Development Indicators}%
+      }
+      \strng{namehash}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{fullhash}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{fullhashraw}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{bibnamehash}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{authorbibnamehash}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{authornamehash}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{authorfullhash}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \strng{authorfullhashraw}{32730e15a7ca0bf0686ea8d4a3a46ab9}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Inflation, Consumer Prices (Annual \%) [{FP.CPI.TOTL.ZG}]}
+      \field{urlday}{1}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG
+      \endverb
+      \verb{url}
+      \verb https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG
+      \endverb
+    \endentry
+    \entry{meth-ilostat-earnings}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4c71304c785ea61a4cc5e87929348719}{%
+           family={{International Labour Organization}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {ILOSTAT database}%
+      }
+      \strng{namehash}{4c71304c785ea61a4cc5e87929348719}
+      \strng{fullhash}{4c71304c785ea61a4cc5e87929348719}
+      \strng{fullhashraw}{4c71304c785ea61a4cc5e87929348719}
+      \strng{bibnamehash}{4c71304c785ea61a4cc5e87929348719}
+      \strng{authorbibnamehash}{4c71304c785ea61a4cc5e87929348719}
+      \strng{authornamehash}{4c71304c785ea61a4cc5e87929348719}
+      \strng{authorfullhash}{4c71304c785ea61a4cc5e87929348719}
+      \strng{authorfullhashraw}{4c71304c785ea61a4cc5e87929348719}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{ILOSTAT}: Average Hourly Earnings of Employees by Sex and Occupation [{EAR\_EHRA\_SEX\_OCU\_NB\_M}]}
+      \field{urlday}{1}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://ilostat.ilo.org/data/
+      \endverb
+      \verb{url}
+      \verb https://ilostat.ilo.org/data/
+      \endverb
+    \endentry
+    \entry{meth-oecd-avwage}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=bdbed435a416a918aa494017fda4c7fb}{%
+           family={{OECD}},
+           familyi={O\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {OECD Data Explorer}%
+      }
+      \strng{namehash}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{fullhash}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{fullhashraw}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{bibnamehash}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{authorbibnamehash}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{authornamehash}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{authorfullhash}{bdbed435a416a918aa494017fda4c7fb}
+      \strng{authorfullhashraw}{bdbed435a416a918aa494017fda4c7fb}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Average Annual Wages [{OECD.ELS.SAE:\allowbreak DSD\_\allowbreak EARNINGS@\allowbreak AV\_\allowbreak AN\_\allowbreak WAGE}]}
+      \field{urlday}{1}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://data-explorer.oecd.org/
+      \endverb
+      \verb{url}
+      \verb https://data-explorer.oecd.org/
+      \endverb
+    \endentry
+    \entry{saito2015precision}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=0878cb63c98130499e8a134f65d41c69}{%
+           family={Saito},
+           familyi={S\bibinitperiod},
+           given={Takaya},
+           giveni={T\bibinitperiod}}}%
+        {{hash=60dc389b7245183342f8261b15a87e51}{%
+           family={Rehmsmeier},
+           familyi={R\bibinitperiod},
+           given={Marc},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{768d060c7634a71068641481ebdd8624}
+      \strng{fullhash}{768d060c7634a71068641481ebdd8624}
+      \strng{fullhashraw}{768d060c7634a71068641481ebdd8624}
+      \strng{bibnamehash}{768d060c7634a71068641481ebdd8624}
+      \strng{authorbibnamehash}{768d060c7634a71068641481ebdd8624}
+      \strng{authornamehash}{768d060c7634a71068641481ebdd8624}
+      \strng{authorfullhash}{768d060c7634a71068641481ebdd8624}
+      \strng{authorfullhashraw}{768d060c7634a71068641481ebdd8624}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{PLoS ONE}
+      \field{number}{3}
+      \field{title}{The Precision-Recall Plot Is More Informative than the {ROC} Plot When Evaluating Binary Classifiers on Imbalanced Datasets}
+      \field{volume}{10}
+      \field{year}{2015}
+      \field{pages}{e0118432}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1371/journal.pone.0118432
+      \endverb
+    \endentry
+    \entry{he2009learning}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=bb5eb80bb4dc903dbeef6eb15c0155e5}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Haibo},
+           giveni={H\bibinitperiod}}}%
+        {{hash=1ffb524f91a3d5a136f4de4d596a8cf2}{%
+           family={Garcia},
+           familyi={G\bibinitperiod},
+           given={Edwardo\bibnamedelima A.},
+           giveni={E\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \strng{namehash}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{fullhash}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{fullhashraw}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{bibnamehash}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{authorbibnamehash}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{authornamehash}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{authorfullhash}{ba691069ad567ad30bf0c7593f57c8ae}
+      \strng{authorfullhashraw}{ba691069ad567ad30bf0c7593f57c8ae}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Transactions on Knowledge and Data Engineering}
+      \field{number}{9}
+      \field{title}{Learning from Imbalanced Data}
+      \field{volume}{21}
+      \field{year}{2009}
+      \field{pages}{1263\bibrangedash 1284}
+      \range{pages}{22}
+      \verb{doi}
+      \verb 10.1109/TKDE.2008.239
+      \endverb
+    \endentry
+    \entry{gower1971general}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=ea460bd2969e66729f9126e0a6313311}{%
+           family={Gower},
+           familyi={G\bibinitperiod},
+           given={John\bibnamedelima C.},
+           giveni={J\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+      }
+      \strng{namehash}{ea460bd2969e66729f9126e0a6313311}
+      \strng{fullhash}{ea460bd2969e66729f9126e0a6313311}
+      \strng{fullhashraw}{ea460bd2969e66729f9126e0a6313311}
+      \strng{bibnamehash}{ea460bd2969e66729f9126e0a6313311}
+      \strng{authorbibnamehash}{ea460bd2969e66729f9126e0a6313311}
+      \strng{authornamehash}{ea460bd2969e66729f9126e0a6313311}
+      \strng{authorfullhash}{ea460bd2969e66729f9126e0a6313311}
+      \strng{authorfullhashraw}{ea460bd2969e66729f9126e0a6313311}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Biometrics}
+      \field{number}{4}
+      \field{title}{A General Coefficient of Similarity and Some of Its Properties}
+      \field{volume}{27}
+      \field{year}{1971}
+      \field{pages}{857\bibrangedash 871}
+      \range{pages}{15}
+      \verb{doi}
+      \verb 10.2307/2528823
+      \endverb
+    \endentry
+    \entry{brier1950verification}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=677d442ab23f30d2cbb1ce88ad375222}{%
+           family={Brier},
+           familyi={B\bibinitperiod},
+           given={Glenn\bibnamedelima W.},
+           giveni={G\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{fullhash}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{fullhashraw}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{bibnamehash}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{authorbibnamehash}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{authornamehash}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{authorfullhash}{677d442ab23f30d2cbb1ce88ad375222}
+      \strng{authorfullhashraw}{677d442ab23f30d2cbb1ce88ad375222}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Monthly Weather Review}
+      \field{number}{1}
+      \field{title}{Verification of Forecasts Expressed in Terms of Probability}
+      \field{volume}{78}
+      \field{year}{1950}
+      \field{pages}{1\bibrangedash 3}
+      \range{pages}{3}
+      \verb{doi}
+      \verb 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2
+      \endverb
+    \endentry
+    \entry{delong1988comparing}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=2349461ce0712ea927f4dbf931fe5bd9}{%
+           family={DeLong},
+           familyi={D\bibinitperiod},
+           given={Elizabeth\bibnamedelima R.},
+           giveni={E\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=cac45dfd66c752f476eaa5659550dd83}{%
+           family={DeLong},
+           familyi={D\bibinitperiod},
+           given={David\bibnamedelima M.},
+           giveni={D\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=70b2f70188d7895d2238882b463083ea}{%
+           family={Clarke-Pearson},
+           familyi={C\bibinithyphendelim P\bibinitperiod},
+           given={Daniel\bibnamedelima L.},
+           giveni={D\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{2c8a12bb370a0f5775f336d417276a07}
+      \strng{fullhash}{b39a30ad168cd1497dd5018f0069b165}
+      \strng{fullhashraw}{b39a30ad168cd1497dd5018f0069b165}
+      \strng{bibnamehash}{b39a30ad168cd1497dd5018f0069b165}
+      \strng{authorbibnamehash}{b39a30ad168cd1497dd5018f0069b165}
+      \strng{authornamehash}{2c8a12bb370a0f5775f336d417276a07}
+      \strng{authorfullhash}{b39a30ad168cd1497dd5018f0069b165}
+      \strng{authorfullhashraw}{b39a30ad168cd1497dd5018f0069b165}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Biometrics}
+      \field{number}{3}
+      \field{title}{Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach}
+      \field{volume}{44}
+      \field{year}{1988}
+      \field{pages}{837\bibrangedash 845}
+      \range{pages}{9}
+      \verb{doi}
+      \verb 10.2307/2531595
+      \endverb
+    \endentry
+    \entry{sun2014fast}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=281895c524b32a9ec1c3fbca8253baaa}{%
+           family={Sun},
+           familyi={S\bibinitperiod},
+           given={Xu},
+           giveni={X\bibinitperiod}}}%
+        {{hash=aaf11813176a7da8bd6d0d22332b95fd}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={Weichao},
+           giveni={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{fullhash}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{fullhashraw}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{bibnamehash}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{authorbibnamehash}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{authornamehash}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{authorfullhash}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \strng{authorfullhashraw}{8c790ad3ed4df60f40b8e7a4aea38763}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Signal Processing Letters}
+      \field{number}{11}
+      \field{title}{Fast Implementation of {DeLong}'s Algorithm for Comparing the Areas Under Correlated Receiver Operating Characteristic Curves}
+      \field{volume}{21}
+      \field{year}{2014}
+      \field{pages}{1389\bibrangedash 1393}
+      \range{pages}{5}
+      \verb{doi}
+      \verb 10.1109/LSP.2014.2337313
+      \endverb
+    \endentry
+    \entry{meth-miccibarreca2001}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=538b8419770c34ed0011d703fec7727f}{%
+           family={Micci-Barreca},
+           familyi={M\bibinithyphendelim B\bibinitperiod},
+           given={Daniele},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{538b8419770c34ed0011d703fec7727f}
+      \strng{fullhash}{538b8419770c34ed0011d703fec7727f}
+      \strng{fullhashraw}{538b8419770c34ed0011d703fec7727f}
+      \strng{bibnamehash}{538b8419770c34ed0011d703fec7727f}
+      \strng{authorbibnamehash}{538b8419770c34ed0011d703fec7727f}
+      \strng{authornamehash}{538b8419770c34ed0011d703fec7727f}
+      \strng{authorfullhash}{538b8419770c34ed0011d703fec7727f}
+      \strng{authorfullhashraw}{538b8419770c34ed0011d703fec7727f}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{ACM SIGKDD Explorations Newsletter}
+      \field{number}{1}
+      \field{title}{A Preprocessing Scheme for High-Cardinality Categorical Attributes in Classification and Prediction Problems}
+      \field{volume}{3}
+      \field{year}{2001}
+      \field{pages}{27\bibrangedash 32}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1145/507533.507538
+      \endverb
+    \endentry
+    \entry{meth-kraskov2004}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=4923e17b9ba2c5118c59937d3a3d95f3}{%
+           family={Kraskov},
+           familyi={K\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod}}}%
+        {{hash=6cea3afe366713d15202e67af8ec6acc}{%
+           family={Stögbauer},
+           familyi={S\bibinitperiod},
+           given={Harald},
+           giveni={H\bibinitperiod}}}%
+        {{hash=3cd1291c7a91fcb1a8ac54e2e8699f32}{%
+           family={Grassberger},
+           familyi={G\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{c452ef1889eaa83a1319ace253486385}
+      \strng{fullhash}{7f34154f5aed5d0dc4246d92b627ff0b}
+      \strng{fullhashraw}{7f34154f5aed5d0dc4246d92b627ff0b}
+      \strng{bibnamehash}{7f34154f5aed5d0dc4246d92b627ff0b}
+      \strng{authorbibnamehash}{7f34154f5aed5d0dc4246d92b627ff0b}
+      \strng{authornamehash}{c452ef1889eaa83a1319ace253486385}
+      \strng{authorfullhash}{7f34154f5aed5d0dc4246d92b627ff0b}
+      \strng{authorfullhashraw}{7f34154f5aed5d0dc4246d92b627ff0b}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review E}
+      \field{number}{6}
+      \field{title}{Estimating Mutual Information}
+      \field{volume}{69}
+      \field{year}{2004}
+      \field{pages}{066138}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevE.69.066138
+      \endverb
+    \endentry
+    \entry{meth-ilo2012isco08}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=116d2ec04b5526bd6dc1351eb6257f90}{%
+           family={{International Labour Office}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Geneva, Switzerland}%
+      }
+      \list{publisher}{1}{%
+        {International Labour Office}%
+      }
+      \strng{namehash}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{fullhash}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{fullhashraw}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{bibnamehash}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{authorbibnamehash}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{authornamehash}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{authorfullhash}{116d2ec04b5526bd6dc1351eb6257f90}
+      \strng{authorfullhashraw}{116d2ec04b5526bd6dc1351eb6257f90}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{International Standard Classification of Occupations: {ISCO-08}}
+      \field{year}{2012}
+    \endentry
+    \entry{meth-bls-oews}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=1dd47a822521d43ebc6c17a6a2917cc6}{%
+           family={{U.S. Bureau of Labor Statistics}},
+           familyi={U\bibinitperiod}}}%
+      }
+      \strng{namehash}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{fullhash}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{fullhashraw}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{bibnamehash}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{authorbibnamehash}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{authornamehash}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{authorfullhash}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \strng{authorfullhashraw}{1dd47a822521d43ebc6c17a6a2917cc6}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Occupational Employment and Wage Statistics ({OEWS})}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.bls.gov/oes/
+      \endverb
+      \verb{url}
+      \verb https://www.bls.gov/oes/
+      \endverb
+    \endentry
+    \entry{meth-chernozhukov2018}{article}{}{}
+      \name{author}{7}{}{%
+        {{hash=c75cbe2cefd1e532f636a50892605d06}{%
+           family={Chernozhukov},
+           familyi={C\bibinitperiod},
+           given={Victor},
+           giveni={V\bibinitperiod}}}%
+        {{hash=ef4b66d2ca2dde47ec1b0afa98306775}{%
+           family={Chetverikov},
+           familyi={C\bibinitperiod},
+           given={Denis},
+           giveni={D\bibinitperiod}}}%
+        {{hash=d3c2cc443c71254678269de10d61d61c}{%
+           family={Demirer},
+           familyi={D\bibinitperiod},
+           given={Mert},
+           giveni={M\bibinitperiod}}}%
+        {{hash=7e6b0ea4eee38822cdb0a4361e98752c}{%
+           family={Duflo},
+           familyi={D\bibinitperiod},
+           given={Esther},
+           giveni={E\bibinitperiod}}}%
+        {{hash=b38b53cdfa3ce5b62046f22663d5cc6f}{%
+           family={Hansen},
+           familyi={H\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+        {{hash=9c98526d9f1775b95096664c9cf0c633}{%
+           family={Newey},
+           familyi={N\bibinitperiod},
+           given={Whitney},
+           giveni={W\bibinitperiod}}}%
+        {{hash=bf615cc72310078c444f0c653a1fc5e7}{%
+           family={Robins},
+           familyi={R\bibinitperiod},
+           given={James},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{e8ad45c8076487daa445bfbeb4e02a04}
+      \strng{fullhash}{7892f5fdea2b46a0fb4e6c031c27c781}
+      \strng{fullhashraw}{7892f5fdea2b46a0fb4e6c031c27c781}
+      \strng{bibnamehash}{e8ad45c8076487daa445bfbeb4e02a04}
+      \strng{authorbibnamehash}{e8ad45c8076487daa445bfbeb4e02a04}
+      \strng{authornamehash}{e8ad45c8076487daa445bfbeb4e02a04}
+      \strng{authorfullhash}{7892f5fdea2b46a0fb4e6c031c27c781}
+      \strng{authorfullhashraw}{7892f5fdea2b46a0fb4e6c031c27c781}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The Econometrics Journal}
+      \field{number}{1}
+      \field{title}{Double/Debiased Machine Learning for Treatment and Structural Parameters}
+      \field{volume}{21}
+      \field{year}{2018}
+      \field{pages}{C1\bibrangedash C68}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1111/ectj.12097
+      \endverb
+    \endentry
+    \entry{meth-cornuejols1977}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=6097c8dac72c605fecb566085a6f17b0}{%
+           family={Cornuéjols},
+           familyi={C\bibinitperiod},
+           given={Gérard},
+           giveni={G\bibinitperiod}}}%
+        {{hash=2d06e0a44c0de8061b5113e0d97f9186}{%
+           family={Fisher},
+           familyi={F\bibinitperiod},
+           given={Marshall\bibnamedelima L.},
+           giveni={M\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=151b280703f96e0cfa3f018c0c2ae0f9}{%
+           family={Nemhauser},
+           familyi={N\bibinitperiod},
+           given={George\bibnamedelima L.},
+           giveni={G\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{4b117a5cdd6573a83f667dcd6f7c91ee}
+      \strng{fullhash}{77fa421b77dcac4a5fe33dbaedb26fb8}
+      \strng{fullhashraw}{77fa421b77dcac4a5fe33dbaedb26fb8}
+      \strng{bibnamehash}{77fa421b77dcac4a5fe33dbaedb26fb8}
+      \strng{authorbibnamehash}{77fa421b77dcac4a5fe33dbaedb26fb8}
+      \strng{authornamehash}{4b117a5cdd6573a83f667dcd6f7c91ee}
+      \strng{authorfullhash}{77fa421b77dcac4a5fe33dbaedb26fb8}
+      \strng{authorfullhashraw}{77fa421b77dcac4a5fe33dbaedb26fb8}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Management Science}
+      \field{number}{8}
+      \field{title}{Location of Bank Accounts to Optimize Float: An Analytic Study of Exact and Approximate Algorithms}
+      \field{volume}{23}
+      \field{year}{1977}
+      \field{pages}{789\bibrangedash 810}
+      \range{pages}{22}
+      \verb{doi}
+      \verb 10.1287/mnsc.23.8.789
+      \endverb
+    \endentry
+    \entry{meth-kaufman1990}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=362891924a56b4d25f9a399dfc3198f9}{%
+           family={Kaufman},
+           familyi={K\bibinitperiod},
+           given={Leonard},
+           giveni={L\bibinitperiod}}}%
+        {{hash=72d8129c9f4e6afddacb834fb2d8226f}{%
+           family={Rousseeuw},
+           familyi={R\bibinitperiod},
+           given={Peter\bibnamedelima J.},
+           giveni={P\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {New York, NY, USA}%
+      }
+      \list{publisher}{1}{%
+        {Wiley}%
+      }
+      \strng{namehash}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{fullhash}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{fullhashraw}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{bibnamehash}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{authorbibnamehash}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{authornamehash}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{authorfullhash}{e410ff139c15ddddf1cde01b477e5635}
+      \strng{authorfullhashraw}{e410ff139c15ddddf1cde01b477e5635}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Finding Groups in Data: An Introduction to Cluster Analysis}
+      \field{year}{1990}
+      \verb{doi}
+      \verb 10.1002/9780470316801
+      \endverb
+    \endentry
+    \entry{meth-chen2016xgboost}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=48461ccdf50ba5a54e29a354aa734c0b}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Tianqi},
+           giveni={T\bibinitperiod}}}%
+        {{hash=c9ab8ac486d7f85ac914b1a8e51e512b}{%
+           family={Guestrin},
+           familyi={G\bibinitperiod},
+           given={Carlos},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {San Francisco, CA, USA}%
+      }
+      \strng{namehash}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{fullhash}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{fullhashraw}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{bibnamehash}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{authorbibnamehash}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{authornamehash}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{authorfullhash}{f79ceb030bcf791e5521f87ac6ada03b}
+      \strng{authorfullhashraw}{f79ceb030bcf791e5521f87ac6ada03b}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}
+      \field{title}{{XGBoost}: A Scalable Tree Boosting System}
+      \field{year}{2016}
+      \field{pages}{785\bibrangedash 794}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1145/2939672.2939785
+      \endverb
+    \endentry
+    \entry{meth-prokhorenkova2018catboost}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=75d85fbaf5e44febf90b390cb205c49e}{%
+           family={Prokhorenkova},
+           familyi={P\bibinitperiod},
+           given={Liudmila},
+           giveni={L\bibinitperiod}}}%
+        {{hash=d99ea4ed468e2d3f8bc4082b7d308161}{%
+           family={Gusev},
+           familyi={G\bibinitperiod},
+           given={Gleb},
+           giveni={G\bibinitperiod}}}%
+        {{hash=4eea157d768ad9f7d675c1cb1624b822}{%
+           family={Vorobev},
+           familyi={V\bibinitperiod},
+           given={Aleksandr},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a2bbc57c5fa93135342ee3c846b63db3}{%
+           family={Dorogush},
+           familyi={D\bibinitperiod},
+           given={Anna\bibnamedelima Veronika},
+           giveni={A\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+        {{hash=b0bbfa15913cf76eff37e68538d3927e}{%
+           family={Gulin},
+           familyi={G\bibinitperiod},
+           given={Andrey},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{bf2200e049515471bef98bbe4ddd078a}
+      \strng{fullhash}{be3384044cde3b920a17c00545fb90a0}
+      \strng{fullhashraw}{be3384044cde3b920a17c00545fb90a0}
+      \strng{bibnamehash}{be3384044cde3b920a17c00545fb90a0}
+      \strng{authorbibnamehash}{be3384044cde3b920a17c00545fb90a0}
+      \strng{authornamehash}{bf2200e049515471bef98bbe4ddd078a}
+      \strng{authorfullhash}{be3384044cde3b920a17c00545fb90a0}
+      \strng{authorfullhashraw}{be3384044cde3b920a17c00545fb90a0}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
+      \field{title}{{CatBoost}: Unbiased Boosting with Categorical Features}
+      \field{volume}{31}
+      \field{year}{2018}
+    \endentry
+    \entry{meth-pedregosa2011sklearn}{article}{}{}
+      \name{author}{16}{}{%
+        {{hash=bab4e5caee2d67831e464ce575022b37}{%
+           family={Pedregosa},
+           familyi={P\bibinitperiod},
+           given={Fabian},
+           giveni={F\bibinitperiod}}}%
+        {{hash=cfa3239dded54488f9a82a5718d5b927}{%
+           family={Varoquaux},
+           familyi={V\bibinitperiod},
+           given={Gaël},
+           giveni={G\bibinitperiod}}}%
+        {{hash=12ebe424e1c87de156c57e8fa7683f46}{%
+           family={Gramfort},
+           familyi={G\bibinitperiod},
+           given={Alexandre},
+           giveni={A\bibinitperiod}}}%
+        {{hash=504ea1986689f1047a6f0beda2cb3822}{%
+           family={Michel},
+           familyi={M\bibinitperiod},
+           given={Vincent},
+           giveni={V\bibinitperiod}}}%
+        {{hash=0f3fc06fb9fcbb01b9cc0985eaf0a71c}{%
+           family={Thirion},
+           familyi={T\bibinitperiod},
+           given={Bertrand},
+           giveni={B\bibinitperiod}}}%
+        {{hash=721be0317527f44db425f7a97dcab15e}{%
+           family={Grisel},
+           familyi={G\bibinitperiod},
+           given={Olivier},
+           giveni={O\bibinitperiod}}}%
+        {{hash=d3b6c8582cea4e8b6576137b6a72cadc}{%
+           family={Blondel},
+           familyi={B\bibinitperiod},
+           given={Mathieu},
+           giveni={M\bibinitperiod}}}%
+        {{hash=86e647e5c801f3ce733927f75f029463}{%
+           family={Prettenhofer},
+           familyi={P\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=89d698773eaf2fae761ff0008031c7be}{%
+           family={Weiss},
+           familyi={W\bibinitperiod},
+           given={Ron},
+           giveni={R\bibinitperiod}}}%
+        {{hash=b255e99d411f28c789a231829f765c64}{%
+           family={Dubourg},
+           familyi={D\bibinitperiod},
+           given={Vincent},
+           giveni={V\bibinitperiod}}}%
+        {{hash=a08a00cf90823600b731a138afc28949}{%
+           family={Vanderplas},
+           familyi={V\bibinitperiod},
+           given={Jake},
+           giveni={J\bibinitperiod}}}%
+        {{hash=afb9a37bec11b531f1f0f33793a7f1fe}{%
+           family={Passos},
+           familyi={P\bibinitperiod},
+           given={Alexandre},
+           giveni={A\bibinitperiod}}}%
+        {{hash=9fd9ed8466bbb96364ae008f2a665e6e}{%
+           family={Cournapeau},
+           familyi={C\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod}}}%
+        {{hash=281ac3097ec8447c2d26e9f3cfde6082}{%
+           family={Brucher},
+           familyi={B\bibinitperiod},
+           given={Matthieu},
+           giveni={M\bibinitperiod}}}%
+        {{hash=23403cde972dddbdb48efe2bcc07dc3c}{%
+           family={Perrot},
+           familyi={P\bibinitperiod},
+           given={Matthieu},
+           giveni={M\bibinitperiod}}}%
+        {{hash=e2f7a458c7c1f0d13cbcaad5c415ad54}{%
+           family={Duchesnay},
+           familyi={D\bibinitperiod},
+           given={Édouard},
+           giveni={É\bibinitperiod}}}%
+      }
+      \strng{namehash}{9ec95d747bac3417f92265a9a44f8bb4}
+      \strng{fullhash}{490c08d091505100c571bcba89f8c65d}
+      \strng{fullhashraw}{490c08d091505100c571bcba89f8c65d}
+      \strng{bibnamehash}{9ec95d747bac3417f92265a9a44f8bb4}
+      \strng{authorbibnamehash}{9ec95d747bac3417f92265a9a44f8bb4}
+      \strng{authornamehash}{9ec95d747bac3417f92265a9a44f8bb4}
+      \strng{authorfullhash}{490c08d091505100c571bcba89f8c65d}
+      \strng{authorfullhashraw}{490c08d091505100c571bcba89f8c65d}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Machine Learning Research}
+      \field{title}{Scikit-learn: Machine Learning in {Python}}
+      \field{volume}{12}
+      \field{year}{2011}
+      \field{pages}{2825\bibrangedash 2830}
+      \range{pages}{6}
+    \endentry
+    \entry{meth-zadrozny2002}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=17d2d39955db4736e1950d47ee811290}{%
+           family={Zadrozny},
+           familyi={Z\bibinitperiod},
+           given={Bianca},
+           giveni={B\bibinitperiod}}}%
+        {{hash=4a515be7c49aeeb68dfe1388be237a23}{%
+           family={Elkan},
+           familyi={E\bibinitperiod},
+           given={Charles},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Edmonton, AB, Canada}%
+      }
+      \strng{namehash}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{fullhash}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{fullhashraw}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{bibnamehash}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{authorbibnamehash}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{authornamehash}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{authorfullhash}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \strng{authorfullhashraw}{07fb66843c938ca7f9b3d9aa8fa282cd}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proc. 8th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}
+      \field{title}{Transforming Classifier Scores into Accurate Multiclass Probability Estimates}
+      \field{year}{2002}
+      \field{pages}{694\bibrangedash 699}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1145/775047.775151
+      \endverb
+    \endentry
+    \entry{meth-wolpert1992}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=ad1e9fc8d8c048abe3c7a40671b7a044}{%
+           family={Wolpert},
+           familyi={W\bibinitperiod},
+           given={David\bibnamedelima H.},
+           giveni={D\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+      }
+      \strng{namehash}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{fullhash}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{fullhashraw}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{bibnamehash}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{authorbibnamehash}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{authornamehash}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{authorfullhash}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \strng{authorfullhashraw}{ad1e9fc8d8c048abe3c7a40671b7a044}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Neural Networks}
+      \field{number}{2}
+      \field{title}{Stacked Generalization}
+      \field{volume}{5}
+      \field{year}{1992}
+      \field{pages}{241\bibrangedash 259}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1016/S0893-6080(05)80023-1
+      \endverb
+    \endentry
+    \entry{meth-liu2008iforest}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=231b376c1eeea575643f44deb86338c4}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Fei\bibnamedelima Tony},
+           giveni={F\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=9bc17f24d02724c02d418a27dfea50bb}{%
+           family={Ting},
+           familyi={T\bibinitperiod},
+           given={Kai\bibnamedelima Ming},
+           giveni={K\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=6b1a37e820a730061851a81dcca2d154}{%
+           family={Zhou},
+           familyi={Z\bibinitperiod},
+           given={Zhi-Hua},
+           giveni={Z\bibinithyphendelim H\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Pisa, Italy}%
+      }
+      \strng{namehash}{facf64454d5633117a12faa599e65058}
+      \strng{fullhash}{b38d2601a5a1a63e9c41ca76b68a2df4}
+      \strng{fullhashraw}{b38d2601a5a1a63e9c41ca76b68a2df4}
+      \strng{bibnamehash}{b38d2601a5a1a63e9c41ca76b68a2df4}
+      \strng{authorbibnamehash}{b38d2601a5a1a63e9c41ca76b68a2df4}
+      \strng{authornamehash}{facf64454d5633117a12faa599e65058}
+      \strng{authorfullhash}{b38d2601a5a1a63e9c41ca76b68a2df4}
+      \strng{authorfullhashraw}{b38d2601a5a1a63e9c41ca76b68a2df4}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proc. 8th IEEE Int. Conf. Data Mining (ICDM)}
+      \field{title}{Isolation Forest}
+      \field{year}{2008}
+      \field{pages}{413\bibrangedash 422}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/ICDM.2008.17
+      \endverb
+    \endentry
+    \entry{meth-ledoit2004}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=e98821837b14867718e6d02fdd00754b}{%
+           family={Ledoit},
+           familyi={L\bibinitperiod},
+           given={Olivier},
+           giveni={O\bibinitperiod}}}%
+        {{hash=aba96a4246f521dcd0f7b0b6c402b9fc}{%
+           family={Wolf},
+           familyi={W\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{ce321f123471e4f23ec245fdfceee685}
+      \strng{fullhash}{ce321f123471e4f23ec245fdfceee685}
+      \strng{fullhashraw}{ce321f123471e4f23ec245fdfceee685}
+      \strng{bibnamehash}{ce321f123471e4f23ec245fdfceee685}
+      \strng{authorbibnamehash}{ce321f123471e4f23ec245fdfceee685}
+      \strng{authornamehash}{ce321f123471e4f23ec245fdfceee685}
+      \strng{authorfullhash}{ce321f123471e4f23ec245fdfceee685}
+      \strng{authorfullhashraw}{ce321f123471e4f23ec245fdfceee685}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Multivariate Analysis}
+      \field{number}{2}
+      \field{title}{A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices}
+      \field{volume}{88}
+      \field{year}{2004}
+      \field{pages}{365\bibrangedash 411}
+      \range{pages}{47}
+      \verb{doi}
+      \verb 10.1016/S0047-259X(03)00096-4
+      \endverb
+    \endentry
+    \entry{meth-fred}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a2698cc3d42ad5f1edd07f5dd1d71cb3}{%
+           family={{Federal Reserve Bank of St. Louis}},
+           familyi={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{fullhash}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{fullhashraw}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{bibnamehash}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{authorbibnamehash}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{authornamehash}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{authorfullhash}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \strng{authorfullhashraw}{a2698cc3d42ad5f1edd07f5dd1d71cb3}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{FRED}, Federal Reserve Economic Data: Czech Republic Price and Interest-Rate Series}
+      \field{urlday}{3}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://fred.stlouisfed.org/
+      \endverb
+      \verb{url}
+      \verb https://fred.stlouisfed.org/
+      \endverb
+    \endentry
+    \entry{meth-ecb-mir}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=fc0835c66c6644c8a6ca0239bce9cc73}{%
+           family={{European Central Bank}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {ECB Data Portal}%
+      }
+      \strng{namehash}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{fullhash}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{fullhashraw}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{bibnamehash}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{authorbibnamehash}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{authornamehash}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{authorfullhash}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \strng{authorfullhashraw}{fc0835c66c6644c8a6ca0239bce9cc73}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{MFI} Interest Rate Statistics ({MIR}), Czech Republic, Loans to Households}
+      \field{urlday}{3}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://data-api.ecb.europa.eu/service/data/MIR
+      \endverb
+      \verb{url}
+      \verb https://data-api.ecb.europa.eu/service/data/MIR
+      \endverb
+    \endentry
+    \entry{meth-czso-cpi}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=30c07f7bd5b687283a66ee6364a74ceb}{%
+           family={{Czech Statistical Office}},
+           familyi={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{fullhash}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{fullhashraw}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{bibnamehash}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{authorbibnamehash}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{authornamehash}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{authorfullhash}{30c07f7bd5b687283a66ee6364a74ceb}
+      \strng{authorfullhashraw}{30c07f7bd5b687283a66ee6364a74ceb}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Consumer Price Indices ({ECOICOP}), Open Data Set 010022}
+      \field{urlday}{3}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://vdb.czso.cz/pll/eweb/package_show?id=010022
+      \endverb
+      \verb{url}
+      \verb https://vdb.czso.cz/pll/eweb/package_show?id=010022
+      \endverb
+    \endentry
+    \entry{res_vovk2005alrw}{book}{}{}
+      \name{author}{3}{}{%
+        {{hash=bef6907ff5daebb69843cf35c8af1a83}{%
+           family={Vovk},
+           familyi={V\bibinitperiod},
+           given={Vladimir},
+           giveni={V\bibinitperiod}}}%
+        {{hash=ca87923b059d26a133029c97697f174d}{%
+           family={Gammerman},
+           familyi={G\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod}}}%
+        {{hash=071635b97777823135be2ea970911b06}{%
+           family={Shafer},
+           familyi={S\bibinitperiod},
+           given={Glenn},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {New York, NY, USA}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{62b5b7ea6ed782e2231121575c724591}
+      \strng{fullhash}{f522739be82db7e155f6ba79833cba46}
+      \strng{fullhashraw}{f522739be82db7e155f6ba79833cba46}
+      \strng{bibnamehash}{f522739be82db7e155f6ba79833cba46}
+      \strng{authorbibnamehash}{f522739be82db7e155f6ba79833cba46}
+      \strng{authornamehash}{62b5b7ea6ed782e2231121575c724591}
+      \strng{authorfullhash}{f522739be82db7e155f6ba79833cba46}
+      \strng{authorfullhashraw}{f522739be82db7e155f6ba79833cba46}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Algorithmic Learning in a Random World}
+      \field{year}{2005}
+      \verb{doi}
+      \verb 10.1007/b106715
+      \endverb
+    \endentry
+    \entry{jain2001approximation}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=f8b592de27af3f4d3dd13f73d63924ba}{%
+           family={Jain},
+           familyi={J\bibinitperiod},
+           given={Kamal},
+           giveni={K\bibinitperiod}}}%
+        {{hash=4391dea254c3bbcaff1fefed241caed0}{%
+           family={Vazirani},
+           familyi={V\bibinitperiod},
+           given={Vijay\bibnamedelima V.},
+           giveni={V\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+      }
+      \strng{namehash}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{fullhash}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{fullhashraw}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{bibnamehash}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{authorbibnamehash}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{authornamehash}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{authorfullhash}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \strng{authorfullhashraw}{bbd31088a4c8df1aed4a5c010c3a2efd}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of the {ACM}}
+      \field{number}{2}
+      \field{title}{Approximation Algorithms for Metric Facility Location and $k$-Median Problems Using the Primal-Dual Schema and {Lagrangian} Relaxation}
+      \field{volume}{48}
+      \field{year}{2001}
+      \field{pages}{274\bibrangedash 296}
+      \range{pages}{23}
+      \verb{doi}
+      \verb 10.1145/375827.375845
+      \endverb
+    \endentry
+    \entry{sato1996glvq}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=80f4eb4228da14cd861e07c5d3cd1294}{%
+           family={Sato},
+           familyi={S\bibinitperiod},
+           given={Atsushi},
+           giveni={A\bibinitperiod}}}%
+        {{hash=427416858e81244d2f2c5ae206a7a72e}{%
+           family={Yamada},
+           familyi={Y\bibinitperiod},
+           given={Keiji},
+           giveni={K\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Cambridge, MA, USA}%
+      }
+      \list{publisher}{1}{%
+        {MIT Press}%
+      }
+      \strng{namehash}{8bb1956dab13ff04f31440d804771c81}
+      \strng{fullhash}{8bb1956dab13ff04f31440d804771c81}
+      \strng{fullhashraw}{8bb1956dab13ff04f31440d804771c81}
+      \strng{bibnamehash}{8bb1956dab13ff04f31440d804771c81}
+      \strng{authorbibnamehash}{8bb1956dab13ff04f31440d804771c81}
+      \strng{authornamehash}{8bb1956dab13ff04f31440d804771c81}
+      \strng{authorfullhash}{8bb1956dab13ff04f31440d804771c81}
+      \strng{authorfullhashraw}{8bb1956dab13ff04f31440d804771c81}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Advances in Neural Information Processing Systems 8}
+      \field{title}{Generalized Learning Vector Quantization}
+      \field{year}{1996}
+      \field{pages}{423\bibrangedash 429}
+      \range{pages}{7}
+    \endentry
+    \entry{res_mitchell2019modelcards}{inproceedings}{}{}
+      \name{author}{9}{}{%
+        {{hash=bf2c5929fec171ba307314e263de3c1e}{%
+           family={Mitchell},
+           familyi={M\bibinitperiod},
+           given={Margaret},
+           giveni={M\bibinitperiod}}}%
+        {{hash=e7e46aa675690a916ab891b9f8606d67}{%
+           family={Wu},
+           familyi={W\bibinitperiod},
+           given={Simone},
+           giveni={S\bibinitperiod}}}%
+        {{hash=439ca1b31bea6b9a09ef7d2259f7382c}{%
+           family={Zaldivar},
+           familyi={Z\bibinitperiod},
+           given={Andrew},
+           giveni={A\bibinitperiod}}}%
+        {{hash=be9805a1e793fbd638411a4d76ecd398}{%
+           family={Barnes},
+           familyi={B\bibinitperiod},
+           given={Parker},
+           giveni={P\bibinitperiod}}}%
+        {{hash=1f670ceb37942ac2224dd5f6bb125aa7}{%
+           family={Vasserman},
+           familyi={V\bibinitperiod},
+           given={Lucy},
+           giveni={L\bibinitperiod}}}%
+        {{hash=f8663b0ce8cef0efd0317d72945209e8}{%
+           family={Hutchinson},
+           familyi={H\bibinitperiod},
+           given={Ben},
+           giveni={B\bibinitperiod}}}%
+        {{hash=3a7596622b428b6c4c6bfa0d18bb020b}{%
+           family={Spitzer},
+           familyi={S\bibinitperiod},
+           given={Elena},
+           giveni={E\bibinitperiod}}}%
+        {{hash=017ab84aa23e6e5dcfd9ad5f7c2255bd}{%
+           family={Raji},
+           familyi={R\bibinitperiod},
+           given={Inioluwa\bibnamedelima Deborah},
+           giveni={I\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=f2b0ffb56c5d1e4220c16c0258e02eae}{%
+           family={Gebru},
+           familyi={G\bibinitperiod},
+           given={Timnit},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{61485fff45f91704fbd5a9889598b554}
+      \strng{fullhash}{98cd534026bf7db832f3a090522c4510}
+      \strng{fullhashraw}{98cd534026bf7db832f3a090522c4510}
+      \strng{bibnamehash}{61485fff45f91704fbd5a9889598b554}
+      \strng{authorbibnamehash}{61485fff45f91704fbd5a9889598b554}
+      \strng{authornamehash}{61485fff45f91704fbd5a9889598b554}
+      \strng{authorfullhash}{98cd534026bf7db832f3a090522c4510}
+      \strng{authorfullhashraw}{98cd534026bf7db832f3a090522c4510}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proc. Conf. Fairness, Accountability, and Transparency (FAT* '19)}
+      \field{title}{Model Cards for Model Reporting}
+      \field{year}{2019}
+      \field{pages}{220\bibrangedash 229}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1145/3287560.3287596
+      \endverb
+    \endentry
+    \entry{res_gebru2021datasheets}{article}{}{}
+      \name{author}{7}{}{%
+        {{hash=f2b0ffb56c5d1e4220c16c0258e02eae}{%
+           family={Gebru},
+           familyi={G\bibinitperiod},
+           given={Timnit},
+           giveni={T\bibinitperiod}}}%
+        {{hash=8be16479594021c7de7011fcb4b653d8}{%
+           family={Morgenstern},
+           familyi={M\bibinitperiod},
+           given={Jamie},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b4d0545d2d0fa73d74da9815d2246edc}{%
+           family={Vecchione},
+           familyi={V\bibinitperiod},
+           given={Briana},
+           giveni={B\bibinitperiod}}}%
+        {{hash=bbf18ba84dac890ff76b935f2de7a6a1}{%
+           family={Vaughan},
+           familyi={V\bibinitperiod},
+           given={Jennifer\bibnamedelima Wortman},
+           giveni={J\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=db345367734bd532af652711d02f6234}{%
+           family={Wallach},
+           familyi={W\bibinitperiod},
+           given={Hanna},
+           giveni={H\bibinitperiod}}}%
+        {{hash=7c1a4c47805a40595e332f8460babbc7}{%
+           family={{Daumé III}},
+           familyi={D\bibinitperiod},
+           given={Hal},
+           giveni={H\bibinitperiod}}}%
+        {{hash=04ddd15bdbd9d7c4572af614218b9b79}{%
+           family={Crawford},
+           familyi={C\bibinitperiod},
+           given={Kate},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{4f04ecba63fae11cecefe95c590b14f6}
+      \strng{fullhash}{0e257169e3cb0e8d27a0cc27c70aa0fa}
+      \strng{fullhashraw}{0e257169e3cb0e8d27a0cc27c70aa0fa}
+      \strng{bibnamehash}{4f04ecba63fae11cecefe95c590b14f6}
+      \strng{authorbibnamehash}{4f04ecba63fae11cecefe95c590b14f6}
+      \strng{authornamehash}{4f04ecba63fae11cecefe95c590b14f6}
+      \strng{authorfullhash}{0e257169e3cb0e8d27a0cc27c70aa0fa}
+      \strng{authorfullhashraw}{0e257169e3cb0e8d27a0cc27c70aa0fa}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Communications of the ACM}
+      \field{number}{12}
+      \field{title}{Datasheets for Datasets}
+      \field{volume}{64}
+      \field{year}{2021}
+      \field{pages}{86\bibrangedash 92}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1145/3458723
+      \endverb
+    \endentry
+    \entry{res_fisher1936lda}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=080c7b813993bf6086f25dc255091c25}{%
+           family={Fisher},
+           familyi={F\bibinitperiod},
+           given={Ronald\bibnamedelima A.},
+           giveni={R\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \strng{namehash}{080c7b813993bf6086f25dc255091c25}
+      \strng{fullhash}{080c7b813993bf6086f25dc255091c25}
+      \strng{fullhashraw}{080c7b813993bf6086f25dc255091c25}
+      \strng{bibnamehash}{080c7b813993bf6086f25dc255091c25}
+      \strng{authorbibnamehash}{080c7b813993bf6086f25dc255091c25}
+      \strng{authornamehash}{080c7b813993bf6086f25dc255091c25}
+      \strng{authorfullhash}{080c7b813993bf6086f25dc255091c25}
+      \strng{authorfullhashraw}{080c7b813993bf6086f25dc255091c25}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Annals of Eugenics}
+      \field{number}{2}
+      \field{title}{The Use of Multiple Measurements in Taxonomic Problems}
+      \field{volume}{7}
+      \field{year}{1936}
+      \field{pages}{179\bibrangedash 188}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1111/j.1469-1809.1936.tb02137.x
+      \endverb
+    \endentry
+    \entry{res_vandermaaten2008tsne}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=47fbe2837893a84fb516e9e85ba7aa36}{%
+           family={Maaten},
+           familyi={M\bibinitperiod},
+           given={Laurens},
+           giveni={L\bibinitperiod},
+           prefix={van\bibnamedelima der},
+           prefixi={v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=9a8750ccdb2a4cf14d2655face1ce016}{%
+           family={Hinton},
+           familyi={H\bibinitperiod},
+           given={Geoffrey},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{07df37c1f29fdfb7765c821206be824a}
+      \strng{fullhash}{07df37c1f29fdfb7765c821206be824a}
+      \strng{fullhashraw}{07df37c1f29fdfb7765c821206be824a}
+      \strng{bibnamehash}{07df37c1f29fdfb7765c821206be824a}
+      \strng{authorbibnamehash}{07df37c1f29fdfb7765c821206be824a}
+      \strng{authornamehash}{07df37c1f29fdfb7765c821206be824a}
+      \strng{authorfullhash}{07df37c1f29fdfb7765c821206be824a}
+      \strng{authorfullhashraw}{07df37c1f29fdfb7765c821206be824a}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Machine Learning Research}
+      \field{title}{Visualizing Data using t-{SNE}}
+      \field{volume}{9}
+      \field{year}{2008}
+      \field{pages}{2579\bibrangedash 2605}
+      \range{pages}{27}
+    \endentry
+    \entry{res_breunig2000lof}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=346772f472393316fd22dd8a300d2e7d}{%
+           family={Breunig},
+           familyi={B\bibinitperiod},
+           given={Markus\bibnamedelima M.},
+           giveni={M\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=9559fe65ed2c0877cf14a66fe1f8e9b3}{%
+           family={Kriegel},
+           familyi={K\bibinitperiod},
+           given={Hans-Peter},
+           giveni={H\bibinithyphendelim P\bibinitperiod}}}%
+        {{hash=3538ec05ca1325677835daf67c1c45bf}{%
+           family={Ng},
+           familyi={N\bibinitperiod},
+           given={Raymond\bibnamedelima T.},
+           giveni={R\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=802157026f850823b2027c2100cb359a}{%
+           family={Sander},
+           familyi={S\bibinitperiod},
+           given={Jörg},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{56fa51bc92224aa16f16bb78cd5d01f1}
+      \strng{fullhash}{d65966f90d24e1cda0c67af1ce30b712}
+      \strng{fullhashraw}{d65966f90d24e1cda0c67af1ce30b712}
+      \strng{bibnamehash}{d65966f90d24e1cda0c67af1ce30b712}
+      \strng{authorbibnamehash}{d65966f90d24e1cda0c67af1ce30b712}
+      \strng{authornamehash}{56fa51bc92224aa16f16bb78cd5d01f1}
+      \strng{authorfullhash}{d65966f90d24e1cda0c67af1ce30b712}
+      \strng{authorfullhashraw}{d65966f90d24e1cda0c67af1ce30b712}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proc. 2000 ACM SIGMOD Int. Conf. Management of Data}
+      \field{title}{{LOF}: Identifying Density-Based Local Outliers}
+      \field{year}{2000}
+      \field{pages}{93\bibrangedash 104}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1145/342009.335388
+      \endverb
+    \endentry
+    \entry{res_campello2013hdbscan}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=382d8e986b9afdbfedb661be5cf9ce33}{%
+           family={Campello},
+           familyi={C\bibinitperiod},
+           given={Ricardo\bibnamedelimb J.\bibnamedelimi G.\bibnamedelimi B.},
+           giveni={R\bibinitperiod\bibinitdelim J\bibinitperiod\bibinitdelim G\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+        {{hash=8608b4a10cbfee7eb81b652407a3305a}{%
+           family={Moulavi},
+           familyi={M\bibinitperiod},
+           given={Davoud},
+           giveni={D\bibinitperiod}}}%
+        {{hash=802157026f850823b2027c2100cb359a}{%
+           family={Sander},
+           familyi={S\bibinitperiod},
+           given={Jörg},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{94fdd8ebcd18f5033949784c42c9c2ba}
+      \strng{fullhash}{0037b16bb5d27f7a8060956c93581015}
+      \strng{fullhashraw}{0037b16bb5d27f7a8060956c93581015}
+      \strng{bibnamehash}{0037b16bb5d27f7a8060956c93581015}
+      \strng{authorbibnamehash}{0037b16bb5d27f7a8060956c93581015}
+      \strng{authornamehash}{94fdd8ebcd18f5033949784c42c9c2ba}
+      \strng{authorfullhash}{0037b16bb5d27f7a8060956c93581015}
+      \strng{authorfullhashraw}{0037b16bb5d27f7a8060956c93581015}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Advances in Knowledge Discovery and Data Mining (PAKDD 2013)}
+      \field{series}{Lecture Notes in Computer Science}
+      \field{title}{Density-Based Clustering Based on Hierarchical Density Estimates}
+      \field{volume}{7819}
+      \field{year}{2013}
+      \field{pages}{160\bibrangedash 172}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1007/978-3-642-37456-2_14
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

@@ -1,17 +1,15 @@
-% methods.bib -- references cited in sections/04_methods.tex
-% All keys carry the prefix "meth-" to avoid collisions with the other per-section .bib files.
-% Possible duplicate of conclusion.bib:gower1971general -> meth-gower1971 (same paper; merge when integrating).
-
-@article{meth-gower1971,
-  author  = {Gower, John C.},
-  title   = {A General Coefficient of Similarity and Some of Its Properties},
-  journal = {Biometrics},
-  volume  = {27},
-  number  = {4},
-  pages   = {857--871},
-  year    = {1971},
-  doi     = {10.2307/2528823}
-}
+% methods.bib -- references cited in sections/04_methods.tex (several keys are
+% also cited by other sections). All keys carry the prefix "meth-".
+% One key per work (R7 de-duplication, 2026-12-27):
+%   - meth-gower1971 was the same paper as gower1971general (bib/intro.bib); it
+%     was removed and its \cite renamed to gower1971general.
+%   - Duplicates in bib/results.bib were merged into keys of this file:
+%     res_worldbank_cpi -> meth-worldbank-cpi, res_ilostat -> meth-ilostat-earnings,
+%     res_oecd_wages -> meth-oecd-avwage, res_ke2017lightgbm -> meth-ke2017lightgbm,
+%     res_liu2008iforest -> meth-liu2008iforest, res_ledoit2004shrinkage -> meth-ledoit2004.
+%   - The same-key copies of meth-worldbank-cpi, meth-ilostat-earnings,
+%     meth-oecd-avwage and meth-ke2017lightgbm in bib/intro.bib were removed;
+%     this file holds the only definition.
 
 @book{meth-kaufman1990,
   author    = {Kaufman, Leonard and Rousseeuw, Peter J.},
@@ -152,7 +150,11 @@
   year      = {2012}
 }
 
-% ---- External data sources (legacy files in data/external/, downloaded 2026-12-01 per config.yaml) ----
+% ---- External data sources (legacy files in data/external/) ----
+% ILOSTAT and OECD: export time stamps 2026-12-01 in the original file names
+% (config.yaml: external.ilostat_original, external.oecd_original). World Bank:
+% no download record; urldate is the file time stamp, i.e. an upper bound
+% (see Section 5, "Legacy sources").
 @online{meth-worldbank-cpi,
   author       = {{World Bank}},
   title        = {Inflation, Consumer Prices (Annual \%) [{FP.CPI.TOTL.ZG}]},
@@ -161,9 +163,10 @@
   urldate      = {2026-12-01}
 }
 
+% SRC (indicator code in the title): config.yaml: external.ilostat_original EAR_EHRA_SEX_OCU_NB_M-20261201T0657.csv
 @online{meth-ilostat-earnings,
   author       = {{International Labour Organization}},
-  title        = {{ILOSTAT}: Average Hourly Earnings of Employees by Sex and Occupation},
+  title        = {{ILOSTAT}: Average Hourly Earnings of Employees by Sex and Occupation [{EAR\_EHRA\_SEX\_OCU\_NB\_M}]},
   organization = {ILOSTAT database},
   url          = {https://ilostat.ilo.org/data/},
   urldate      = {2026-12-01}
@@ -171,7 +174,7 @@
 
 @online{meth-oecd-avwage,
   author       = {{OECD}},
-  title        = {Average Annual Wages [{OECD.ELS.SAE:DSD\_EARNINGS@AV\_AN\_WAGE}]},
+  title        = {Average Annual Wages [{OECD.ELS.SAE:\allowbreak DSD\_\allowbreak EARNINGS@\allowbreak AV\_\allowbreak AN\_\allowbreak WAGE}]},
   organization = {OECD Data Explorer},
   url          = {https://data-explorer.oecd.org/},
   urldate      = {2026-12-01}

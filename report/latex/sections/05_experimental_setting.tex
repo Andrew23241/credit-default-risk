@@ -2,8 +2,12 @@
 % Section 5 -- 實驗設定 Experimental Setting
 % Number rule: every number is copied from a repository file and carries a
 % trailing "% SRC: <path>[: field]" comment on the same line.
-% Status of this draft (2026-12-06): Checkpoint C approved; full-data R1, R3,
-% R4, R6 and the U1 bag done; R2 running; R5 dropped (team member's Stage 1-4 suite used).
+% Status of this draft (2026-12-27, revision phase R7): external sources now
+% include the rebuilt (2026-12-03/05) and post-Q&A (2026-12-24) downloads with
+% manifest access dates; Kaggle record 3 + 10 + 44 uploads; 24 run directories;
+% equivalence (TOST) and exact McNemar tests added to the protocol. Human-only
+% gaps left as \todo: team member's name, Table 12 (PDFs), P1-P5 references,
+% Kaggle licence text. Paired paper reruns (revision R5) were not run.
 % =====================================================================
 \section{實驗設定 Experimental Setting}
 \label{sec:exp-setting}
@@ -16,7 +20,7 @@ This section fixes everything that every experiment in Section~\ref{sec:results}
 \label{sec:exp-data}
 
 \paragraph{Main dataset.}
-We use the Home Credit Default Risk dataset~\cite{res_kaggle_hcdr}, released for a completed 2018 Kaggle competition with a final private leaderboard~\cite{res_kaggle_lb}.
+We use the Home Credit Default Risk dataset~\cite{kaggle_hcdr_dataset}, released for a completed 2018 Kaggle competition with a final private leaderboard~\cite{kaggle_hcdr_leaderboard}.
 It consists of seven relational tables (Table~\ref{tab:datasets}).
 The labelled table \texttt{application\_train} has one row per loan application and a binary \texttt{TARGET} (1 = payment difficulties).
 Its default rate is 0.0807, i.e.\ a 91.9\,\% / 8.1\,\% class split (challenge C1). % SRC: results/eda/eda_summary_stats.csv: application_train,target_default_rate (0.08072881945686496); 91.9/8.1 from docs/CLAUDE_CODE_FINAL_PLAN.md §0
@@ -45,16 +49,33 @@ The unlabelled \texttt{application\_test} table is used only to produce Kaggle l
 \end{table}
 
 \paragraph{External datasets.}
-The course requires external data. The legacy pipeline integrates three public sources (join logic in Section~\ref{sec:methods-external}):
+The course requires external data. Home Credit contains no country field and no calendar date (only relative \texttt{DAYS\_*} offsets), so no external series can be aligned to individual applications, and the only genuine join key is \texttt{OCCUPATION\_TYPE} (limitation L2 in \cref{sec:conclusion-limitations}).
+We state this here so that the external-data results are read with it in mind.
+We used three groups of public sources; the join logic is in Section~\ref{sec:methods-external}, and the validity audit, ablations, placebos and scenario overlay are in Section~\ref{sec:res-external}.
+Access dates come from the download manifests (\texttt{data/external/<source>/metadata/manifest.json}) unless stated otherwise.
+
+\emph{Legacy sources (before the audit).}
 \begin{enumerate}
-  \item[A.] World Bank World Development Indicators, inflation, consumer prices (annual \%), indicator \texttt{FP.CPI.TOTL.ZG}~\cite{res_worldbank_cpi};
-  \item[B.] ILOSTAT average hourly earnings by occupation~\cite{res_ilostat};
-  \item[C.] OECD average annual wages~\cite{res_oecd_wages}.
+  \item[A.] World Bank World Development Indicators, inflation, consumer prices (annual \%), indicator \texttt{FP.CPI.TOTL.ZG}, 266 countries and aggregates, 1960--2025~\cite{meth-worldbank-cpi}. No download record exists; the file was in place on 2026-12-01 (file timestamp), so it was accessed on or before that day. % SRC: reports/external_data_audit.md: section 1 ("No download or processing script for these files exists in the repo") and 1.1 key facts (266 country/aggregate rows; annual, 1960-2025); file modification time of data/external/world_bank_macro_cpi.csv (2026-12-01 16:40 +08:00); config.yaml: external.world_bank_original (no date in the file name)
+  \item[B.] ILOSTAT average hourly earnings of employees by sex and occupation (\texttt{EAR\_EHRA\_SEX\_OCU\_NB\_M}), ten countries (none of them Czech), five skill-level groups~\cite{meth-ilostat-earnings}; exported 2026-12-01. % SRC: config.yaml: external.ilostat_original "EAR_EHRA_SEX_OCU_NB_M-20261201T0657.csv"; reports/external_data_audit.md: section 1.1 key facts (10 countries, 5 skill-level groups)
+  \item[C.] OECD average annual wages (\texttt{DSD\_EARNINGS@AV\_AN\_WAGE}), national values for 41 countries and the OECD aggregate~\cite{meth-oecd-avwage}; exported 2026-12-01. % SRC: config.yaml: external.oecd_original "OECD.ELS.SAE,DSD_EARNINGS@AV_AN_WAGE,,complete,2026-12-01 06-58-56.csv"; reports/external_data_audit.md: section 1.1 key facts (41 countries plus the OECD aggregate)
 \end{enumerate}
-Home Credit contains no country field and no calendar date (only relative \texttt{DAYS\_*} offsets), so sources A and C cannot be aligned to individual applications, and source B can only be joined through \texttt{OCCUPATION\_TYPE}.
-Section~\ref{sec:res-external} reports the resulting validity audit; we state the limitation here so that the external-data results are read with it in mind.
-A rebuilt integration (occupation wage benchmarks joined through an ISCO-08 mapping, and macro series used only as stress-scenario overlays) is described in Section~\ref{sec:methods-external} and \texttt{reports/external\_data\_audit.md}. Its occupation features were compared with the legacy ones in the full-data run R3 (Table~\ref{tab:res-ext-r3}); listing its sources here is still \planned{}.
-\todo{Add access dates of the three legacy raw external files (data/external/) once confirmed; add urldate to bib entries. List the rebuilt sources here after Track A validation.}
+
+\emph{Rebuilt sources (before the final presentation).}
+\begin{itemize}
+  \item ILOSTAT, Czech Republic: mean and median monthly earnings by occupation (\texttt{EAR\_EMTA\_SEX\_OCU\_CUR\_NB\_A}, \texttt{EAR\_EMTM\_SEX\_OCU\_CUR\_NB\_A}) and employment by ISCO-08 sub-major group (\texttt{EMP\_TEMP\_SEX\_OC2\_NB\_A}); accessed 2026-12-05. % SRC: data/external/ilostat_cze/metadata/manifest.json: entries ear_emta_cur, ear_emtm_cur, emp_oc2, access_date_utc 2026-12-05T05:59:45Z..05:59:48Z
+  \item U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2023 national file~\cite{meth-bls-oews}; accessed 2026-12-05. % SRC: data/external/bls_oews/metadata/manifest.json: entries.oesm23nat access_date_utc 2026-12-05T05:59:57Z
+  \item OECD regional household disposable income (\texttt{DSD\_REG\_ECO@DF\_INC}, Czech TL2 and TL3 regions) and the OECD Income Distribution Database for Czechia; accessed 2026-12-05. % SRC: data/external/oecd_cze/metadata/manifest.json: entries reg_inc_b6n (2026-12-05T05:59:58Z), idd_cze (2026-12-05T06:00:00Z)
+  \item Czech macro series: six FRED series~\cite{meth-fred}, two World Bank indicators, five ECB household lending-rate series~\cite{meth-ecb-mir} and the Czech Statistical Office CPI~\cite{meth-czso-cpi}. Their manifest records only the file timestamps, 2026-12-03. % SRC: data/external/macro_cze_processed/metadata/manifest.json: 6 fred_*, 2 worldbank_*, 5 ecb_mir_*, czso_010022_csv; access_date_utc 2026-12-03T04:56:35Z..04:57:09Z, access_date_basis "file mtime (A3 manifest not on disk)"
+\end{itemize}
+The occupation features join through a weighted, reviewable draft mapping of \texttt{OCCUPATION\_TYPE} to ISCO-08 and SOC codes. The regional column maps the three levels of \texttt{REGION\_RATING\_CLIENT} to Czech regional income quantiles; it is a scenario label, not a geographic join. The macro series enter only scenario overlays (Section~\ref{sec:methods-external}).
+
+\emph{Post-Q\&A sources (revision phases R2 and R3).}
+\begin{itemize}
+  \item World Bank WDI annual series for the macro scenario overlay (R3): bank non-performing loans to gross loans (\texttt{FB.AST.NPER.ZS}), unemployment (\texttt{SL.UEM.TOTL.ZS}) and CPI inflation (\texttt{FP.CPI.TOTL.ZG}), for Czechia and five sensitivity countries (USA, Russia, Kazakhstan, Slovakia, Poland); accessed 2026-12-24. % SRC: data/external/macro_r3/metadata/manifest.json: entries worldbank_<country>_FB.AST.NPER.ZS / SL.UEM.TOTL.ZS / FP.CPI.TOTL.ZG with status ok, access_date_utc 2026-12-24T19:39:05Z..19:45:48Z (the six FS.AST.NPER.ZS attempts failed); configs/macro_overlay.yaml: countries.baseline CZE, countries.sensitivity [USA, RUS, KAZ, SVK, POL], series.npl FB.AST.NPER.ZS (amendment 1)
+  \item ILOSTAT mean monthly earnings by occupation (\texttt{EAR\_EMTA\_SEX\_OCU\_CUR\_NB\_A}) for Russia, Kazakhstan, Slovakia and Poland, for the country placebo of R2; accessed 2026-12-24. Following a fixed order, the first two (Russia, Kazakhstan) were used next to Czechia and the USA. % SRC: data/external/ilostat_multi/metadata/manifest.json: entries ear_emta_{rus,kaz,svk,pol}, access_date_utc 2026-12-24T13:41:47Z..13:41:51Z; results/revision/r2_country_availability.json: candidates_in_order [RUS, KAZ, SVK, POL], used_besides_cze_usa [RUS, KAZ]
+\end{itemize}
+The manifests quote each provider's stated terms (ILO and OECD terms of use, BLS public domain, World Bank CC BY 4.0). These terms were not checked independently: scripted requests to the ILO, OECD and BLS terms pages were refused (HTTP 403). % SRC: data/external/*/metadata/manifest.json: licence fields ("stated by provider; not re-verified by script"); reports/external_data_audit.md: section 2 "Licences not verified by script" (all three terms pages returned HTTP 403 on 2026-12-05)
 
 \paragraph{Dataset checklist.}
 Table~\ref{tab:dataset-checklist} checks the main dataset against the course requirements.
@@ -68,13 +89,13 @@ Table~\ref{tab:dataset-checklist} checks the main dataset against the course req
     \toprule
     Requirement & Home Credit Default Risk \\
     \midrule
-    Real data & Yes: real consumer-loan applications released by Home Credit~\cite{res_kaggle_hcdr}. \\
+    Real data & Yes: real consumer-loan applications released by Home Credit~\cite{kaggle_hcdr_dataset}. \\
     Public & Yes: Kaggle competition data, downloadable after accepting the competition rules. \\
     $\geq$ 5{,}000 rows after preprocessing & Yes: 307{,}511 labelled applications are kept (no row is dropped). \\ % SRC: results/eda/eda_summary_stats.csv: application_train,rows; audit/01_audit_report.md R3.1-2
     Interpretable features & Yes: named domain fields (income, credit amount, annuity, employment length, bureau and repayment aggregates); no PCA-only or anonymised feature block. \\
-    Source / citation & Kaggle, Home Credit Default Risk (2018)~\cite{res_kaggle_hcdr}; completed competition with a final private leaderboard~\cite{res_kaggle_lb}. \\
-    Licence & \todo{Copy the exact licence / data-use terms from the Kaggle competition ``Rules'' page; the plan (§3) does not state a licence.} \\
-    External data & Three public sources (A--C above), with a separate validity audit (Section~\ref{sec:res-external}). \\
+    Source / citation & Kaggle, Home Credit Default Risk (2018)~\cite{kaggle_hcdr_dataset}; completed competition with a final private leaderboard~\cite{kaggle_hcdr_leaderboard}. \\
+    Licence & Kaggle competition rules; the exact data-use clause is to be copied into the datasheet (\cref{sec:app-model-card-datasheet}). \\
+    External data & Legacy sources A--C, the rebuilt Czech and U.S. sources and the post-Q\&A World Bank and ILOSTAT downloads listed above, with a validity audit, per-source ablations, equivalence tests and placebos (Section~\ref{sec:res-external}). \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -84,7 +105,7 @@ Table~\ref{tab:dataset-checklist} checks the main dataset against the course req
 \label{sec:exp-baselines}
 
 \paragraph{Traditional baselines.}
-All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression, LightGBM~\cite{res_ke2017lightgbm}, XGBoost and CatBoost (each on all features and on the same Top-20/40/80 feature tiers; the headline result of every model, including LR, uses all features), and missing-aware $k$-NN. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv: "Logistic Regression (All Features)", "(Top-20/40/80 Features)" rows for every model
+All traditional models are \implemented{} in \texttt{src/traditional\_models.py}: regularised logistic regression, LightGBM~\cite{meth-ke2017lightgbm}, XGBoost and CatBoost (each on all features and on the same Top-20/40/80 feature tiers; the headline result of every model, including LR, uses all features), and missing-aware $k$-NN. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv: "Logistic Regression (All Features)", "(Top-20/40/80 Features)" rows for every model
 Logistic regression and the default LightGBM use \texttt{class\_weight="balanced"}; XGBoost, CatBoost and the tuned LightGBM U1 use no class weights (Section~\ref{sec:methods-u1}). % SRC: src/traditional_models.py: logistic(), lightgbm() class_weight="balanced"; xgboost(), catboost(), TunedLightGBMClassifier without class weights
 The full-data results of LR, LightGBM, XGBoost, CatBoost and U1 (all features and Top-20/40/80 tiers) come from run R1 (\texttt{results/runs/20261205T113854Z\_run\_experiments\_baselines/}); the all-feature models are in Table~\ref{tab:res-all-metrics}. % SRC: results/runs/20261205T113854Z_run_experiments_baselines/fold_metrics.csv: model names (LR, LightGBM, XGBoost, CatBoost, LightGBM tuned (U1); All / Top-20 / Top-40 / Top-80)
 The stacked L2 model of run R6 is a standardised L2 logistic stacker with isotonic calibration (\texttt{make\_calibrated\_stacker}, Equation~\eqref{eq:methods-stacker}) on the logit OOF scores of five models: LightGBM, XGBoost, CatBoost, Dual-Manifold and Hybrid. It is cross-fitted over the five outer folds. The final stacker puts almost all its weight on LightGBM (coefficient 0.565) and XGBoost (0.585); CatBoost, Dual-Manifold and Hybrid get $|\beta|\le 0.011$. % SRC: results/runs/20261205T065127Z_predict_kaggle/run_meta.json: args.models "lightgbm,xgboost,catboost,dual,hybrid"; kaggle_submission_diagnostics.csv: stacker "make_calibrated_stacker(L2 LR, isotonic cv=3) on logit OOF; cross-fitted over folds.csv", stacker_coef_lightgbm 0.564515, stacker_coef_xgboost 0.584605, stacker_coef_catboost -0.010699, stacker_coef_dual -0.006188, stacker_coef_hybrid -0.000370
@@ -102,8 +123,9 @@ The later push experiments use the same folds, the same rule and paired DeLong t
 The literature baselines in Section~\ref{sec:res-lit} come from a team member's Stage~1--4 suite\todo{name, for the work-distribution section}, run on Home Credit with five folds and the team member's own feature engineering (1{,}801 raw features). % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes; Open questions (1,801 raw features)
 Stage~1 fits logistic regression, a decision tree, a random forest, LightGBM and XGBoost; Stage~2 applies literature-inspired imbalance methods to LightGBM and XGBoost (class weights, random under- and oversampling at 1:1, an average of five undersampled models, SMOTENC on a stratified 40{,}000-row subset per fold, and a BIC-inspired model averaging over undersampled models adapted from Weng et al.); Stage~3 tests gain-based and correlation-based feature selection, undersampling ratios 0.25 / 0.50 / 1.00 and application-only vs.\ multi-table features; Stage~4 combines gain-based selection with the Stage~2 methods, plus LightGBM:XGBoost averages with predeclared weights 0.25 / 0.50 / 0.75. % SRC: tables/teammate_stage1_4/SOURCE.md: Design notes, Stage 1-4
 LR, DT and RF were capped at 60{,}000 / 100{,}000 / 100{,}000 training rows per fold. % SRC: tables/teammate_stage1_4/SOURCE.md: Stage 1
-It has not yet been confirmed that its folds equal \texttt{data/processed/folds.csv}, so its results are reported side by side with ours but are not paired-tested against them.
-Our own re-implementation of the five papers (\texttt{src/reproduce\_papers.py}, 9 model configurations) is in the repository, but its full run (R5) was dropped on 2026-12-05 because the team member's suite covers these methods. % SRC: src/reproduce_papers.py: evaluate_methods methods list (9 entries); user decision in session 2026-12-05 (R5 dropped)
+It has not been confirmed that its folds equal \texttt{data/processed/folds.csv}, and its out-of-fold predictions were not shared, so its results are reported side by side with ours but are not paired-tested against them. % SRC: tables/teammate_stage1_4/SOURCE.md: Open questions (folds; request for OOF predictions with SK_ID_CURR, fold)
+Our own re-implementation of the five papers (\texttt{src/reproduce\_papers.py}, 9 model configurations) is in the repository. Its post-fix full run (Checkpoint-C run R5) was dropped on 2026-12-05 because the team member's suite covers these methods; a pre-audit full run exists, but it predates the fixed folds and the OC-SVM fix, so it is not cited. % SRC: src/reproduce_papers.py: evaluate_methods methods list (9 entries); team decision in session 2026-12-05 (run R5 dropped); audit/R0_inventory.md: section 2.1 (outputs written 2026-12-02/03, predate commit 2ec38a0 OC-SVM fix and commit 9ea4277 folds.csv)
+After the Q\&A, feedback FB3 asked for baselines paired with our models. Revision phase R5 planned to rerun all methods on \texttt{folds.csv} and to test them against U1 and st7 with DeLong; these reruns were not run before the deadline (L7 in \cref{sec:conclusion-limitations}). % SRC: docs/CLAUDE_CODE_REVISION_PLAN.md: Phase R5 (R5.3, R5.4); user decision in session 2026-12-27 (remaining runs: N2 and light-mods batch 1 only)
 The team member's suite adapts P2 (BMA-RUS) and P3 (SMOTENC in place of SMOTE) and covers the class-weighted LightGBM of P4; it does not implement ADASYN, Borderline-SMOTE, SMOTE-ENN, SMOTE-Tomek or the OC-SVM + NSGA-II ensemble of P1. % SRC: tables/teammate_stage1_4/SOURCE.md: Literature alignment
 Following the course rule, a paper is called \emph{Reproduced} only if it evaluated on Home Credit with a comparable protocol and our number is close to its reported number; otherwise it is a \emph{Re-implemented baseline}.
 The audit found no evidence for any of the five that the first condition holds, and the repository README already describes them as ``method-level approximations on Home Credit, not claims of reproducing each paper's original data or full experimental protocol'' (audit row R3.5-2).
@@ -111,29 +133,29 @@ All five are therefore labelled \emph{Re-implemented} until the original papers'
 
 \begin{table}[htbp]
   \centering
-  \caption{Literature baselines. ``Original metric'' is the number reported in each paper on its own data; it is not comparable with our Home Credit numbers unless the label is \emph{Reproduced}. ``Method as re-implemented'' describes our code in \texttt{src/reproduce\_papers.py}, whose full run (R5) was dropped; the Home Credit results of the team member's literature-inspired suite are in Table~\ref{tab:res-lit}.}
+  \caption{Literature baselines. ``Original metric'' is the number reported in each paper on its own data; it is not comparable with our Home Credit numbers unless the label is \emph{Reproduced}. ``Method as re-implemented'' describes our code in \texttt{src/reproduce\_papers.py}, whose only full run is pre-audit and is not cited (L7); the Home Credit results of the team member's literature-inspired suite are in Table~\ref{tab:res-lit}.}
   \label{tab:lit-baselines}
   \small
-  \begin{tabular}{p{0.15\linewidth}p{0.30\linewidth}p{0.15\linewidth}p{0.15\linewidth}p{0.13\linewidth}}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}}% R7 compile fix: cells ragged right (narrow justified cells had wide gaps); method column 0.30 -> 0.28 (table was 6 pt too wide)
     \toprule
     Paper & Method as re-implemented & Original data / protocol & Original metric & Label \\
     \midrule
-    P1 Song et al.\ (\emph{Inf.\ Sci.}, 2023)\todo{full IEEE reference} & One-Class SVM on $y=0$ training rows + train-only logistic boundary adjustment & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\
-    P2 Weng et al.\ (\emph{Res.\ Int.\ Bus.\ Financ.}, 2025)\todo{full IEEE reference} & RU-BMA-LGB: 3-seed random-undersampling LightGBM ensemble weighted by inner-validation Brier loss & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\ % SRC: src/reproduce_papers.py: model seeds (seed, seed+17, seed+37)
-    P3 Monje et al.\ (\emph{Comput.\ Econ.}, 2026)\todo{full IEEE reference} & XGBoost + fold-local SMOTE; distance-weighted $k$-NN ($k=51$) & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\ % SRC: src/reproduce_papers.py: KNeighborsClassifier(n_neighbors=51, weights="distance")
-    P4 Zhang et al.\ (\emph{Systems}, 2025)\todo{full IEEE reference} & Class-weighted LightGBM; SMOTE + gradient boosting & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\
-    P5 Kang et al.\ (\emph{JIWE}, 2025)\todo{full IEEE reference} & SMOTE + random forest / decision tree / XGBoost & \todo{from paper} & \todo{from paper, with page} & Re-implemented \\
+    P1 Song et al.\ (\emph{Inf.\ Sci.}, 2023) & One-Class SVM on $y=0$ training rows + train-only logistic boundary adjustment & \multirow{5}{=}{\todo{P1--P5: original dataset(s) and split or protocol, copied from each paper's PDF}} & \multirow{5}{=}{\todo{P1--P5: reported metric with page or table number, copied from each paper's PDF}} & Re-implemented \\
+    P2 Weng et al.\ (\emph{Res.\ Int.\ Bus.\ Financ.}, 2025) & RU-BMA-LGB: 3-seed random-undersampling LightGBM ensemble weighted by inner-validation Brier loss & & & Re-implemented \\ % SRC: src/reproduce_papers.py: model seeds (seed, seed+17, seed+37)
+    P3 Monje et al.\ (\emph{Comput.\ Econ.}, 2026) & XGBoost + fold-local SMOTE; distance-weighted $k$-NN ($k=51$) & & & Re-implemented \\ % SRC: src/reproduce_papers.py: KNeighborsClassifier(n_neighbors=51, weights="distance")
+    P4 Zhang et al.\ (\emph{Systems}, 2025) & Class-weighted LightGBM; SMOTE + gradient boosting & & & Re-implemented \\
+    P5 Kang et al.\ (\emph{JIWE}, 2025) & SMOTE + random forest / decision tree / XGBoost & & & Re-implemented \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\todo{Create bib entries for P1--P5 once titles, volumes, pages and DOIs are copied from the PDFs; the repository currently stores only author, venue and year (src/reproduce\_papers.py, docs/CLAUDE\_CODE\_FINAL\_PLAN.md §1.1).}
+\todo{Full IEEE references for P1--P5 (Paper column of Table~\ref{tab:lit-baselines}): create bib entries once titles, volumes, pages and DOIs are copied from the PDFs; the repository currently stores only author, venue and year (\texttt{src/reproduce\_papers.py}, \texttt{docs/CLAUDE\_CODE\_FINAL\_PLAN.md} §1.1).}
 
 % ---------------------------------------------------------------------
 \subsection{Kaggle leaderboard benchmark}
 \label{sec:exp-kaggle}
 
-The competition's private leaderboard~\cite{res_kaggle_lb} gives an external reference for how far a tuned, multi-month community effort can push AUROC on the hidden test split.
+The competition's private leaderboard~\cite{kaggle_hcdr_leaderboard} gives an external reference for how far a tuned, multi-month community effort can push AUROC on the hidden test split.
 Table~\ref{tab:kaggle-top10} lists the top-10 private scores.
 They come from large ensembles with extensive feature engineering, so they mark an upper reference, not a like-for-like baseline: our model selection uses 5-fold CV only, and leaderboard scores are never used for tuning.
 
@@ -172,7 +194,7 @@ Sampled runs (e.g.\ a 20\,\% sample) join on \texttt{SK\_ID\_CURR} and therefore
 
 \paragraph{Leakage control.}
 Every fitted step (categorical target/frequency encoding, the neighbour-target feature \texttt{neighbors\_target\_mean\_500}, winsorisation, imputation, scaling, feature weighting, resampling, prototypes, stackers and calibrators) is fitted on the outer-training rows only; derived features for training rows are cross-fitted on inner folds so that no row sees its own label.
-The Phase 1 leakage audit found no target leakage in the main CV path; the in-sample stacking and calibration defects it found were fixed in Phase 2, before the full-data runs (Sections~\ref{sec:methods-lessons} and~\ref{sec:res-kaggle}).\todo{cross-reference the leakage table in Section 4 or an appendix}
+The Phase 1 leakage audit found no target leakage in the main CV path; the in-sample stacking and calibration defects it found were fixed in Phase 2, before the full-data runs (\cref{tab:conclusion-difficulties}, row P0-03, and paragraph D3 in \cref{sec:conclusion-difficulties}; \cref{sec:res-kaggle}).
 
 \paragraph{Metrics.}
 Because the positive class is rare (C1), we report threshold-free ranking and probability metrics on the out-of-fold (OOF) predictions: AUROC (primary), Gini $= 2\,\mathrm{AUROC}-1$, PR-AUC, Brier score, ECE and the exact Kolmogorov--Smirnov statistic (maximum of $|\mathrm{TPR}-\mathrm{FPR}|$ over all distinct thresholds).
@@ -190,15 +212,19 @@ Pooled F1, sensitivity, specificity and MCC are computed from confusion counts s
 The outer validation rows are never used to pick a threshold.
 
 \paragraph{Significance.}
-Paired model comparisons use the DeLong test~\cite{res_delong1988} on the pooled OOF predictions of the same rows, in the fast midrank formulation of Sun and Xu~\cite{res_sun2014fastdelong} (\texttt{src/metrics.py:delong\_test}); we report $\Delta$AUROC with its 95\,\% confidence interval and two-sided $p$-value. % SRC: src/metrics.py: delong_test(alpha=0.05)
-\resultpending{Repeated stratified CV ($3\times5$) for the top-3 models, if the run budget approved at Checkpoint C allows it.}
+Paired model comparisons use the DeLong test~\cite{delong1988comparing} on the pooled OOF predictions of the same rows, in the fast midrank formulation of Sun and Xu~\cite{sun2014fast} (\texttt{src/metrics.py:delong\_test}); we report $\Delta$AUROC with its 95\,\% confidence interval and two-sided $p$-value. % SRC: src/metrics.py: delong_test(alpha=0.05)
+To show that a change makes \emph{no} practical difference, the external-data experiments add an equivalence test (TOST): a change is called equivalent when the 90\,\% confidence interval of $\Delta$AUROC lies inside $\pm0.001$, a margin fixed before the runs. % SRC: configs/external_equivalence.yaml: margin.delta_auroc 0.001, alpha 0.05 ("TOST = two one-sided tests at alpha -> 90 % CI inside [-delta, +delta]"), labels.equivalent
+When several contrasts answer one question, their $p$-values are Holm-adjusted within that family; each family is fixed in its configuration file before the run. % SRC: configs/external_equivalence.yaml: analysis (Holm over the 6 arm-vs-I comparisons); configs/external_r2.yaml: Holm over the 6 fractions / 7 subsets; configs/st7_posthoc.yaml: tests (one Holm family, m = 2); configs/light_mods_b1.yaml: selection.family (m = 4)
+Paired threshold decisions of st7 and U1 at 80\,\% approval are compared with the exact McNemar test on the discordant pairs (\cref{sec:res-st7-posthoc}). % SRC: configs/st7_posthoc.yaml: tests T1, T2 (exact McNemar, scipy binomtest on discordant pairs, p 0.5)
+Repeated stratified $3\times5$ CV (revision item N7: U1 against st7) was not run, so every comparison rests on the one fixed split (L5 in \cref{sec:conclusion-limitations}). % SRC: docs/CLAUDE_CODE_REVISION_PLAN.md: Phase R6 table, N7 "Repeated CV (3x5) for U1 vs. st7"; audit/STATUS.md:76 (owner, 2026-12-27: in scope N1, N2, light-mods batch 1; N3-N7 not run)
 
 \paragraph{Kaggle late submissions.}
 All Kaggle uploads are late submissions to the closed competition, and all are recorded in \texttt{tables/kaggle\_submissions.csv} with public and private scores.
-The file holds 3 pre-audit uploads and 10 post-fix uploads, followed by the 27 uploads of the push experiments. % SRC: tables/kaggle_submissions.csv: submission_stage (3 pre-audit rows, 10 post-fix rows, 27 push rows; last push row sh2)
+The file holds 3 pre-audit uploads and 10 post-fix uploads, followed by 44 uploads of the push experiments, the last five of which (2026-12-24) are the st7 re-stacks and the member of the external-data revision R1, by 2 uploads of the revision phase R6 N2 and by 6 uploads of light-modification batch~1 (both 2026-12-27; \cref{sec:res-light-mods}). % SRC: tables/kaggle_submissions.csv: submission_stage (3 pre-audit, 10 post-fix, 44 push, 8 revision rows: 2 n2_*, 6 light_b1_* added by commit 31ba0e0, 2026-12-27 12:15-12:18 UTC); last five push rows f5_v3x2, st7ctl, st7x2add, st7x2rep, st7hazswap (2026-12-24 UTC; added by commits 3cb06f5 and 474d570, "results(R1)"); revision rows n2_lgbm_student, n2_ebm_student (2026-12-27 07:58-07:59 UTC; commit c365ea1)
 The plan had been at most one upload per finalist. The team instead approved ``submit all and record'': every post-fix model with test predictions was uploaded once, the six R6 models on 2026-12-05 and the U1 bag and its three single seeds on 2026-12-06, after the bag had been fixed as the CV pick. % SRC: tables/kaggle_submissions.csv: source column (user-approved 'submit all and record'; dates 2026-12-05 17:20 UTC for R6 rows, 2026-12-06 for U1 rows); notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
 The scores are descriptive only and are not used for any decision.
 For the push experiments the team approved uploading every new complete prediction (``submit to kaggle, its free''; later ``submit to kaggle anyway, as long as we have new model/predictions''); each was uploaded once (the later ones by a watcher script), and its scores were recorded in the same file, again for description only (\cref{sec:res-push}). % SRC: tables/kaggle_submissions.csv: push rows, source column; scripts/push/kaggle_watch.py; results/push/kaggle_submitted.json
+The two students of the st7 distillation were uploaded with the team's approval of 2026-12-26; their label-trained twins were not uploaded, and their OOF AUROCs are recorded as upper bounds (\cref{sec:res-distill}). % SRC: tables/kaggle_submissions.csv: revision rows, source "user approval 2026-12-26: 'yes queue N2 after R2 and submit both'", model "(OOF = leak upper bound)"; results/revision/r6_n2/summary.json: kaggle.hard_controls_submitted false
 
 % ---------------------------------------------------------------------
 \subsection{Computing environment}
@@ -206,7 +232,7 @@ For the push experiments the team approved uploading every new complete predicti
 
 All logged runs so far used a single local workstation, and every run writes its environment and git commit to a \texttt{run\_meta.json} file.
 The global seed is 42. The U1 bag adds seeds 1 and 2, and U1 seeds its inner early-stopping split with the seed plus the fold number (Section~\ref{sec:methods-u1}). % SRC: config.yaml: random_state 42; results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2]; fit_info.csv: inner_split_seed (seed + fold)
-Table~\ref{tab:env} lists the environment. All 20 run directories under \texttt{results/runs/} record the same CPU, RAM, OS, Python and package versions. % SRC: results/runs/*/run_meta.json: env (20 files, one distinct env tuple: python 3.14.0, Windows-11-10.0.26300-SP0, i7-12700, 39.65 GB, numpy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, scipy 1.18.1, lightgbm 4.7.0, xgboost 3.4.1, catboost 1.2.10)
+Table~\ref{tab:env} lists the environment. All 24 run directories under \texttt{results/runs/} record the same CPU, RAM, OS, Python and package versions. % SRC: results/runs/*/run_meta.json: env (24 files, recounted 2026-12-27, one distinct env tuple: python 3.14.0, Windows-11-10.0.26300-SP0, i7-12700, 39.65 GB, numpy 2.5.5, pandas 2.3.3, scikit-learn 1.9.1, scipy 1.18.1, lightgbm 4.7.0, xgboost 3.4.1, catboost 1.2.10)
 Wall-clock fit times of the main models are in Section~\ref{sec:res-features_cost}.
 
 \begin{table}[htbp]

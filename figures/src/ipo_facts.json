@@ -2,9 +2,9 @@
  "about": {
   "what": "Facts behind the R4 IPO figures (figures/ipo_overview.*, figures/ipo_final_model.*), drawn by figures/src/ipo.py.",
   "branch": "final-upgrade",
-  "date": "2026-12-26 (fix round 2 after review round 2; fix round 1 earlier on 2026-12-26; first version 2026-12-25)",
+  "date": "2026-12-27 (R7 update: R2.3 result and WoE (b) control reading, N1 st7 post-hoc reports evaluated, N2 distillation evaluated and not adopted (fixer pass 2026-12-27 evening); phase names replaced by section references in the overview caption). Earlier: fix round 2 after review round 2 and fix round 1 on 2026-12-26; first version 2026-12-25",
   "sections": {
-   "current_status": "Phase statuses as of 2026-12-26 (R1, R2, R3, prototype branch, final model, st7 post-hoc reports), with sources. They override any older status in verified_facts and renderer_rechecks.",
+   "current_status": "Phase statuses as of 2026-12-27 (R1, R2, R3, prototype branch, final model, st7 post-hoc reports incl. N2), with sources. They override any older status in verified_facts and renderer_rechecks.",
    "verified_facts": "Copied verbatim from the three fact-checkers (inputs, process, outputs), with their sources (2026-12-25). Statuses in it are superseded by current_status.",
    "renderer_rechecks": "Facts the renderer re-read in the repository; entries marked superseded_by are out of date.",
    "deviations_from_verified_facts": "Every place where the figures depart from verified_facts, and why.",
@@ -17,18 +17,19 @@
   "status_vocabulary": "Implemented / Evaluated / Planned; 'Evaluated, not in final model' for branches that were tried and dropped. Both legends name the blue style 'Implemented + evaluated: st7' (plan line 111: identical labels); all three words are visible in the overview (legend and status lines).",
   "encoding": {
    "final": "blue #257de0, thick 2.0 pt border (boxes, learner frame) and 2.0 pt arrow: implemented and evaluated part of the final model st7.",
-   "impl": "thin 0.9 pt solid light grey #8a8a8a border or arrow: evaluated analysis, not a model component (R1 audit, R3 macro overlay, its inputs and output).",
+   "impl": "thin 0.9 pt solid light grey #8a8a8a border or arrow: evaluated analysis, not a model component (external audit, macro overlay with its inputs and output, the st7 post-hoc reports of N1).",
    "plan": "thin 0.9 pt dashed light grey #8a8a8a border or arrow: Planned, or evaluated and not in the final model; the italic status line in the box says which.",
    "grayscale": "Relative luminance: blue #257de0 0.204, stroke grey #8a8a8a 0.254 (computed with the sRGB formula). In black-and-white print the st7 strokes are thick and slightly darker, all others thin and lighter. Text grey #666666 (0.133) is used only for free labels, chip outlines and band names. Before review round 2 the arrows were 1.6 pt blue vs 0.9 pt #666666, which had similar weight at report scale.",
    "challenge_tags": "C1 severe class imbalance (91.9 % vs 8.1 %); C2 multi-table relational and temporal complexity; C3 structural missingness, mixed feature scales, underwriting interpretability; (Cx) = indirect only. Tags are space-separated in both figures ('C1 C3'). Source: docs/CLAUDE_CODE_FINAL_PLAN.md line 115; report/latex/sections/02_introduction.tex."
   },
-  "legibility": "Every text must print at >= 7 pt when the figure is scaled to the report text width 6.27 in (report/latex/main.tex line 38: A4, 2.54 cm margins): font_pt x 6.27 / width_in >= 7. Overview 10.0 x 5.625 in, box text 11.2 pt (7.02 pt in print, 14.9 pt on a 13.333-in slide); final model 8.0 x 10.027 in, text 9.0 pt (7.05 pt in print). Page fit (check_layout): H x 6.27 / W + 6 pt caption skip + caption lines x 14.5 pt + 1 spare line <= 9.69 in (A4 text block; 12pt class, normalsize caption, skip 6pt: main.tex lines 31, 38, 80, 82); caption lines are estimated for 12 pt Times New Roman at 6.27 in. Word budgets: 300 (overview) / 450 (final model) words in boxes."
+  "legibility": "Every text must print at >= 7 pt when the figure is scaled to the report text width 6.27 in (report/latex/main.tex line 38: A4, 2.54 cm margins): font_pt x 6.27 / width_in >= 7. Overview 10.0 x 5.625 in, box text 11.2 pt (7.02 pt in print, 14.9 pt on a 13.333-in slide); final model 8.0 x 10.178 in, text 9.0 pt (7.05 pt in print). Page fit (check_layout): H x 6.27 / W + 6 pt caption skip + caption lines x 14.5 pt + 1 spare line <= 9.69 in (A4 text block; 12pt class, normalsize caption, skip 6pt: main.tex lines 31, 38, 80, 82); caption lines are estimated for 12 pt Times New Roman at 6.27 in. Word budgets: 300 (overview) / 450 (final model) words in boxes.",
+  "box_titles": "Box titles carry no revision-phase names (R1, R2.3, R3, N1, N2): the report also uses R3, R4, R6 as names of earlier experiment runs. The overview caption points to \\cref{sec:res-external} for the external-data results."
  },
  "current_status": {
   "R1": {
    "phase": "R1 external validity audit (per-source ablation + TOST, delta 0.001 AUROC)",
    "status": "Evaluated (done 2026-12-25)",
-   "result": "All six LightGBM arms (B, C, All x legacy, rebuilt) are labelled 'equivalent' to internal-only within +/-0.001 AUROC (tables/external_tost.csv, holm_family 'arms (LightGBM default)', label, delta_margin 0.001). Among the R1.4 learners, WoE scorecard (b) with the external columns forced in is labelled 'helps' (delong_delta 0.0009177, printed +0.000918; tables/external_tost.csv line 9). README.md lines 110 and 138 says 'probably via the REGION_RATING_CLIENT relabelling, exact control pending'; the exact control is R2 amendment 1 (configs/external_r2.yaml woe_b_controls, commit a0a9e2c). The overview box says 'TOST ±0.001: equivalent'; the WoE (b) row is in the suggested overview caption.",
+   "result": "All six LightGBM arms (B, C, All x legacy, rebuilt) are labelled 'equivalent' to internal-only within +/-0.001 AUROC (tables/external_tost.csv, holm_family 'arms (LightGBM default)', label, delta_margin 0.001). Among the R1.4 learners, WoE scorecard (b) with the external columns forced in is labelled 'helps' (delong_delta 0.0009177, printed +0.000918; tables/external_tost.csv line 9). README.md lines 110 and 138 says 'probably via the REGION_RATING_CLIENT relabelling, exact control pending'; the exact control is R2 amendment 1 (configs/external_r2.yaml woe_b_controls, commit a0a9e2c); it has run, and its pre-registered reading is in current_status.R2.woe_b_controls. The overview box says 'TOST ±0.001: equivalent'; the WoE (b) row is in the suggested overview caption.",
    "legacy_in_st7": "The 10 legacy external columns (sources A, B, C) are inside the st7 members' inputs through the push base cache: results/push/cache/fold1_names.json indices 313-322 (re-checked by verify_against_repo); audit/R0_inventory.md line 269 (risk 8).",
    "sources": [
     "tables/external_tost.csv",
@@ -43,17 +44,71 @@
   },
   "R2": {
    "phase": "R2 where/why external data could matter (R2.1 learning curve, R2.2 subgroups, R2.3 external target-encoding prior, R2.4 placebo; amendment 1: exact WoE scorecard (b) controls)",
-   "status": "Planned: no result yet (approved and launched 2026-12-26; full stage running, no summary)",
-   "detail": "Commit a0a9e2c (2026-12-26 16:24:00 +0800, 'prereg(R2): amendment 1, exact WoE scorecard (b) controls, before any R2 fit') says 'approved by the user on 2026-12-26 with R2'. Two python processes 'scripts/revision/r2_external_where.py --stage full --n-jobs 16' started 2026-12-26 16:24:23 (Win32_Process CreationDate, read during fix round 2). results/revision/r2/runs.jsonl has one record: run_dir results\\runs\\20261226T082424Z_r2_external_full, stage full, n_jobs 16, folds 1-5, amendments 1. At 16:48 results/revision/r2/ held fits.jsonl, full_fold1.npz, ids.npy, y.npy and subsets.parquet, and no summary.json. results/push/queue_r2.sh runs subsets -> full -> learning curve (6 h gate) -> analyse. The brief of fix round 2 said 'NOT STARTED, awaiting approval'; it was written before the launch. The R2.3 box says 'Planned: no result yet', which is true before and during the run. Once results/revision/r2/summary.json exists, verify_against_repo stops the render until the box carries the R2.3 result label ('Evaluated' or 'Evaluated, not in final model'). The rebuilt ext2 features themselves were evaluated in R1 (equivalent) and are not in st7, hence 'Evaluated, not in final model' on the rebuilt-external box.",
+   "status": "Evaluated (done 2026-12-26 22:42, results/revision/r2/ last written then; post-run analyse fixes 2026-12-27, summary.json post_run_changes, file written 2026-12-27 11:32). The external TE prior is not in st7: 'Evaluated, not in final model'.",
+   "detail": "History: approved and launched 2026-12-26 16:24 (commit a0a9e2c, amendment 1 = exact WoE scorecard (b) controls); full stage folds written 17:15-18:59, learning-curve stage 18:59-22:34 (results/revision/r2/full_fold*.npz, lc_fold*.npz, runs.jsonl). The rebuilt ext2 features themselves were evaluated in R1 (equivalent) and are not in st7, hence 'Evaluated, not in final model' on the rebuilt-external box.",
    "sources": [
+    "results/revision/r2/summary.json (full.te_prior, woe_b_controls, post_run_changes)",
+    "tables/external_te_prior.csv",
+    "tables/external_woe_controls.csv",
+    "configs/external_r2.yaml",
     "git commit a0a9e2c (message)",
-    "configs/external_r2.yaml (woe_b_controls at line 180; amendment record near line 277; outputs at line 254)",
-    "results/revision/r2/runs.jsonl",
-    "results/push/queue_r2.sh",
-    "scripts/revision/r2_external_where.py (summary.json written at line 982)",
-    "results/smoke/r2_smoke/summary.json",
-    "audit/STATUS.md line 3 ('R2 running (started 2026-12-26 16:24)'); line 41 still says R2.1-R2.4 'wait for the user's go' (stale)"
-   ]
+    "results/revision/r2/runs.jsonl"
+   ],
+   "te_prior": {
+    "box": "P_te_prior (overview): 'Δ −0.000074: equivalent', status line 'Evaluated, not in final model', dashed",
+    "contrast": "T - I on full data (307,511 OOF rows, 5 folds), LightGBM default (300 trees), 10 seeds, arm I = R1 fits with the same seeds (r1)",
+    "delta": -7.399738997782013e-05,
+    "ci90": [
+     -0.0001875066549319009,
+     3.951187497626067e-05
+    ],
+    "p": 0.28354685209041575,
+    "p_tost": 2.3140729772760355e-41,
+    "seed_paired_mean": -6.8809079844101e-05,
+    "seed_paired_ci90": [
+     -0.0002556724298049464,
+     0.00011805427011674435
+    ],
+    "delta_margin": 0.001,
+    "label": "equivalent",
+    "seed_check": "ok",
+    "printed": "-0.000074 (6 decimals, as R1's caption value +0.000918)",
+    "sources": [
+     "results/revision/r2/summary.json full.te_prior",
+     "tables/external_te_prior.csv (one row, arm T, reference I)"
+    ]
+   },
+   "woe_b_controls": {
+    "where": "overview caption only (no box): 'the pre-registered reading of its exact controls is that the gain comes from internal information forced into the scorecard's variable list, not from external content'",
+    "reading": "The WoE (b) gain comes from internal information forced into the list, not from external content",
+    "rule_met": "internal information",
+    "H1": {
+     "contrast": "W_int4_ext6 - W_int4",
+     "delta": -4.783133491281788e-05,
+     "ci90_low": -0.00011522161837054359,
+     "ci90_high": 1.9558948544907826e-05,
+     "p_holm": 0.24302414745131617,
+     "label": "equivalent"
+    },
+    "H2": {
+     "contrast": "W_rrc - W0",
+     "delta": 0.0006239717443939918,
+     "ci90_low": 0.0004263161963126389,
+     "ci90_high": 0.0008216272924753448,
+     "p_holm": 4.1480007231143287e-07,
+     "label": "helps, < delta"
+    },
+    "permutation": {
+     "n_perm": 20,
+     "p_one_sided": 0.7142857142857143,
+     "delta_real_W_ext6_minus_W0": 0.0008631093243288701
+    },
+    "W_reg_vs_W_rrc_max_abs_diff": 0.0,
+    "r1_woe_b_minus_woe_I": 0.0009177407698680584,
+    "caveat": "H1 binning caveat (pre-registered): the scorecard bins OCCUPATION_TYPE as top 9 + other + missing, coarser than the 13-18 values of the external occupation columns (woe_b_controls.reading_notes (a)); not in the caption (space), stated in the report's external-data section.",
+    "source": "results/revision/r2/summary.json woe_b_controls (reading, reading_basis, primary, permutation, reading_notes); configs/external_r2.yaml woe_b_controls.reading_rule (amendment 1)"
+   },
+   "not_drawn": "R2.1 learning curve, R2.2 subgroups, R2.4 placebo and the R2.5 validity table are not drawn in the IPO figures (outputs: tables/external_learning_curve.csv, external_subgroups.csv, external_placebo.csv, external_validity_merged.csv; results/revision/r2/summary.json)."
   },
   "R3": {
    "phase": "R3 macro scenario overlay (IFRS 9 style)",
@@ -102,14 +157,36 @@
    "U1": "U1 = 'LightGBM tuned U1, 3-seed bag' (tables/kaggle_submissions.csv line 11), the final CV pick under the pre-registered rule 'highest full OOF AUROC' (README.md line 93); pooled OOF AUROC 0.79056 (results/push/stack/st7/summary.json combiners.c_lr.vs_u1.auc2 0.7905632 = u1_auroc_same_rows). Defined in the final-model figure (O_pd: 'tuned LightGBM') and caption."
   },
   "st7_posthoc": {
-   "status": "Planned (N1; SHAP via N2 distillation, medoids N5)",
-   "detail": "No calibration, 80 %-approval, subgroup, PR-AUC or SHAP output exists for st7. SHAP exists for U1 (FE6, 15 pipelines: results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json n_cells 15) and for the R6 default LightGBM (results/runs/20261205T164039Z_posthoc_full: shap_global.csv, fig_shap_global.png, shap_cases/; run_meta.json args.pipelines_dir results/runs/20261205T065127Z_predict_kaggle/pipelines). Medoid profiles: pilot only (medoid_profiles.csv, 30 rows; run_meta.json args.medoid_folds [1], feature_sample_frac 0.05). N1 is pre-registered in configs/st7_posthoc.yaml (commit c447f03, 2026-12-26 16:43, 'before any N1 run'); no N1 output exists yet, so the boxes stay 'Planned'.",
+   "status": "Evaluated (N1 done 2026-12-27); st7 explanations: SHAP and medoid profiles of st7 Planned; N2 distillation evaluated (finished 2026-12-27 16:00, commit c365ea1), no student adopted",
+   "N1": {
+    "what": "80 %-approval decision (cross-fitted and global cut-offs), calibration (ECE, reliability, I8 prior shift), subgroup / fairness report (H7), F3 conformal reject option, on the st7 OOF PDs",
+    "run": "started 2026-12-27T03:44:56Z (UTC), runtime 913.2 s; reported_result True, smoke False, checks.all_pass True, alignment.all_pass True, parity.n_fail 0",
+    "drawn": "O_pd: pooled OOF PR-AUC 0.30485 (tables/st7_posthoc_approve80.csv, model st7, population all, column PR-AUC 0.304848111643811; same value on both rule rows); O_decision and O_calib (overview) and O_post (final model) are thin solid grey 'Evaluated for st7' / 'Evaluated on the st7 OOF PDs'. No other N1 number is in the boxes.",
+    "pre_specification": "configs/st7_posthoc.yaml (commit c447f03, 'before any N1 run')",
+    "sources": [
+     "results/revision/r6_n1/summary.json",
+     "tables/st7_posthoc_*.csv",
+     "scripts/revision/r6_n1_st7_posthoc.py",
+     "figures/st7_reliability.pdf, st7_reliability_tl2.pdf, st7_f3_conformal.pdf"
+    ]
+   },
+   "explanations": {
+    "existing": "SHAP exists for U1 (FE6, 15 pipelines: results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json n_cells 15) and for the R6 default LightGBM (results/runs/20261205T164039Z_posthoc_full: shap_global.csv, shap_cases/; run_meta.json args.pipelines_dir results/runs/20261205T065127Z_predict_kaggle/pipelines). Medoid profiles: pilot only (medoid_profiles.csv, 30 rows; run_meta.json args.medoid_folds [1], feature_sample_frac 0.05).",
+    "st7_shap_medoids": "Planned (not implemented for st7): overview O_explain 'Planned for st7', dashed.",
+    "N2_distillation": "LightGBM and EBM students trained on st7's cross-fitted OOF logits (soft labels), with hard-label controls (configs/st7_distill.yaml, commit 100385a; runner scripts/revision/r6_n2_distill.py and queue, commit 3c3f2e8). The pre-registered fold-1 time gate stopped the first run at 13:38 (checks ok, projection 295.7 min vs 120); after the team's go-ahead it was resumed with --accept-gate (gate.json: written_at 2026-12-27T14:25:28, checks_ok True, time_ok False, accept_gate_flag True). Evaluated: results/revision/r6_n2/summary.json (smoke False, finished_at 2026-12-27T15:59:59; results commit c365ea1). Leak-adjusted H2 (L_soft - st7, TL2) -0.00330, TOST p 0.973, 'not equivalent'; leak-adjusted H4 (E_soft - U1, TL2) -0.00419, TOST p 0.967, 'not equivalent' (summary.json leak_adjusted_tests). No student is adopted; st7 stays final (report sec:res-distill). The final-model O_post line says 'distillation: evaluated, not adopted'.."
+   },
    "sources": [
     "docs/CLAUDE_CODE_REVISION_PLAN.md lines 177-181 (N1, N2, N5)",
-    "results/findings/fe6_shap_stability_full/20261206T015106Z/summary.json",
-    "results/runs/20261205T164039Z_posthoc_full/run_meta.json",
-    "configs/st7_posthoc.yaml (c447f03)"
+    "configs/st7_posthoc.yaml (c447f03)",
+    "results/revision/r6_n1/summary.json",
+    "configs/st7_distill.yaml (100385a)",
+    "results/revision/r6_n2/gate.json",
+    "results/revision/r6_n2/summary.json"
    ]
+  },
+  "light_mods_b1": {
+   "status": "Pre-registered (configs/light_mods_b1.yaml, commit 029b6c5), runs after N2; not drawn",
+   "consequence": "configs/light_mods_b1.yaml selection.consequence: an adopted modification only becomes the candidate to replace st7; the replacement is a user decision at the R6 checkpoint (results/revision/r6_light_b1/decision.json). If st7 is replaced, both IPO figures need a new final-model pass (members, combiner, AUROCs, Kaggle)."
   }
  },
  "verified_facts": {
@@ -825,7 +902,7 @@
    "claim": "audit/STATUS.md at render time: line 3 'Last update: 2026-12-25 03:45 (... R0 and R1 done; R1 verified; R4 in progress; R2.1-R2.4 await the user's go)'; line 41 R2.1-R2.4 (incl. R2.3 TE prior) wait for the user's go; line 43 R3 'not started; needs the NPL and unemployment series'; line 44 R4 in progress",
    "source": "audit/STATUS.md",
    "result": "updated during the run (the facts cite lines 11-12 of the 2026-12-24 21:40 version)",
-   "superseded_by": "current_status (2026-12-26, fix round 2): R1 done; R2 approved and running, Planned: no result yet; R3 done and committed (STATUS.md line 43 updated in e50a91b)"
+   "superseded_by": "current_status (2026-12-27): R1, R2, R3, N1 and N2 done"
   },
   {
    "claim": "R3 pre-registered: World Bank WDI annual series npl FS.AST.NPER.ZS, unemployment SL.UEM.TOTL.ZS, inflation FP.CPI.TOTL.ZG; countries CZE (baseline) + USA, RUS, KAZ, SVK, POL; outputs src/macro_overlay.py, tables/macro_scenarios.csv, figures/macro_scenario_ecl.pdf, results/revision/r3_macro/summary.json",
@@ -849,7 +926,7 @@
    "claim": "R2.3 code and its 2 % smoke run exist; no R2 output directory",
    "source": "scripts/revision/r2_external_where.py; results/smoke/r2_smoke/summary.json; configs/external_r2.yaml line 178 (outputs results/revision/r2/)",
    "result": "confirmed; results/revision/r2 does not exist",
-   "superseded_by": "current_status.R2 (2026-12-26 16:24: R2 approved and launched; results/revision/r2/ exists, no summary.json)"
+   "superseded_by": "current_status.R2 (R2 done 2026-12-26 22:42)"
   },
   {
    "claim": "Czech CPI, consumer-loan and interbank-rate series on disk",
@@ -896,7 +973,7 @@
    "claim": "R2: results/revision/r2/ does not exist; R2.3 code and its 2 % smoke run exist",
    "source": "filesystem; scripts/revision/r2_external_where.py; results/smoke/r2_smoke/summary.json",
    "result": "confirmed (2026-12-26); verify_against_repo warns if results/revision/r2 appears",
-   "superseded_by": "current_status.R2 (2026-12-26 16:24: R2 approved and launched; results/revision/r2/ exists, no summary.json)"
+   "superseded_by": "current_status.R2 (R2 done 2026-12-26 22:42)"
   },
   {
    "claim": "SHAP for U1 (FE6, n_cells 15) and the R6 default LightGBM; medoid profiles pilot only (30 rows, fold 1, 5 % sample)",
@@ -911,7 +988,8 @@
   {
    "claim": "R2 approved and launched: commit a0a9e2c (2026-12-26 16:24:00 +0800) 'approved by the user on 2026-12-26 with R2'; processes 'r2_external_where.py --stage full --n-jobs 16' started 16:24:23; runs.jsonl stage full, amendments 1; no results/revision/r2/summary.json",
    "source": "git show a0a9e2c; Win32_Process (PIDs 17584, 10980); results/revision/r2/runs.jsonl; directory listing 16:48",
-   "result": "confirmed in fix round 2; verify_against_repo prints the runs.jsonl stages and stops once summary.json exists"
+   "result": "confirmed in fix round 2; verify_against_repo prints the runs.jsonl stages and stops once summary.json exists",
+   "superseded_by": "current_status.R2 (R2 done; the runs.jsonl print and the stop on summary.json were replaced by the R2.3 result checks in R7)"
   },
   {
    "claim": "R3 committed: 49ad9ea (2026-12-26 16:41 +0800), review record e50a91b; audit/STATUS.md line 43 'done 2026-12-26'; line 3 'R0, R1 and R3 done; R2 running (started 2026-12-26 16:24)'",
@@ -926,53 +1004,76 @@
   {
    "claim": "WoE scorecard (b) 'helps' delong_delta 0.0009177407698679474 (+0.000918); README line 133 'probably via the REGION_RATING_CLIENT relabelling, exact control pending'; exact control = R2 amendment 1 (woe_b_controls)",
    "source": "tables/external_tost.csv line 9; README.md lines 110 and 138; configs/external_r2.yaml line 180 (a0a9e2c)",
-   "result": "matches; the caption value is re-checked on every run"
+   "result": "matches; the caption value is re-checked on every run",
+   "superseded_by": "current_status.R2.woe_b_controls (the exact control has run; its reading is in the overview caption)"
   },
   {
    "claim": "N1 st7 post-hoc reports pre-registered, not run",
    "source": "configs/st7_posthoc.yaml (commit c447f03 'before any N1 run'); no N1 output in results/revision/",
-   "result": "confirmed in fix round 2; O_post / O_decision / O_calib stay Planned (N1)"
+   "result": "confirmed in fix round 2; O_post / O_decision / O_calib stay Planned (N1)",
+   "superseded_by": "current_status.st7_posthoc.N1 (N1 done 2026-12-27)"
   },
   {
    "claim": "page geometry: A4 text block 9.69 in tall (297 mm - 2 x 25.4 mm), text width 6.27 in; 12pt article; captions font=normalsize (12/14.5 pt), figure caption skip 6pt",
    "source": "report/latex/main.tex lines 31, 38, 80, 82",
    "result": "used by check_layout's page-fit check"
+  },
+  {
+   "claim": "R2.3 T - I full data: delta -7.399738997782013e-05 (prints -0.000074), label equivalent, margin 0.001, seed_check ok, 10 seeds, arm I from r1; tables/external_te_prior.csv has the same delta and label",
+   "source": "results/revision/r2/summary.json full.te_prior; tables/external_te_prior.csv",
+   "result": "matches; re-checked by verify_against_repo() on every run (box and caption) (2026-12-27)"
+  },
+  {
+   "claim": "WoE (b) controls: reading 'The WoE (b) gain comes from internal information forced into the list, not from external content', rule_met 'internal information', H1 equivalent, H2 'helps, < delta'; r1_woe_b_minus_woe_I equals the R1 'helps' delong_delta",
+   "source": "results/revision/r2/summary.json woe_b_controls; tables/external_tost.csv",
+   "result": "matches; re-checked on every run (caption sentence) (2026-12-27)"
+  },
+  {
+   "claim": "N1 reported full run with passing checks; st7 pooled OOF PR-AUC 0.304848111643811 (prints 0.30485), AUROC 0.80500 on the same rows",
+   "source": "results/revision/r6_n1/summary.json (reported_result, smoke, checks, alignment, parity); tables/st7_posthoc_approve80.csv (model st7, population all)",
+   "result": "matches; re-checked on every run (2026-12-27)"
+  },
+  {
+   "claim": "N2: full run resumed with --accept-gate after a passed check; no summary.json",
+   "source": "results/revision/r6_n2/gate.json (smoke, checks_ok, accept_gate_flag, decision); results/revision/r6_n2/ listing",
+   "result": "confirmed 2026-12-27; verify_against_repo stops once results/revision/r6_n2/summary.json exists"
   }
  ],
  "deviations_from_verified_facts": [
-  "Statuses follow current_status (2026-12-26), not verified_facts: the R3 boxes are drawn thin solid grey (evaluated analysis, not a model component): IN_macro (no status line), P_macro 'Implemented; not validated', O_ecl 'Evaluated: scenario only, not validated on labels', where the facts say Planned / not started. The R3 inputs are the World Bank WDI NPL, unemployment and inflation series for CZE + 5 countries, not the Czech CPI and rate series in data/external/macro_cze (those are the facts' IN_macro; they are not used by R3 and are left out).",
-  "P_te_prior: the facts say 'Implemented, not evaluated (code + 2 % smoke)'. Drawn dashed as 'Planned: no result yet': R2 was approved and launched on 2026-12-26 (a0a9e2c) and has no summary yet (current_status.R2).",
+  "Statuses follow current_status (2026-12-27), not verified_facts: the R3 boxes are drawn thin solid grey (evaluated analysis, not a model component): IN_macro (no status line), P_macro 'Implemented; not validated', O_ecl 'Evaluated: scenario only, not validated on labels', where the facts say Planned / not started. The R3 inputs are the World Bank WDI NPL, unemployment and inflation series for CZE + 5 countries, not the Czech CPI and rate series in data/external/macro_cze (those are the facts' IN_macro; they are not used by R3 and are left out).",
+  "P_te_prior: the facts say 'Implemented, not evaluated (code + 2 % smoke)'. Drawn dashed as 'Evaluated, not in final model' with the R2.3 result 'Δ −0.000074: equivalent' (T - I, full data, 10 seeds; current_status.R2.te_prior). Before R2 finished it read 'Planned: no result yet'.",
   "Edges into P_te_prior: both are drawn, IN_ext_rebuilt -> P_te_prior (the prior is computed from the rebuilt CZE relative wage; inputs fact-checker) and P_ext_audit -> P_te_prior (R1 found no gain as features, so R2.3 tests the rebuilt data as a prior; process fact-checker, review issue 6).",
   "IN_ext_rebuilt -> P_ext_audit is drawn solid grey (a completed evaluation flow, like legacy -> audit); the rebuilt box itself stays dashed ('Evaluated, not in final model'). In the overview the two audit inputs share one trunk.",
   "P_comb (combiner choice) is merged into the st7 box of the final-model figure (review issue 4 alternative); it has no fact id of its own and draws the combiner AUROCs and the rule from process.P_stack and results/push/stack/st7/summary.json.",
-  "The facts' 'every external arm equivalent' is kept for the six arms ('TOST ±0.001: equivalent'); the R1.4 WoE scorecard (b) 'helps' row (+0.000918) is not in the boxes (space). It is in the suggested overview caption (checked against tables/external_tost.csv delong_delta) and in current_status.R1.",
-  "The four Planned st7 post-hoc outputs (approve/reject, calibration, subgroup, explanations) are separate boxes in the overview (the plan's output chain) and one box 'st7 post-hoc reports: Planned (N1)' in the final-model figure (review issue 3). In the overview, calibration and subgroup report share one box.",
+  "The facts' 'every external arm equivalent' is kept for the six arms ('TOST ±0.001: equivalent'); the R1.4 WoE scorecard (b) 'helps' row (+0.000918) and the pre-registered reading of its R2 exact controls ('internal information forced into the list, not external content') are not in the boxes (space). Both are in the suggested overview caption (checked against tables/external_tost.csv delong_delta and results/revision/r2/summary.json woe_b_controls.reading) and in current_status.R1 / R2.",
+  "The st7 post-hoc outputs (approve/reject, calibration, subgroup, explanations) are separate boxes in the overview (the plan's output chain) and one box 'st7 post-hoc reports' in the final-model figure (review issue 3). Since N1 (2026-12-27) approve/reject and calibration/subgroups are thin solid grey 'Evaluated for st7'; explanations stay dashed 'Planned for st7' in the overview; the final-model box is thin solid grey and its italic lines give the status per part ('Evaluated on the st7 OOF PDs'; 'st7 distillation: result pending'). In the overview the report bus is solid grey to the evaluated boxes and dashed to the explanations box. Calibration and subgroup report share one box.",
   "Style: blue #257de0 with 2.0 pt borders and 2.0 pt arrows marks st7; everything else is 0.9 pt light grey #8a8a8a (review 2, black-and-white print).",
   "The overview has no P_agg -> P_blocks (v2) bypass arrow and no raw-row arrows: there is no free lane for them at 11.2 pt. P_blocks and P_learners state the raw-row inputs ('ll, lpd, ll2: raw loan rows', 'SEQ-MIL: raw rows'); the final-model figure draws the v2 bypass and labels the relational flow.",
   "Overview P_split: the inline text is 'folds for every fold-local step' (review 2); folds.csv and seed 42 are in the final-model frame title (verified_facts.process.P_split: StratifiedKFold(5, shuffle, random_state 42)).",
-  "Overview IN_ext_legacy gives the key per source: 'A, C: key none', 'B: key OCCUPATION_TYPE' (review 2); the column count moved into the title."
+  "Overview IN_ext_legacy gives the key per source: 'A, C: key none', 'B: key OCCUPATION_TYPE' (review 2); the column count moved into the title.",
+  "Overview box titles and the overview caption use names, not revision-phase codes: 'External audit' (was 'R1 external audit'), 'External TE prior' (was 'R2.3 TE prior'), 'Macro overlay' (was 'R3 macro overlay'), 'Scenario ECL' (was 'Scenario ECL (R3)'); the legacy-external box line 'audit: equivalent to internal-only' (was 'R1: ...'). Reason: the report uses R3, R4, R6 as names of earlier experiment runs."
  ],
  "shortened_or_omitted": [
   "Overview: the P_split band has no outgoing arrows (no free lane); its inline text says it sets the folds of every fold-local step (encoding, blocks, learners, cross-fitted stack). P_agg is built once for train + test without labels or folds (final-model figure).",
   "Overview: relational raw-row flows (ll, ll2, lpd on raw loan rows; SEQ-MIL on raw monthly sequences) are text in P_blocks / P_learners, not arrows. Final-model figure: IN_rel -> P_agg is drawn and labelled; the raw-row flows are in the P_blocks text and the nn row ('raw monthly loan sequences').",
-  "Overview: no numbers for R1 (except the ±0.001 margin), R3 or U1 in the boxes; the WoE (b) 'helps' row, the st8 p-value (0.847) and the R3 file are in the suggested caption; the rest is in current_status.",
+  "Overview: the only result numbers in the boxes are st7's pooled OOF AUROC and PR-AUC, the Kaggle scores, the st8 - st7 difference and the R2.3 delta (−0.000074); no numbers for R1 (except the ±0.001 margin), R3, N1 (besides PR-AUC) or U1. The WoE (b) 'helps' row and its control reading, the R2.3 seeds and margin, the st8 p-value (0.847) are in the suggested caption; the rest is in current_status.",
   "Overview IN_macro: 'CZE + 5' = CZE baseline + USA, RUS, KAZ, SVK, POL sensitivity countries (configs/macro_overlay.yaml).",
   "Overview IN_ext_rebuilt: 'region' = REGION_RATING_CLIENT (rebuilt C; a scenario mapping, not a geographic join), defined in the suggested overview caption; rebuilt B maps OCCUPATION_TYPE via ISCO-08 / SOC. Legacy per-source detail (A 3 constants, B 4 cols, C 1 constant + 2 internal transforms) is in the final-model figure.",
   "IN_app: 24,825 defaults and 8.07 % are in the final-model figure only; the overview's C1 footer gives 91.9 % vs 8.1 %.",
   "P_enc: inner StratifiedKFold detail and the EXT_SOURCE imputer models; P_blocks: fold-1 screen deltas and the screened-out blocks (link, sell, rp, dec, haz, aff, lpd2, knn2, ll3, evo, fe, cf).",
   "P_learners: stratified 10 % inner holdout per member (seed + fold).",
-  "P_te_prior: TE(v) = (s_v + 20 p_ext(v)) / (n_v + 20) with p_ext from the rebuilt CZE relative wage; pre-registered rare_occupation subset (7 levels, 9,238 rows).",
+  "P_te_prior: TE(v) = (s_v + 20 p_ext(v)) / (n_v + 20) with p_ext from the rebuilt CZE relative wage; pre-registered rare_occupation subset (7 levels, 9,238 rows). R2.3 CI, p values and seed-paired interval: current_status.R2.te_prior (not drawn).",
   "P_ext_audit: CIs, Holm p values, validity-table details, R1.4 learner rows.",
   "P_macro: satellite spec logit(NPL) ~ unemployment per country, baseline / adverse / severe = 2014-2018 mean, +1 SD, +2 SD; I8 prior shift; LGD 0.45 / 0.75; weights 0.6 / 0.3 / 0.1 (illustrative). No R3 results (brief).",
-  "O_pd: U1 PR-AUC 0.28341, st7 - U1 p 4.6e-144; U1's pooled OOF AUROC 0.79056 is in the final-model caption. O_kaggle: U1 bag 0.79481 / 0.79078. U1 reference numbers for the Planned reports (rejects 14,246 of 24,825 defaulters at 80 % approval; ECE 0.00197; gender approval-rate gap 0.10952) are kept in renderer_rechecks and verified_facts.",
-  "O_post: F3 conformal reject option (20 % pilot only) is not listed. SHAP: the box says 'U1 and R6 LightGBM; st7 via N2'; the FE6 detail (15 U1 pipelines) is in current_status.st7_posthoc. 'medoid profiles' is shortened to 'medoids'.",
+  "O_pd: U1 PR-AUC 0.28341, st7 - U1 p 4.6e-144; U1's pooled OOF AUROC 0.79056 is in the final-model caption. O_kaggle: U1 bag 0.79481 / 0.79078. N1's st7 decision, calibration and subgroup numbers are not in the boxes (tables/st7_posthoc_*.csv; report section sec:res-st7-posthoc). U1 reference numbers (rejects 14,246 of 24,825 defaulters at 80 % approval; ECE 0.00197; gender approval-rate gap 0.10952) are kept in renderer_rechecks and verified_facts.",
+  "O_post: N1's F3 conformal reject option (tables/st7_posthoc_f3.csv; auto-reject not recommended) is not listed. SHAP: the box says 'SHAP: U1, R6 LightGBM; medoids: pilot'; the FE6 detail (15 U1 pipelines) is in current_status.st7_posthoc.explanations. 'st7 distillation' = N2's LightGBM and EBM students (defined in the final-model caption).",
   "Seeds for nn are drawn as '-': in results/push/stack/st7/summary.json member_folds['nn'] holds per-fold row counts (61,503 / 61,502), not a seed list.",
   "Final-model figure (review 2 page fit and word count): the P_stack combiner list is one line and the rule one line; the dagger footnote is one line ('f5m_mlp 6' = its 6 non-constant legacy columns; 'f5m_dae 4' = kept in every fold); P_agg no longer repeats 'base aggregates; v2 block 790 cols' (the bypass label and P_blocks carry it); the neural family title is 'Neural members (3)' (inputs are in the table); the binned-scorecard title drops 'L2' (verified_facts.process.P_L_linear); IN_app drops '(Kaggle)'.",
   "Final-model figure: IN_ext_rebuilt, IN_macro, P_ext_audit, P_te_prior, P_proto, P_macro and O_ecl are left out because they are not part of st7; the fixed split is folded into the learner-frame title (folds.csv, seed 42)."
  ],
  "suggested_captions": {
-  "ipo_overview": "Input--process--output overview of the default-risk pipeline. Left: inputs with row counts and join keys (region = \\texttt{REGION\\_RATING\\_CLIENT}, a scenario mapping, not a geographic join). Middle: the fold-safe pipeline of the final model st7 (right lane) and the side branches (left lane). R1: all six external ablation arms are equivalent to internal-only within $\\pm0.001$ AUROC (TOST); one R1.4 learner, the WoE scorecard (b), is labelled helps ($+0.000918$), and its exact control runs in R2. R2.3 external target-encoding prior: no result yet. Prototype branch: st8 = st7 plus \\texttt{f5m\\_proto} and \\texttt{f5m\\_ricl}, pooled AUROC $-0.00001$ vs st7 ($p = 0.847$). R3: World Bank macro series shift the st7 PDs per scenario; not validated on Home Credit labels. Kaggle scores are descriptive only. Thick blue: implemented and evaluated part of st7; thin solid grey: evaluated, not a model component; thin dashed grey: planned, or evaluated and not in the final model (the italic line in each box says which). C1--C3: challenge addressed; (Cx): indirect. Detail: Fig.~\\ref{fig:ipo-final}; sources: \\texttt{figures/src/ipo\\_facts.json}.",
-  "ipo_final_model": "Final model st7: inputs, label-free aggregation, fold-local encoding and per-fold feature blocks feed 11 level-1 learners and the cross-fitted logistic combiner \\texttt{c\\_lr}. Thick blue: implemented and evaluated part of st7; dashed grey: planned for st7. U1 = tuned single LightGBM, 3-seed bag, the pre-registered CV pick (pooled OOF AUROC 0.79056). Sources: \\texttt{figures/src/ipo\\_facts.json}."
+  "ipo_overview": "Input--process--output overview of the default-risk pipeline. Left: inputs with row counts and join keys (region = \\texttt{REGION\\_RATING\\_CLIENT}, a scenario mapping, not a geographic join). Middle: the fold-safe pipeline of the final model st7 (right lane) and the side branches (left lane; external-data results in \\cref{sec:res-external}). External audit: all six external ablation arms are equivalent to internal-only within $\\pm0.001$ AUROC (TOST). One learner, the WoE scorecard (b), is labelled helps ($+0.000918$); the pre-registered reading of its exact controls is that the gain comes from internal information forced into the scorecard's variable list, not from external content. External target-encoding prior: $\\Delta$AUROC $-0.000074$ vs internal-only (LightGBM, 10 seeds), equivalent within $\\pm0.001$. Prototype branch: st8 = st7 plus \\texttt{f5m\\_proto} and \\texttt{f5m\\_ricl}, pooled AUROC $-0.00001$ vs st7 ($p = 0.847$). Macro overlay: World Bank macro series shift the st7 PDs per scenario; not validated on Home Credit labels. Kaggle scores are descriptive only. Thick blue: implemented and evaluated part of st7; thin solid grey: evaluated, not a model component; thin dashed grey: planned, or evaluated and not in the final model (the italic line in each box says which). C1--C3: challenge addressed; (Cx): indirect. Detail: Fig.~\\ref{fig:ipo-final}; sources: \\texttt{figures/src/ipo\\_facts.json}.",
+  "ipo_final_model": "Final model st7: inputs, label-free aggregation, fold-local encoding and per-fold feature blocks feed 11 level-1 learners and the cross-fitted logistic combiner \\texttt{c\\_lr}. Thick blue: implemented and evaluated part of st7; thin solid grey: post-hoc reports on the st7 OOF PDs, not a model component (italic lines: status). Distillation: LightGBM and EBM students trained on st7's OOF logits (evaluated, not adopted; \\cref{sec:res-distill}). U1 = tuned single LightGBM, 3-seed bag, the pre-registered CV pick (pooled OOF AUROC 0.79056). Sources: \\texttt{figures/src/ipo\\_facts.json}."
  },
  "boxes": {
   "P_split": {
@@ -1139,7 +1240,7 @@
     "ipo_overview"
    ],
    "status": "impl",
-   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#efefef (process)",
    "challenge_tag": "C2 C3",
    "facts": [
@@ -1147,11 +1248,11 @@
     "current_status.R1"
    ],
    "overview": {
-    "title": "R1 external audit",
+    "title": "External audit",
     "tag": "C2 C3",
     "lines": [
      "TOST ±0.001: equivalent",
-     "[status line] Evaluated (R1 done)"
+     "[status line] Evaluated"
     ]
    }
   },
@@ -1160,7 +1261,7 @@
     "ipo_overview"
    ],
    "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "drawn_as": "thin (0.9 pt) dashed light grey #8a8a8a border: Planned, or evaluated and not in the final model (the italic status line says which)",
    "fill": "#efefef (process)",
    "challenge_tag": "C1 C3",
    "facts": [
@@ -1168,10 +1269,11 @@
     "current_status.R2"
    ],
    "overview": {
-    "title": "R2.3 TE prior",
+    "title": "External TE prior",
     "tag": "C1 C3",
     "lines": [
-     "[status line] Planned: no result yet"
+     "Δ −0.000074: equivalent",
+     "[status line] Evaluated, not in final model"
     ]
    }
   },
@@ -1180,7 +1282,7 @@
     "ipo_overview"
    ],
    "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "drawn_as": "thin (0.9 pt) dashed light grey #8a8a8a border: Planned, or evaluated and not in the final model (the italic status line says which)",
    "fill": "#efefef (process)",
    "challenge_tag": "C1 C3",
    "facts": [
@@ -1201,7 +1303,7 @@
     "ipo_overview"
    ],
    "status": "impl",
-   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#efefef (process)",
    "challenge_tag": "(C1)",
    "facts": [
@@ -1209,7 +1311,7 @@
     "current_status.R3"
    ],
    "overview": {
-    "title": "R3 macro overlay",
+    "title": "Macro overlay",
     "tag": "(C1)",
     "lines": [
      "satellite → π′ → PD shift",
@@ -1316,7 +1418,7 @@
      "key: OCCUPATION_TYPE",
      "C  OECD wage: 1 constant +",
      "2 internal transforms; key: none",
-     "R1: equivalent to internal-only"
+     "audit: equivalent to internal-only"
     ]
    }
   },
@@ -1325,7 +1427,7 @@
     "ipo_overview"
    ],
    "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "drawn_as": "thin (0.9 pt) dashed light grey #8a8a8a border: Planned, or evaluated and not in the final model (the italic status line says which)",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
@@ -1347,7 +1449,7 @@
     "ipo_overview"
    ],
    "status": "impl",
-   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
@@ -1372,7 +1474,8 @@
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
-    "outputs.O_pd"
+    "outputs.O_pd",
+    "current_status.st7_posthoc"
    ],
    "overview": {
     "title": "PD + ranking",
@@ -1380,7 +1483,7 @@
     "lines": [
      "pooled OOF AUROC",
      "0.80500",
-     "[status line] PR-AUC: Planned (N1)"
+     "PR-AUC 0.30485"
     ]
    },
    "final_model": {
@@ -1391,7 +1494,7 @@
      "test PD: 48,744 rows",
      "pooled OOF AUROC 0.80500",
      "+0.01444 vs U1 (tuned LightGBM)",
-     "[status line] PR-AUC: Planned (N1)"
+     "pooled OOF PR-AUC 0.30485"
     ]
    }
   },
@@ -1429,18 +1532,19 @@
    "figures": [
     "ipo_overview"
    ],
-   "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
-    "outputs.O_decision"
+    "outputs.O_decision",
+    "current_status.st7_posthoc"
    ],
    "overview": {
     "title": "Approve / reject (80 %)",
     "tag": null,
     "lines": [
-     "[status line] Planned for st7 (N1)"
+     "[status line] Evaluated for st7"
     ]
    }
   },
@@ -1448,19 +1552,20 @@
    "figures": [
     "ipo_overview"
    ],
-   "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
     "outputs.O_calib",
-    "outputs.O_subgroup"
+    "outputs.O_subgroup",
+    "current_status.st7_posthoc"
    ],
    "overview": {
     "title": "Calibration, subgroups",
     "tag": null,
     "lines": [
-     "[status line] Planned for st7 (N1)"
+     "[status line] Evaluated for st7"
     ]
    }
   },
@@ -1469,18 +1574,19 @@
     "ipo_overview"
    ],
    "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "drawn_as": "thin (0.9 pt) dashed light grey #8a8a8a border: Planned, or evaluated and not in the final model (the italic status line says which)",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
-    "outputs.O_explain"
+    "outputs.O_explain",
+    "current_status.st7_posthoc"
    ],
    "overview": {
     "title": "Explanations",
     "tag": null,
     "lines": [
      "SHAP, medoid profiles",
-     "[status line] Planned for st7 (N2, N5)"
+     "[status line] Planned for st7"
     ]
    }
   },
@@ -1489,7 +1595,7 @@
     "ipo_overview"
    ],
    "status": "impl",
-   "drawn_as": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
@@ -1497,7 +1603,7 @@
     "current_status.R3"
    ],
    "overview": {
-    "title": "Scenario ECL (R3)",
+    "title": "Scenario ECL",
     "tag": null,
     "lines": [
      "[status line] Evaluated: scenario only,",
@@ -1642,25 +1748,27 @@
    "figures": [
     "ipo_final_model"
    ],
-   "status": "plan",
-   "drawn_as": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model (the italic status line says which)",
+   "status": "impl",
+   "drawn_as": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
    "fill": "#ffffff (input/output)",
    "challenge_tag": null,
    "facts": [
     "outputs.O_decision",
     "outputs.O_calib",
     "outputs.O_subgroup",
-    "outputs.O_explain"
+    "outputs.O_explain",
+    "current_status.st7_posthoc"
    ],
    "final_model": {
-    "title": "st7 post-hoc reports: Planned (N1)",
+    "title": "st7 post-hoc reports",
     "tag": null,
     "lines": [
      "approve / reject at 80 % approval",
      "calibration (ECE, I8 prior shift)",
      "subgroup / fairness report (H7)",
-     "SHAP: U1 and R6 LightGBM; st7 via N2",
-     "medoids: pilot only (fold 1, 5 %; N5)"
+     "[status line] Evaluated on the st7 OOF PDs",
+     "SHAP: U1, run-R6 LightGBM; medoids: pilot",
+     "[status line] distillation: evaluated, not adopted"
     ]
    }
   }
@@ -1678,11 +1786,11 @@
    ],
    "smallest_text_at_report_width_pt": 7.02,
    "smallest_text_on_13.333in_slide_pt": 14.9,
-   "words_in_boxes": 201,
+   "words_in_boxes": 194,
    "page_fit_at_textwidth_in": {
     "figure": 3.53,
-    "caption_lines_estimate": 13,
-    "figure_plus_caption": 6.23,
+    "caption_lines_estimate": 16,
+    "figure_plus_caption": 6.83,
     "text_block": 9.69,
     "rule": "H x 6.27 / W + (6 pt skip + caption lines x 14.5 pt) + 1 spare line <= 9.69 in; caption lines estimated for 12 pt Times New Roman at 6.27 in (greedy, no hyphenation)"
    },
@@ -1834,19 +1942,25 @@
      "from": "P_stack",
      "to": null,
      "name": "report bus",
+     "style": "impl"
+    },
+    {
+     "from": "P_stack",
+     "to": null,
+     "name": "report bus (Planned part)",
      "style": "plan"
     },
     {
      "from": null,
      "to": "O_decision",
      "name": "report bus->O_decision",
-     "style": "plan"
+     "style": "impl"
     },
     {
      "from": null,
      "to": "O_calib",
      "name": "report bus->O_calib",
-     "style": "plan"
+     "style": "impl"
     },
     {
      "from": null,
@@ -1860,7 +1974,7 @@
    "file": "figures/ipo_final_model.pdf and .png (png at 200 dpi)",
    "size_in": [
     8.0,
-    10.027
+    10.178
    ],
    "font_sizes_pt": [
     9.0,
@@ -1870,9 +1984,9 @@
    "smallest_text_on_13.333in_slide_pt": 15.0,
    "words_in_boxes": 450,
    "page_fit_at_textwidth_in": {
-    "figure": 7.86,
-    "caption_lines_estimate": 5,
-    "figure_plus_caption": 8.95,
+    "figure": 7.98,
+    "caption_lines_estimate": 7,
+    "figure_plus_caption": 9.47,
     "text_block": 9.69,
     "rule": "H x 6.27 / W + (6 pt skip + caption lines x 14.5 pt) + 1 spare line <= 9.69 in; caption lines estimated for 12 pt Times New Roman at 6.27 in (greedy, no hyphenation)"
    },
@@ -1958,15 +2072,14 @@
      "from": "P_stack",
      "to": "O_post",
      "name": "P_stack->O_post",
-     "style": "plan"
+     "style": "impl"
     }
    ]
   }
  },
  "open_items": [
-  "R2: when results/revision/r2/summary.json appears, ipo.py stops; set P_te_prior's status line to the R2.3 result label ('Evaluated' or 'Evaluated, not in final model', with status 'impl' or 'plan'), update current_status.R2 and the R2.3 clause of CAPTIONS['ipo_overview'], then re-render.",
-  "audit/STATUS.md line 41 still says R2.1-R2.4 'wait for the user's go' while line 3 says R2 is running; the IPO agent may not edit audit/ (coordinator).",
-  "figures/src/ and figures/ipo_*.{pdf,png} are untracked; committing them is the coordinator's call.",
-  "report/latex/sections/03_problem_setting.tex has two TikZ IPO figures, labelled fig:ipo (line 102) and fig:ipo-final (line 179). The suggested overview caption refers to fig:ipo-final; swapping the TikZ figures for \\includegraphics of figures/ipo_overview.pdf and figures/ipo_final_model.pdf (width=\\textwidth) is report work outside this agent's files."
+  "N2: when results/revision/r6_n2/summary.json appears, ipo.py stops; replace O_post's 'st7 distillation: result pending' with N2's result (and review O_explain), update current_status.st7_posthoc.explanations and the final-model caption sentence on distillation, then re-render and copy the PDFs to report/latex/figures/.",
+  "Light-mods batch 1: if an adopted modification replaces st7 (user decision, results/revision/r6_light_b1/decision.json), both figures need a new final-model pass; if st7 stays final, nothing changes.",
+  "audit/STATUS.md is stale for the IPO (line 3: R2 running; line 41: R2.1-R2.4 wait for the user's go; lines 66-67: R2.3 box 'Planned: no result yet' and phase names in the caption; line 70: N1-N7 not started). The IPO agent may not edit audit/ (coordinator)."
  ]
 }

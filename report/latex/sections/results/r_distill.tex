@@ -1,0 +1,117 @@
+% =====================================================================
+% Section 6, subsection: distilling st7 into one model (revision phase R6,
+% item N2). \input from 06_results.tex after r_st7_posthoc.tex.
+% Pre-registration: configs/st7_distill.yaml (prereg commit 100385a,
+%   2026-12-26, before any N2 run; amendments: none). Runner:
+%   scripts/revision/r6_n2_distill.py and results/push/queue_n2.sh (3c3f2e8).
+% Run record: results/revision_r6_n2.log, results/push_queue_n2.log,
+%   results/revision/r6_n2/gate.json. Results (commit c365ea1):
+%   results/revision/r6_n2/summary.json, tables/st7_distill.csv and the rows
+%   n2_lgbm_student / n2_ebm_student of tables/kaggle_submissions.csv.
+% Arms: L_soft / L_hard = LightGBM students, E_soft / E_hard = EBM students
+%   (soft = st7 logits as target, hard = 0/1 labels).
+% Rounding: AUROC values and differences 5 decimals, half up from the files;
+%   survival shares 2 decimals; p-values 2 significant digits.
+% Figure: the EBM shape figure (results/revision/r6_n2/figures/
+%   ebm_student_shapes.pdf) has 36 panels on a 16 x 20 in page (figsize
+%   3.2 x 5 columns by 2.5 x 8 rows, scripts/revision/r6_n2_distill.py:1620);
+%   at text width its 6.5-8 pt labels shrink to about 3 pt, so it is cited,
+%   not included.
+% Not to be confused with the earlier finding "N2" (number of features,
+%   results/findings/n2_full_pooled, sec:res-features_cost).
+% Number rule: every number carries a trailing "% SRC: <path>" comment.
+% =====================================================================
+\subsection{Distilling st7 into one model (R6 N2)}
+\label{sec:res-distill}
+
+\paragraph{Question and design.} \evaluated{}
+st7 needs eleven member models to score an applicant. This experiment asks how much of its gain over U1 a single deployable model keeps when it learns st7's cross-fitted logits as soft labels, and whether a small interpretable model reaches U1. % SRC: configs/st7_distill.yaml: question (Q1)-(Q3)
+Two students use the 1{,}531 push features of the member f5\_v3: a LightGBM with the U1 protocol and an Explainable Boosting Machine (EBM) with 30 features and 10 pairwise interactions per fold. Each is fitted twice with the same code, rows and seed, once on the soft labels and once on the 0/1 labels (the hard-label control). % SRC: configs/st7_distill.yaml: inputs.student_matrix (1,531 columns), students.lgbm (U1 protocol; targets L_soft, L_hard), students.ebm (K = 30, interactions 10; targets E_soft, E_hard), fold_protocol.seed 42
+The deployable EBM is the mean of its five fold models; together they use 36 features and 16 pairs. % SRC: configs/st7_distill.yaml: fold_protocol.test (EBM: one additive model on the union of the 5 lists); results/revision/r6_n2/summary.json: ebm_lists.E_soft (u 36, q 16)
+The teacher is st7's combiner \texttt{c\_lr}. For each outer fold it is refitted four times on rows outside that fold (20 fits in all), so no soft label comes from a combiner that saw the fold's labels. On each fold's training rows the refitted logits reproduce the AUROC of \texttt{c\_lr} within 0.00008. % SRC: configs/st7_distill.yaml: teacher.combiner_refit (design e1), teacher.check (stop if |diff| > 0.0005); results/revision/r6_n2/summary.json: teacher.n_fits 20, teacher.checks abs_diff max 7.12e-5 (fold 5), ok true for folds 1-5
+This removes the combiner's leak, not the members'. A member's OOF prediction for a row of fold $j$ comes from a model trained on the other four folds, which include the student's own validation fold; label-fitted feature encodings carry the same problem. A student fitted to these soft labels has therefore seen its validation labels indirectly, and its OOF AUROC is an upper bound. The member models were not saved, so this leak cannot be removed. % SRC: configs/st7_distill.yaml: leakage.channels (ii) member training, (iii) feature construction; teacher.not_removed ("no member models or in-sample predictions were saved")
+A proxy on outer fold~1 estimates part of it. For each other fold, one LightGBM teacher on the same 1{,}531 inputs is trained once without fold~1's labels (clean) and once with them (leaky); students fitted to the clean and to the leaky soft labels are scored on fold~1. The leak estimate $L$ is the AUROC of the leaky student minus that of the clean student on the fold-1 TL2 rows. It covers the member-training channel only and is likely a lower bound on st7's leak. % SRC: configs/st7_distill.yaml: leakage.controls.leak_calibration (design c, outer fold 1, clean_j / leaky_j, s_y_ll2 teacher, 821 trees; L on the fold-1 TL2 rows, primary), leakage.controls.proxy_limits ("L covers channel (ii) only and is likely a lower bound on st7's leak")
+Four contrasts form one Holm family on the 91{,}849 TL2 rows (cash loans with a \texttt{bureau\_balance} record; \cref{sec:res-st7-posthoc}): H1 LightGBM soft vs.\ hard, H2 LightGBM soft vs.\ st7, H3 EBM soft vs.\ hard, H4 EBM soft vs.\ U1. TOST at $\pm 0.001$ labels H2 and H4 (descriptive, not adjusted). % SRC: configs/st7_distill.yaml: evaluation.tested (H1-H4, Holm family of 4, TL2 rows, two-sided, alpha 0.05; TOST delta 0.001 for H2 and H4); inputs.tl2 (n 91,849)
+Two leak adjustments are descriptive. For H1 and H3 we subtract $L$ from the fold-1 TL2 soft-minus-hard difference $D$ on the same rows. For H2 and H4 we subtract $L$ from the pooled TL2 difference and add the two standard errors, a bound that holds for any correlation. % SRC: configs/st7_distill.yaml: evaluation.leak_adjusted (D - L on fold 1, Var(D - L) = c'Sc; H2, H4 adjusted: pooled TL2 difference minus L, SE = SE_diff + SE_L, Cauchy-Schwarz bound)
+The reading rules were fixed before the run. A soft-label AUROC is never reported as a gain, and ``distillation adds'' is never written. ``The single student matches st7'' requires H2 and the leak-adjusted H2 to be equivalent. ``The EBM reaches U1'' requires H4 to be higher or equivalent and the leak-adjusted H4 to have a 95\,\% lower bound above zero or to be equivalent. % SRC: configs/st7_distill.yaml: evaluation.reading_rules
+
+\paragraph{Run, gate stop and resume (disclosed).}
+The plan's fold-1 screen is used as a cost and code-path gate: the run stops if a check fails or if the projected time exceeds 120~min, and the gate does not look at any AUROC. % SRC: configs/st7_distill.yaml: fold1_screen.gate; results/revision/r6_n2/gate.json: rule ("fold-1 AUROCs are not used")
+On 2026-12-27 the gate stopped the first run at 13:38. All alignment, teacher and parity checks had passed; the hard-label LightGBM reproduced the member f5\_v3 on fold~1 (AUROC 0.8023891 in both, 2{,}071 trees in both). % SRC: results/revision_r6_n2.log: [13:38:38] "GATE: ... checks ok: stopped"; [14:25:28] "parity (fold 1): AUROC(L_hard) 0.8023891 vs 0.8023891 (|diff| 7.33e-09), Spearman vs f5_v3 1.00000, trees 2071 vs 2071: ok"
+The time criterion failed: 118.6~min had elapsed, and four more folds at the 44.3~min of the fold-1 fits projected 295.7~min against the 120-min limit. % SRC: results/revision_r6_n2.log: [13:38:38] "GATE: elapsed 118.6 min + 4.0 x 44.3 min = 295.7 min (limit 120.0), checks ok: stopped"
+Fold~1 was saved. After the team's go-ahead, the run was resumed from fold~2 at 14:25 with the gate override, projecting 177.2~min for the rest. % SRC: results/push_queue_n2.log: "2026-12-27 14:25:23 manual resume with --accept-gate (user go-ahead 2026-12-27 ~14:30: 'Resume N2, then light mods')"; results/revision_r6_n2.log: [14:25:28] "fold 1 and the leak stage: done earlier", "GATE: elapsed 0.1 min + 4.0 x 44.3 min = 177.2 min (limit 120.0), checks ok: passed"; results/revision/r6_n2/gate.json: accept_gate_flag true, would_stop_if_enforced true
+Folds 2--5 took 91.9~min, and the run ended at 16:00. % SRC: results/revision/r6_n2/summary.json: timings_stage_s.S1_S3_folds2_5 5514.9 s (/60 = 91.9 min, computed), finished_at 2026-12-27T15:59:59; results/push_queue_n2.log: "16:00:01 manual resume exited 0"
+Over all five folds the hard-label LightGBM matches f5\_v3 to $4.8\times10^{-8}$ in every prediction. % SRC: results/revision/r6_n2/summary.json: parity_all_folds.max_abs_L_hard_minus_f5_v3 4.75e-8
+No setting of the pre-registration was changed. The overrun of its 120-min time plan is the only deviation; the runner's readings of the configuration text are listed in \texttt{summary.json}. % SRC: configs/st7_distill.yaml: amendments [], cpu.total ("about 113 min (<= 120)"); results/revision/r6_n2/summary.json: config.amendments_at_run [], config.working_copy_equals_git_head true, deviations_or_interpretations; gate.json: config_version.sha256 a59edeea... (same as the 11:40 start in results/revision_r6_n2.log)
+
+\paragraph{Results.}
+\Cref{tab:res-distill} gives the four students next to st7 and U1, and \cref{tab:res-distill-tests} the four tested contrasts with their leak adjustments.
+The label-trained LightGBM ($L_{\mathrm{hard}}$, identical to f5\_v3) is close to st7 but below it: $-0.00136$ pooled ($p=7.1\times10^{-11}$) and $-0.00158$ on TL2 ($p=5.7\times10^{-5}$; descriptive). % SRC: tables/st7_distill.csv: row L_hard vs_st7_delta -0.0013556, vs_st7_p 7.13e-11, tl2_vs_st7_delta -0.0015778, tl2_vs_st7_p 5.74e-5
+Measured as a share of st7's gain over U1, it keeps 0.91 $[0.88, 0.93]$ pooled and 0.89 $[0.83, 0.94]$ on TL2 (95\,\% Fieller intervals). % SRC: tables/st7_distill.csv: row L_hard share_est 0.9061 (ci 0.8767..0.9346), tl2_share_est 0.8877 (ci 0.8280..0.9429)
+The soft-label LightGBM has a higher OOF AUROC than st7 itself (0.81282 against 0.80500). By the reading rules this is not a gain. % SRC: tables/st7_distill.csv: rows L_soft auroc 0.8128156, st7 auroc 0.8050036; configs/st7_distill.yaml: evaluation.reading_rules
+Its raw share of st7's gain is 1.54; after the partial (proxy) leak adjustment it is 0.72 $[0.60, 0.83]$ pooled and 0.77 $[0.54, 0.98]$ on TL2, below the shares of its hard-label control (0.91 and 0.89). % SRC: tables/st7_distill.csv: row L_soft share_est 1.5410, share_adj_est 0.7152 (ci 0.6016..0.8265, L all fold-1 rows), tl2_share_adj_est 0.7652 (ci 0.5430..0.9812, L on fold-1 TL2); row L_hard share_est 0.9061, tl2_share_est 0.8877
+The label-trained EBM keeps none of st7's gain: its share is $-0.22$ $[-0.34, -0.11]$ pooled, and $-0.25$ $[-0.40, -0.11]$ for the soft-label EBM after the partial (proxy) leak adjustment. % SRC: tables/st7_distill.csv: row E_hard share_est -0.2177 (ci -0.3371..-0.1109); row E_soft share_adj_est -0.2516 (ci -0.4015..-0.1143)
+Every soft-label number in both tables, Brier score and ECE included, carries the same leak and is not a clean estimate.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Students of the st7 distillation and their references. Pooled OOF metrics over 307{,}511 rows; TL2: the 91{,}849 cash loans with a \texttt{bureau\_balance} record. $L$: LightGBM on the 1{,}531 push features; $E$: EBM with 30 features and 10 pairs per fold. ``soft'': fitted to st7's refitted logits; ``hard'': fitted to the 0/1 labels with the same code, rows and seed. Soft-label rows are upper bounds, because the member-level leak is not removed. Kaggle scores are descriptive; the hard-label controls were not uploaded, and the f5\_v3 scores (in parentheses) belong to the member that $L_{\mathrm{hard}}$ reproduces.} % SRC: tables/st7_distill.csv: role, model, target, notes; results/revision/r6_n2/summary.json: rows 307511, tl2_rows 91849, kaggle.hard_controls_submitted false
+  \label{tab:res-distill}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}llrrrrrcc@{}}
+    \toprule
+    Model & Target & AUROC & AUROC (TL2) & PR-AUC & Brier & ECE & Kaggle public & Kaggle private \\
+    \midrule
+    st7 (teacher, 11 members) & labels & 0.80500 & 0.80053 & 0.30485 & 0.06457 & 0.00074 & 0.80330 & 0.80217 \\ % SRC: tables/st7_distill.csv: row st7 (auroc 0.8050036, tl2_auroc 0.8005307, pr_auc 0.3048481, brier 0.0645729, ece 0.0007417, kaggle_public 0.8033, kaggle_private 0.80217)
+    U1 (3-seed bag) & labels & 0.79056 & 0.78648 & 0.28341 & 0.06569 & 0.00197 & 0.79481 & 0.79078 \\ % SRC: tables/st7_distill.csv: row U1 (auroc 0.7905632, tl2_auroc 0.7864758, pr_auc 0.2834116, brier 0.0656942, ece 0.0019712, kaggle_public 0.79481, kaggle_private 0.79078)
+    \midrule
+    $L_{\mathrm{hard}}$ ($=$ f5\_v3) & labels & 0.80365 & 0.79895 & 0.30179 & 0.06472 & 0.00126 & (0.80166) & (0.80030) \\ % SRC: tables/st7_distill.csv: row L_hard (auroc 0.8036481, tl2_auroc 0.7989530, pr_auc 0.3017924, brier 0.0647215, ece 0.0012631); row f5_v3 kaggle_public 0.80166, kaggle_private 0.8003
+    $L_{\mathrm{soft}}$ & st7 logits & 0.81282 & 0.80955 & 0.32137 & 0.06380 & 0.00261 & 0.80178 & 0.80010 \\ % SRC: tables/st7_distill.csv: row L_soft (auroc 0.8128156, tl2_auroc 0.8095501, pr_auc 0.3213657, brier 0.0637984, ece 0.0026122, kaggle_public 0.80178, kaggle_private 0.80010)
+    $E_{\mathrm{hard}}$ & labels & 0.78742 & 0.78177 & 0.27771 & 0.06599 & 0.00142 & -- & -- \\ % SRC: tables/st7_distill.csv: row E_hard (auroc 0.7874192, tl2_auroc 0.7817736, pr_auc 0.2777128, brier 0.0659852, ece 0.0014244; not submitted)
+    $E_{\mathrm{soft}}$ & st7 logits & 0.78956 & 0.78473 & 0.28127 & 0.06579 & 0.00102 & 0.78352 & 0.78239 \\ % SRC: tables/st7_distill.csv: row E_soft (auroc 0.7895552, tl2_auroc 0.7847262, pr_auc 0.2812671, brier 0.0657918, ece 0.0010191, kaggle_public 0.78352, kaggle_private 0.78239)
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tested contrasts of the st7 distillation on the TL2 rows (91{,}849; Holm family of four, two-sided, paired DeLong) and their leak adjustments. $L$: fold-1 proxy leak estimate on the 18{,}374 fold-1 TL2 rows (partial; channel (ii) only). Leak-adjusted, H1 and H3: $D-L$ on fold~1, where $D$ is the soft-minus-hard difference on the same rows; H2 and H4: pooled TL2 difference minus $L$, standard errors added. TOST at $\pm 0.001$: raw / leak-adjusted. Lower block: descriptive, not in the family.} % SRC: configs/st7_distill.yaml: evaluation.tested, evaluation.leak_adjusted; results/revision/r6_n2/summary.json: holm (m 4, population "TL2 rows (primary lens), two-sided"), leak.lgbm.tl2.n 18374
+  \label{tab:res-distill-tests}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}llllrll@{}}
+    \toprule
+    & Contrast (TL2) & $\Delta$AUROC [95\,\% CI] & Holm $p$ (label) & $L$ & Leak-adjusted [95\,\% CI] & TOST $p$ \\
+    \midrule
+    H1 & $L_{\mathrm{soft}}-L_{\mathrm{hard}}$ & $+0.01060$ $[+0.00958, +0.01162]$ & $1.6\times10^{-91}$ (higher) & $+0.01232$ & $D-L=-0.00397$ $[-0.00617, -0.00177]$ & -- \\ % SRC: results/revision/r6_n2/summary.json: tests.H1 (delta 0.0105971, ci 0.0095761..0.0116182, p_holm 1.64e-91, label higher); leak.lgbm.tl2 (L 0.0123191, D_minus_L -0.0039730, ci -0.0061733..-0.0017728)
+    H2 & $L_{\mathrm{soft}}-\text{st7}$ & $+0.00902$ $[+0.00822, +0.00982]$ & $1.1\times10^{-106}$ (higher) & $+0.01232$ & $-0.00330$ $[-0.00564, -0.00096]$ & 1.00 / 0.973 \\ % SRC: results/revision/r6_n2/summary.json: tests.H2 (delta 0.0090194, ci 0.0082158..0.0098229, p_holm 1.15e-106, label higher, tost_p 1.0 not equivalent); leak_adjusted_tests.H2 (adjusted -0.0032997, ci -0.0056409..-0.0009585, tost_p 0.97290 not equivalent)
+    H3 & $E_{\mathrm{soft}}-E_{\mathrm{hard}}$ & $+0.00295$ $[+0.00212, +0.00379]$ & $8.4\times10^{-12}$ (higher) & $+0.00244$ & $D-L=-0.00010$ $[-0.00184, +0.00163]$ & -- \\ % SRC: results/revision/r6_n2/summary.json: tests.H3 (delta 0.0029526, ci 0.0021175..0.0037877, p_holm 8.44e-12, label higher); leak.ebm.tl2 (L 0.0024410, D_minus_L -0.0001049, ci -0.0018379..0.0016280)
+    H4 & $E_{\mathrm{soft}}-\text{U1}$ & $-0.00175$ $[-0.00434, +0.00084]$ & 0.18 (not significant) & $+0.00244$ & $-0.00419$ $[-0.00760, -0.00078]$ & 0.715 / 0.967 \\ % SRC: results/revision/r6_n2/summary.json: tests.H4 (delta -0.0017495, ci -0.0043354..0.0008363, p_holm 0.18481, label not significant, tost_p 0.71503 not equivalent); leak_adjusted_tests.H4 (adjusted -0.0041905, ci -0.0075980..-0.0007831, tost_p 0.96676 not equivalent)
+    \midrule
+    -- & $E_{\mathrm{hard}}-\text{U1}$ & $-0.00470$ $[-0.00741, -0.00199]$ & $6.8\times10^{-4}$ (unadjusted) & -- & free of the member leak & -- \\ % SRC: results/revision/r6_n2/summary.json: next_to_H4."E_hard - U1".tl2 (delta -0.0047021, ci -0.0074135..-0.0019907, p 6.76e-4)
+    -- & $L_{\mathrm{hard}}-\text{st7}$ & $-0.00158$ $[-0.00235, -0.00081]$ & $5.7\times10^{-5}$ (unadjusted) & -- & free of the member leak & -- \\ % SRC: tables/st7_distill.csv: row L_hard tl2_vs_st7_delta -0.0015778, tl2_vs_st7_se 0.00039215, tl2_vs_st7_p 5.74e-5 (CI = delta +- 1.96 x SE, computed: -0.0023464..-0.0008092)
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{Readings (pre-registered wording).}
+H1, LightGBM: ``soft labels score higher OOF, within the proxy leak estimate''. On fold~1 the proxy leak ($L=+0.01232$) is larger than the soft-minus-hard difference on the same rows ($D=+0.00835$). % SRC: results/revision/r6_n2/summary.json: reading.H1; leak.lgbm.tl2 (L 0.0123191, D 0.0083460)
+H3, EBM: the same reading; on fold~1 the leak estimate ($L=+0.00244$) is about as large as the difference ($D=+0.00234$). % SRC: results/revision/r6_n2/summary.json: reading.H3; leak.ebm.tl2 (L 0.0024410, D 0.0023360)
+So the whole OOF advantage of the soft labels lies within the leak estimate. We draw nothing from the sign of $D-L$, because the proxy only approximates st7's leak. % SRC: configs/st7_distill.yaml: leakage.controls.proxy_limits (a)-(d)
+H2: ``the single student matches st7'' is not written. The raw TL2 difference, $+0.00902$, carries the Holm label ``higher'', but it is a soft-label number and is not read as a gain; it is not equivalent (TOST $p=1.00$). After a partial (proxy) leak adjustment it is $-0.00330$ $[-0.00564, -0.00096]$, again not equivalent (TOST $p=0.973$). % SRC: results/revision/r6_n2/summary.json: reading.H2; tests.H2 (delta 0.0090194, label higher, tost_p 1.0, not equivalent); leak_adjusted_tests.H2 (adjusted -0.0032997, ci -0.0056409..-0.0009585, tost_p 0.97290, not equivalent)
+H4: ``the EBM reaches U1'' is not written. The TL2 difference, $-0.00175$ $[-0.00434, +0.00084]$, is not significant and not equivalent (TOST $p=0.715$); after a partial (proxy) leak adjustment it is $-0.00419$ $[-0.00760, -0.00078]$ (TOST $p=0.967$), and the label-trained EBM, which has no member leak, differs from U1 by $-0.00470$ $[-0.00741, -0.00199]$. % SRC: results/revision/r6_n2/summary.json: reading.H4; tests.H4 (delta -0.0017495, ci -0.0043354..0.0008363, label not significant, tost_p 0.71503); leak_adjusted_tests.H4 (adjusted -0.0041905, ci -0.0075980..-0.0007831, tost_p 0.96676); next_to_H4."E_hard - U1".tl2 (delta -0.0047021, ci -0.0074135..-0.0019907)
+
+\paragraph{Kaggle (descriptive).}
+Kaggle is the only check free of the leak, but with one upload per model it is too coarse to measure it. % SRC: configs/st7_distill.yaml: leakage.controls.kaggle ("the only check fully free of the leak ... descriptive only"), limitations ("Kaggle is too coarse for the leak")
+The LightGBM student scores 0.80178 public and 0.80010 private, against 0.80166 and 0.80030 for f5\_v3 and 0.80330 and 0.80217 for st7. % SRC: tables/kaggle_submissions.csv: n2_lgbm_student (public_lb 0.80178, private_lb 0.80010), f5_v3 (0.80166, 0.80030), st7 (0.80330, 0.80217)
+The EBM student scores 0.78352 and 0.78239, against 0.79481 and 0.79078 for U1. % SRC: tables/kaggle_submissions.csv: n2_ebm_student (public_lb 0.78352, private_lb 0.78239); LightGBM tuned U1, 3-seed bag (0.79481, 0.79078)
+The OOF difference of $+0.00917$ between the soft- and the hard-label LightGBM is not visible on the private leaderboard, where the student is 0.00020 below f5\_v3. Neither score was used for any decision. % SRC: tables/st7_distill.csv: row L_soft vs_hard_delta 0.0091675 (pooled); tables/kaggle_submissions.csv: private_lb f5_v3 0.80030 - n2_lgbm_student 0.80010 = 0.00020 (computed); notes "Descriptive only, not used for selection"
+
+\paragraph{What N2 shows and what it does not.}
+N2 does not give a single deployable model that is shown to be equivalent to st7 or to U1. After a partial (proxy) leak adjustment the LightGBM student is below st7 on TL2 and not equivalent (H2), and the EBM student is below U1 and not equivalent (H4); because the proxy covers only part of the leak, even these adjusted numbers are optimistic. % SRC: results/revision/r6_n2/summary.json: leak_adjusted_tests.H2 / H4 (tost_label not equivalent, ci_high < 0); configs/st7_distill.yaml: limitations ("leak-adjusted values stay optimistic")
+It does show two things. First, a student fitted to soft labels built from a stack's OOF predictions can show an OOF AUROC above the teacher's own (0.81282 against 0.80500), so such numbers must not be read at face value; the hard-label control and the proxy estimate caught this. % SRC: tables/st7_distill.csv: rows L_soft auroc 0.8128156, st7 auroc 0.8050036
+Second, one LightGBM on the push features trained on the labels (f5\_v3) keeps about nine tenths of st7's gain over U1 with an ordinary OOF estimate; on TL2 it is 0.00158 AUROC below st7 (descriptive). st7 stays the final model. % SRC: tables/st7_distill.csv: row L_hard share_est 0.9061, tl2_vs_st7_delta -0.0015778
+Further limits: one seed; st7 was itself chosen on the same pooled OOF AUROC, which adds a small optimism to every soft label; in the soft-label EBM each row enters twice (weights $t$ and $1-t$), which halves the effective minimum leaf size against the hard-label EBM, and its early stopping follows the soft-target loss (both pre-specified). % SRC: configs/st7_distill.yaml: limitations ("One seed"), students.ebm.early_stopping ("the teacher drives its stop"); results/revision/r6_n2/summary.json: deviations_or_interpretations ("Teacher selection: st7 / c_lr was itself chosen on pooled cross-fitted OOF AUROC ..."; "EBM soft-label duplication ... min_samples_leaf (4) ... about 2 original rows, against 4 in E_hard")
+A leak-free test would refit every member inside each outer fold (a nested stack); the pre-registration excluded this for cost. % SRC: configs/st7_distill.yaml: leakage.excluded ("nested re-stack (cost)")
+The shape functions of the deployable EBM, one panel for each of its 36 features, are in \texttt{results/revision/r6\_n2/figures/ebm\_student\_shapes.pdf}; they are too small to read at page width and are not reproduced here. % SRC: results/revision/r6_n2/summary.json: figures (ebm_student_shapes.pdf), ebm_lists.E_soft.u 36; scripts/revision/r6_n2_distill.py:1620 figsize (16 x 20 in)

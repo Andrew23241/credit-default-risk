@@ -21,7 +21,9 @@
 %           results/runs/20261205T125721Z_findings_f2_ext_source_dependence/ (F2),
 %           results/smoke/20261205T163047Z_pilot_s1_reject_inference/ (S1 pilot),
 %           results/smoke/20261205T054910Z_pilot_f1_same_borrower/ (F1),
-%           reports/external_data_audit.md.
+%           reports/external_data_audit.md,
+%           results/revision/r6_n1/summary.json and tables/st7_posthoc_*.csv (R6 N1:
+%             post-hoc analyses of st7 and the U1 bag; configs/st7_posthoc.yaml).
 %  Citations: res_mitchell2019modelcards, res_gebru2021datasheets (bib/results.bib).
 %  Every number carries a % SRC comment (file: column/key). Do not invent numbers.
 %  Markdown twin: docs/MODEL_CARD.md (keep the two in sync).
@@ -31,7 +33,7 @@
 \section{Model Card and Dataset Datasheet}
 \label{sec:app-model-card}
 
-This appendix summarises the final model, stack st7, and documents in full U1, the final model at the experiment freeze and the single-model reference, in the model-card format of Mitchell et al.~\cite{res_mitchell2019modelcards} and the Home Credit data in the datasheet format of Gebru et al.~\cite{res_gebru2021datasheets}.
+This appendix gives the card of the final model, stack st7, with its post-hoc analyses (\cref{sec:res-st7-posthoc}), and the full card of U1, the final model at the experiment freeze and the single-model reference, in the model-card format of Mitchell et al.~\cite{res_mitchell2019modelcards} and the Home Credit data in the datasheet format of Gebru et al.~\cite{res_gebru2021datasheets}.
 All numbers are out-of-fold (OOF) results on the full training set unless a row is marked \emph{pilot}.
 
 % -----------------------------------------------------------------------------
@@ -44,14 +46,27 @@ All numbers are out-of-fold (OOF) results on the full training set unless a row 
   \item \textbf{Members (eleven level-1 learners).} Two LightGBM models with the U1 protocol (learning rate 0.02): one on base + v2 + ll + lpd (1{,}519 inputs), one with the ll2 block added (1{,}531 inputs). XGBoost, CatBoost, TabM, an MLP, a swap-noise denoising autoencoder and a binned scorecard LR on the same 1{,}519-column matrix. Two LightGBM input views: without \texttt{EXT\_SOURCE} (1{,}461 inputs) and history-only (785 inputs). The SEQ-MIL network on the raw monthly sequences, without application inputs. % SRC: results/push/stack/st7/summary.json: members; results/push/runs/{f5_v2lllpd_lr02,f5_v3,f5m_xgb,f5m_cat,f5m_tabm,f5m_mlp,f5m_dae,f5m_lin,f5v_noext,f5v_hist}/metrics.csv: n_features 1519, 1531, 1519 x6, 1461, 785; results/push/runs/f5_v3/info.json: blocks base, v2, ll, lpd, ll2, lr 0.02; tables/kaggle_submissions.csv: nn notes ("monthly sequences + attention over loans; no application inputs")
   \item \textbf{Seeds.} The LightGBM without ll2, XGBoost, CatBoost and TabM are 3-seed bags (seeds 42, 1, 2); the other seven members are single-seed runs. % SRC: results/push/stack/st7/summary.json: member_folds (seeds [1, 2, 42] for f5_v2lllpd_lr02, f5m_xgb, f5m_cat, f5m_tabm; [42] for f5_v3, f5m_lin, f5v_hist, f5v_noext, f5m_dae, f5m_mlp; nn one run per fold); scripts/push/build_seq_nn.py: seed=42 + k
   \item \textbf{Combiner.} L2 logistic regression ($C=1$) on the eleven standardised member logits, cross-fitted over the five outer folds; for Kaggle it is refitted on all OOF rows and applied to the fold-averaged member test predictions. The largest coefficients (raw logit scale) are TabM 0.319, LightGBM with ll2 0.259 and XGBoost 0.166; the history-only LightGBM gets $-0.138$. % SRC: scripts/push/stack_multi.py: docstring (c_lr, outer cross-fit, test = mean over fold test probabilities then logit); results/push/stack/st7/summary.json: C 1.0, c_lr_coefficients (f5m_tabm 0.3189, f5_v3 0.2585, f5m_xgb 0.1660, f5v_hist -0.1383)
-  \item \textbf{Performance.} Pooled OOF AUROC 0.80500, $+0.00132$ over the best member (the 3-seed LightGBM, 0.80368; $p=3.3\times10^{-13}$) and $+0.01444$ over U1 on the same rows ($p=4.6\times10^{-144}$). On the 61{,}503 most test-like training rows (top fifth of an adversarial train-versus-test score) its AUROC is 0.81380. Kaggle late submission: 0.80330 public, 0.80217 private (descriptive only, not used for selection). % SRC: results/push/stack/st7/summary.json: combiners.c_lr.auroc 0.805004, vs_best_member delta 0.001323 p 3.30e-13, member_auroc f5_v2lllpd_lr02 0.803681, vs_u1 delta 0.014440 p 4.62e-144, test_like.rows_top_quintile 61503; results/push/stack/st7/table.md: c_lr AUROC top-quintile test-like 0.81380; tables/kaggle_submissions.csv: st7,push (public_lb 0.80330, private_lb 0.80217)
-  \item \textbf{Not documented for st7.} Calibration, decision thresholds, subgroup, stability, drift and SHAP analyses were run for U1 only. The rest of this card therefore describes U1, the single-model reference.
+  \item \textbf{Performance.} Pooled OOF AUROC 0.80500, $+0.00132$ over the best member (the 3-seed LightGBM, 0.80368; $p=3.3\times10^{-13}$) and $+0.01444$ over U1 on the same rows ($p=4.6\times10^{-144}$). On the 61{,}503 adversarially most test-like training rows (top fifth of an adversarial train-versus-test score) its AUROC is 0.81380. Kaggle late submission: 0.80330 public, 0.80217 private (descriptive only, not used for selection). % SRC: results/push/stack/st7/summary.json: combiners.c_lr.auroc 0.805004, vs_best_member delta 0.001323 p 3.30e-13, member_auroc f5_v2lllpd_lr02 0.803681, vs_u1 delta 0.014440 p 4.62e-144, test_like.rows_top_quintile 61503; results/push/stack/st7/table.md: c_lr AUROC top-quintile test-like 0.81380; tables/kaggle_submissions.csv: st7,push (public_lb 0.80330, private_lb 0.80217)
+  \item \textbf{Data and protocol.} st7 uses the same 307{,}511 training rows and the same five fixed folds as U1; the N1 run checked this row by row. % SRC: results/revision/r6_n1/summary.json: alignment.checks ("oof.npy length" 307511; "meta fold = data/processed/folds.csv on every row" n_mismatch 0; "U1 CSV covers the same ids (merge 1:1)"; "U1 fold = adapter fold"), alignment.all_pass true
+    The post-hoc analyses below follow a pre-specification committed before any of their results existed, and recompute U1 side by side in the same run (\cref{sec:res-st7-posthoc}). Except for the two tests T1 and T2, every interval is descriptive. % SRC: results/revision/r6_n1/summary.json: pre_specification (prereg_commit c447f03, amendments_at_run []); configs/st7_posthoc.yaml: descriptive_vs_tested
+  \item \textbf{Calibration.} st7's raw probabilities need no calibrator: mean PD 0.0805 against a default rate of 0.0807, ECE 0.0007 (U1: 0.0020), Brier score 0.0646 (U1: 0.0657), calibration intercept 0.00 and slope 1.00. % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, all: st7 mean_pd 0.080526, default_rate 0.080729, ece_uniform10 0.000742, brier 0.064573, calib_intercept -0.000154, calib_slope 0.998316; u1_bag3 ece_uniform10 0.001971, brier 0.065694; 2 decimals per results/revision/r6_n1/summary.json: diagnostics.recalibration_lbfgs_vs_exact_mle.decimal_stability (stable_decimals 2)
+    Against U1 on the same rows (paired bootstrap, descriptive) the ECE is $-0.0012$ lower (95\,\% CI $[-0.0020, -0.0001]$) and the Brier score $-0.0011$ lower ($[-0.0012, -0.0010]$). % SRC: tables/st7_posthoc_calibration_boot.csv: 'st7 - u1_bag3' ece_uniform10 (-0.001229, ci -0.001980..-0.000123), brier (-0.001121, ci -0.001230..-0.001012)
+    Cross-fitted Platt and isotonic recalibration lower the ECE only slightly (0.0006 and 0.0004), raise the Brier score slightly, and do not lower the ECE on the test-like TL2 rows, so the submitted probabilities stay raw. On TL2 st7 over-predicts slightly: mean PD 0.0831 against a default rate of 0.0816 (ECE 0.0016). % SRC: tables/st7_posthoc_calibration.csv: st7 pooled: all platt_crossfit ece 0.000637 brier 0.064586, isotonic_crossfit ece 0.000381 brier 0.064603 (raw brier 0.064573); tl2 platt 0.001869, isotonic 0.001833 vs raw 0.001633; tl2 raw mean_pd 0.083109, default_rate 0.081623
+  \item \textbf{Decisions at 80\,\% approval.} With the cross-fitted cut-off (PD 0.1223--0.1245 by fold), st7 rejects 59.6\,\% of defaulters (14{,}806 of 24{,}825; U1: 57.4\,\%, 14{,}246), and the default rate among approved applicants is 4.07\,\% (U1: 4.30\,\%). % SRC: tables/st7_posthoc_thresholds.csv: crossfit80 st7 0.122271..0.124490; tables/st7_posthoc_approve80.csv: crossfit80, all: st7 Sensitivity 0.596415, TP 14806, defaulters_total 24825, default_rate_among_approved 0.040724; u1_bag3 Sensitivity 0.573857, TP 14246, default_rate_among_approved 0.043003
+    Both pre-specified tests (exact McNemar, Holm over $m=2$) favour st7: sensitivity $+0.0226$ (Holm-adjusted $p=9.3\times10^{-27}$) and specificity $+0.0020$ ($p=2.0\times10^{-5}$). % SRC: tables/st7_posthoc_approve80_boot.csv: kind test: T1 point 0.022558, p_holm 9.295e-27; T2 point 0.002041, p_holm 1.965e-05; label "st7 higher"
+  \item \textbf{Subgroups (H7).} With one shared cut-off (PD 0.1233), st7 ranks better than U1 in 16 of the 17 groups with at least 100 members (paired DeLong 95\,\% CI above zero, descriptive); the exception is ``Academic degree'' (164 applicants, 3 defaults). % SRC: tables/st7_posthoc_thresholds.csv: h7_global st7 0.123251; tables/st7_posthoc_h7_delong.csv: small_group False 17 rows, ci_low > 0 in 16 (counted); Academic degree n 164, n_default 3
+    The approval gaps hardly change: women are approved 10.6\,pp more often than men (U1: 11.0\,pp), the age-band gap is 35.0\,pp (U1: 35.1\,pp), and a repaying man is rejected 1.68 times as often as a repaying woman (U1: 1.70). These gaps follow the groups' default rates. % SRC: tables/st7_posthoc_h7_gaps.csv: approval_rate_gap CODE_GENDER st7 0.105944, u1_bag3 0.109756; age_band st7 0.350282, u1_bag3 0.351463; tables/st7_posthoc_h7_subgroups.csv: fpr_reject_nondefaulters M/F st7 0.226399/0.134509 = 1.68, u1_bag3 0.230679/0.135321 = 1.70 (computed)
+    Per-group calibration holds: in every group with at least 1{,}000 members, st7's ECE is at most 0.0070. % SRC: tables/st7_posthoc_h7_subgroups.csv: st7, n >= 1000, max ece_uniform10 0.007004 (Lower secondary) (computed)
+  \item \textbf{Prior shift (I8).} In portfolios reweighted to default rates of 2, 4, 12 and 16\,\%, the raw PDs have ECE 0.034--0.069; the prior-shift correction brings it to 0.0003--0.0029 and lowers it in all five folds at each of these rates. This assumes pure prior shift and a known rate. % SRC: tables/st7_posthoc_i8_calibration.csv: st7 non-base rates (0.02, 0.04, 0.12, 0.16): raw ece_uniform10 0.034339..0.069110, prior_corrected 0.000254..0.002856; results/revision/r6_n1/summary.json: headline E_i8_folds_where_correction_lowers_ece st7 5 at each non-base rate; configs/st7_posthoc.yaml: limitations (7)
+  \item \textbf{Conformal reject option (F3).} At $\alpha=0.10$ the Mondrian split-conformal sets reach 0.900 coverage for both classes. 58.4\,\% of applicants are decided automatically (45.4\,\% approved, with a default rate of 1.78\,\%), and 41.6\,\% go to manual review. % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1: coverage_class0_mean 0.899970, coverage_class1_mean 0.900004, share_singleton_mean 0.583582, share_approve_mean 0.454073, default_rate_approved_mean 0.017778, share_review_mean 0.416418
+    Auto-reject is not recommended: 71.0\,\% of auto-rejected applicants did not default, so they should go to review. % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1 nondefault_rate_rejected_mean 0.710009; results/revision/r6_n1/summary.json: headline F3_alpha_0.1_caveat
+  \item \textbf{Still U1-only.} SHAP explanations, medoids, D2 group cut-offs, D3 coverage reweighting, drift (O9, H5), the thin-file split, predictive multiplicity (C3, D1), asymmetric costs and the U8 profit curves were not repeated for st7. The rest of this card therefore describes U1, the single-model reference. % SRC: configs/st7_posthoc.yaml: limitations (13); results/revision/r6_n1/summary.json: not_done[1]
 \end{itemize}
 
 \paragraph{Model details.}
 \begin{itemize}
-  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC'' at the experiment freeze. The later stack st7 (above) has a higher OOF AUROC and is the final model under the same rule, but the calibration, fairness, stability and drift analyses documented in this card were run on U1 only; the rest of this card therefore describes U1, the single-model reference. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563 (highest; seeds 0.789878 / 0.790096 / 0.789662); tables/kaggle_submissions.csv: notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
-  \item \textbf{Type.} Gradient-boosted decision trees (LightGBM~\cite{res_ke2017lightgbm}), binary classifier that outputs a probability of default (PD).
+  \item \textbf{Name.} U1 tuned LightGBM, 3-seed bag (\texttt{u1\_bag3}); the final model chosen by the pre-registered rule ``highest full OOF AUROC'' at the experiment freeze. The later stack st7 (above) has a higher OOF AUROC and is the final model under the same rule. Its calibration, decision, subgroup, prior-shift and conformal results are summarised above; the stability, drift, multiplicity and explanation analyses below exist for U1 only, so the rest of this card describes U1, the single-model reference. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563 (highest; seeds 0.789878 / 0.790096 / 0.789662); tables/kaggle_submissions.csv: notes "CV pick (pre-registered rule: highest full OOF AUROC) = u1_bag3"
+  \item \textbf{Type.} Gradient-boosted decision trees (LightGBM~\cite{meth-ke2017lightgbm}), binary classifier that outputs a probability of default (PD).
     The bag is the mean of three PDs from seeds 42, 1 and 2. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: seeds [42, 1, 2], columns u1_seed42/u1_seed1/u1_seed2/u1_bag3
   \item \textbf{Hyperparameters (cfgB).} Learning rate 0.02, 16 leaves, \texttt{colsample\_bytree} 0.2, \texttt{subsample} 0.8, \texttt{min\_child\_samples} 70, $\lambda_2 = 5$, no class weighting. % SRC: src/traditional_models.py: TunedLightGBMClassifier.__init__ defaults (lines 182-185) and _booster comment "No class_weight"
     Tree count: early stopping on AUROC (patience 200, at most 5{,}000 trees) on a stratified 10\% inner holdout of the outer-training rows, then a refit on all outer-training rows with $\mathrm{round}(\text{best}/0.9)$ trees. % SRC: src/traditional_models.py: TunedLightGBMClassifier docstring and fit() (max_estimators=5000, patience=200, inner_holdout=0.10)
@@ -66,6 +81,7 @@ All numbers are out-of-fold (OOF) results on the full training set unless a row 
 \end{itemize}
 
 \paragraph{Intended use.}
+This paragraph and the next apply to st7 and U1 alike.
 The model is a research artefact for a university course project.
 It is meant for comparing credit-scoring methods on a public benchmark, for studying calibration, fairness and dataset shift, and for reproducing the numbers in this report.
 
@@ -83,7 +99,7 @@ Each fold model is trained on the other four folds only.
 
 \paragraph{Evaluation data and protocol.}
 One fixed stratified 5-fold split (\texttt{data/processed/folds.csv}, SHA-256 prefix \texttt{3c08cd83}), shared by every model in the report. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/run_meta.json: folds_sha256 3c08cd838764...
-Metrics are computed on the pooled OOF predictions of all 307{,}511 rows; AUROC differences are tested with DeLong's test~\cite{res_delong1988}. % SRC: tables/main_metrics_full.csv: n 307511
+Metrics are computed on the pooled OOF predictions of all 307{,}511 rows; AUROC differences are tested with DeLong's test~\cite{delong1988comparing}. % SRC: tables/main_metrics_full.csv: n 307511
 In \cref{tab:app-mc-metrics} no threshold is chosen on the rows it is evaluated on: the F1 threshold of the U1 bag and of the stacked model is fitted per fold on the other four folds' OOF predictions (cross-fitted; the R1 models use the inner-holdout threshold of their training folds), and the 80\% approval threshold is a quantile of the other folds' predictions. % SRC: tables/main_metrics_full.csv: f1_threshold_source (crossfit_other_folds for U1 bag and Stacked L2, inner_holdout_R1 for the R1 rows); scripts/make_metrics_table.py docstring (approve80 = quantile of the other four folds)
 The subgroup audit below (H7) instead uses one label-free 80\% approval quantile of all pooled OOF scores. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: threshold 0.11936691, approval_rate 0.8000007
 The 48{,}744 unlabelled test applications were scored only for Kaggle late submissions, which were recorded as descriptive numbers and never used for selection. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: n_test 48744; tables/kaggle_submissions.csv: notes "Descriptive only"
@@ -93,10 +109,11 @@ The 48{,}744 unlabelled test applications were scored only for Kaggle late submi
 
 \begin{table}[htbp]
   \centering
-  \caption{Full-data OOF metrics (307{,}511 rows). F1 columns use the cross-fitted or inner-holdout F1 threshold; ``@80\%'' columns use the threshold that approves 80\% of applicants. ECE: 10 uniform bins.}
+  \caption{Full-data OOF metrics (307{,}511 rows). F1 columns use the cross-fitted or inner-holdout F1 threshold; ``@80\%'' columns use the threshold that approves 80\% of applicants. ECE: 10 uniform bins.} % SRC: tables/main_metrics_full.csv: n 307511; f1_threshold_source; scripts/make_metrics_table.py docstring (approve80)
   \label{tab:app-mc-metrics}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{% R7 compile fix: the table was 112 pt wider than the text block
   \begin{tabular}{lcccccc}
     \toprule
     Metric & U1 bag (pick at freeze) & U1 seed 42 & Stacked L2 & XGBoost & LightGBM & LR \\
@@ -119,17 +136,18 @@ The 48{,}744 unlabelled test applications were scored only for Kaggle late submi
     Precision @80\%      & 0.2316 & 0.2314 & 0.2284 & 0.2282 & 0.2272 & 0.2224 \\ % SRC: tables/main_metrics_full.csv: approve80_Precision
     MCC @80\%            & 0.2770 & 0.2766 & 0.2704 & 0.2706 & 0.2688 & 0.2601 \\ % SRC: tables/main_metrics_full.csv: approve80_MCC
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 The bag improves on its seed-42 member by $+0.00069$ AUROC (95\% CI $[0.00045, 0.00092]$, $p = 1.4\times10^{-8}$). % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: delong_bag_vs_first_seed (delta 0.000685, ci 0.000449..0.000922, p 1.38e-8)
 At the 80\% approval threshold the model rejects 57.4\% of defaulters (14{,}246 of 24{,}825) and 16.7\% of non-defaulters. % SRC: tables/main_metrics_full.csv: U1 bag approve80_Sensitivity 0.57386, approve80_TP 14246, approve80_FN 10579, approve80_Specificity 0.83282 (1 - 0.83282 = 0.167)
 As a descriptive check only, the Kaggle late submission scored 0.79481 public and 0.79078 private; the top-10 private leaderboard ranges from 0.80354 to 0.80570. % SRC: tables/kaggle_submissions.csv: "LightGBM tuned U1, 3-seed bag" public_lb 0.79481, private_lb 0.79078; results/findings/u9_cv_vs_kaggle_gap_full/summary.json: top10_private_range [0.80354, 0.8057]
 
-\paragraph{Calibration.}
+\paragraph{Calibration (U1; st7 above).}
 The bag is calibrated to the base rate without a post-hoc calibrator: mean PD 0.0801 against a default rate of 0.0807, ECE 0.0020, Brier 0.0657 (reliability term $7.9\times10^{-6}$). % SRC: results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv: u1_bag3 mean_pd 0.080093, default_rate 0.080729, ece_uniform10 0.001971, brier 0.065694, reliability 7.92e-6
+The N1 run recomputed these values with the same code and reproduced them to within $10^{-16}$. % SRC: tables/st7_posthoc_parity.csv: u1_bag3, target 'posthoc_full calibration_summary' (ece_uniform10, mean_pd, brier, reliability: status pass, max_abs_diff <= 5.6e-17)
 For contrast, default LightGBM with \texttt{class\_weight=balanced} has mean PD 0.376 and ECE 0.295, so its scores cannot be read as probabilities. % SRC: results/runs/20261205T164039Z_posthoc_full/calibration_summary.csv: lightgbm mean_pd 0.375969, ece_uniform10 0.295240
-When the OOF rows are reweighted to the test set's auxiliary-table coverage (D3), calibration holds: mean PD 0.0845 against a reweighted default rate of 0.0846, ECE 0.0020, calibration slope 1.001 (effective sample size 114{,}498). % SRC: results/findings/d3_calibration_shift/20261206T014442Z/summary.json: overall[weighting=joint_6tables] mean_pd 0.084460, default_rate 0.084583, ece_uniform10 0.002048, calib_slope 1.00145, ess 114498.1
+When the OOF rows are reweighted to the test set's auxiliary-table coverage (D3), calibration holds: mean PD 0.0845 against a reweighted default rate of 0.0846, ECE 0.0020, calibration slope 1.00 (effective sample size 114{,}498). % SRC: results/findings/d3_calibration_shift/20261206T014442Z/summary.json: overall[weighting=joint_6tables] mean_pd 0.084460, default_rate 0.084583, ece_uniform10 0.002048, calib_slope 1.00145 (sklearn lbfgs at tol 1e-4, quoted with 2 decimals as in results/revision/r6_n1/summary.json implementation_notes[1]), ess 114498.1
 
 \paragraph{Subgroup and fairness results.}
 \Cref{tab:app-mc-fair} reports the H7 audit at the 80\% approval threshold.
@@ -140,7 +158,7 @@ H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the b
   \caption{H7 subgroup audit of U1 (seed 42) at the 80\% approval threshold (full OOF). ``Rejected non-def.'' is the share of non-defaulters who are rejected (false-positive rate); ``Rejected def.'' is the share of defaulters who are rejected (true-positive rate).}
   \label{tab:app-mc-fair}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
+  \setlength{\tabcolsep}{3pt}% R7 compile fix: was 4pt (table 12 pt too wide)
   \begin{tabular}{llrrcrrr}
     \toprule
     Attribute & Group & $n$ & Default rate & AUROC [95\% CI] & Approval & Rejected non-def. & Rejected def. \\
@@ -161,7 +179,8 @@ H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the b
 
 \begin{itemize}
   \item \textbf{Gender.} Ranking quality differs little (AUROC gap 0.010), but at one shared threshold men are approved 10.95\,pp less often, and a non-defaulting man is rejected 1.70 times as often as a non-defaulting woman (23.0\% vs 13.6\%). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: gaps[CODE_GENDER] auroc_gap 0.00967, approval_rate_gap 0.10952; h7_subgroups.csv fpr_reject_nondefaulters M 0.230446 / F 0.135512 = 1.70
-    Men also have the higher base rate (10.1\% vs 7.0\% default), so one shared threshold produces unequal error rates (a separation or equalised-odds gap); per-group calibration was not checked in H7. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: default_rate M 0.101419, F 0.069993
+    Men also have the higher base rate (10.1\% vs 7.0\% default), so one shared threshold produces unequal error rates (a separation or equalised-odds gap). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv: default_rate M 0.101419, F 0.069993
+    H7 did not check per-group calibration; the later N1 run did, on the bag: in every group with at least 1{,}000 members its ECE is at most 0.0066 (\cref{sec:res-st7-posthoc}). % SRC: tables/st7_posthoc_h7_subgroups.csv: u1_bag3, n >= 1000, max ece_uniform10 0.006598 (Lower secondary) (computed)
   \item \textbf{Age.} The approval gap across age bands is 34.8\,pp: 61.6\% for applicants under 25 against 96.4\% for 65+. The model also ranks the youngest and oldest groups worst (AUROC 0.744 and 0.761). % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: gaps[age_band].approval_rate_gap 0.34785; h7_subgroups.csv age_band auroc
   \item \textbf{Education.} The largest AUROC gap (0.089) comes from the ``Academic degree'' group, which has only 164 applicants and 3 defaults; it is not a reliable estimate. % SRC: results/runs/20261205T161414Z_findings_h7_fairness/summary.json: gaps[NAME_EDUCATION_TYPE].auroc_gap 0.08940; h7_subgroups.csv: Academic degree n 164, n_default 3
   \item \textbf{Predictive multiplicity (C3, D1).} Four gradient-boosting models whose OOF AUROC lies within 0.011 of each other disagree on the 80\%-approval decision for 8.5\% of applicants (25{,}993); adding logistic regression raises this to 11.5\%. % SRC: results/findings/c3_rashomon_full/20261205T164228Z/summary.json: sets[gbm_only] auroc_range 0.01059, ambiguity 0.084527, n_ambiguous 25993; sets[rashomon_eps] ambiguity 0.115284
@@ -188,7 +207,7 @@ H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the b
     Gender has no column of its own in the feature list, but it enters indirectly: through a fold-safe target encoding and a frequency encoding of the gender $\times$ education $\times$ income-type cohort, and through the occupation $\times$ organisation $\times$ gender $\times$ education group key used for the \texttt{\_\_group\_mean}/\texttt{\_\_group\_diff} features. % SRC: src/preprocessing.py: cohort_columns default ("CODE_GENDER", "NAME_EDUCATION_TYPE", "NAME_INCOME_TYPE") lines 207-209; _group_key columns line 231; results/runs/20261205T164039Z_posthoc_full/shap_global.csv: no feature name contains CODE_GENDER
     The cohort target encoding is the 4th most important feature by mean $|\mathrm{SHAP}|$ in the R6 default LightGBM (the U1 pipelines store no feature names, so the U1 ranking is not available). % SRC: results/runs/20261205T164039Z_posthoc_full/shap_global.csv: rank 4 _gender_education_income_cohort__target_mean (mean_abs_shap 0.0965); run_meta.json pipelines_dir results/runs/20261205T065127Z_predict_kaggle/pipelines
     Many jurisdictions restrict the use of gender and age in credit decisions; a deployable model would need these inputs removed and a fresh fairness audit.
-    \todo{decide whether to report a gender-blind U1 variant (needs a full-data training run)}
+    We did not train a gender-blind variant of U1 or st7 (it would need full-data training runs); it is left as future work. % SRC: docs/qa/likely/deployment_ethics.md: Q1 notes ("We did not train a gender-blind U1. It needs a full-data training run"); no gender-blind run in results/, configs/, scripts/ or src/ (searched for gender_blind / gender-blind / *gender* paths, 2026-12-27)
   \item \textbf{Proxy risk.} Removing the attributes would not remove the information: occupation, organisation type, income type, education and the \texttt{DAYS\_EMPLOYED} pensioner placeholder (which matches \texttt{NAME\_INCOME\_TYPE} $\in$ \{Pensioner, Unemployed\} on all 55{,}374 flagged rows) are strong age and gender proxies. % SRC: results/findings/c6_data_quality_full/summary.json: sentinel_proxies[NAME_INCOME_TYPE in {Pensioner, Unemployed}] n_both 55374, n_sentinel_not_proxy 0
   \item \textbf{Fairness criteria conflict.} With different base rates by group, calibration within groups and equal error rates cannot both hold. The D2 analysis of group-specific thresholds uses the protected attribute at decision time, which may itself be prohibited; we report it as analysis, not as a recommendation. % SRC: results/findings/d2_fair_thresholds/20261206T013914Z/summary.json: disclaimer
   \item \textbf{Label meaning.} \texttt{TARGET}=1 means ``payment difficulties'' as defined by Home Credit, not legal default; rejected applicants are not in the data, so the model learns only from previously approved loans (selection bias; the reject-inference pilot S1, on a 20\% sample and fold 1 only, gave no significant gain: fuzzy augmentation $+0.0026$ AUROC, $p=0.43$). % SRC: results/smoke/20261205T163047Z_pilot_s1_reject_inference/summary.json: sample_frac 0.2, fold 1, variants[ri_fuzzy] delta_vs_baseline 0.002571, p 0.4348
@@ -210,8 +229,8 @@ H7 was run on the seed-42 member (R1 OOF), not on the bag; the D2 rerun on the b
 \label{sec:app-model-card-datasheet}
 
 \paragraph{Motivation.}
-The data were released by Home Credit for the Kaggle competition ``Home Credit Default Risk'' (2018)~\cite{res_kaggle_hcdr} to improve default prediction for applicants with little or no credit history.
-We use them because they are real, public, large and relational, with a final private leaderboard as an external reference~\cite{res_kaggle_lb}.
+The data were released by Home Credit for the Kaggle competition ``Home Credit Default Risk'' (2018)~\cite{kaggle_hcdr_dataset} to improve default prediction for applicants with little or no credit history.
+We use them because they are real, public, large and relational, with a final private leaderboard as an external reference~\cite{kaggle_hcdr_leaderboard}.
 The data creator's funding and internal purpose beyond the competition are not documented.
 
 \paragraph{Composition.}
@@ -229,7 +248,7 @@ The data creator's funding and internal purpose beyond the competition are not d
 \paragraph{Collection process.}
 Applications come from Home Credit's consumer-lending operations; the sampling scheme, period and country are not disclosed.
 Only applications that Home Credit accepted and observed are labelled, so the label is subject to the lender's past approval policy.
-\todo{state whether Home Credit or Kaggle published any statement on consent or anonymisation; we found none in the repository}
+\todo{consent statement: state whether Home Credit or Kaggle published any statement on applicant consent or anonymisation (none is recorded in the repository)}
 
 \paragraph{Preprocessing and known artefacts (C6).}
 No row is dropped. % SRC: report/latex/sections/05_experimental_setting.tex: dataset checklist ("no row is dropped")
@@ -244,17 +263,18 @@ Known artefacts in the raw data:
 \end{itemize}
 
 \paragraph{External data (option c).}
-The legacy external features (World Bank CPI, ILOSTAT wages by occupation, OECD average wages) and a rebuilt occupation-wage integration (ILOSTAT, BLS OEWS, labelled macro scenarios) were tested on full data with a default LightGBM.
-Neither adds detectable signal: rebuilt minus internal-only $+0.00005$ AUROC ($p=0.86$), legacy minus internal-only $+0.00033$ ($p=0.21$). % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs R-I delta 4.63e-5 p 0.863; L-I delta 3.32e-4 p 0.212
-U1 keeps the legacy external features (696 inputs, same as arm L), so they are carried along but not relied on. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.L.n_features 696; src/predict_kaggle_u1.py: external_sources="A,B,C"
+The legacy external features (World Bank CPI, ILOSTAT wages by occupation, OECD average wages) and a rebuilt occupation-wage integration (ILOSTAT, BLS OEWS, labelled macro scenarios) were tested on full data with a default LightGBM over ten seeds, against an equivalence margin of $\pm0.001$ AUROC fixed in advance (revision phase R1, \cref{sec:res-external}). % SRC: configs/external_equivalence.yaml: margin.delta_auroc 0.001, learner_main.seeds (10)
+All six arms are equivalent to internal-only features: $\Delta$ from $-0.000031$ to $+0.000077$, every 90\,\% interval inside $[-0.000167, +0.000242]$. % SRC: tables/external_tost.csv: arms (LightGBM default, 10 seeds) delong_delta -3.10e-05 (C_rebuilt) .. 7.67e-05 (All_legacy); min delong_ci90_low -0.000167, max delong_ci90_high 0.000242; label equivalent (6 of 6)
+The earlier single-seed reading of run R3 (rebuilt minus internal-only $+0.00005$ AUROC, $p=0.86$; legacy minus internal-only $+0.00033$, $p=0.21$) is kept only as history. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs R-I delta 4.63e-5 p 0.863; L-I delta 3.32e-4 p 0.212
+U1 keeps the legacy external features (696 inputs, same as arm L), so they are carried along but not relied on; st7 was not refitted without them, so none of its accuracy is credited to external data. % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.L.n_features 696; src/predict_kaggle_u1.py: external_sources="A,B,C"
 Because Home Credit has no country or date field, the external series cannot be aligned to individual applications; no calendar dates were derived from \texttt{DAYS\_*}.
 
 \paragraph{Distribution, licence and terms.}
 \begin{itemize}
-  \item Home Credit data: available on Kaggle after accepting the competition rules (\url{https://www.kaggle.com/competitions/home-credit-default-risk/rules})~\cite{res_kaggle_hcdr}. We do not redistribute the raw files; \texttt{data/raw/} is read-only and not in the repository.
-    \todo{copy the exact data-use clause from the Kaggle Rules page (whether use is limited to the competition / non-commercial and academic use)}
+  \item Home Credit data: available on Kaggle after accepting the competition rules (\url{https://www.kaggle.com/competitions/home-credit-default-risk/rules})~\cite{kaggle_hcdr_dataset}. We do not redistribute the raw files; \texttt{data/raw/} is read-only and not in the repository.
+    \todo{Kaggle licence text: copy the exact data-use clause from the competition Rules page (whether use is limited to the competition or to non-commercial and academic use)}
   \item External sources: the stated terms pages of ILO, OECD and BLS are recorded in \texttt{reports/external\_data\_audit.md} (section 2), but they could not be verified by script (HTTP 403). % SRC: reports/external_data_audit.md: section 2 "Licences not verified by script"
-    \todo{open question: confirm the ILO, OECD and BLS terms in a browser before redistributing any external file (e.g.\ in a dataset zip)}
+    The repository holds only the download manifests and our own occupation mappings for these sources; their raw and processed data files are excluded from version control, so this project does not redistribute them. Anyone who shares those files (for example in a dataset archive) must first confirm the providers' terms in a browser. % SRC: .gitignore lines 17-19 (data/external/**/raw/, data/external/**/processed/); git ls-files data/external (manifest.json files, occupation_mapping/mappings/*.csv, integrity/preexisting_files_sha256.json); reports/external_data_audit.md: section 2 ("The team should confirm the terms in a browser before redistributing the data")
 \end{itemize}
 
 \paragraph{Maintenance.}

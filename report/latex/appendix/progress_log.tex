@@ -16,7 +16,7 @@ This appendix is a dated record of how the final pipeline was audited and repair
 It is built from the git history of the branch \texttt{final-upgrade} (\texttt{git log --format='\%h \%ad \%s' --date=short}), the commit messages, the running checklist \texttt{audit/STATUS.md}, and the audit documents in \texttt{audit/}.
 Commits follow the label convention \texttt{fix(<audit ID>)}, \texttt{feat(<audit ID>)}, \texttt{docs}, \texttt{chore}; unlabelled commits are shown as ``(none)''.
 Every hash in \cref{tab:app-commit-log} is copied from \texttt{git log}; work that is not yet committed is marked ``uncommitted''.
-\todo{regenerate this appendix from \texttt{git log} at report freeze (12/22) and add the commits after the upload tag \texttt{final-presentation-v1}}
+\Cref{tab:app-commit-log} lists every commit up to the Checkpoint C proposal (\texttt{34714d3}, 2026-12-05) and one summary row for each later phase.
 
 % -----------------------------------------------------------------------------
 \subsection{Timeline}
@@ -50,7 +50,7 @@ It produced the P0-03 leakage table (no target leakage in the main CV path; defe
   \item \textbf{Kaggle benchmark}: the top-10 private leaderboard values were confirmed by the team on 2026-12-03. % SRC: tables/kaggle_top10_private_lb.csv: field source
   \item \textbf{Checkpoint A questions}: the existing working tree was committed as a baseline snapshot (\texttt{7647001}), and the pre-fix \texttt{results/} directory was backed up to \texttt{results\_backup\_pre\_p0/} (git-ignored) for before-versus-after comparison. % SRC: git show 7647001 (commit message); audit/01_audit_report.md: section 3 item 0 ("Back up the current results/ first")
 \end{itemize}
-\todo{\texttt{audit/STATUS.md} still lists Checkpoint B as ``awaiting approval''; record the decisions there so that this appendix has a file source}
+\texttt{audit/STATUS.md} still lists Checkpoint B as ``awaiting approval''; the decisions above are recorded from the team's approval. % SRC: audit/STATUS.md line 103 ("Checkpoint B presented, **awaiting approval**")
 
 \paragraph{2026-12-03 to 2026-12-05: Phase 2, fixes.}
 P0 infrastructure came first (run isolation, fixed folds, metrics), then the P0-01 and P0-02-F fixes, then cross-fitting of the second-level models.
@@ -71,14 +71,14 @@ The method pilots (U1--U3, F2--F4) were run on a 20\% stratified sample on fixed
 The pilot results are in \cref{tab:res-pilots} (Section~\ref{sec:res-pilots}). In short: the tuned LightGBM (U1) helped; importance weighting for the train/test shift (U2) hurt; the $k$NN and missing-count features (U3) did not help; the same-borrower check (F1) changed CV by a non-significant amount; and the shuffled-label check passed.
 
 \paragraph{2026-12-05: Checkpoint C approved.}
-The Checkpoint C proposal (\texttt{audit/checkpoint\_c.md}, \texttt{34714d3}) was approved by the user on 2026-12-05, with three full-data jobs running in parallel. % SRC: audit/checkpoint_c.md (proposal); user approval in session, 2026-12-05
+The Checkpoint C proposal (\texttt{audit/checkpoint\_c.md}, \texttt{34714d3}) was approved by the team on 2026-12-05, with three full-data jobs running in parallel. % SRC: audit/checkpoint_c.md (proposal); user approval in session, 2026-12-05
 Decisions:
 \begin{itemize}
   \item \textbf{Promoted to full-data runs:} R6 Kaggle prediction pipeline (LightGBM, Dual-Manifold, Hybrid, cross-fitted stack; no upload without approval); R4 ablation E0--E9 plus G1--G3; R1 baselines plus the U1 tuned LightGBM; R3 external comparison (internal, legacy, rebuilt, rebuilt without the scenario feature); F2 no-EXT\_SOURCE and F4 monotone LightGBM and OOF-WoE scorecard on all five folds; R5 literature baselines; R2 standalone prototype family; F3 conformal reject option on the full OOF predictions. % SRC: audit/checkpoint_c.md section 2 table
   \item \textbf{Tried and deprioritised (reported with pilot numbers, not run on full data):} U2 importance weighting, U3 $k$NN and missing-count features. % SRC: audit/checkpoint_c.md section 2, row "skip"
   \item \textbf{Already answered, no full run:} F1 same-borrower rerun and the full-data shuffled-label check. % SRC: audit/checkpoint_c.md section 2, row "skip"
   \item \textbf{Stretch tier S1--S5:} only if time remains after the runs above. % SRC: audit/checkpoint_c.md section 2, row "later"
-  \item \textbf{Final Kaggle submission:} chosen by full OOF AUROC only and uploaded only with the user's approval. % SRC: audit/checkpoint_c.md, last line
+  \item \textbf{Final Kaggle submission:} chosen by full OOF AUROC only and uploaded only with the team's approval. % SRC: audit/checkpoint_c.md, last line
 \end{itemize}
 
 \paragraph{Next.}
@@ -91,7 +91,7 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
 
 {\small
 \begin{xltabular}{\linewidth}{@{}>{\ttfamily}l l >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
-  \caption{Commit log of the project repository, oldest first. Hashes and dates are copied from \texttt{git log --format='\%h \%ad \%s' --date=short}; ``what changed'' summarises the commit message and \texttt{git show --stat}.}
+  \caption{Commit log of the project repository, oldest first: every commit up to \texttt{34714d3}, then one summary row per phase. Hashes and dates are copied from \texttt{git log --format='\%h \%ad \%s' --date=short}; ``what changed'' summarises the commit message and \texttt{git show --stat}.}
   \label{tab:app-commit-log}\\
   \toprule
   \normalfont Commit & Date & Label & What changed & Audit ID \\
@@ -142,6 +142,13 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
   369cc62 & 2026-12-05 & test, feat & Leakage tests; train/test shift EDA; pinned requirements; README update & -- \\
   68e61c6 & 2026-12-05 & feat(pilots) & Checkpoint C pilots U1--U3, F1--F4, shuffled-label sanity check, full-run timing & -- \\
   34714d3 & 2026-12-05 & docs & Checkpoint C proposal with pilot results and full-run estimates (\texttt{audit/checkpoint\_c.md}) & -- \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{After the Checkpoint C proposal: one summary row per phase, oldest first}}\\ % SRC: git log --reverse --format='%h %ad %s' --date=short 34714d3..31ba0e0 (106 commits)
+  1199641 & 2026-12-05 & feat, docs, data, fix & 32 commits to 2026-12-08, \texttt{1199641} to \texttt{b0931da}: Checkpoint C full-data runs R1, R3, R4 and R6, the U1 tuned LightGBM and its 3-seed bag, findings scripts and overnight runs, up to the experiment freeze & -- \\ % SRC: git log 34714d3..b0931da (32 commits)
+  5a7774a & 2026-12-14 & docs, fix & 4 commits to 2026-12-15, \texttt{5a7774a} to \texttt{9b57410}: FE4 family importance, report fixes and evidence-backed answers to the TA Q\&A list & -- \\ % SRC: git log b0931da..9b57410 (4 commits)
+  244ab8c & 2026-12-20 & feat, docs & 3 commits, \texttt{244ab8c} to \texttt{07843ea}: clustering-prototype pilots P1 and P2, related-paper table, final-version IPO figure, plan beyond U1 & -- \\ % SRC: git log 9b57410..07843ea (3 commits)
+  6e26dbb & 2026-12-21 & feat, results, prereg, analysis, docs (push) & 30 commits to 2026-12-25, \texttt{6e26dbb} to \texttt{baa3426}: push experiments (\cref{sec:res-push}); final model st7 fixed in \texttt{acd402c} (2026-12-23); later rounds not adopted & -- \\ % SRC: git log 07843ea..baa3426, messages with "(push)", "results(cf)", docs(plan) e07bcae, docs(report) 732505d / acd402c, chore(results) ac9b43b (30 commits)
+  c57f06a & 2026-12-24 & audit, prereg, results, docs (R0--R6) & 37 commits to 2026-12-27, \texttt{c57f06a} to \texttt{31ba0e0}, interleaved with the last push commits: post-Q\&A revision phases R0--R4 and R6 (external-data ablation R1, R2, macro overlay R3, IPO diagrams R4, st7 post-hoc analyses N1, distillation N2, light-modification batch~1), each pre-registered before its run & -- \\ % SRC: git log c57f06a^..31ba0e0, messages naming R0-R6, N1, N2 or light mods (37 commits)
 \end{xltabular}
 }
 
@@ -154,7 +161,7 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
   \caption{Items added to the Checkpoint C run list on 2026-12-05, with their status after the pilots and the Checkpoint C decision (pilot numbers in \cref{tab:res-pilots}).}  % SRC: audit/STATUS.md: section "Performance upgrades approved for the Checkpoint C run list (user, 2026-12-05)"; audit/checkpoint_c.md section 1
   \label{tab:app-checkpoint-c}
   \small
-  \begin{tabular}{@{}l p{0.62\linewidth} l@{}}
+  \begin{tabular}{@{}l p{0.58\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth}@{}}% R7 compile fix: status column wraps (was 111 pt too wide)
     \toprule
     ID & Item & Status \\
     \midrule
@@ -166,11 +173,11 @@ The experiment freeze is 2026-12-08 23:59. % SRC: docs/CLAUDE_CODE_FINAL_PLAN.md
     F3 & Conformal reject option on OOF predictions & piloted; promoted \\
     F4 & Interpretability cost: WoE scorecard LR and monotone-constrained LightGBM vs.\ unconstrained LightGBM on the same folds & piloted; promoted \\
     \midrule
-    S1 & Reject inference from refused previous applications, with an effect-on-CV ablation & \planned{} \\
-    S2 & Table-level leave-one-out and grouped permutation importance & \planned{} \\
-    S3 & Cross-fitted label propagation on the $k$NN graph as a GBDT feature & \planned{} \\
+    S1 & Reject inference from refused previous applications, with an effect-on-CV ablation & piloted; not promoted \\ % SRC: sections/07_conclusion.tex (S1 and S3 "run as pilots and gave no gain"); results/smoke/*_pilot_s1_reject_inference
+    S2 & Table-level leave-one-out and grouped permutation importance & piloted; not promoted (part of N3) \\ % SRC: results/smoke/20261205T130828Z_pilot_s2_table_loo; sections/07_conclusion.tex ("S2 has only a pilot and is part of N3")
+    S3 & Cross-fitted label propagation on the $k$NN graph as a GBDT feature & piloted; not promoted \\ % SRC: results/smoke/20261205T163637Z_pilot_s3_label_propagation/summary.json; sections/07_conclusion.tex
     S4 & Explainable boosting machine in the F4 interpretability ladder & \evaluated{} (full data, 2026-12-08) \\
-    S5 & Collinearity cleanup with an AUROC-unchanged check & \planned{} \\
+    S5 & Collinearity cleanup with an AUROC-unchanged check & piloted; not promoted \\ % SRC: results/smoke/20261205T164312Z_pilot_s5_collinearity/summary.json: delong_reduced_vs_full (delta -0.004320, p 0.0716)
     \midrule
     G1--G3 & Ablation stages: cross-fitted shrinkage-LDA score, IsolationForest-on-$y{=}0$ score, and both & \implemented{} (\texttt{23ab5e2}); 5\% smoke; promoted (R4) \\
     \bottomrule

@@ -3,8 +3,15 @@
 % Draft generated 2026-12-05 on branch final-upgrade (Phase 2 in progress).
 % Number rule: every number is followed by "% SRC: <file>[: field]".
 % Updated 2026-12-06: full-data results of R1, R3, R4, R6, U1 bag, F2, F4 are in
-% (V1, V3, V5-V9); still-running runs appear as \resultpending.
+% (V1, V3, V5-V9). Updated 2026-12-27: no run is still running; the pending list was removed.
 % R5 replaced by the team member's Stage 1-4 suite.
+% Updated 2026-12-27 (report clean-up R7): challenge-map tags re-checked
+% against the result files; V6 absorbs the U1 prototype ablation, V8 the
+% post-Q&A external-data study (per-source ablation + TOST, where/why tests,
+% placebos, macro overlay), V10 the st7 post-hoc analyses (N1), V11 the
+% unpaired literature baselines, V12 the st7 distillation (N2, finished
+% 16:00), V13 light-modification batch 1 (results d773e7f, nothing adopted).
+% The paired paper reruns (R5) were not run.
 % Bibliography keys: bib/intro.bib
 % =====================================================================
 \section{簡介 Introduction}
@@ -73,6 +80,11 @@ and the ILOSTAT wage index scores below the occupation field it is derived from
 (AUROC 0.519 vs.\ 0.575). % SRC: audit/external_data_validity.md: §4 table, ext_occ_wage_index auroc_max vs base AUROC max
 We report this as a negative finding and rebuild the external pipeline at a
 finer granularity (Section~\ref{sec:methods}).
+After the final presentation the instructors named external data as the weak
+point of the project (Section~\ref{sec:feedback}). We therefore tested it
+further: with ten seeds and a margin fixed in advance, where it should help
+most (few labels, rare categories), with placebo controls, and, for macro
+data, as a scenario overlay instead of a feature (item~V8).
 
 % ---------------------------------------------------------------------
 \subsection{Project Aims}
@@ -94,8 +106,10 @@ Section~\ref{sec:intro-challenges} and to the experiment that tests it.
         class-specific medoids selected by adaptive facility location
         (FL-Median), and feed these geometry features to a GBDT.
   \item \textbf{Honest external-data assessment (C2, C3).} Measure whether
-        external economic data adds signal, with a validity audit and a
-        controlled before/after ablation.
+        external economic data adds signal, with a validity audit, a
+        per-source ablation with an equivalence margin fixed in advance,
+        tests where external data should help most, and placebo controls;
+        use macro data only where they are justified, as a scenario overlay.
 \end{enumerate}
 
 % ---------------------------------------------------------------------
@@ -174,42 +188,52 @@ explainable to an underwriter.
     \midrule
     C1 Imbalance
       & Class-balanced FL-Median weights $w_i=1/n_y$, separate opening costs
-        $\lambda_0,\lambda_1$ (\implemented{}); imbalance-aware metrics and
-        inner-holdout threshold (\implemented{}); literature-inspired
-        SMOTENC / undersampling / class weights (\evaluated{}, team member's suite)
-      & Main comparison (Table~\ref{tab:res-all-metrics}), imbalance treatments H2 (Section~\ref{sec:res-imbalance}), literature table (Section~\ref{sec:res-lit}) \\
+        $\lambda_0,\lambda_1$ (\evaluated{}, no gain); imbalance-aware metrics
+        and cut-offs chosen without the scored fold's labels (\implemented{});
+        class weights, under- and oversampling and SMOTE (\evaluated{}, H2);
+        literature-inspired SMOTENC / undersampling / class weights
+        (\evaluated{}, team member's suite, unpaired)
+      & Main comparison (Table~\ref{tab:res-all-metrics}), imbalance treatments H2 (Section~\ref{sec:res-imbalance}), literature table (Section~\ref{sec:res-lit}), 80\,\% approval metrics of st7 (\cref{sec:res-st7-posthoc}) \\
     C2 Relational \& temporal
-      & Six-table lifetime and recency-window aggregates (\implemented{});
-        relational behavioural clustering (\planned{}); train/test shift
-        handling (\planned{})
-      & Ablation stages E1, E2, E6 (full data: E1 $+0.0160$, E2 $+0.0012$ AUROC, both significant; E6 not significant; Table~\ref{tab:res-ablation}) \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 delta 0.015954 p 3.5e-125; E2 delta 0.001151 p 0.000283; E6 delta -0.000227 p 0.3916
+      & Six-table lifetime and recency-window aggregates (\evaluated{});
+        label-free aggregates, loan-level propagation and lender-policy blocks
+        of the final model st7 (\evaluated{}); relational behavioural
+        clustering (\planned{}); train/test shift handling by importance
+        weighting (\evaluated{}, not adopted)
+      & Ablation stages E1, E2, E6 (full data: E1 $+0.0160$, E2 $+0.0012$ AUROC, both significant; E6 not significant; Table~\ref{tab:res-ablation}); push screens and stacks (\cref{sec:res-push}); shift analyses (\cref{sec:res-robustness}, \cref{tab:res-push-shift}) \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E1 delta 0.015954 p 3.5e-125; E2 delta 0.001151 p 0.000283; E6 delta -0.000227 p 0.3916
     C3 Missingness, scales, interpretability
-      & Observed-value robust scaling with zero-IQR fallback (\implemented{});
-        missing-aware mixed distances (\implemented{}); FL-Median medoids and
-        geometry meta-features (\implemented{}); medoid profiles and SHAP (\planned{})
-      & Ablation stages E3--E5 (full data: none significant; Table~\ref{tab:res-ablation}), matched-$K$ comparison, interpretability analysis \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: delong_p E3 0.2468, E4 0.5270, E5 0.8910
+      & Observed-value robust scaling with zero-IQR fallback (\evaluated{},
+        run R6); missing-aware mixed distances (\evaluated{}, run R2);
+        FL-Median medoids and geometry meta-features (\evaluated{}, no gain);
+        SHAP for U1 (\evaluated{}); medoid profiles: only a pilot of 30 rows
+        (fold 1, run-R6 pipelines), full profiles not produced (N5)
+      & Ablation stages E3--E5 (full data: none significant; Table~\ref{tab:res-ablation}) and the U1 ablation (\cref{sec:res-ablation}); interpretability analysis (\cref{sec:res-features_cost}); a matched-$K$ comparison was not run \\ % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: delong_p E3 0.2468, E4 0.5270, E5 0.8910
+    External data (aim A4; C2, C3)
+      & Legacy sources A--C (\evaluated{}, negative); rebuilt occupation
+        benchmarks and the external target-encoding prior (\evaluated{},
+        equivalent to internal-only); macro scenario overlay (\evaluated{}
+        as an overlay, not a model feature)
+      & Validity audit, per-source ablation with equivalence tests, label-scarce and subgroup tests, placebos, scenario overlay (\cref{sec:res-external}) \\ % SRC: tables/external_tost.csv: label equivalent (6 arms, 3 learners); results/revision/r2/summary.json: full.te_prior.label equivalent; tables/macro_scenarios.csv: notes "scenario overlay, not validated against Home Credit labels"
     \bottomrule
   \end{tabular}
 \end{table}
 
 Table~\ref{tab:intro-challenge-map} maps each challenge to its modules;
 Section~\ref{sec:methods} describes them in detail.
-\todo{Re-check the status tags in Table~\ref{tab:intro-challenge-map} against audit/STATUS.md once Phase~2 finishes; promote to \textbackslash evaluated only for modules with full-data 5-fold results.}
+The status tags were re-checked against the result files on 2026-12-27: \evaluated{} marks a module with full-data five-fold results, including null results, and \implemented{} marks infrastructure that every evaluation uses but that has no result of its own.
 
 % ---------------------------------------------------------------------
 \subsection{Contributions}
 \label{sec:intro-contrib}
 
-We separate contributions that are already supported by evidence in the
-repository from those that depend on full-data runs still in progress
-(approved at Checkpoint~C of the project plan). Nothing in the second list is
-claimed as a result. Full-data numbers below use all 307{,}511 rows and the
-five fixed folds. V5 and V6 come from the official ablation run R4 (300-tree
+Every contribution below is supported by result files in the repository; null and negative findings are labelled as such.
+Full-data numbers below
+use all 307{,}511 rows and the five fixed folds. V5 and V6 come from the official ablation run R4 (300-tree
 LightGBM configuration); % SRC: results/runs/20261205T065127Z_ablation_e0_e9/run_meta.json: sample_frac 1.0, official true, args.max_folds 5, args.settings.n_estimators 300
 the other items name their run.
 
 \paragraph{Verified contributions.}
-\begin{enumerate}[label=\textbf{V\arabic*}, leftmargin=*]
+\begin{enumerate}[label=\textbf{V\arabic*}, leftmargin=*, widest=10]% R7 compile fix: widest=10 so the labels V10 and V11 stay inside the margin
   \item \textbf{Root-cause diagnosis of the prototype collapse.} On one 5\% % SRC: audit/00_repo_map.md: §1 TL;DR item 2 ("measured on one 5 % fold")
         fold, the robust scaler fitted after median imputation left sparse
         columns with zero inter-quartile range unscaled; 58 of 696 features % SRC: audit/00_repo_map.md: §1 TL;DR item 2 ("58 of 696 features have p99 |x| > 10")
@@ -252,7 +276,9 @@ the other items name their run.
         Scoring the validation folds through the Kaggle inference path
         reproduces the training-loop OOF AUROC of U1 (seed~42) to within
         $10^{-9}$. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: parity_vs_r1.delta 3.56e-10 (auroc_new 0.7898778848 vs auroc_r1 0.7898778844)
-        \resultpending{recorded pass/fail of the leakage unit tests in \texttt{tests/} (commit \texttt{369cc62})}.
+        Leakage unit tests are in \texttt{tests/test\_leakage.py} (commit
+        \texttt{369cc62}); no pass/fail record of them is stored in the
+        repository, so we claim no result for them. % SRC: git show --stat 369cc62 (tests/test_leakage.py); no test log under audit/ or results/
   \item \textbf{A reproducible, imbalance-aware evaluation protocol.} One saved
         split (\texttt{data/processed/folds.csv}) reused by every module; Gini,
         exact KS, and F1 / sensitivity / specificity at a threshold chosen on an
@@ -264,7 +290,8 @@ the other items name their run.
         the largest step of the ladder; temporal windows add a small but
         significant $+0.0012$ ($p=0.0003$). \evaluated{} % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E2 delta_AUROC 0.001151, delong_p 0.000283
         Table-level leave-one-out (S2) has only a pilot run (20\% sample, % SRC: results/smoke/20261205T174713Z_pilot_s2_table_loo/run_meta.json: sample_frac 0.2
-        fold~1), not yet reported (Section~\ref{sec:res-ablation}). % SRC: results/smoke/20261205T174713Z_pilot_s2_table_loo/summary.json: fold 1
+        fold~1); it is not reported, and its full-data version (revision item % SRC: results/smoke/20261205T174713Z_pilot_s2_table_loo/summary.json: fold 1
+        N3) was not run (\cref{sec:conclusion-future}).
   \item \textbf{Prototype geometry does not add to a GBDT at full scale
         (negative finding, C1, C3).} Fixed-$K$ prototypes, adaptive and
         hierarchical FL-Median and the one-class score (E4--E7) each change
@@ -275,6 +302,10 @@ the other items name their run.
         nothing ($p=0.89$). The only significant gain after the temporal % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E5 delong_p 0.8910
         stage comes from averaging LightGBM, XGBoost and CatBoost (E8, % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E8 delta_AUROC 0.001056, delong_p 3.70e-18
         $+0.0011$); cross-fitted stacking adds nothing further ($p=0.27$). % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, delong_p 0.2690
+        The result holds with the tuned learner: with U1 (full data, five % SRC: results/runs/20261206T064739Z_ablation_u1/run_meta.json: args.stages [E3, E4, E5, G1], folds 1-5, seeds [42], sample_frac 1.0
+        folds, seed~42), E4, E5 and G1 change AUROC against E3 by less than
+        0.0004 in absolute value, and none is significant ($p\geq0.13$). % SRC: results/runs/20261206T064739Z_ablation_u1/ablation_u1_summary.csv: delta_AUROC E4 9.25e-5, E5 -3.62e-4, G1 4.73e-5; delong_p min 0.1255 (E5)
+        An exactly matched-$K$ E4 was not run.
         \evaluated{} (Section~\ref{sec:res-ablation}).
   \item \textbf{A tuned LightGBM, bagged over three seeds, is the single-model reference; a stack of eleven input-diverse learners is the final model.}
         In run R1 the tuned LightGBM U1 (seed~42) reaches pooled OOF AUROC % SRC: tables/main_metrics_full.csv: source of "U1 tuned LightGBM, seed 42" = results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv (run R1, audit/checkpoint_c.md)
@@ -304,13 +335,27 @@ the other items name their run.
         on Kaggle it scores 0.80217 private (descriptive). Unlike the % SRC: tables/kaggle_submissions.csv: st7,push private_lb 0.80217
         three-GBDT stacker E9, it beats its best member ($+0.00132$, % SRC: results/push/stack/st7/summary.json: combiners.c_lr.vs_best_member delta 0.001323
         $p=3.3\times10^{-13}$). \evaluated{} (\cref{sec:res-push}). % SRC: results/push/stack/st7/summary.json: combiners.c_lr.vs_best_member p 3.30e-13
-  \item \textbf{Rebuilt external data adds nothing measurable (negative
-        finding, C2, C3).} In run R3 neither the legacy nor the rebuilt
-        external features change AUROC: legacy minus internal-only is
-        $+0.00033$ ($p=0.21$), rebuilt minus internal-only $+0.00005$ % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs.L-I delta 0.000332 p 0.2124; pairs.R-I delta 0.0000463 p 0.8629
-        ($p=0.86$). A per-source ablation (each external source added alone)
-        was not run. \evaluated{} (Section~\ref{sec:res-external},
-        Table~\ref{tab:res-ext-r3}).
+  \item \textbf{External data: equivalent to internal-only within $\pm0.001$
+        AUROC on full data (90\,\% CI, six arms, default LightGBM); no
+        detectable value where labels are scarce, and real benchmarks do no
+        better than scrambled ones (negative finding, C2, C3; answers FB1).} The single-seed run R3 had found
+        no significant change (rebuilt minus internal-only $+0.00005$, % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs.R-I delta 0.0000463 p 0.8629
+        $p=0.86$). After the Q\&A, a per-source ablation with ten seeds and
+        a margin of $\pm0.001$ AUROC fixed in advance shows all six external
+        arms to be equivalent to internal-only features ($\Delta$ from % SRC: configs/external_equivalence.yaml: margin.delta_auroc 0.001, learner_main.seeds (10)
+        $-0.000031$ to $+0.000077$), and so are logistic regression, U1 and % SRC: tables/external_tost.csv: arms delong_delta -3.10e-05 .. 7.67e-05, label equivalent (6 of 6)
+        st7 with an external member (single runs). % SRC: tables/external_tost.csv: logistic, U1, stack swap: label equivalent, seed_check "single run"
+        The one variant labelled ``helps'', a WoE scorecard with the external
+        columns forced into its list, traces back to internal fields forced in. % SRC: results/revision/r2/summary.json: woe_b_controls.reading "The WoE (b) gain comes from internal information forced into the list, not from external content"
+        No gain appears where external knowledge should matter most:
+        no learning-curve contrast with 0.5--25\,\% of the labels and none % SRC: tables/external_learning_curve.csv: primary rows, fractions 0.005..0.25, all "not significant"
+        of 21 subgroup contrasts is significant (in the small subgroups the % SRC: tables/external_subgroups.csv: 21 primary rows, all "not significant"
+        intervals are too wide to show equivalence), and the external benchmark
+        as a target-encoding prior is equivalent to the global mean.
+        Benchmarks permuted across occupations do as well as the real one
+        (permutation $p=0.81$). Macro series are used only as a scenario % SRC: tables/external_placebo.csv: permutation_test p 0.809524
+        overlay on the st7 PDs, which cannot be validated on Home Credit
+        labels. \evaluated{} (\cref{sec:res-external}).
   \item \textbf{Reliance on bureau scores and the cost of interpretability
         (F2, F4).} Removing all \texttt{EXT\_SOURCE}-derived columns lowers
         pooled OOF AUROC by 0.0271 $[0.0252, 0.0291]$. % SRC: results/runs/20261205T125721Z_findings_f2_ext_source_dependence/metrics.csv: baseline delta_vs_reference 0.027130, ci95 0.025195..0.029066
@@ -322,31 +367,49 @@ the other items name their run.
         0.7619, against 0.7788 for a LightGBM on the same 30 variables, so on % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: woe_oof AUROC 0.761850; lgbm_top30 AUROC 0.778767
         full data the scorecard form itself costs about 0.017; this replaces % SRC: results/runs/20261205T125722Z_findings_f4_interpretability_cost/metrics.csv: lgbm_top30 AUROC 0.778767 minus woe_oof AUROC 0.761850 = 0.016917
         the pilot reading (Section~\ref{sec:res-extra}). \evaluated{}
-\end{enumerate}
-
-\paragraph{Expected contributions (pending results).}
-\begin{enumerate}[label=\textbf{E\arabic*}, leftmargin=*]
-  \item \textbf{Prototype features with a tuned GBDT and at exactly
-        matched $K$ (C1, C3).} The full-data ablation (V6) used a 300-tree
-        baseline LightGBM and similar, but not exactly matched, prototype
-        counts. The tuned model U1 itself is evaluated (V7). With U1 as the
-        learner (full data, five folds, seed~42), the prototype blocks are a % SRC: results/runs/20261206T064739Z_ablation_u1/run_meta.json: args.stages [E3, E4, E5, G1], folds 1-5, seeds [42], sample_frac 1.0
-        null result: E4, E5 and G1 change AUROC against E3 by less than
-        0.0004 in absolute value, and none is significant ($p\geq0.13$). % SRC: results/runs/20261206T064739Z_ablation_u1/ablation_u1_summary.csv: delta_AUROC E4 9.25e-5, E5 -3.62e-4, G1 4.73e-5; delong_p min 0.1255 (E5)
-        \evaluated{} An exactly matched-$K$ E4 is not in the run list
-        (Section~\ref{sec:res-ablation}).
-  \item \textbf{Benchmarking.} A team member's suite of literature-inspired
-        imbalance methods on Home Credit (Section~\ref{sec:res-lit}).
-        In that suite the imbalance treatments move
-        LightGBM OOF AUROC by at most 0.0014 above the plain model (0.7897), % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 oof_roc_auc 0.789722, row 35 oof_roc_auc 0.791072
-        less than the fold SD of about 0.005, so no method is shown to be % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 roc_auc_fold_std 0.005098, row 35 roc_auc_fold_std 0.004876
-        better yet. Our own full-data imbalance treatments (H2) are reported
-        in Section~\ref{sec:res-imbalance}.
-        \resultpending{paired tests on shared folds (fold identity with folds.csv to be confirmed by the team member)}
-  \item \textbf{Conformal reject option and medoid profiles.} The conformal
-        reject option (F3) has only a pilot (20\% sample, fold~1; % SRC: results/smoke/20261205T055333Z_pilot_f3_conformal_reject/summary.json: sample_frac 0.2, fold 1
-        Section~\ref{sec:res-extra}). Real-borrower medoid profiles are
-        \planned{} (Section~\ref{sec:res-medoids}).
-        \resultpending{F3 post-hoc on the full-data OOF predictions}
+  \item \textbf{Calibration, cut-off, subgroup and reject-option analyses
+        of the final model (C1).} Repeated for st7 after the presentation,
+        under a plan committed before the run (\cref{sec:res-st7-posthoc}). % SRC: results/revision/r6_n1/summary.json: pre_specification.prereg_commit c447f03 ("before any N1 run")
+        st7 is calibrated without a post-hoc calibrator (ECE 0.0007, mean PD % SRC: tables/st7_posthoc_calibration.csv: st7, all, raw, pooled: ece_uniform10 0.000742, mean_pd 0.080526, default_rate 0.080729
+        0.0805 against a default rate of 0.0807). At 80\,\% approval it
+        catches more defaulters than U1 (sensitivity 0.596 against 0.574) % SRC: results/revision/r6_n1/summary.json: tests.rows T1 st7_rate 0.596415, u1_bag3_rate 0.573857, p_holm 9.30e-27
+        and wrongly rejects fewer non-defaulters (specificity 0.835 against % SRC: results/revision/r6_n1/summary.json: tests.rows T2 st7_rate 0.834863, u1_bag3_rate 0.832822, p_holm 1.96e-05
+        0.833); these two exact McNemar tests are the only confirmatory ones.
+        Conformal sets at $\alpha=0.10$ decide 58.4\,\% of applicants % SRC: tables/st7_posthoc_f3.csv: alpha 0.1, conformal_mondrian, st7 all share_singleton_mean 0.583582
+        automatically, but 71.0\,\% of the automatically rejected did not % SRC: tables/st7_posthoc_f3.csv: alpha 0.1, conformal_mondrian, st7 all nondefault_rate_rejected_mean 0.710009
+        default, so only automatic approval is recommended. A better ranker
+        does not close the approval gap between age bands. \evaluated{}
+        Only a pilot table of 30 medoid rows (fold 1, run-R6 pipelines) exists; full real-borrower profiles were not produced (N5; \cref{sec:res-medoids}). % SRC: results/runs/20261205T164039Z_posthoc_full/medoid_profiles.csv: 30 rows, fold 1; run_meta.json: args.medoid_folds [1], pipelines_dir results/runs/20261205T065127Z_predict_kaggle/pipelines (run R6)
+  \item \textbf{Literature-inspired baselines, unpaired (FB3).} A team
+        member's suite of literature-inspired imbalance methods on Home
+        Credit (Section~\ref{sec:res-lit}). In that suite the imbalance
+        treatments move LightGBM OOF AUROC by at most 0.0014 above the plain % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 oof_roc_auc 0.789722, row 35 oof_roc_auc 0.791072
+        model (0.7897), less than the fold SD of about 0.005, so no method is % SRC: tables/teammate_stage1_4/summary_key_columns.csv: row 4 roc_auc_fold_std 0.005098, row 35 roc_auc_fold_std 0.004876
+        shown to be better. The suite shares no OOF predictions or fold file,
+        so it is not paired with our models, and the paired reruns of the
+        five papers on our folds (revision phase R5) were not run before the
+        deadline (\cref{sec:conclusion-limitations}, L7). All five papers are
+        therefore labelled \emph{Re-implemented} (Table~\ref{tab:lit-baselines}).
+        Our own full-data imbalance treatments (H2) are reported in
+        Section~\ref{sec:res-imbalance}. \evaluated{} (unpaired)
+  \item \textbf{One deployable model distilled from st7 is not shown to
+        match it (negative finding, C3).} A LightGBM and an EBM student were
+        fitted to st7's cross-fitted logits, each next to a twin fitted to
+        the labels, under a plan committed before the run (\cref{sec:res-distill}). % SRC: configs/st7_distill.yaml: students (L_soft/L_hard, E_soft/E_hard); git log: 100385a "prereg(R6 N2): configs/st7_distill.yaml before any N2 run"
+        The soft labels come from member predictions that saw the student's
+        validation labels, so soft-label OOF AUROCs are upper bounds: the
+        LightGBM student scores 0.81282, above st7's 0.80500. After a partial % SRC: tables/st7_distill.csv: rows L_soft auroc 0.8128156, st7 auroc 0.8050036
+        (proxy) leak adjustment, on the TL2 rows the LightGBM student minus
+        st7 is $-0.00330$ $[-0.00564, -0.00096]$ and the EBM student minus U1 % SRC: results/revision/r6_n2/summary.json: leak_adjusted_tests.H2 (adjusted -0.0032997, ci -0.0056409..-0.0009585, not equivalent)
+        is $-0.00419$ $[-0.00760, -0.00078]$; neither is equivalent. Trained % SRC: results/revision/r6_n2/summary.json: leak_adjusted_tests.H4 (adjusted -0.0041905, ci -0.0075980..-0.0007831, not equivalent)
+        on the labels, one LightGBM on the push features keeps 0.91 $[0.88, 0.93]$ % SRC: tables/st7_distill.csv: row L_hard share_est 0.9061 (ci 0.8767..0.9346)
+        of st7's gain over U1. st7 stays the final model. \evaluated{}
+  \item \textbf{st7's logistic combiner is not visibly misspecified (light
+        modifications, batch~1).} Four pre-registered changes to the level-2
+        combiner (pairwise AUROC objective, smooth links, seven lending-policy
+        rules, U1 as an input) were tested as one Holm family on the TL2 rows.
+        None helps (Holm $p$ 0.99--1), each is equivalent to st7 within % SRC: tables/light_mods_b1.csv: 4 confirmatory rows tl2_p_holm 0.994287..1.0
+        $\pm0.0005$, and nothing is adopted (\cref{sec:res-light-mods}). % SRC: tables/light_mods_b1.csv: tost_tl2_d0005 equivalent (4 confirmatory rows); results/revision/r6_light_b1/decision.json: "nothing adopted; st7 stays final"
+        \evaluated{}
 \end{enumerate}
 

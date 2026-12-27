@@ -1,0 +1,263 @@
+% ---------------------------------------------------------------------
+% Snippet: post-hoc analyses of the final model st7 (revision phase R6,
+% item N1). To be \input from 06_results.tex, after r_push.tex.
+% Pre-specification: configs/st7_posthoc.yaml (prereg commit c447f03,
+%   2026-12-26, before any N1 output; no amendments).
+% Script: scripts/revision/r6_n1_st7_posthoc.py.
+% Run record: results/revision/r6_n1/summary.json (+ run.log,
+%   f3_per_repeat.csv). Tables: tables/st7_posthoc_*.csv.
+% Figures: figures/st7_reliability.pdf, figures/st7_reliability_tl2.pdf,
+%   figures/st7_f3_conformal.pdf (copies in report/latex/figures/, see
+%   report/latex/figures/SOURCES.txt).
+% Rounding: half up from the CSV values. calib_intercept / calib_slope are
+% quoted with 2 decimals, the stable number of decimals in summary.json
+% diagnostics.recalibration_lbfgs_vs_exact_mle.decimal_stability.
+% "U1" below always means the U1 3-seed bag (u1_bag3).
+% ---------------------------------------------------------------------
+\subsection{Post-hoc analyses of the final model st7 (最終模型事後分析)}
+\label{sec:res-st7-posthoc}
+
+\paragraph{Scope and protocol.}
+Until this revision, calibration, decision cut-offs, subgroup behaviour and prior shift had been analysed for U1 only (\cref{sec:res-imbalance,sec:res-robustness}), and the conformal reject option only as a pilot on a 20\,\% sample (\cref{fig:res-f3-conformal}). This subsection runs all of them on the full OOF predictions of the final model st7 \evaluated{}. % SRC: configs/st7_posthoc.yaml: purpose ("post-hoc analyses run for U1 only ... plus F3 (never run on a full-data OOF)")
+All settings were fixed in a pre-specification (\texttt{configs/st7\_posthoc.yaml}) that was committed before any of these results existed and was not amended. % SRC: results/revision/r6_n1/summary.json: pre_specification (prereg_commit c447f03b248d..., commits_after_prereg [], amendments_at_run [], unchanged_during_run true)
+A few st7 numbers, among them the pooled and test-like AUROC and the mean PD, were known before it was written; the file lists them, and none of its settings depends on them. % SRC: configs/st7_posthoc.yaml: results_seen (1)-(5), status
+The analyses reuse the code of the earlier U1 analyses, and U1 is recomputed side by side on the same rows in the same run. Run through this code, the earlier inputs reproduce the existing result files (the U1 bag, the seed-42 H7 run, the F3 pilot and st7's AUROC): 253 comparisons, none failed or flagged. % SRC: results/revision/r6_n1/summary.json: parity (n_comparisons 253, n_fail 0, n_flag 0, enforced true); tables/st7_posthoc_parity.csv: model u1_bag3 181 rows, lightgbm_tuned_u1_all_features (PREDICTION) 21, lightgbm (smoke OOF) 48, st7 3, all status pass (counted)
+Two populations are used. ``All'' is the 307{,}511 pooled OOF rows. ``TL2'' is the 91{,}849 training rows that are cash loans \emph{and} have a \texttt{bureau\_balance} record, two traits in which the test set differs strongly from the training set (test: 99.1\,\% cash loans and 86.8\,\% with \texttt{bureau\_balance}; training: 90.5\,\% and 30.0\,\%). % SRC: configs/st7_posthoc.yaml: populations (all 307,511; tl2 91,849, cash loan + bureau record in bureau_balance); results/findings/qa_shift_adversarial/20261214T000000Z/summary.json: partC_contract.contract_mix_reweighting test_cash_share 0.99099; results/findings/h5_shift_coverage_full/lightgbm_tuned_u1_all_features/coverage.csv: bureau_balance train_all 0.29993, test 0.86802; tables/st7_posthoc_i8_contract.csv: st7 Cash loans share 0.904787
+TL2 rows are scored with the full-data cut-offs and calibrators, and every TL2 number is descriptive. % SRC: configs/st7_posthoc.yaml: populations.tl2 ("descriptive; full-data cut-offs and calibrators")
+Only two hypothesis tests were pre-specified (T1 and T2 below, one Holm family); every other interval in this subsection is descriptive. % SRC: configs/st7_posthoc.yaml: descriptive_vs_tested (tests T1, T2; Holm, m = 2)
+
+\paragraph{Calibration.}
+st7 needs no post-hoc calibrator (\cref{tab:res-st7-calib,fig:res-st7-reliability}). Its mean PD is 0.0805 against a default rate of 0.0807, its ECE (10 equal-width bins, the project's ECE) is 0.0007, and the calibration intercept and slope are 0.00 and 1.00. % SRC: tables/st7_posthoc_calibration.csv: st7, all, raw, pooled (mean_pd 0.080526, default_rate 0.080729, ece_uniform10 0.000742, calib_intercept -0.000154, calib_slope 0.998316); 2 decimals per results/revision/r6_n1/summary.json: diagnostics.recalibration_lbfgs_vs_exact_mle.decimal_stability ("calibration.csv, variant raw only": stable_decimals 2)
+Against U1 on the same rows (paired bootstrap, 200 resamples), st7 has a lower ECE ($-0.00123$, 95\,\% CI $[-0.00198, -0.00012]$) and a lower Brier score ($-0.00112$ $[-0.00123, -0.00101]$). % SRC: tables/st7_posthoc_calibration_boot.csv: model 'st7 - u1_bag3', ece_uniform10 (estimate -0.001229, ci -0.001980..-0.000123), brier (-0.001121, ci -0.001230..-0.001012)
+On the 20-quantile-bin ECE the difference includes zero ($-0.00054$ $[-0.00127, +0.00025]$). % SRC: tables/st7_posthoc_calibration_boot.csv: model 'st7 - u1_bag3', ece_quantile20 (estimate -0.000539, ci -0.001267..0.000251)
+The Brier gain comes mostly from resolution (0.00849 vs 0.00752); the reliability term is below $10^{-5}$ for both models. % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, all: bd_resolution st7 0.008486, u1_bag3 0.007516; bd_reliability st7 2.90e-6, u1_bag3 7.92e-6
+So st7 is at least as well calibrated as U1. With 307{,}511 rows, tiny differences can look significant, so we make no stronger claim, and none of these intervals is a test. % SRC: configs/st7_posthoc.yaml: limitations (11) ("no calibration claim rests on a test"); A_calibration.bootstrap ("Only the paired st7 - U1 CI is read")
+In the reliability diagram, st7's mean PD lies within 0.0032 of the observed default rate in every decile bin (U1: within 0.0070). % SRC: tables/st7_posthoc_reliability.csv: binning quantile, population all, max over bins |mean_predicted - observed_rate| st7 0.003195, u1_bag3 0.006974 (computed)
+By fold, st7's mean PD ranges from 0.0777 to 0.0834 (default rate 0.0807 in every fold), a wider spread than U1's 0.0794--0.0804. The fold offsets cancel in the pooled rows, and st7's per-fold ECE (0.0013--0.0034) is similar to U1's (0.0019--0.0041). % SRC: tables/st7_posthoc_calibration.csv: scope fold, raw, all: st7 mean_pd 0.077732..0.083412, ece_uniform10 0.001295..0.003366; u1_bag3 mean_pd 0.079391..0.080423, ece_uniform10 0.001935..0.004109; default_rate 0.080728..0.080729
+Platt scaling and isotonic regression~\cite{meth-zadrozny2002}, each fitted on the other four folds, barely help. They lower ECE to 0.00064 and 0.00038, but the Brier score rises slightly (0.06459 and 0.06460 vs 0.06457) and AUROC falls (0.80493 and 0.80439 vs 0.80500). % SRC: tables/st7_posthoc_calibration.csv: st7, all, pooled: platt_crossfit (ece_uniform10 0.000637, brier 0.064586, auroc_pooled 0.804925), isotonic_crossfit (0.000381, 0.064603, 0.804394), raw (0.000742, 0.064573, 0.805004)
+On TL2 neither lowers ECE (0.00187 and 0.00183 vs 0.00163). We therefore keep the raw st7 probabilities; the Kaggle submission is unchanged. % SRC: tables/st7_posthoc_calibration.csv: st7, tl2, pooled: platt_crossfit ece_uniform10 0.001869, isotonic_crossfit 0.001833, raw 0.001633; results/revision/r6_n1/summary.json: not_done[2] ("submission_st7.csv is not re-made")
+On the TL2 rows st7 over-predicts slightly: mean PD 0.0831 against a default rate of 0.0816 (ECE 0.0016; U1: 0.0817 and 0.0023). % SRC: tables/st7_posthoc_calibration.csv: tl2, raw, pooled: st7 mean_pd 0.083109, default_rate 0.081623, ece_uniform10 0.001633; u1_bag3 mean_pd 0.081699, ece_uniform10 0.002258
+In the riskiest TL2 decile its mean PD is 0.322 against an observed rate of 0.311 (Wilson 95\,\% CI $[0.302, 0.320]$); U1 shows the same pattern (0.304 vs 0.294; \cref{fig:res-st7-reliability-tl2}). % SRC: tables/st7_posthoc_reliability.csv: quantile, tl2, bin 9: st7 mean_predicted 0.321660, observed_rate 0.310942, ci 0.301556..0.320485; u1_bag3 0.303974, 0.294066
+
+\begin{table}[htbp]
+  \centering
+  \caption{Calibration of st7 and U1 (3-seed bag) on pooled OOF predictions. ``All'': 307{,}511 rows; TL2: 91{,}849 cash loans with a \texttt{bureau\_balance} record (descriptive). ECE with 10 equal-width bins (the project's ECE) and with 20 quantile bins. Reliability and resolution: Brier decomposition with 10 quantile bins. Intercept and slope: joint logistic recalibration of $y$ on $\operatorname{logit} p$, quoted with two decimals (see text). $\Delta$: st7 $-$ U1 with paired bootstrap 95\,\% CI (200 resamples, population all, descriptive).} % SRC: configs/st7_posthoc.yaml: populations (all 307,511; tl2 91,849), A_calibration (ece_uniform10, ece_quantile20, brier_decomposition 10 quantile bins, bootstrap n_boot 200); tables/st7_posthoc_calibration_boot.csv: n_boot 200
+  \label{tab:res-st7-calib}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Metric & st7 (all) & U1 (all) & $\Delta$ [95\,\% CI] & st7 (TL2) & U1 (TL2) \\
+    \midrule
+    AUROC & 0.8050 & 0.7906 & -- & 0.8005 & 0.7865 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, auroc_pooled (st7 all 0.805004, u1_bag3 all 0.790563, st7 tl2 0.800531, u1_bag3 tl2 0.786476)
+    Default rate & 0.08073 & 0.08073 & -- & 0.08162 & 0.08162 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, default_rate (all 0.080729, tl2 0.081623)
+    Mean PD & 0.08053 & 0.08009 & $+0.00043$ [0.00032, 0.00057] & 0.08311 & 0.08170 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, mean_pd (st7 all 0.080526, u1_bag3 all 0.080093, st7 tl2 0.083109, u1_bag3 tl2 0.081699); st7_posthoc_calibration_boot.csv: 'st7 - u1_bag3' mean_pd (0.000433, ci 0.000317..0.000574)
+    Mean PD $-$ default rate & $-0.00020$ & $-0.00064$ & as mean PD & $+0.00149$ & $+0.00008$ \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, pd_minus_dr (st7 all -0.000203, u1_bag3 all -0.000636, st7 tl2 0.001486, u1_bag3 tl2 0.000076); st7_posthoc_calibration_boot.csv: pd_minus_dr contrast equals mean_pd contrast
+    ECE, 10 uniform bins & 0.00074 & 0.00197 & $-0.00123$ [$-0.00198$, $-0.00012$] & 0.00163 & 0.00226 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, ece_uniform10 (0.000742, 0.001971, 0.001633, 0.002258); st7_posthoc_calibration_boot.csv: ece_uniform10 (-0.001229, ci -0.001980..-0.000123)
+    ECE, 20 quantile bins & 0.00202 & 0.00256 & $-0.00054$ [$-0.00127$, $+0.00025$] & 0.00361 & 0.00444 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, ece_quantile20 (0.002023, 0.002562, 0.003610, 0.004435); st7_posthoc_calibration_boot.csv: ece_quantile20 (-0.000539, ci -0.001267..0.000251)
+    Brier & 0.06457 & 0.06569 & $-0.00112$ [$-0.00123$, $-0.00101$] & 0.06590 & 0.06704 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, brier (0.064573, 0.065694, 0.065895, 0.067044); st7_posthoc_calibration_boot.csv: brier (-0.001121, ci -0.001230..-0.001012)
+    Reliability & $2.9\times10^{-6}$ & $7.9\times10^{-6}$ & -- & $1.5\times10^{-5}$ & $2.4\times10^{-5}$ \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, bd_reliability (2.900e-6, 7.921e-6, 1.549e-5, 2.380e-5)
+    Resolution & 0.00849 & 0.00752 & -- & 0.00805 & 0.00713 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, bd_resolution (0.008486, 0.007516, 0.008051, 0.007132)
+    Calibration intercept & 0.00 & 0.04 & -- & $-0.02$ & $-0.01$ \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, calib_intercept (-0.000154, 0.037000, -0.023770, -0.005089); 2 decimals: summary.json diagnostics.recalibration_lbfgs_vs_exact_mle.decimal_stability ("variant raw only" stable_decimals 2)
+    Calibration slope & 1.00 & 1.01 & -- & 1.00 & 1.00 \\ % SRC: tables/st7_posthoc_calibration.csv: raw, pooled, calib_slope (0.998316, 1.013606, 0.999339, 0.997999); 2 decimals as above
+    \midrule
+    ECE after Platt$^{a}$ & 0.00064 & 0.00168 & -- & 0.00187 & 0.00243 \\ % SRC: tables/st7_posthoc_calibration.csv: pooled, platt_crossfit, ece_uniform10 (st7 all 0.000637, u1_bag3 all 0.001677, st7 tl2 0.001869, u1_bag3 tl2 0.002432)
+    ECE after isotonic$^{a}$ & 0.00038 & 0.00039 & -- & 0.00183 & 0.00171 \\ % SRC: tables/st7_posthoc_calibration.csv: pooled, isotonic_crossfit, ece_uniform10 (st7 all 0.000381, u1_bag3 all 0.000391, st7 tl2 0.001833, u1_bag3 tl2 0.001707)
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \parbox{\linewidth}{\footnotesize $^{a}$Fitted on the other four folds (cross-fitted); descriptive. The raw st7 probabilities are kept.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/st7_reliability.pdf} % SRC: report/latex/figures/SOURCES.txt: st7_reliability (copy of figures/st7_reliability.pdf; scripts/revision/r6_n1_st7_posthoc.py; data tables/st7_posthoc_reliability.csv, binning quantile, population all)
+  \caption{Reliability diagram of st7 and U1 (3-seed bag), pooled OOF predictions of all 307{,}511 applicants. Each point is one of 10 quantile bins of the model's own scores: mean predicted PD against the observed default rate, with 95\,\% Wilson intervals. Raw scores, no recalibration.} % SRC: tables/st7_posthoc_reliability.csv: binning quantile, population all, bins 0-9, n sums to 307,511 per model; configs/st7_posthoc.yaml: A_calibration.reliability (10 bins, Wilson 95 % CI)
+  \label{fig:res-st7-reliability}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/st7_reliability_tl2.pdf} % SRC: report/latex/figures/SOURCES.txt: st7_reliability_tl2 (copy of figures/st7_reliability_tl2.pdf; scripts/revision/r6_n1_st7_posthoc.py; data tables/st7_posthoc_reliability.csv, binning quantile, population tl2)
+  \caption{Reliability diagram as in \cref{fig:res-st7-reliability}, restricted to the 91{,}849 TL2 rows (cash loans with a \texttt{bureau\_balance} record). Bin edges come from the TL2 scores; the scores come from models fitted on all rows. Descriptive.} % SRC: configs/st7_posthoc.yaml: populations.tl2 (91,849 rows; quantile bin edges from the TL2 scores)
+  \label{fig:res-st7-reliability-tl2}
+\end{figure}
+
+\paragraph{Decisions at 80\,\% approval.}
+The primary rule approves 80\,\% of applicants. In each fold the cut-off is the 80\,\% quantile of the other four folds' OOF PDs, and an applicant is rejected if the PD is at or above it (crossfit80, as in \cref{tab:res-all-metrics}). % SRC: configs/st7_posthoc.yaml: C_approve80.primary_rule (np.quantile(p[fold != k], 0.80); rejected iff p >= cut-off)
+Under this rule st7 rejects 14{,}806 of the 24{,}825 defaulters (sensitivity 0.5964) against 14{,}246 for U1 (0.5739). The default rate among approved applicants falls from 4.30\,\% to 4.07\,\% (\cref{tab:res-st7-approve80}). % SRC: tables/st7_posthoc_approve80.csv: crossfit80, all: st7 TP 14806, Sensitivity 0.596415, default_rate_among_approved 0.040724; u1_bag3 TP 14246, Sensitivity 0.573857, default_rate_among_approved 0.043003; configs/st7_posthoc.yaml: T_n_pos 24825
+Both pre-specified tests favour st7 (exact McNemar test on the paired decisions, Holm correction over $m=2$, $\alpha=0.05$). % SRC: results/revision/r6_n1/summary.json: tests.family ("Holm, m = 2, alpha 0.05, two-sided; population all; crossfit80 decisions")
+T1, sensitivity: $+0.0226$; 1{,}636 defaulters are rejected only by st7 and 1{,}076 only by U1; Holm-adjusted $p=9.3\times10^{-27}$. % SRC: tables/st7_posthoc_approve80_boot.csv: kind test, T1 (point 0.022558, st7_correct_only 1636, u1_bag3_correct_only 1076, p_holm 9.295e-27, label "st7 higher")
+T2, specificity: $+0.0020$; 9{,}393 non-defaulters are approved only by st7 and 8{,}816 only by U1; $p=2.0\times10^{-5}$. % SRC: tables/st7_posthoc_approve80_boot.csv: kind test, T2 (point 0.002041, st7_correct_only 9393, u1_bag3_correct_only 8816, p_holm 1.965e-05, label "st7 higher")
+The two tests are nearly the same test: both models flag almost exactly 20\,\% of applicants (0.19995 vs 0.20001), so rejecting more defaulters means rejecting fewer non-defaulters. % SRC: tables/st7_posthoc_approve80_boot.csv: flag_rate_st7 0.199954, flag_rate_u1_bag3 0.200009; configs/st7_posthoc.yaml: descriptive_vs_tested.tests.redundancy
+In the paired bootstrap (2{,}000 resamples, decisions fixed), st7 rejects 560 more defaulters [459, 664] and approves 327.5 million less credit to defaulters [261.2, 396.8] (\texttt{AMT\_CREDIT} units). % SRC: tables/st7_posthoc_approve80_boot.csv: bootstrap_contrast, crossfit80: caught_defaulters (point 560, ci 458.975..664.0), exposure_approved_defaulters (point -3.275076e8, ci -3.968017e8..-2.612103e8)
+Under the four illustrative U8 margin/LGD cells, the profit difference is $+166$ to $+302$ million, and every CI lies above zero. % SRC: tables/st7_posthoc_approve80_boot.csv: bootstrap_contrast, crossfit80, net_profit_margin{0.05,0.15}_lgd{0.45,0.75}: point 1.660374e8, 2.033553e8, 2.642896e8, 3.016076e8; ci_low 1.348544e8, 1.640639e8, 2.131914e8, 2.465689e8
+The crossfit80 cut-offs are PD 0.1223--0.1245 for st7 and 0.1190--0.1195 for U1. % SRC: tables/st7_posthoc_thresholds.csv: rule crossfit80, threshold st7 0.122271..0.124490, u1_bag3 0.119035..0.119476
+The cross-fitted F1 threshold gives the same ordering (F1 0.3590 vs 0.3405, MCC 0.2976 vs 0.2767). st7's F1 threshold is 0.1822 in all five folds, while U1's ranges from 0.155 to 0.178. % SRC: tables/st7_posthoc_approve80.csv: rule f1, all: F1 st7 0.359013, u1_bag3 0.340515; MCC 0.297581, 0.276737; tables/st7_posthoc_thresholds.csv: rule f1, st7 0.182157..0.182226, u1_bag3 0.154884..0.177732
+On TL2 the full-data cut-offs approve 78.7\,\% (st7) and 78.9\,\% (U1) of applicants, and st7's advantage remains (sensitivity 0.6078 vs 0.5784; default rate among approved 4.07\,\% vs 4.36\,\%; descriptive). % SRC: tables/st7_posthoc_approve80.csv: crossfit80, tl2: approval_rate st7 0.786987, u1_bag3 0.789459; Sensitivity 0.607843, 0.578365; default_rate_among_approved 0.040673, 0.043593
+
+\begin{table}[htbp]
+  \centering
+  \caption{Decisions at 80\,\% approval (crossfit80: per-fold cut-off at the 80\,\% quantile of the other four folds' OOF PDs; reject iff PD $\geq$ cut-off) and at the cross-fitted F1 threshold, for st7 and U1 (3-seed bag). TL2 rows use the full-data cut-offs (descriptive). Counts are applicants.} % SRC: configs/st7_posthoc.yaml: C_approve80.primary_rule (np.quantile(p[fold != k], 0.80); rejected iff p >= cut-off), secondary_rules.f1
+  \label{tab:res-st7-approve80}
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+     & st7 (all) & U1 (all) & st7 (TL2) & U1 (TL2) \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textit{crossfit80}} \\
+    Approval rate (\%) & 80.00 & 80.00 & 78.70 & 78.95 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, approval_rate (st7 all 0.800046, u1_bag3 all 0.799991, st7 tl2 0.786987, u1_bag3 tl2 0.789459)
+    Default rate among approved (\%) & 4.07 & 4.30 & 4.07 & 4.36 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, default_rate_among_approved (0.040724, 0.043003, 0.040673, 0.043593)
+    Sensitivity (defaulters rejected) & 0.5964 & 0.5739 & 0.6078 & 0.5784 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, Sensitivity (0.596415, 0.573857, 0.607843, 0.578365)
+    Specificity (repayers approved) & 0.8349 & 0.8328 & 0.8221 & 0.8222 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, Specificity (0.834863, 0.832822, 0.822079, 0.822150)
+    Precision & 0.2408 & 0.2316 & 0.2329 & 0.2242 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, Precision (0.240795, 0.231623, 0.232916, 0.224222)
+    MCC & 0.2937 & 0.2770 & 0.2875 & 0.2690 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, MCC (0.293745, 0.276962, 0.287488, 0.268969)
+    Defaulters rejected / approved & 14{,}806 / 10{,}019 & 14{,}246 / 10{,}579 & 4{,}557 / 2{,}940 & 4{,}336 / 3{,}161 \\ % SRC: tables/st7_posthoc_approve80.csv: crossfit80, TP / FN (14806/10019, 14246/10579, 4557/2940, 4336/3161)
+    \midrule
+    \multicolumn{5}{@{}l}{\textit{F1 threshold (cross-fitted)}} \\
+    F1 & 0.3590 & 0.3405 & 0.3498 & 0.3309 \\ % SRC: tables/st7_posthoc_approve80.csv: f1, F1 (0.359013, 0.340515, 0.349790, 0.330853)
+    MCC & 0.2976 & 0.2767 & 0.2865 & 0.2650 \\ % SRC: tables/st7_posthoc_approve80.csv: f1, MCC (0.297581, 0.276737, 0.286476, 0.264991)
+    Flag rate (\%) & 11.97 & 12.41 & 12.61 & 13.06 \\ % SRC: tables/st7_posthoc_approve80.csv: f1, FlagRate (0.119687, 0.124080, 0.126109, 0.130562)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Subgroups (H7).}
+H7 uses one cut-off for everyone: approve if the PD is at most the 80\,\% quantile of the model's pooled OOF scores (0.1233 for st7, 0.1192 for U1). \Cref{tab:res-st7-h7} compares the two models by group. % SRC: tables/st7_posthoc_thresholds.csv: rule h7_global, threshold st7 0.123251, u1_bag3 0.119197
+st7 ranks better than U1 in almost every group. In 16 of the 17 groups with at least 100 members, the paired DeLong~\cite{delong1988comparing} 95\,\% CI of the AUROC gain lies above zero (gains $+0.009$ to $+0.023$). % SRC: tables/st7_posthoc_h7_delong.csv: 17 rows with small_group False, ci_low > 0 in 16, delta 0.009359..0.023338 without Academic degree (counted)
+The exception is ``Academic degree'' (164 applicants, 3 defaults), whose CI includes zero. These CIs are nominal and descriptive; no per-group test was pre-specified. % SRC: tables/st7_posthoc_h7_delong.csv: Academic degree (n 164, n_default 3, delta -0.043478, ci -0.094406..0.007450, "nominal 95 % (normal), no p-value, descriptive")
+The approval gaps barely move. By gender, st7 approves women 10.6 percentage points (pp) more often than men (U1: 11.0\,pp), and a man who would repay is rejected 1.68 times as often as a woman who would repay (U1: 1.70). % SRC: tables/st7_posthoc_h7_gaps.csv: CODE_GENDER approval_rate_gap st7 0.105944, u1_bag3 0.109756; tables/st7_posthoc_h7_subgroups.csv: fpr_reject_nondefaulters M/F st7 0.226399/0.134509 = 1.68, u1_bag3 0.230679/0.135321 = 1.70 (computed)
+Across age bands the approval gap is 35.0\,pp (U1: 35.1\,pp). % SRC: tables/st7_posthoc_h7_gaps.csv: age_band approval_rate_gap st7 0.350282, u1_bag3 0.351463
+These gaps follow the groups' default rates (10.1\,\% for men against 7.0\,\% for women), so a better-ranking model with one shared cut-off does not remove them. Group-specific cut-offs (D2, \cref{sec:res-robustness}) were analysed for U1 only. % SRC: tables/st7_posthoc_h7_subgroups.csv: CODE_GENDER default_rate M 0.101419, F 0.069993; configs/st7_posthoc.yaml: limitations (13) (D2 kept U1-only)
+The AUROC gap between groups widens slightly by gender (0.0129 vs 0.0099) and by contract type (0.0135 vs 0.0079), because st7 gains more in the larger groups (women $+0.0159$, men $+0.0129$; cash loans $+0.0149$, revolving loans $+0.0094$). % SRC: tables/st7_posthoc_h7_gaps.csv: auroc_gap CODE_GENDER st7 0.012921, u1_bag3 0.009881; NAME_CONTRACT_TYPE 0.013491, 0.007941; tables/st7_posthoc_h7_delong.csv: delta F 0.015901, M 0.012861, Cash loans 0.014909, Revolving loans 0.009359
+Per-group calibration, which H7 had not checked for U1, holds for both models. In every group with at least 1{,}000 members, st7's ECE is at most 0.0070 (lower secondary education; U1: at most 0.0066), and its mean PD lies within 0.0048 of the group's default rate (largest gap: under-25s, 0.128 against 0.123). % SRC: tables/st7_posthoc_h7_subgroups.csv: groups with n >= 1000: max ece_uniform10 st7 0.007004 (Lower secondary), u1_bag3 0.006598 (Lower secondary); st7 max |mean_pd - default_rate| 0.004834 (<25: mean_pd 0.127780, default_rate 0.122946) (computed)
+ECE noise grows as a group shrinks, so per-group ECEs are not comparable across group sizes; the Academic degree ECE (0.039, 3 defaults) cannot be interpreted. % SRC: configs/st7_posthoc.yaml: limitations (9); tables/st7_posthoc_h7_subgroups.csv: st7 Academic degree ece_uniform10 0.039236, n_default 3
+
+\begin{table}[htbp]
+  \centering
+  \caption{H7 by group: st7 against U1 (3-seed bag), full data. One cut-off per model at 80\,\% approval of its pooled OOF scores (PD 0.1233 for st7, 0.1192 for U1); approve iff PD $\leq$ cut-off. $\Delta$AUROC: st7 $-$ U1, paired DeLong, nominal 95\,\% CI, descriptive (no per-group test). ``Repayers rej.'': share of non-defaulters who are rejected. ECE: st7, 10 equal-width bins. Gender XNA (4 rows) omitted.} % SRC: tables/st7_posthoc_thresholds.csv: rule h7_global (st7 0.123251, u1_bag3 0.119197); tables/st7_posthoc_h7_subgroups.csv: CODE_GENDER=XNA n 4 (small_group True)
+  \label{tab:res-st7-h7}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrcrrr@{}}
+    \toprule
+    Group & $n$ & Def. & AUROC & $\Delta$AUROC & Approved (\%) & Repayers rej. & ECE \\
+     & & rate (\%) & st7 & [95\,\% CI] & st7 / U1 & (\%) st7 / U1 & st7 \\
+    \midrule
+    Female & 202{,}448 & 7.0 & 0.806 & $+0.0159$ [0.0144, 0.0174] & 83.6 / 83.7 & 13.5 / 13.5 & 0.0014 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: CODE_GENDER=F st7 (n 202448, default_rate 0.069993, auroc 0.806298, approval_rate 0.836200, fpr_reject_nondefaulters 0.134509, ece_uniform10 0.001425), u1_bag3 (approval_rate 0.837499, fpr_reject_nondefaulters 0.135321); st7_posthoc_h7_delong.csv: delta 0.015901, ci 0.014403..0.017400
+    Male & 105{,}059 & 10.1 & 0.793 & $+0.0129$ [0.0111, 0.0146] & 73.0 / 72.8 & 22.6 / 23.1 & 0.0020 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: CODE_GENDER=M st7 (n 105059, default_rate 0.101419, auroc 0.793377, approval_rate 0.730256, fpr_reject_nondefaulters 0.226399, ece_uniform10 0.001996), u1_bag3 (approval_rate 0.727743, fpr_reject_nondefaulters 0.230679); st7_posthoc_h7_delong.csv: delta 0.012861, ci 0.011132..0.014589
+    \midrule
+    Age $<25$ & 12{,}233 & 12.3 & 0.754 & $+0.0096$ [0.0044, 0.0148] & 61.4 / 61.3 & 34.1 / 34.3 & 0.0049 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: age_band=<25 st7 (n 12233, default_rate 0.122946, auroc 0.754109, approval_rate 0.613913, fpr_reject_nondefaulters 0.340759, ece_uniform10 0.004923), u1_bag3 (approval_rate 0.612605, fpr_reject_nondefaulters 0.342996); st7_posthoc_h7_delong.csv: delta 0.009570, ci 0.004389..0.014751
+    25--34 & 72{,}429 & 10.7 & 0.795 & $+0.0129$ [0.0110, 0.0149] & 70.0 / 69.9 & 25.3 / 25.6 & 0.0020 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: age_band=25-34 st7 (n 72429, default_rate 0.106601, auroc 0.794829, approval_rate 0.700148, fpr_reject_nondefaulters 0.253369, ece_uniform10 0.001998), u1_bag3 (approval_rate 0.699071, fpr_reject_nondefaulters 0.256460); st7_posthoc_h7_delong.csv: delta 0.012940, ci 0.010979..0.014900
+    35--44 & 84{,}261 & 8.4 & 0.808 & $+0.0135$ [0.0115, 0.0156] & 79.5 / 79.5 & 16.9 / 17.0 & 0.0025 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: age_band=35-44 st7 (n 84261, default_rate 0.084084, auroc 0.807721, approval_rate 0.794828, fpr_reject_nondefaulters 0.168511, ece_uniform10 0.002452), u1_bag3 (approval_rate 0.795398, fpr_reject_nondefaulters 0.170325); st7_posthoc_h7_delong.csv: delta 0.013521, ci 0.011453..0.015590
+    45--54 & 70{,}190 & 7.0 & 0.807 & $+0.0179$ [0.0152, 0.0205] & 83.7 / 83.6 & 13.4 / 13.6 & 0.0012 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: age_band=45-54 st7 (n 70190, default_rate 0.070466, auroc 0.806663, approval_rate 0.836501, fpr_reject_nondefaulters 0.133805, ece_uniform10 0.001152), u1_bag3 (approval_rate 0.836145, fpr_reject_nondefaulters 0.136350); st7_posthoc_h7_delong.csv: delta 0.017858, ci 0.015194..0.020523
+    55--64 & 60{,}522 & 5.4 & 0.782 & $+0.0190$ [0.0154, 0.0227] & 90.1 / 90.2 & 8.2 / 8.2 & 0.0014 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: age_band=55-64 st7 (n 60522, default_rate 0.054212, auroc 0.782213, approval_rate 0.900615, fpr_reject_nondefaulters 0.082039, ece_uniform10 0.001365), u1_bag3 (approval_rate 0.901804, fpr_reject_nondefaulters 0.082092); st7_posthoc_h7_delong.csv: delta 0.019025, ci 0.015368..0.022682
+    65+ & 7{,}876 & 3.7 & 0.786 & $+0.0233$ [0.0113, 0.0354] & 96.4 / 96.4 & 2.9 / 3.2 & 0.0049 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: age_band=65+ st7 (n 7876, default_rate 0.036567, auroc 0.786430, approval_rate 0.964195, fpr_reject_nondefaulters 0.028730, ece_uniform10 0.004870), u1_bag3 (approval_rate 0.964068, fpr_reject_nondefaulters 0.031761); st7_posthoc_h7_delong.csv: delta 0.023338, ci 0.011266..0.035409
+    \midrule
+    Cash loans & 278{,}232 & 8.3 & 0.805 & $+0.0149$ [0.0138, 0.0161] & 79.0 / 79.1 & 17.3 / 17.5 & 0.0007 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_CONTRACT_TYPE=Cash loans st7 (n 278232, default_rate 0.083459, auroc 0.804969, approval_rate 0.790358, fpr_reject_nondefaulters 0.173157, ece_uniform10 0.000669), u1_bag3 (approval_rate 0.790700, fpr_reject_nondefaulters 0.174887); st7_posthoc_h7_delong.csv: delta 0.014909, ci 0.013764..0.016055
+    Revolving loans & 29{,}279 & 5.5 & 0.791 & $+0.0094$ [0.0047, 0.0140] & 89.2 / 88.8 & 9.2 / 9.6 & 0.0017 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_CONTRACT_TYPE=Revolving loans st7 (n 29279, default_rate 0.054783, auroc 0.791478, approval_rate 0.891629, fpr_reject_nondefaulters 0.091888, ece_uniform10 0.001727), u1_bag3 (approval_rate 0.888384, fpr_reject_nondefaulters 0.096043); st7_posthoc_h7_delong.csv: delta 0.009359, ci 0.004735..0.013983
+    \midrule
+    Academic degree$^{a}$ & 164 & 1.8 & 0.803 & $-0.0435$ [$-0.0944$, 0.0074] & 87.2 / 86.6 & 12.4 / 13.0 & 0.0392 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_EDUCATION_TYPE=Academic degree st7 (n 164, default_rate 0.018293, auroc 0.803313, approval_rate 0.871951, fpr_reject_nondefaulters 0.124224, ece_uniform10 0.039236), u1_bag3 (approval_rate 0.865854, fpr_reject_nondefaulters 0.130435); st7_posthoc_h7_delong.csv: delta -0.043478, ci -0.094406..0.00744996
+    Higher education & 74{,}863 & 5.4 & 0.805 & $+0.0150$ [0.0121, 0.0179] & 89.3 / 89.6 & 8.8 / 8.7 & 0.0011 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_EDUCATION_TYPE=Higher education st7 (n 74863, default_rate 0.053551, auroc 0.804579, approval_rate 0.892777, fpr_reject_nondefaulters 0.088351, ece_uniform10 0.001137), u1_bag3 (approval_rate 0.895876, fpr_reject_nondefaulters 0.086643); st7_posthoc_h7_delong.csv: delta 0.015013, ci 0.012095..0.017932
+    Incomplete higher & 10{,}277 & 8.5 & 0.789 & $+0.0159$ [0.0097, 0.0222] & 76.7 / 77.2 & 20.0 / 19.5 & 0.0065 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_EDUCATION_TYPE=Incomplete higher st7 (n 10277, default_rate 0.084850, auroc 0.789196, approval_rate 0.766566, fpr_reject_nondefaulters 0.199575, ece_uniform10 0.006452), u1_bag3 (approval_rate 0.772015, fpr_reject_nondefaulters 0.195322); st7_posthoc_h7_delong.csv: delta 0.015945, ci 0.009705..0.022186
+    Lower secondary & 3{,}816 & 10.9 & 0.779 & $+0.0135$ [0.0047, 0.0223] & 70.1 / 69.8 & 25.5 / 26.1 & 0.0070 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_EDUCATION_TYPE=Lower secondary st7 (n 3816, default_rate 0.109277, auroc 0.779370, approval_rate 0.700734, fpr_reject_nondefaulters 0.255369, ece_uniform10 0.007004), u1_bag3 (approval_rate 0.697589, fpr_reject_nondefaulters 0.260959); st7_posthoc_h7_delong.csv: delta 0.013504, ci 0.004719..0.022289
+    Secondary / sec.\ special & 218{,}391 & 8.9 & 0.801 & $+0.0149$ [0.0136, 0.0161] & 77.1 / 77.0 & 18.9 / 19.3 & 0.0006 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: NAME_EDUCATION_TYPE=Secondary / secondary special st7 (n 218391, default_rate 0.089399, auroc 0.800846, approval_rate 0.771451, fpr_reject_nondefaulters 0.189448, ece_uniform10 0.000597), u1_bag3 (approval_rate 0.770192, fpr_reject_nondefaulters 0.192953); st7_posthoc_h7_delong.csv: delta 0.014872, ci 0.013595..0.016148
+    \midrule
+    TL2 (test-like) & 91{,}849 & 8.2 & 0.801 & $+0.0141$ [0.0120, 0.0161] & 78.7 / 78.9 & 17.8 / 17.8 & 0.0016 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: tl2=tl2 st7 (n 91849, default_rate 0.081623, auroc 0.800531, approval_rate 0.786944, fpr_reject_nondefaulters 0.178040, ece_uniform10 0.001633), u1_bag3 (approval_rate 0.789448, fpr_reject_nondefaulters 0.177874); st7_posthoc_h7_delong.csv: delta 0.014055, ci 0.012000..0.016110
+    Not TL2 & 215{,}662 & 8.0 & 0.807 & $+0.0147$ [0.0133, 0.0160] & 80.6 / 80.4 & 16.0 / 16.3 & 0.0014 \\ % SRC: tables/st7_posthoc_h7_subgroups.csv: tl2=non-tl2 st7 (n 215662, default_rate 0.080348, auroc 0.806855, approval_rate 0.805561, fpr_reject_nondefaulters 0.159741, ece_uniform10 0.001384), u1_bag3 (approval_rate 0.804495, fpr_reject_nondefaulters 0.162615); st7_posthoc_h7_delong.csv: delta 0.014656, ci 0.013341..0.015971
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \parbox{\linewidth}{\footnotesize $^{a}$3 defaults; AUROC, $\Delta$AUROC and ECE cannot be interpreted.} % SRC: tables/st7_posthoc_h7_subgroups.csv: Academic degree n_default 3
+\end{table}
+
+\paragraph{Prior shift (I8).}
+As for U1 (\cref{tab:res-imbalance-i8}), we reweighted st7's OOF rows by class to simulate portfolios with default rates of 2, 4, 12 and 16\,\%, and applied the prior-shift correction $\operatorname{logit} p' = \operatorname{logit} p + \operatorname{logit}\pi' - \operatorname{logit}\pi$ (\cref{tab:res-st7-i8}). % SRC: configs/st7_posthoc.yaml: E_i8_prior_shift (priors [0.02, 0.04, base, 0.12, 0.16], weights, correction)
+Without correction, st7's mean PD stays at 0.073--0.091 whatever the true rate, and its ECE rises to 0.034--0.069. The correction brings ECE down to 0.0003--0.0029 and lowers it in all five folds at every non-base rate. AUROC is unchanged (0.8050), because the correction is monotone. % SRC: tables/st7_posthoc_i8_calibration.csv: st7, non-base rates: raw mean_pd 0.072587..0.090890, raw ece_uniform10 0.034339..0.069110, prior_corrected ece_uniform10 0.000254..0.002856, auroc_weighted 0.805004; results/revision/r6_n1/summary.json: headline E_i8_folds_where_correction_lowers_ece st7 (5 at each non-base rate)
+After correction, st7's ECE is below U1's at every rate. % SRC: tables/st7_posthoc_i8_calibration.csv: prior_corrected ece_uniform10 st7 vs u1_bag3 (0.000254 < 0.000383, 0.000422 < 0.000614, 0.000742 < 0.001971, 0.001381 < 0.003226, 0.002856 < 0.004550)
+With a break-even PD rule (approve iff PD $<$ margin/(margin + LGD)), the corrected PDs earn more illustrative profit than the raw PDs in all 16 non-base cells (four rates times four margin/LGD cells). They come at most 1.1\,\% below the in-sample oracle. % SRC: tables/st7_posthoc_i8_thresholds.csv: st7, target_rate != base: breakeven_corrected_profit_pa > breakeven_raw_profit_pa in 16 of 16 rows; max (oracle_insample_profit_pa - breakeven_corrected_profit_pa) / oracle_insample_profit_pa = 0.011164 (computed)
+For example, at a 16\,\% default rate (margin 0.05, LGD 0.75), the raw PDs approve 58.4\,\% of applicants for a profit of 1{,}947 per applicant; the corrected PDs approve 35.8\,\% for 5{,}315 (oracle 5{,}375). Profit is in \texttt{AMT\_CREDIT} units under assumed U8 economics, not a fact about Home Credit. % SRC: tables/st7_posthoc_i8_thresholds.csv: st7, target_rate 0.16, margin 0.05, lgd 0.75 (breakeven_raw_approval 0.584253, breakeven_raw_profit_pa 1947.45, breakeven_corrected_approval 0.358300, breakeven_corrected_profit_pa 5314.68, oracle_insample_profit_pa 5374.68)
+The test set is 99.1\,\% cash loans, so calibration within contract type matters. st7's raw PDs already match each type's default rate: cash loans mean PD 0.0834 against 0.0835 (ECE 0.0007), revolving loans 0.0532 against 0.0548 (ECE 0.0017). % SRC: results/findings/qa_shift_adversarial/20261214T000000Z/summary.json: partC_contract.contract_mix_reweighting test_cash_share 0.99099; tables/st7_posthoc_i8_contract.csv: st7 Cash loans (mean_pd 0.083398, default_rate 0.083459, ece_uniform10 0.000669), Revolving loans (0.053236, 0.054783, 0.001727)
+Shifting the PDs from the overall rate to each type's own rate would raise ECE to 0.0024 and 0.0181. This shift is a counterfactual check, and it is not needed: the raw PDs already match each type's rate (U1 shows the same pattern). % SRC: tables/st7_posthoc_i8_contract.csv: ece_after_global_to_group_correction st7 Cash loans 0.002365, Revolving loans 0.018051; u1_bag3 0.002143 (raw 0.001763), 0.016254 (raw 0.003951); scripts/findings/i8_prior_shift.py:263 ("contract-type 'global->group correction' is counterfactual")
+The caveats of I8 carry over: the simulation assumes pure prior shift, the correction uses the true simulated rate, and neither the EM estimate of that rate nor a TL2 version was run. % SRC: configs/st7_posthoc.yaml: E_i8_prior_shift.not_done ("TL2 and the EM estimate of pi'"), limitations (7)
+
+\begin{table}[htbp]
+  \centering
+  \caption{I8 prior shift for st7: OOF predictions (307{,}511 rows) reweighted by class to each target default rate. ECE: 10 equal-width bins, weighted. ``Folds'': folds in which the correction lowers ECE. Last column: U1 (3-seed bag) corrected ECE from the same run. At the base rate the correction is the identity.} % SRC: configs/st7_posthoc.yaml: populations.all (307,511 rows), E_i8_prior_shift (weights; correction "exact identity at base"); tables/st7_posthoc_i8_by_fold.csv (folds)
+  \label{tab:res-st7-i8}
+  \footnotesize
+  \begin{tabular}{@{}rrrrrcr@{}}
+    \toprule
+    Target & Raw & Raw & Corrected & Corrected & Folds & U1 corr. \\
+    rate & mean PD & ECE & mean PD & ECE & & ECE \\
+    \midrule
+    0.020 & 0.0726 & 0.0526 & 0.0200 & 0.0003 & 5/5 & 0.0004 \\ % SRC: tables/st7_posthoc_i8_calibration.csv: st7 target_rate 0.02 raw (mean_pd 0.072587, ece_uniform10 0.052587), prior_corrected (mean_pd 0.019969, ece_uniform10 0.000254); u1_bag3 prior_corrected ece_uniform10 0.000383; st7_posthoc_i8_by_fold.csv: ece_corrected < ece_raw in 5 folds (counted)
+    0.040 & 0.0752 & 0.0352 & 0.0399 & 0.0004 & 5/5 & 0.0006 \\ % SRC: tables/st7_posthoc_i8_calibration.csv: st7 target_rate 0.04 raw (0.075201, 0.035201), prior_corrected (0.039920, 0.000422); u1_bag3 prior_corrected 0.000614; st7_posthoc_i8_by_fold.csv: 5 folds (counted)
+    0.081 (base) & 0.0805 & 0.0007 & 0.0805 & 0.0007 & -- & 0.0020 \\ % SRC: tables/st7_posthoc_i8_calibration.csv: st7 target_rate 0.080729 (is_base True) raw = prior_corrected (mean_pd 0.080526, ece_uniform10 0.000742); u1_bag3 prior_corrected 0.001971
+    0.120 & 0.0857 & 0.0343 & 0.1197 & 0.0014 & 5/5 & 0.0032 \\ % SRC: tables/st7_posthoc_i8_calibration.csv: st7 target_rate 0.12 raw (0.085661, 0.034339), prior_corrected (0.119675, 0.001381); u1_bag3 prior_corrected 0.003226; st7_posthoc_i8_by_fold.csv: 5 folds (counted)
+    0.160 & 0.0909 & 0.0691 & 0.1596 & 0.0029 & 5/5 & 0.0045 \\ % SRC: tables/st7_posthoc_i8_calibration.csv: st7 target_rate 0.16 raw (0.090890, 0.069110), prior_corrected (0.159559, 0.002856); u1_bag3 prior_corrected 0.004550; st7_posthoc_i8_by_fold.csv: 5 folds (counted)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Conformal reject option (F3).}
+The F3 reject option, so far a pilot (\cref{fig:res-f3-conformal}), now runs on the full OOF predictions of st7 and U1. Within each outer fold, a stratified 50/50 split gives a calibration half and an evaluation half, repeated 20 times; st7 and U1 share the same splits. % SRC: configs/st7_posthoc.yaml: F_f3_conformal (calibration: per outer fold stratified 50/50, seed 42 + 1000 * fold + repeat, "st7 and U1 share them: a paired design"; n_repeats 20)
+Class-conditional (Mondrian) split-conformal sets~\cite{res_vovk2005alrw} then sort each applicant into auto-approve (set \{0\}), auto-reject (\{1\}) or manual review (\{0,1\}). % SRC: configs/st7_posthoc.yaml: F_f3_conformal.method ({0} auto-approve, {1} auto-reject, {0,1} review, {} empty)
+Coverage is at the target for both classes. At $\alpha=0.10$ it is 0.9000 for non-defaulters and 0.9000 for defaulters (SD over repeats 0.0010 and 0.0034), and no set is empty (\cref{tab:res-st7-f3,fig:res-st7-f3}). % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1 (coverage_class0_mean 0.899970, coverage_class0_std 0.000974, coverage_class1_mean 0.900004, coverage_class1_std 0.003435, share_empty_mean 0.0)
+At $\alpha=0.10$, 58.4\,\% of applicants are decided automatically (45.4\,\% approved, 13.0\,\% rejected) and 41.6\,\% go to review. The default rate among auto-approved applicants is 1.78\,\%, against 8.07\,\% overall. % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1 (share_singleton_mean 0.583582, share_approve_mean 0.454073, share_reject_mean 0.129509, share_review_mean 0.416418, default_rate_approved_mean 0.017778); tables/st7_posthoc_calibration.csv: default_rate 0.080729
+On the same splits, st7 sends 3.6\,pp fewer applicants to review than U1 (U1: 45.2\,\%), and both its review share and its auto-approved default rate are lower than U1's in all 20 repeats. % SRC: results/revision/r6_n1/f3_per_repeat.csv: scope pooled, conformal_mondrian, population all, alpha 0.1: share_review st7 - u1_bag3 per repeat, mean -0.035511, negative in 20 of 20; default_rate_approved negative in 20 of 20 (computed); tables/st7_posthoc_f3.csv: u1_bag3 share_review_mean 0.451929
+The reject side stays weak: 71.0\,\% of auto-rejected applicants did not default. As in the pilot, \textbf{auto-reject is not recommended}. The \{1\} share is reported as a description only, and these applicants should go to review. % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1 nondefault_rate_rejected_mean 0.710009; results/revision/r6_n1/summary.json: headline F3_alpha_0.1_caveat ("Auto-reject not recommended ...; the singleton {1} share is descriptive")
+Because the conformity score is monotone in the PD, the Mondrian sets amount to two PD cut-offs set on the calibration half. A threshold rule matched to the same shares gives the same review, approve and reject shares to within $3\times10^{-5}$. The conformal construction thus adds the per-class coverage guarantee, not a better ranking. % SRC: tables/st7_posthoc_f3.csv: conformal_mondrian vs threshold_matched, all models, populations and alphas: max |diff| share_review_mean 2.94e-05, share_approve_mean 2.11e-05, share_reject_mean 1.42e-05 (computed); configs/st7_posthoc.yaml: F_f3_conformal.method (score 1 - p(c|x))
+On TL2 at $\alpha=0.10$, coverage is 0.8925 for non-defaulters and 0.9099 for defaulters: the guarantee holds over the calibration half of the whole fold, not within a subgroup. % SRC: tables/st7_posthoc_f3.csv: st7, tl2, conformal_mondrian, alpha 0.1 (coverage_class0_mean 0.892533, coverage_class1_mean 0.909870); configs/st7_posthoc.yaml: limitations (8)
+
+\begin{table}[htbp]
+  \centering
+  \caption{F3 Mondrian split-conformal reject option on the pooled OOF predictions (all rows). Mean over 20 calibration/evaluation splits of every outer fold; each repeat pools 153{,}760 evaluation-half applicants. Coverage: share of each class whose true label is in the set (target $1-\alpha$). Shares and rates in \%. No set was empty. Auto-reject is descriptive and not recommended.} % SRC: tables/st7_posthoc_f3.csv: conformal_mondrian, population all: n_repeats 20, n_eval_mean 153760.0, share_empty_mean 0.0 in every row
+  \label{tab:res-st7-f3}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcrrrrrrr@{}}
+    \toprule
+     & & \multicolumn{2}{c}{Coverage} & \multicolumn{3}{c}{Share of applicants (\%)} & Def.\ rate & Repayers \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}
+    Model & $\alpha$ & $y{=}0$ & $y{=}1$ & Review & Auto-appr. & Auto-rej. & auto-appr.\ (\%) & auto-rej.\ (\%) \\
+    \midrule
+    st7 & 0.05 & 0.9499 & 0.9499 & 62.0 & 30.8 & 7.2 & 1.31 & 64.1 \\ % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.05 (coverage_class0_mean 0.949938, coverage_class1_mean 0.949928, share_review_mean 0.620484, share_approve_mean 0.307762, share_reject_mean 0.071753, default_rate_approved_mean 0.013132, nondefault_rate_rejected_mean 0.641330); n_eval_mean 153760
+    st7 & 0.10 & 0.9000 & 0.9000 & 41.6 & 45.4 & 13.0 & 1.78 & 71.0 \\ % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1 (0.899970, 0.900004, 0.416418, 0.454073, 0.129509, 0.017778, 0.710009)
+    st7 & 0.20 & 0.8002 & 0.7985 & 14.8 & 61.6 & 23.6 & 2.64 & 77.9 \\ % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.2 (0.800181, 0.798494, 0.147734, 0.616465, 0.235801, 0.026390, 0.778979)
+    \midrule
+    U1 & 0.05 & 0.9502 & 0.9498 & 64.9 & 28.2 & 7.0 & 1.44 & 65.8 \\ % SRC: tables/st7_posthoc_f3.csv: u1_bag3, all, conformal_mondrian, alpha 0.05 (0.950172, 0.949787, 0.648893, 0.281539, 0.069568, 0.014395, 0.658398)
+    U1 & 0.10 & 0.8999 & 0.8991 & 45.2 & 42.0 & 12.8 & 1.94 & 72.1 \\ % SRC: tables/st7_posthoc_f3.csv: u1_bag3, all, conformal_mondrian, alpha 0.1 (0.899887, 0.899134, 0.451929, 0.420495, 0.127577, 0.019364, 0.721354)
+    U1 & 0.20 & 0.7998 & 0.7999 & 17.7 & 58.9 & 23.4 & 2.74 & 78.6 \\ % SRC: tables/st7_posthoc_f3.csv: u1_bag3, all, conformal_mondrian, alpha 0.2 (0.799759, 0.799863, 0.176705, 0.589026, 0.234268, 0.027432, 0.785730)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/st7_f3_conformal.pdf} % SRC: report/latex/figures/SOURCES.txt: st7_f3_conformal (copy of figures/st7_f3_conformal.pdf; scripts/revision/r6_n1_st7_posthoc.py; data tables/st7_posthoc_f3.csv, st7, all, conformal_mondrian)
+  \caption{F3 on the st7 OOF predictions (all 307{,}511 rows; mean $\pm$ SD over 20 calibration/evaluation splits of every outer fold). Left: per-class coverage against the target $1-\alpha$ (short black bars); the two classes are drawn $0.004$ to the left ($y=0$) and to the right ($y=1$) of each $\alpha$ so that neither hides the other. Right: share of applicants with a single-label set (automatic decision), a two-label set (manual review) and an empty set. Auto-reject is not recommended; the \{1\} share is descriptive. The ``(06\_results:615)'' in the figure subtitle refers to the F3 pilot paragraph of an earlier draft, now in \cref{sec:res-pilots}.} % SRC: figures/st7_f3_conformal.pdf subtitle (pdftotext: "Auto-reject not recommended (06_results:615)"); scripts/revision/r6_n1_st7_posthoc.py line 421 (F_caveat copied from the F3 pilot summary); results/revision/r6_n1/summary.json: deviations_or_interpretations[12] (x offset -0.004 for y = 0 and +0.004 for y = 1; target bar per alpha); tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian n_repeats 20
+  \label{fig:res-st7-f3}
+\end{figure}
+
+\paragraph{Disclosures and limits.}
+The run record lists 17 deviations from, or interpretations of, the pre-specification. Most fix a table layout or the literal reading of a setting and change no number. % SRC: results/revision/r6_n1/summary.json: deviations_or_interpretations (17 entries; e.g. [0] parity tolerance, [2] status columns, [7] tl2 labels, [8] table layout)
+Four matter for reading the results:
+\begin{itemize}
+  \item \textbf{Added after the results were seen.} An exact maximum-likelihood check of the calibration intercept and slope was not pre-specified. The pre-specified code fits them with scikit-learn's L-BFGS solver at its default tolerance. That fit differs from the exact optimum by up to 0.0011 (intercept) and 0.00055 (slope) in the calibration table. We therefore quote both with two decimals, the precision at which every value in that table agrees with the exact fit. % SRC: results/revision/r6_n1/summary.json: deviations_or_interpretations[14]; diagnostics.recalibration_lbfgs_vs_exact_mle.by_table["tables/st7_posthoc_calibration.csv"] (max_intercept_abs_diff 0.001063, max_slope_abs_diff 0.000548); decimal_stability.tables["tables/st7_posthoc_calibration.csv"].stable_decimals 2
+    The raw and corrected slopes in the I8 output differ by up to 0.0061; this is an artefact of the solver, since the exact slopes are equal. % SRC: results/revision/r6_n1/summary.json: implementation_notes[1] ("table: up to 0.0061 in absolute value ... exact-MLE difference at most 2.2e-16"); diagnostics.recalibration_lbfgs_vs_exact_mle.i8_raw_vs_prior_corrected_slope
+  \item \textbf{Re-implemented bootstrap.} The bootstrap of the 80\,\%-approval contrasts sits inside the \texttt{main()} of the original script, which the pre-specification forbids calling, so it was re-implemented. It uses the same random stream, so the resample weights equal those of the original U1 run. % SRC: results/revision/r6_n1/summary.json: deviations_or_interpretations[1]
+  \item \textbf{Extra hard stops.} Two alignment checks and 19 internal consistency checks beyond the pre-specified ones would have stopped the run before any table was written. All passed. % SRC: results/revision/r6_n1/summary.json: deviations_or_interpretations[15] ("extra alignment checks [True, True], internal checks FAIL 0"); checks.all_pass true
+  \item \textbf{Figures.} The figures are redrawn at the report width from the same data, and the plotted numbers are unchanged. In \cref{fig:res-st7-f3} the two coverage series are drawn side by side and the target is a short bar at each $\alpha$. % SRC: results/revision/r6_n1/summary.json: deviations_or_interpretations[12] ("the plotted numbers are unchanged")
+\end{itemize}
+The git HEAD was 029b6c5 at the start and at the end of the run, and the provenance check (script, configuration, 9 inputs and 20 parity targets compared before and after) raised no flag. % SRC: results/revision/r6_n1/summary.json: git.commit_at_start = git.commit_at_end = 029b6c53ac6c, head_moved_during_run false, provenance_flags []; results/revision/r6_n1/run.log line 164 ("script, config, 9 inputs, 20 parity targets compared start vs end; 0 flag(s)")
+Other limits carry over from the pre-specification. st7 was chosen on these rows by pooled OOF AUROC, so every st7 $-$ U1 contrast, including T1 and T2, carries some selection optimism. OOF rows share fitted models, so the McNemar test, DeLong intervals and the row bootstrap assume more independence than exists; the 80\,\% bootstrap also holds the decisions fixed. % SRC: configs/st7_posthoc.yaml: limitations (2), (3), (4)
+Fits that use labels from the other folds (recalibrators, F1 thresholds, the I8 cross-fitted rule) use scores whose combiner saw those labels (nested cross-fit), so they are descriptive. TL2 resembles the test set only in contract type and bureau coverage. % SRC: configs/st7_posthoc.yaml: limitations (1), (6)
+SHAP explanations, D2 group cut-offs, D3 coverage reweighting, drift (O9, H5), the thin-file split, multiplicity (C3, D1), asymmetric costs and the U8 profit curves were not repeated and stay U1-only. % SRC: configs/st7_posthoc.yaml: limitations (13); results/revision/r6_n1/summary.json: not_done[1] (medoids left out here: their only pilot, results/runs/20261205T164039Z_posthoc_full/medoid_profiles.csv, uses the run-R6 pipelines, not U1)
+
+\paragraph{Reading.}
+On the questions a lender would ask, st7 behaves like U1 or better. Its PDs can be read as probabilities without a calibrator (ECE 0.0007), also within every subgroup of at least 1{,}000 applicants and, after the prior-shift correction, in simulated portfolios with other default rates. % SRC: tables/st7_posthoc_calibration.csv: st7, all, raw, pooled, ece_uniform10 0.000742; tables/st7_posthoc_h7_subgroups.csv: st7, n >= 1000, max ece_uniform10 0.007004; tables/st7_posthoc_i8_calibration.csv: st7 prior_corrected ece_uniform10 <= 0.002856
+At the same 80\,\% approval rate it rejects 560 more defaulters than U1, and both pre-specified tests favour it. % SRC: tables/st7_posthoc_approve80_boot.csv: crossfit80 caught_defaulters point 560; T1 / T2 label "st7 higher"
+It does not narrow the subgroup approval gaps, which follow the groups' default rates. A conformal wrapper decides 58\,\% of applicants automatically at 90\,\% per-class coverage, but its auto-reject group should go to manual review. % SRC: tables/st7_posthoc_f3.csv: st7, all, conformal_mondrian, alpha 0.1 share_singleton_mean 0.583582, coverage_class0_mean 0.899970, coverage_class1_mean 0.900004

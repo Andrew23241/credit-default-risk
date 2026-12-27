@@ -1,0 +1,92 @@
+% =============================================================================
+%  Appendix -- Pre-presentation audit fixes
+%  Moved here from Section 1.2 (tab:revisions, former rows R1-R6) in the R7
+%  report clean-up (docs/CLAUDE_CODE_REVISION_PLAN.md, Phase R7): these fixes
+%  were found by our own audit and committed BEFORE the Final Presentation
+%  (upload 2026/12/12), so they do not belong in Section 1.2. The rows are
+%  renamed A1-A6 so that they do not clash with the revision phases R0-R7 or
+%  with the run names R1-R6.
+%  Sources: audit/01_audit_report.md, report/FEEDBACK_LOG.md (rows PE-01..PE-07),
+%  git log (commit hashes). Number rule: every number carries "% SRC: <path>".
+%  main.tex wires this file in (STRUCT agent).
+% =============================================================================
+\section{Pre-presentation Audit Fixes}
+\label{sec:app-prepresentation}
+
+\Cref{tab:app-prepresentation} lists six fixes for defects that our own audit (\texttt{audit/01\_audit\_report.md}) found before the Final Presentation. All six were committed before the presentation upload, so they are listed here and not in \cref{sec:revisions}. % SRC: git log --format="%h %ad %s" --date=short (c6c1e98, 2c04cfd, b9f1e10, 9ea4277, 058a546, 2ec38a0, 478757c, 23ab5e2: all dated before 2026-12-12)
+Every model number in this report comes from the post-fix pipeline. Pre-audit numbers appear only to explain what was wrong.
+
+{\footnotesize
+\setstretch{1.0}% R7 compile fix: single-spaced like Tables 1 and 2 (at 1.5 spacing each page held only one to three rows)
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}X
+                                >{\raggedright\arraybackslash}p{1.9cm}@{}}
+\caption{Audit fixes made before the Final Presentation (found by our own audit, not raised in the Q\&A).}
+\label{tab:app-prepresentation}\\
+\toprule
+\textbf{Fix} & \textbf{Problem and fix (before $\rightarrow$ after)} & \textbf{Effect after the fix} & \textbf{Report location} \\
+\midrule
+\endfirsthead
+\caption[]{Audit fixes made before the Final Presentation (continued).}\\
+\toprule
+\textbf{Fix} & \textbf{Problem and fix (before $\rightarrow$ after)} & \textbf{Effect after the fix} & \textbf{Report location} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+% --- A1 (former 1.2 row R1) --------------------------------------------------
+A1 Robust scaling (P0-01), \implemented{} (\texttt{c6c1e98})
+& The pre-audit Kaggle late submissions collapsed: Dual-Manifold prototype 0.55194 private LB, % SRC: tables/kaggle_submissions.csv: private_lb, row "Dual-Manifold prototype", stage pre-audit
+  ``calibrated hybrid ensemble'' (a rank/Ridge blend on the Hybrid prototype-GBDT model) 0.50912, % SRC: tables/kaggle_submissions.csv: private_lb + notes, row "Hybrid prototype-GBDT", stage pre-audit (uploaded file sub_calibrated_hybrid_ensemble.csv)
+  against 0.76712 for the pre-audit LightGBM (pre-audit numbers, superseded). % SRC: tables/kaggle_submissions.csv: private_lb, row LightGBM, stage pre-audit
+  Cause: a model defect, not leakage. \texttt{RobustScaler} was fitted after median imputation, so sparse columns had a zero IQR and raw monetary values reached the prototype distances unscaled (audit \S1, finding~1).
+  $\rightarrow$ \texttt{ObservedRobustScaler}: median and IQR from observed values only, the observed SD when the IQR is zero, clipping before imputation (\texttt{src/preprocessing.py}). The hybrid-ensemble blend weight had also been chosen on test-prediction statistics (fixed in A6).
+& Post-fix pooled 5-fold OOF AUROC (full data, run R6): Dual-Manifold 0.6919, Hybrid 0.7614, default LightGBM 0.7844. % SRC: tables/main_metrics_full.csv: AUROC Dual-manifold prototype (R6) 0.691883, Hybrid prototype-GBDT (R6) 0.761360, LightGBM (default) 0.784356
+  The collapse is repaired; both prototype models stay below a plain GBDT.
+  Post-fix late submissions (descriptive only): private LB 0.69862 (Dual-Manifold) and 0.75709 (Hybrid). % SRC: tables/kaggle_submissions.csv: post-fix rows Dual-Manifold prototype private_lb 0.69862, Hybrid prototype-GBDT private_lb 0.75709
+& \cref{sec:methods-scaling}; \cref{sec:res-kaggle} \\
+% --- A2 (former 1.2 row R2) --------------------------------------------------
+A2 Stable prototype similarities, scaled stackers (P0-01), \implemented{} (\texttt{2c04cfd})
+& With unscaled distances the RBF similarity overflowed and Dual-Manifold output a constant; the Hybrid's logistic stacker received unscaled meta-features and ended with coefficients near zero (audit \S1, finding~1).
+  $\rightarrow$ Log-sum-exp stabilised similarity; stacker = \texttt{StandardScaler} + class-balanced logistic regression inside an isotonic \texttt{CalibratedClassifierCV} (\texttt{src/prototype\_model.py}).
+& No constant output. Post-fix pooled OOF (full data, run R6): Dual-Manifold AUROC 0.6919, PR-AUC 0.155, Brier 0.0717; % SRC: tables/main_metrics_full.csv: Dual-manifold prototype (R6) AUROC 0.691883, PR-AUC 0.155443, Brier 0.071694
+  Hybrid AUROC 0.7614, PR-AUC 0.236, Brier 0.0679. % SRC: tables/main_metrics_full.csv: Hybrid prototype-GBDT (R6) AUROC 0.761360, PR-AUC 0.235740, Brier 0.067938
+& \cref{sec:methods-dual}; \cref{sec:methods-hybrid} \\
+% --- A3 (former 1.2 row R3) --------------------------------------------------
+A3 Zero-fill bug in the external merge (P0-02-F), \implemented{} (\texttt{b9f1e10})
+& The merge filled NaN with 0 in every column whose name starts with \texttt{ext\_}, including 11 \emph{internal} \texttt{ext\_source\_*} summaries (up to 197{,}769 missing rows each), in every configuration, Internal Only included. % SRC: audit/01_audit_report.md: section 1, finding 2 (Side bug P0-02-F)
+  $\rightarrow$ Only columns created by the merge are checked; NaN is kept for fold-local imputation and missingness masks (\texttt{src/external\_data.py}). A regression test fails on the old code and passes on the new.
+& All pre-fix numbers are superseded. At the experiment freeze the final pick, the tuned LightGBM U1 3-seed bag, reaches pooled OOF AUROC 0.7906; % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: oof_auroc_u1_bag3 0.790563
+  the stack st7 later replaces it (0.8050; \cref{sec:res-push}). % SRC: results/push/stack/st7/summary.json: combiners.c_lr.auroc 0.805004
+& \cref{sec:methods-external}; \cref{sec:res-all_metrics} \\
+% --- A4 (former 1.2 row R4) --------------------------------------------------
+A4 Fixed outer CV split \texttt{folds.csv}, \implemented{} (\texttt{9ea4277})
+& No persisted fold assignment: scripts could not be guaranteed to compare models on identical folds (audit \S1, finding~5).
+  $\rightarrow$ One stratified 5-fold split, shuffled with seed 42, on the full \texttt{application\_train}, % SRC: src/folds.py: N_SPLITS, RANDOM_STATE
+  stored as \texttt{data/processed/folds.csv} with a SHA-256 check and reused by every experiment (\texttt{src/folds.py}).
+& Paired DeLong tests on the same OOF rows. Example: the U1 3-seed bag beats U1 seed~42 by $+0.00069$ $[0.00045, 0.00092]$, $p=1.4\times10^{-8}$. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: delong_bag_vs_first_seed (delta 0.000685, ci 0.000449..0.000922, p 1.38e-8)
+& \cref{sec:methods-folds}; \cref{sec:exp-protocol} \\
+% --- A5 (former 1.2 row R5) --------------------------------------------------
+A5 Threshold metrics from an inner holdout, \implemented{} (\texttt{058a546})
+& No F1, sensitivity or specificity at a threshold chosen without the validation fold (audit \S1, finding~5).
+  $\rightarrow$ Threshold chosen on an inner stratified 20\,\% holdout of the outer-training fold; % SRC: src/run_experiments.py: _inner_threshold(holdout=0.2)
+  Gini, KS and ECE reported next to AUROC, PR-AUC and Brier score.
+& U1 seed~42 (run R1): F1 0.340, sensitivity 0.447, specificity 0.896 (full data, pooled OOF). % SRC: tables/main_metrics_full.csv: U1 tuned LightGBM, seed 42: f1_threshold_source inner_holdout_R1, f1_F1 0.339788, f1_Sensitivity 0.447412, f1_Specificity 0.895842
+  Models without an inner holdout (run R6, the U1 bag) use a threshold cross-fitted on the other four folds. % SRC: tables/main_metrics_full.csv: f1_threshold_source crossfit_other_folds (U1 bag, Stacked L2, Hybrid, Dual)
+& \cref{sec:problem-metrics}; \cref{sec:res-all_metrics} \\
+% --- A6 (former 1.2 row R6) --------------------------------------------------
+A6 Cross-fitted stackers and calibrators (P0-03), \implemented{} (\texttt{2ec38a0}, \texttt{478757c}, \texttt{23ab5e2})
+& No target leakage in the main CV path, but in-sample scoring in the ablation E9 stacker, the Kaggle ridge step (blend weight chosen from test-prediction statistics), the prototype calibrators and the OC-SVM boundary model (audit \S1, finding~3).
+  $\rightarrow$ Calibrators fitted on inner out-of-fold scores; OC-SVM boundary fitted on rows not used for the detector; cross-fitted ablation features; one shared fold pipeline for validation and test rows; the test-statistic blend replaced by a cross-fitted logit stacker.
+& Cross-fitted E9 adds $+0.0001$ $[-0.0001, 0.0004]$ AUROC over E8, $p=0.27$. % SRC: results/runs/20261205T065127Z_ablation_e0_e9/ablation_e0_e9.csv: E9 delta_AUROC 0.000149, ci -0.000115..0.000413, delong_p 0.2690
+  Post-fix pooled OOF AUROC: stacked L2 0.7856, Hybrid 0.7614. % SRC: tables/main_metrics_full.csv: Stacked L2 (R6) AUROC 0.785597; Hybrid prototype-GBDT (R6) AUROC 0.761360
+  U1 seed~42 through the Kaggle inference path reproduces its training-loop OOF AUROC to within $10^{-9}$. % SRC: results/runs/20261205T174713Z_predict_kaggle_u1/summary.json: parity_vs_r1.delta 3.56e-10
+& \cref{sec:methods-hybrid}; \cref{sec:res-ablation}; \cref{sec:res-kaggle} \\
+\end{xltabular}
+}

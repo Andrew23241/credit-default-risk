@@ -1,0 +1,298 @@
+\contentsline {section}{\numberline {1}講評回覆與修正說明 (Response to Feedback and Summary of Revisions)}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}講評意見與問題回覆 (Response to Feedback and Questions)}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}新增與修正內容說明 (Summary of Additions and Revisions)}{13}{subsection.1.2}%
+\contentsline {section}{\numberline {2}簡介 Introduction}{21}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Background}{21}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Motivation}{22}{subsection.2.2}%
+\contentsline {paragraph}{Accuracy alone is not enough for underwriting.}{22}{paragraph*.1}%
+\contentsline {paragraph}{Our earlier prototype models had failed, and the reason had to be found.}{22}{paragraph*.2}%
+\contentsline {paragraph}{External data must earn its place.}{22}{paragraph*.3}%
+\contentsline {subsection}{\numberline {2.3}Project Aims}{22}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Challenges}{23}{subsection.2.4}%
+\contentsline {paragraph}{C1: Severe class imbalance.}{23}{paragraph*.4}%
+\contentsline {paragraph}{C2: Multi-table relational and temporal complexity.}{23}{paragraph*.5}%
+\contentsline {paragraph}{C3: Structural missingness, mixed scales and interpretability.}{24}{paragraph*.6}%
+\contentsline {subsection}{\numberline {2.5}Contributions}{25}{subsection.2.5}%
+\contentsline {paragraph}{Verified contributions.}{25}{paragraph*.9}%
+\contentsline {section}{\numberline {3}問題設定 Problem Setting}{30}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Input--Process--Output Overview}{30}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Problem Statement}{30}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Data}{31}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Formal Objective}{33}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Evaluation Metrics}{34}{subsection.3.5}%
+\contentsline {paragraph}{Threshold protocol.}{35}{paragraph*.14}%
+\contentsline {paragraph}{Aggregation.}{35}{paragraph*.15}%
+\contentsline {paragraph}{Significance.}{35}{paragraph*.16}%
+\contentsline {paragraph}{External benchmark.}{35}{paragraph*.17}%
+\contentsline {section}{\numberline {4}方法設計 Proposed Methods}{35}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Data Understanding}{36}{subsection.4.1}%
+\contentsline {paragraph}{Target and imbalance (C1).}{36}{paragraph*.18}%
+\contentsline {paragraph}{Structural missingness (C3).}{36}{paragraph*.19}%
+\contentsline {paragraph}{Train/test shift.}{36}{paragraph*.20}%
+\contentsline {paragraph}{Class geometry (diagnostic).}{36}{paragraph*.21}%
+\contentsline {subsection}{\numberline {4.2}Data Preparation}{37}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Relational aggregation with temporal windows (C2)}{37}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Fixed outer folds}{38}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Fold-local categorical and target-derived features (C1, C3)}{38}{subsubsection.4.2.3}%
+\contentsline {subsubsection}{\numberline {4.2.4}Leak-free scaling and feature weighting (C3)}{39}{subsubsection.4.2.4}%
+\contentsline {subsubsection}{\numberline {4.2.5}External data integration}{40}{subsubsection.4.2.5}%
+\contentsline {paragraph}{What Home Credit can be joined on.}{40}{paragraph*.22}%
+\contentsline {paragraph}{Legacy integration: a negative result.}{40}{paragraph*.23}%
+\contentsline {paragraph}{Rebuilt integration.}{41}{paragraph*.24}%
+\contentsline {paragraph}{How the external data are tested.}{41}{paragraph*.25}%
+\contentsline {paragraph}{Macro scenario overlay.}{42}{paragraph*.26}%
+\contentsline {subsection}{\numberline {4.3}Data Modeling}{43}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Missing-aware distances (C3)}{43}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}Balanced class-conditional prototypes (C1, C3)}{44}{subsubsection.4.3.2}%
+\contentsline {subsubsection}{\numberline {4.3.3}Adaptive FL-Median facility-location medoids (C1, C3)}{44}{subsubsection.4.3.3}%
+\contentsline {subsubsection}{\numberline {4.3.4}Dual-manifold prototype classifier (C1, C3)}{45}{subsubsection.4.3.4}%
+\contentsline {subsubsection}{\numberline {4.3.5}Hybrid prototype--GBDT model with a cross-fitted calibrated stacker (C1, C2, C3)}{46}{subsubsection.4.3.5}%
+\contentsline {subsubsection}{\numberline {4.3.6}Tuned LightGBM (U1), its 3-seed bag and the selection rule}{47}{subsubsection.4.3.6}%
+\contentsline {paragraph}{Class weights in the baselines.}{47}{paragraph*.27}%
+\contentsline {paragraph}{U1 tuned LightGBM.}{47}{paragraph*.28}%
+\contentsline {paragraph}{3-seed bag.}{47}{paragraph*.29}%
+\contentsline {paragraph}{Selection rule.}{48}{paragraph*.30}%
+\contentsline {subsubsection}{\numberline {4.3.7}Ablation ladder E0--E9 and geometry add-ons G1--G3}{48}{subsubsection.4.3.7}%
+\contentsline {subsubsection}{\numberline {4.3.8}Pilot protocol}{49}{subsubsection.4.3.8}%
+\contentsline {subsection}{\numberline {4.4}Lessons from the Audit: Why the First Prototype Models Collapsed}{50}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Module-to-Challenge Map}{51}{subsection.4.5}%
+\contentsline {section}{\numberline {5}實驗設定 Experimental Setting}{53}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Datasets}{53}{subsection.5.1}%
+\contentsline {paragraph}{Main dataset.}{53}{paragraph*.33}%
+\contentsline {paragraph}{External datasets.}{53}{paragraph*.35}%
+\contentsline {paragraph}{Dataset checklist.}{55}{paragraph*.36}%
+\contentsline {subsection}{\numberline {5.2}Baselines}{55}{subsection.5.2}%
+\contentsline {paragraph}{Traditional baselines.}{55}{paragraph*.38}%
+\contentsline {paragraph}{Ablation baseline.}{56}{paragraph*.39}%
+\contentsline {paragraph}{Literature-inspired imbalance baselines.}{56}{paragraph*.40}%
+\contentsline {subsection}{\numberline {5.3}Kaggle leaderboard benchmark}{57}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Evaluation protocol}{59}{subsection.5.4}%
+\contentsline {paragraph}{Outer split.}{59}{paragraph*.43}%
+\contentsline {paragraph}{Leakage control.}{59}{paragraph*.44}%
+\contentsline {paragraph}{Metrics.}{59}{paragraph*.45}%
+\contentsline {paragraph}{Significance.}{60}{paragraph*.46}%
+\contentsline {paragraph}{Kaggle late submissions.}{60}{paragraph*.47}%
+\contentsline {subsection}{\numberline {5.5}Computing environment}{61}{subsection.5.5}%
+\contentsline {section}{\numberline {6}實驗結果 Experimental Results}{61}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Main comparison}{62}{subsection.6.1}%
+\contentsline {paragraph}{Final model against the related-paper baselines.}{63}{paragraph*.50}%
+\contentsline {subsection}{\numberline {6.2}Beyond AUROC: every evaluation criterion}{64}{subsection.6.2}%
+\contentsline {paragraph}{Two operating points.}{65}{paragraph*.53}%
+\contentsline {paragraph}{Who wins on what.}{66}{paragraph*.54}%
+\contentsline {paragraph}{Where rankings differ.}{66}{paragraph*.55}%
+\contentsline {paragraph}{The calibration problem of default LightGBM and LR.}{66}{paragraph*.56}%
+\contentsline {paragraph}{I7: metric choice under imbalance (accuracy paradox).}{67}{paragraph*.57}%
+\contentsline {paragraph}{Main comparison and Kaggle (descriptive).}{68}{paragraph*.59}%
+\contentsline {paragraph}{U8: profit under illustrative loan economics.}{68}{paragraph*.62}%
+\contentsline {subsection}{\numberline {6.3}Ablation study}{69}{subsection.6.3}%
+\contentsline {paragraph}{Reading.}{71}{paragraph*.65}%
+\contentsline {paragraph}{Pilots must be confirmed at full scale: G1 as an example.}{71}{paragraph*.66}%
+\contentsline {paragraph}{Fixed-$K$ and adaptive prototypes.}{71}{paragraph*.67}%
+\contentsline {paragraph}{Leave-one-out from the full model.}{72}{paragraph*.68}%
+\contentsline {subsection}{\numberline {6.4}External data: is it justified? (外部資料)}{72}{subsection.6.4}%
+\contentsline {paragraph}{Key facts: what the external columns can carry (full data, \mbox {\fcolorbox {tageval}{tageval!10}{\scriptsize \textsf {\textbf {\textcolor {tageval}{Evaluated}}}}}{}).}{72}{paragraph*.69}%
+\contentsline {paragraph}{Side effect found by the audit: zero-filled internal columns.}{73}{paragraph*.71}%
+\contentsline {paragraph}{History: from ``no significant difference'' to an equivalence test.}{74}{paragraph*.72}%
+\contentsline {paragraph}{R1: is the effect smaller than 0.001 AUROC? (full data, \mbox {\fcolorbox {tageval}{tageval!10}{\scriptsize \textsf {\textbf {\textcolor {tageval}{Evaluated}}}}}{})}{74}{paragraph*.74}%
+\contentsline {paragraph}{R2: where could external data still matter? (full data, \mbox {\fcolorbox {tageval}{tageval!10}{\scriptsize \textsf {\textbf {\textcolor {tageval}{Evaluated}}}}}{})}{77}{paragraph*.77}%
+\contentsline {paragraph}{R3: macro data as a scenario overlay (full data, \mbox {\fcolorbox {tageval}{tageval!10}{\scriptsize \textsf {\textbf {\textcolor {tageval}{Evaluated}}}}}{} as an analysis; not a model feature).}{80}{paragraph*.82}%
+\contentsline {paragraph}{Verdict.}{81}{paragraph*.84}%
+\contentsline {subsection}{\numberline {6.5}Literature-inspired imbalance baselines on Home Credit (team member's Stage 1--4 suite)}{83}{subsection.6.5}%
+\contentsline {paragraph}{Status of the paired paper reruns (FB3).}{83}{paragraph*.85}%
+\contentsline {paragraph}{Disclosed caveats.}{84}{paragraph*.87}%
+\contentsline {paragraph}{What the suite shows.}{85}{paragraph*.88}%
+\contentsline {paragraph}{Observation, not a conclusion: a stronger feature set.}{85}{paragraph*.89}%
+\contentsline {subsection}{\numberline {6.6}Kaggle late submissions}{86}{subsection.6.6}%
+\contentsline {paragraph}{Pre-audit uploads.}{86}{paragraph*.90}%
+\contentsline {paragraph}{Post-fix uploads.}{86}{paragraph*.91}%
+\contentsline {paragraph}{Diagnosis of the collapse (P0-01).}{86}{paragraph*.93}%
+\contentsline {paragraph}{Parity check.}{88}{paragraph*.94}%
+\contentsline {subsection}{\numberline {6.7}Follow-up analyses from the final-presentation Q\&A}{88}{subsection.6.7}%
+\contentsline {paragraph}{Applicants with little or no credit history (questions Q1, Q3, Q9).}{89}{paragraph*.95}%
+\contentsline {paragraph}{Train/test shift: full-data adversarial validation and the contract-type subgroup (Q2, Q5).}{91}{paragraph*.98}%
+\contentsline {paragraph}{Class weights with Platt scaling on the tuned model (Q4, Q8; H2 re-reading on full data, U1 test is a pilot).}{91}{paragraph*.99}%
+\contentsline {paragraph}{SMOTE control: training size, not SMOTE, explains the AUROC loss (Q6).}{92}{paragraph*.100}%
+\contentsline {paragraph}{Extra defaulters caught at 80\,\% approval and asymmetric costs (Q7).}{93}{paragraph*.102}%
+\contentsline {subsection}{\numberline {6.8}Beyond U1: new inputs, new learners and a stacked final model (突破 U1：新輸入、新學習器與堆疊最終模型)}{94}{subsection.6.8}%
+\contentsline {paragraph}{Motivation and protocol.}{94}{paragraph*.103}%
+\contentsline {paragraph}{New input blocks.}{94}{paragraph*.104}%
+\contentsline {paragraph}{Repeat applicants: a data-quality and leakage-audit finding.}{96}{paragraph*.106}%
+\contentsline {paragraph}{Evolutionary feature search with a bandit (an honest negative).}{97}{paragraph*.107}%
+\contentsline {paragraph}{New learners.}{97}{paragraph*.108}%
+\contentsline {paragraph}{Stacking: the new final model.}{97}{paragraph*.110}%
+\contentsline {paragraph}{Shift-aware stacking (tried and deprioritised).}{99}{paragraph*.112}%
+\contentsline {paragraph}{Kaggle trajectory and outlook (descriptive only).}{100}{paragraph*.114}%
+\contentsline {paragraph}{After st7 (2026-12-23 to 2026-12-25).}{101}{paragraph*.115}%
+\contentsline {paragraph}{Engineering notes.}{102}{paragraph*.117}%
+\contentsline {subsection}{\numberline {6.9}Post-hoc analyses of the final model st7 (最終模型事後分析)}{103}{subsection.6.9}%
+\contentsline {paragraph}{Scope and protocol.}{103}{paragraph*.118}%
+\contentsline {paragraph}{Calibration.}{104}{paragraph*.119}%
+\contentsline {paragraph}{Decisions at 80\,\% approval.}{104}{paragraph*.123}%
+\contentsline {paragraph}{Subgroups (H7).}{106}{paragraph*.125}%
+\contentsline {paragraph}{Prior shift (I8).}{107}{paragraph*.127}%
+\contentsline {paragraph}{Conformal reject option (F3).}{108}{paragraph*.129}%
+\contentsline {paragraph}{Disclosures and limits.}{109}{paragraph*.132}%
+\contentsline {paragraph}{Reading.}{111}{paragraph*.133}%
+\contentsline {subsection}{\numberline {6.10}Distilling st7 into one model (R6 N2)}{112}{subsection.6.10}%
+\contentsline {paragraph}{Question and design.}{112}{paragraph*.134}%
+\contentsline {paragraph}{Run, gate stop and resume (disclosed).}{113}{paragraph*.135}%
+\contentsline {paragraph}{Results.}{113}{paragraph*.136}%
+\contentsline {paragraph}{Readings (pre-registered wording).}{113}{paragraph*.139}%
+\contentsline {paragraph}{Kaggle (descriptive).}{114}{paragraph*.140}%
+\contentsline {paragraph}{What N2 shows and what it does not.}{115}{paragraph*.141}%
+\contentsline {subsection}{\numberline {6.11}CPU-light modifications of the stack (R6, batch 1)}{115}{subsection.6.11}%
+\contentsline {paragraph}{Design.}{115}{paragraph*.142}%
+\contentsline {paragraph}{Disclosure for the policy-rules arm.}{116}{paragraph*.143}%
+\contentsline {paragraph}{Controls and checks.}{116}{paragraph*.144}%
+\contentsline {paragraph}{Results.}{116}{paragraph*.145}%
+\contentsline {paragraph}{Descriptive readings.}{117}{paragraph*.147}%
+\contentsline {paragraph}{Decision.}{118}{paragraph*.148}%
+\contentsline {paragraph}{Reading.}{118}{paragraph*.149}%
+\contentsline {subsection}{\numberline {6.12}Further results in the appendix (summaries)}{118}{subsection.6.12}%
+\contentsline {paragraph}{Pilot studies and deprioritised methods.}{118}{paragraph*.150}%
+\contentsline {paragraph}{Additional pilot findings.}{118}{paragraph*.151}%
+\contentsline {paragraph}{Analyses beyond AUROC on U1.}{119}{paragraph*.152}%
+\contentsline {paragraph}{Class geometry (diagnostic, 20\,\% sample, fold~1).}{119}{paragraph*.153}%
+\contentsline {paragraph}{Clustering prototypes revisited (pilot, 20\,\% sample).}{119}{paragraph*.154}%
+\contentsline {subsection}{\numberline {6.13}Insights}{120}{subsection.6.13}%
+\contentsline {paragraph}{Where the signal is.}{120}{paragraph*.155}%
+\contentsline {paragraph}{External data.}{121}{paragraph*.156}%
+\contentsline {paragraph}{The final model.}{123}{paragraph*.157}%
+\contentsline {paragraph}{Process.}{125}{paragraph*.158}%
+\contentsline {subsection}{\numberline {6.14}Domain Expert Validation (Optional, Bonus)}{126}{subsection.6.14}%
+\contentsline {section}{\numberline {7}總結與限制 Conclusion and Limitation}{126}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Difficulties and How They Were Solved}{127}{subsection.7.1}%
+\contentsline {paragraph}{D1: collapse of the prototype models (P0-01).}{127}{paragraph*.161}%
+\contentsline {paragraph}{D2: zero-fill of internal features (P0-02-F).}{128}{paragraph*.162}%
+\contentsline {paragraph}{D3: in-sample stackers and calibrators (P0-03).}{128}{paragraph*.163}%
+\contentsline {paragraph}{D4: fold drift (R3.2-1/2).}{129}{paragraph*.164}%
+\contentsline {paragraph}{D5: run isolation (P0-04).}{129}{paragraph*.165}%
+\contentsline {paragraph}{Lesson.}{129}{paragraph*.166}%
+\contentsline {subsection}{\numberline {7.2}Summary}{129}{subsection.7.2}%
+\contentsline {paragraph}{Verified at the time of writing.}{129}{paragraph*.167}%
+\contentsline {paragraph}{Records.}{137}{paragraph*.168}%
+\contentsline {paragraph}{Light-modification batch~1.}{137}{paragraph*.169}%
+\contentsline {paragraph}{Not run.}{137}{paragraph*.170}%
+\contentsline {subsection}{\numberline {7.3}Limitations}{137}{subsection.7.3}%
+\contentsline {paragraph}{L1: non-metric distances under missingness.}{137}{paragraph*.171}%
+\contentsline {paragraph}{L2: external data cannot be aligned to applicants.}{138}{paragraph*.172}%
+\contentsline {paragraph}{L3: the Kaggle test set is shifted towards Cash loans.}{139}{paragraph*.173}%
+\contentsline {paragraph}{L4: possible repeat applicants across folds.}{139}{paragraph*.174}%
+\contentsline {paragraph}{L5: CPU budget.}{139}{paragraph*.175}%
+\contentsline {paragraph}{L6: applicants without credit history.}{140}{paragraph*.176}%
+\contentsline {paragraph}{L7: the related-paper baselines are not paired with our models (FB3).}{140}{paragraph*.177}%
+\contentsline {subsection}{\numberline {7.4}Future Work}{141}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Final Thoughts (Optional)}{142}{subsection.7.5}%
+\contentsline {paragraph}{Check consistency, not only the headline score.}{142}{paragraph*.178}%
+\contentsline {paragraph}{AUROC is not enough for a credit model.}{142}{paragraph*.179}%
+\contentsline {paragraph}{Pilot gains are hypotheses.}{142}{paragraph*.180}%
+\contentsline {paragraph}{``Not significant'' is not ``no effect''.}{143}{paragraph*.181}%
+\contentsline {paragraph}{Fix the reading before the result.}{143}{paragraph*.182}%
+\contentsline {section}{\numberline {8}參考文獻 References}{143}{section.8}%
+\contentsline {section}{\numberline {9}組員分工 Work Distribution Chart}{147}{section.9}%
+\contentsline {section}{\numberline {A}Development and Audit Log}{147}{appendix.A}%
+\contentsline {subsection}{\numberline {A.1}Timeline}{148}{subsection.A.1}%
+\contentsline {paragraph}{2026-12-01 to 2026-12-02: pre-audit development.}{148}{paragraph*.184}%
+\contentsline {paragraph}{2026-12-03: Phase 0, reconnaissance (read-only).}{148}{paragraph*.185}%
+\contentsline {paragraph}{2026-12-03: Phase 1, audit.}{148}{paragraph*.186}%
+\contentsline {paragraph}{2026-12-03 to 2026-12-05: Phase 2, fixes.}{149}{paragraph*.187}%
+\contentsline {paragraph}{2026-12-05: Checkpoint C additions approved.}{149}{paragraph*.188}%
+\contentsline {paragraph}{2026-12-05: pilots (5\% and 20\% samples).}{150}{paragraph*.189}%
+\contentsline {paragraph}{2026-12-05: Checkpoint C approved.}{150}{paragraph*.190}%
+\contentsline {paragraph}{Next.}{150}{paragraph*.191}%
+\contentsline {subsection}{\numberline {A.2}Commit Log}{151}{subsection.A.2}%
+\contentsline {subsection}{\numberline {A.3}Checkpoint C Additions (Approved 2026-12-05)}{155}{subsection.A.3}%
+\contentsline {section}{\numberline {B}Model Card and Dataset Datasheet}{156}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}Model card}{156}{subsection.B.1}%
+\contentsline {paragraph}{Final model: stack st7.}{156}{paragraph*.193}%
+\contentsline {paragraph}{Model details.}{158}{paragraph*.194}%
+\contentsline {paragraph}{Intended use.}{159}{paragraph*.195}%
+\contentsline {paragraph}{Out-of-scope uses.}{160}{paragraph*.196}%
+\contentsline {paragraph}{Training data.}{160}{paragraph*.197}%
+\contentsline {paragraph}{Evaluation data and protocol.}{160}{paragraph*.198}%
+\contentsline {paragraph}{Metrics.}{160}{paragraph*.199}%
+\contentsline {paragraph}{Calibration (U1; st7 above).}{161}{paragraph*.201}%
+\contentsline {paragraph}{Subgroup and fairness results.}{161}{paragraph*.202}%
+\contentsline {paragraph}{Dataset shift and drift.}{162}{paragraph*.204}%
+\contentsline {paragraph}{Ethical considerations.}{163}{paragraph*.205}%
+\contentsline {paragraph}{Caveats and recommendations.}{164}{paragraph*.206}%
+\contentsline {subsection}{\numberline {B.2}Datasheet for the Home Credit Default Risk data}{164}{subsection.B.2}%
+\contentsline {paragraph}{Motivation.}{164}{paragraph*.207}%
+\contentsline {paragraph}{Composition.}{165}{paragraph*.208}%
+\contentsline {paragraph}{Collection process.}{165}{paragraph*.209}%
+\contentsline {paragraph}{Preprocessing and known artefacts (C6).}{165}{paragraph*.210}%
+\contentsline {paragraph}{External data (option c).}{166}{paragraph*.211}%
+\contentsline {paragraph}{Distribution, licence and terms.}{166}{paragraph*.212}%
+\contentsline {paragraph}{Maintenance.}{167}{paragraph*.213}%
+\contentsline {section}{\numberline {C}Pre-presentation Audit Fixes}{167}{appendix.C}%
+\contentsline {section}{\numberline {D}Additional results}{169}{appendix.D}%
+\contentsline {subsection}{\numberline {D.1}Class geometry: are defaulters outliers, clusters or neither?}{169}{subsection.D.1}%
+\contentsline {paragraph}{Reading.}{170}{paragraph*.218}%
+\contentsline {subsection}{\numberline {D.2}Calibration, confusion matrix, class-wise, error and subgroup analysis}{172}{subsection.D.2}%
+\contentsline {paragraph}{Calibration.}{172}{paragraph*.219}%
+\contentsline {paragraph}{Confusion matrix and class-wise metrics (full data).}{172}{paragraph*.220}%
+\contentsline {paragraph}{Subgroups (full data).}{172}{paragraph*.221}%
+\contentsline {subsection}{\numberline {D.3}Representative borrower medoids}{173}{subsection.D.3}%
+\contentsline {subsection}{\numberline {D.4}Pilot studies and deprioritised methods}{173}{subsection.D.4}%
+\contentsline {paragraph}{U1 Tuned LightGBM (promoted).}{173}{paragraph*.223}%
+\contentsline {paragraph}{U2 Train/test shift (weighting tried, deprioritised).}{175}{paragraph*.224}%
+\contentsline {paragraph}{U3 Neighbourhood and missing-count features (tried, deprioritised).}{175}{paragraph*.225}%
+\contentsline {paragraph}{F1 Same-borrower check (finding, no rerun).}{176}{paragraph*.226}%
+\contentsline {paragraph}{F2 Dependence on bureau scores (promoted).}{176}{paragraph*.227}%
+\contentsline {paragraph}{F3 Conformal reject option (promoted, post-hoc).}{176}{paragraph*.228}%
+\contentsline {paragraph}{F4 Cost of interpretability (promoted; pilot, 20\,\% sample, fold~1).}{176}{paragraph*.230}%
+\contentsline {paragraph}{F4 on full data (supersedes the pilot).}{177}{paragraph*.231}%
+\contentsline {paragraph}{Shuffled-label sanity check (passed).}{177}{paragraph*.232}%
+\contentsline {paragraph}{G1--G3 class-geometry stages (promoted into R4).}{178}{paragraph*.233}%
+\contentsline {paragraph}{External data: legacy vs.\ rebuilt (promoted as R3).}{178}{paragraph*.234}%
+\contentsline {paragraph}{Stretch tier (S1--S5).}{178}{paragraph*.235}%
+\contentsline {subsection}{\numberline {D.5}Additional findings (pilot)}{178}{subsection.D.5}%
+\contentsline {paragraph}{H1 Seed noise vs.\ reported gains (20\,\% sample, fold~1, 7 seeds).}{179}{paragraph*.236}%
+\contentsline {paragraph}{H2 Imbalance treatments vs.\ calibration (20\,\% sample, fold~1).}{179}{paragraph*.238}%
+\contentsline {paragraph}{H3 Gain shrinkage with sample size (5\,\% and 20\,\% samples vs.\ full data).}{180}{paragraph*.240}%
+\contentsline {paragraph}{H5 Train/test coverage shift (label-free full data; AUROC on 5\,\% smoke OOF).}{180}{paragraph*.243}%
+\contentsline {paragraph}{H7 Subgroup fairness (5\,\% smoke OOF; 20\,\% fold~1 for the gender ablation).}{181}{paragraph*.245}%
+\contentsline {subsection}{\numberline {D.6}Beyond AUROC: overview}{182}{subsection.D.6}%
+\contentsline {paragraph}{S4 Explainable Boosting Machine (full data; the pilot did not replicate).}{183}{paragraph*.247}%
+\contentsline {paragraph}{C7 decision stability under small input changes (full data; the pilot did not replicate).}{183}{paragraph*.248}%
+\contentsline {subsection}{\numberline {D.7}Missing values: mechanism, patterns, and what models do with them}{184}{subsection.D.7}%
+\contentsline {paragraph}{Mechanism (M1): no column is missing completely at random.}{184}{paragraph*.249}%
+\contentsline {paragraph}{Missingness is informative, and not always in the same direction.}{184}{paragraph*.250}%
+\contentsline {paragraph}{Patterns of the building block (M3).}{186}{paragraph*.253}%
+\contentsline {paragraph}{Placeholders and other artefacts (C6).}{186}{paragraph*.254}%
+\contentsline {paragraph}{How much signal is in the missingness alone (N1, pilot: 20\,\% sample, fold~1).}{186}{paragraph*.255}%
+\contentsline {paragraph}{Imputation strategy (M2, smoke test and 20\,\% pilot).}{187}{paragraph*.256}%
+\contentsline {paragraph}{Duplicated missing flags.}{187}{paragraph*.257}%
+\contentsline {subsection}{\numberline {D.8}Class imbalance, calibration and prior shift}{188}{subsection.D.8}%
+\contentsline {paragraph}{AUROC hides miscalibration.}{188}{paragraph*.258}%
+\contentsline {paragraph}{H2 on full data (supersedes the pilot in Table~\ref {tab:res-h2}).}{188}{paragraph*.260}%
+\contentsline {paragraph}{I8 Prior shift: correcting PD for a different portfolio default rate.}{189}{paragraph*.262}%
+\contentsline {paragraph}{D3 Calibration under the train/test coverage shift.}{190}{paragraph*.264}%
+\contentsline {subsection}{\numberline {D.9}Stability, multiplicity, fairness and drift}{191}{subsection.D.9}%
+\contentsline {paragraph}{D1/C3 Seed and model multiplicity.}{191}{paragraph*.266}%
+\contentsline {paragraph}{H7 Subgroup gaps at one threshold.}{191}{paragraph*.269}%
+\contentsline {paragraph}{D2 Group-specific thresholds (post-processing analysis, not a policy recommendation).}{193}{paragraph*.271}%
+\contentsline {paragraph}{H5 Train/test coverage shift (full-data confirmation).}{194}{paragraph*.273}%
+\contentsline {paragraph}{O9 Population stability (train vs.\ test).}{194}{paragraph*.275}%
+\contentsline {paragraph}{F2 Dependence on bureau scores by subgroup.}{195}{paragraph*.276}%
+\contentsline {paragraph}{C4 Confident learning (descriptive).}{195}{paragraph*.278}%
+\contentsline {paragraph}{C2 Defaulter archetypes.}{195}{paragraph*.279}%
+\contentsline {subsection}{\numberline {D.10}Feature engineering: what the features buy, and at what cost}{196}{subsection.D.10}%
+\contentsline {paragraph}{F2: dependence on the bureau scores (full data).}{196}{paragraph*.281}%
+\contentsline {paragraph}{FE6: are the SHAP top features stable? (full-data models.)}{197}{paragraph*.282}%
+\contentsline {paragraph}{FE4: feature-family permutation (full-data models).}{197}{paragraph*.283}%
+\contentsline {paragraph}{C1 and N2: how many features are needed? (pilot, 20\,\% sample, fold~1.)}{198}{paragraph*.286}%
+\contentsline {paragraph}{FE5: how much would a leaky target encoding inflate CV AUROC?}{200}{paragraph*.287}%
+\contentsline {paragraph}{O10: compute cost against AUROC (full data).}{201}{paragraph*.288}%
+\contentsline {paragraph}{Prototype block on top of U1 (full data).}{201}{paragraph*.290}%
+\contentsline {paragraph}{Learning curve B (full validation folds).}{202}{paragraph*.291}%
+\contentsline {subsection}{\numberline {D.11}Clustering prototypes revisited: objective, outlier rule and feature space (pilot)}{202}{subsection.D.11}%
+\contentsline {paragraph}{Why.}{203}{paragraph*.292}%
+\contentsline {paragraph}{Methods (P1).}{203}{paragraph*.293}%
+\contentsline {paragraph}{Methods (P2).}{203}{paragraph*.294}%
+\contentsline {paragraph}{(i) Tuning $\lambda $ helps FL-Median, but the scoring rule is what limits it.}{204}{paragraph*.297}%
+\contentsline {paragraph}{(ii) The LP relaxation is almost integral, so the fractional outlier mass is close to a 0/1 flag.}{205}{paragraph*.298}%
+\contentsline {paragraph}{(iii) $k$-median is the best objective in every space; min-sum-of-radii collapses to one ball.}{205}{paragraph*.299}%
+\contentsline {paragraph}{(iv) The outlier rule and class-specific settings barely matter.}{205}{paragraph*.300}%
+\contentsline {paragraph}{(v) The feature space is the only lever that matters, and the best spaces take their gain from LightGBM.}{206}{paragraph*.301}%
+\contentsline {paragraph}{Consequence.}{206}{paragraph*.302}%

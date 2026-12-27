@@ -153,7 +153,7 @@ BOXES: dict[str, dict] = {
         ("i", "key: OCCUPATION_TYPE"),
         "C  OECD wage: 1 constant +",
         ("i", "2 internal transforms; key: none"),
-        "R1: equivalent to internal-only",
+        "audit: equivalent to internal-only",
     ]), facts=["inputs.IN_ext_legacy", "current_status.R1"]),
     "IN_ext_rebuilt": dict(fill="io", status="plan", title="Rebuilt external (ext2)", lines=[
         "key: OCCUPATION_TYPE, region",
@@ -206,21 +206,24 @@ BOXES: dict[str, dict] = {
         "b_rank_avg 0.80107",
         "5 combiners, rule fixed in advance → c_lr: +0.00132 vs the best member (f5_v2lllpd_lr02), DeLong p 3.3e-13",
     ]), facts=["process.P_stack"]),
-    "P_ext_audit": dict(fill="process", status="impl", tag="C2 C3", title="R1 external audit", lines=[
+    # Box titles carry no revision-phase names (R1, R2.3, R3, N1, ...): the report uses R3, R4, R6 as names of
+    # earlier experiment runs, so the phase names would clash. The LaTeX caption points to the report sections.
+    "P_ext_audit": dict(fill="process", status="impl", tag="C2 C3", title="External audit", lines=[
         "TOST ±0.001: equivalent",
-        ("st", "Evaluated (R1 done)"),
+        ("st", "Evaluated"),
     ], facts=["process.P_ext_audit", "current_status.R1"]),
-    # R2.3 has no result yet (R2 full stage running since 2026-12-26 16:24, commit a0a9e2c). Once
-    # results/revision/r2/summary.json exists, verify_against_repo() stops until this status line carries the
-    # R2.3 result label ("Evaluated" or "Evaluated, not in final model").
-    "P_te_prior": dict(fill="process", status="plan", tag="C1 C3", title="R2.3 TE prior", lines=[
-        ("st", "Planned: no result yet"),
+    # R2.3 result (R2 done 2026-12-26 22:42; post-run analyse fixes 2026-12-27): T - I on full data, LightGBM
+    # default, 10 seeds, label 'equivalent' (results/revision/r2/summary.json full.te_prior; tables/
+    # external_te_prior.csv). Evaluated and not in st7, so the box stays dashed ('plan' style, legend item 3).
+    "P_te_prior": dict(fill="process", status="plan", tag="C1 C3", title="External TE prior", lines=[
+        "Δ −0.000074: equivalent",
+        ("st", "Evaluated, not in final model"),
     ], facts=["process.P_te_prior", "current_status.R2"]),
     "P_proto": dict(fill="process", status="plan", tag="C1 C3", title="Prototype branch", lines=[
         "st8 vs st7: pooled −0.00001",
         ("st", "Evaluated, not in final model"),
     ], facts=["process.P_proto", "current_status.prototype"]),
-    "P_macro": dict(fill="process", status="impl", tag="(C1)", title="R3 macro overlay", lines=[
+    "P_macro": dict(fill="process", status="impl", tag="(C1)", title="Macro overlay", lines=[
         "satellite → π′ → PD shift",
         ("st", "Implemented; not validated"),
     ], facts=["process.P_macro", "current_status.R3"]),
@@ -251,17 +254,20 @@ BOXES: dict[str, dict] = {
         ("cols", ("nn", "SEQ-MIL (3 inner nets)", "raw monthly loan sequences", "–", "0.73528", "+0.113")),
     ], facts=["process.P_L_views"]),
     # ------------------------------------------------------------------ output
+    # st7 post-hoc analyses (N1) done 2026-12-27: results/revision/r6_n1/summary.json, tables/st7_posthoc_*.csv.
+    # PR-AUC = average precision of the pooled st7 OOF PDs (tables/st7_posthoc_approve80.csv, model st7,
+    # population all; re-checked by verify_against_repo).
     "O_pd": dict(fill="io", status="final", title="PD + ranking", lines=[
         "pooled OOF AUROC",
         "0.80500",
-        ("st", "PR-AUC: Planned (N1)"),
+        "PR-AUC 0.30485",
     ], fm=dict(title="PD per applicant + ranking", lines=[
         "OOF PD: 307,511 rows",
         "test PD: 48,744 rows",
         "pooled OOF AUROC 0.80500",
         "+0.01444 vs U1 (tuned LightGBM)",
-        ("st", "PR-AUC: Planned (N1)"),
-    ]), facts=["outputs.O_pd"]),
+        "pooled OOF PR-AUC 0.30485",
+    ]), facts=["outputs.O_pd", "current_status.st7_posthoc"]),
     "O_kaggle": dict(fill="io", status="final", title="Kaggle late submission", lines=[
         "public 0.80330",
         "private 0.80217",
@@ -270,27 +276,35 @@ BOXES: dict[str, dict] = {
         "descriptive only, not used",
         "for model selection",
     ]), facts=["outputs.O_kaggle"]),
-    "O_decision": dict(fill="io", status="plan", title="Approve / reject (80 %)", lines=[
-        ("st", "Planned for st7 (N1)"),
-    ], facts=["outputs.O_decision"]),
-    "O_calib": dict(fill="io", status="plan", title="Calibration, subgroups", lines=[
-        ("st", "Planned for st7 (N1)"),
-    ], facts=["outputs.O_calib", "outputs.O_subgroup"]),
+    "O_decision": dict(fill="io", status="impl", title="Approve / reject (80 %)", lines=[
+        ("st", "Evaluated for st7"),
+    ], facts=["outputs.O_decision", "current_status.st7_posthoc"]),
+    "O_calib": dict(fill="io", status="impl", title="Calibration, subgroups", lines=[
+        ("st", "Evaluated for st7"),
+    ], facts=["outputs.O_calib", "outputs.O_subgroup", "current_status.st7_posthoc"]),
     "O_explain": dict(fill="io", status="plan", title="Explanations", lines=[
         "SHAP, medoid profiles",
-        ("st", "Planned for st7 (N2, N5)"),
-    ], facts=["outputs.O_explain"]),
-    "O_ecl": dict(fill="io", status="impl", title="Scenario ECL (R3)", lines=[
+        ("st", "Planned for st7"),
+    ], facts=["outputs.O_explain", "current_status.st7_posthoc"]),
+    "O_ecl": dict(fill="io", status="impl", title="Scenario ECL", lines=[
         ("st", "Evaluated: scenario only,"),
         ("st", "not validated on labels"),
     ], facts=["outputs.O_ecl", "current_status.R3"]),
-    "O_post": dict(fill="io", status="plan", title="st7 post-hoc reports: Planned (N1)", lines=[
+    # final-model view: one box for the st7 post-hoc reports; evaluated analysis of st7 (thin solid grey), and the
+    # italic lines give the status of each part. st7 explanations: the N2 distillation (an EBM and a LightGBM student
+    # of st7) is evaluated (results/revision/r6_n2/summary.json, commit c365ea1): after the partial leak adjustment
+    # neither student is equivalent to st7 (H2) or to U1 (H4), so no student is adopted and st7 stays final
+    # (report Section 6.10, sec:res-distill). SHAP and medoid profiles of st7 itself stay Planned (overview box
+    # O_explain). "run R6" = Checkpoint-C run R6 (not revision phase R6).
+    "O_post": dict(fill="io", status="impl", title="st7 post-hoc reports", lines=[
         "approve / reject at 80 % approval",
         "calibration (ECE, I8 prior shift)",
         "subgroup / fairness report (H7)",
-        "SHAP: U1 and R6 LightGBM; st7 via N2",
-        "medoids: pilot only (fold 1, 5 %; N5)",
-    ], facts=["outputs.O_decision", "outputs.O_calib", "outputs.O_subgroup", "outputs.O_explain"]),
+        ("st", "Evaluated on the st7 OOF PDs"),
+        "SHAP: U1, run-R6 LightGBM; medoids: pilot",
+        ("st", "distillation: evaluated, not adopted"),
+    ], facts=["outputs.O_decision", "outputs.O_calib", "outputs.O_subgroup", "outputs.O_explain",
+              "current_status.st7_posthoc"]),
 }
 
 LEGEND_FINAL = "Implemented + evaluated: st7"     # the same words in both legends (plan line 111)
@@ -307,21 +321,26 @@ CAPTIONS = {
     "ipo_overview": (
         r"Input--process--output overview of the default-risk pipeline. Left: inputs with row counts and join keys"
         r" (region = \texttt{REGION\_RATING\_CLIENT}, a scenario mapping, not a geographic join). Middle: the"
-        r" fold-safe pipeline of the final model st7 (right lane) and the side branches (left lane). R1: all six"
-        r" external ablation arms are equivalent to internal-only within $\pm0.001$ AUROC (TOST); one R1.4 learner,"
-        r" the WoE scorecard (b), is labelled helps ($+0.000918$), and its exact control runs in R2. R2.3 external"
-        r" target-encoding prior: no result yet. Prototype branch: st8 = st7 plus \texttt{f5m\_proto} and"
-        r" \texttt{f5m\_ricl}, pooled AUROC $-0.00001$ vs st7 ($p = 0.847$). R3: World Bank macro series shift the"
-        r" st7 PDs per scenario; not validated on Home Credit labels. Kaggle scores are descriptive only. Thick"
-        r" blue: implemented and evaluated part of st7; thin solid grey: evaluated, not a model component; thin"
-        r" dashed grey: planned, or evaluated and not in the final model (the italic line in each box says which)."
-        r" C1--C3: challenge addressed; (Cx): indirect. Detail: Fig.~\ref{fig:ipo-final}; sources:"
+        r" fold-safe pipeline of the final model st7 (right lane) and the side branches (left lane; external-data"
+        r" results in \cref{sec:res-external}). External audit: all six external ablation arms are equivalent to internal-only"
+        r" within $\pm0.001$ AUROC (TOST). One learner, the WoE scorecard (b), is labelled helps ($+0.000918$); the"
+        r" pre-registered reading of its exact controls is that the gain comes from internal information forced"
+        r" into the scorecard's variable list, not from external content. External target-encoding prior:"
+        r" $\Delta$AUROC $-0.000074$ vs internal-only (LightGBM, 10 seeds), equivalent within $\pm0.001$."
+        r" Prototype branch: st8 = st7 plus \texttt{f5m\_proto} and \texttt{f5m\_ricl}, pooled AUROC $-0.00001$"
+        r" vs st7 ($p = 0.847$). Macro overlay: World Bank macro series shift the st7 PDs per scenario; not"
+        r" validated on Home Credit labels. Kaggle scores are descriptive only. Thick blue: implemented and"
+        r" evaluated part of st7; thin solid grey: evaluated, not a model component; thin dashed grey: planned, or"
+        r" evaluated and not in the final model (the italic line in each box says which). C1--C3: challenge"
+        r" addressed; (Cx): indirect. Detail: Fig.~\ref{fig:ipo-final}; sources:"
         r" \texttt{figures/src/ipo\_facts.json}."),
     "ipo_final_model": (
         r"Final model st7: inputs, label-free aggregation, fold-local encoding and per-fold feature blocks feed"
         r" 11 level-1 learners and the cross-fitted logistic combiner \texttt{c\_lr}. Thick blue: implemented and"
-        r" evaluated part of st7; dashed grey: planned for st7. U1 = tuned single LightGBM, 3-seed bag, the"
-        r" pre-registered CV pick (pooled OOF AUROC 0.79056). Sources: \texttt{figures/src/ipo\_facts.json}."),
+        r" evaluated part of st7; thin solid grey: post-hoc reports on the st7 OOF PDs, not a model component"
+        r" (italic lines: status). Distillation: LightGBM and EBM students trained on st7's OOF logits (evaluated,"
+        r" not adopted; \cref{sec:res-distill}). U1 = tuned single LightGBM, 3-seed bag, the pre-registered CV pick (pooled OOF AUROC 0.79056). Sources:"
+        r" \texttt{figures/src/ipo\_facts.json}."),
 }
 
 
@@ -512,7 +531,7 @@ def overview():
     M = 0.09
     xi, wi = M, 2.64                               # INPUT
     g_in = 0.30                                    # three routing lanes between INPUT and PROCESS
-    xs, ws = xi + wi + g_in, 2.15                  # PROCESS left lane: R1, R2.3, prototype, R3
+    xs, ws = xi + wi + g_in, 2.15                  # PROCESS left lane: external audit, TE prior, prototype, macro
     g_sm = 0.24                                    # one routing lane between the two process lanes
     xm, wm = xs + ws + g_sm, 2.24                  # PROCESS main lane: the st7 pipeline
     g_bus = 0.30                                   # blue st7 bus and dashed report bus
@@ -537,7 +556,9 @@ def overview():
     # left lane (starts under the legacy-external arrow into P_enc)
     y_leg = b["P_enc"].y1 - 0.08
     y = y_leg - 0.15
-    for bid, gap in (("P_ext_audit", 0.20), ("P_te_prior", 0.16), ("P_proto", 0.16), ("P_macro", 0.0)):
+    # gaps: 0.16 holds the audit -> TE prior arrow (head segment >= 1.3 x head_l); the TE prior box has two lines
+    # since R2, so the other two gaps are 0.12 (as in the output column)
+    for bid, gap in (("P_ext_audit", 0.16), ("P_te_prior", 0.12), ("P_proto", 0.12), ("P_macro", 0.0)):
         D(bid, xs, y, ws)
         y = b[bid].y0 - gap
     # input column
@@ -577,7 +598,7 @@ def overview():
     E([(xin, y_r1), (l2, y_r1), (l2, y_l1)], "impl", "IN_ext_rebuilt", "P_ext_audit", head=False,
       name="IN_ext_rebuilt->P_ext_audit (merges)")
     dot(ax, reg, l2, y_l1, STROKE)
-    # rebuilt -> R2.3 TE prior (dashed: Planned)
+    # rebuilt -> external TE prior (dashed: evaluated, not in the final model)
     y_r2 = b["IN_ext_rebuilt"].y0 + 0.17
     y_tp = b["P_te_prior"].y0 + 0.30
     E([(xin, y_r2), (l3, y_r2), (l3, y_tp), (xs, y_tp)], "plan", "IN_ext_rebuilt", "P_te_prior")
@@ -606,7 +627,8 @@ def overview():
     for s, d in (("P_agg", "P_enc"), ("P_enc", "P_blocks"), ("P_blocks", "P_learners"),
                  ("P_learners", "P_stack")):
         E([(xv, b[s].y0), (xv, b[d].y1)], "final", s, d)
-    # --- outputs: blue bus from st7 to PD and Kaggle, dashed bus from it to the Planned reports
+    # --- outputs: blue bus from st7 to PD and Kaggle; a report bus from it, solid grey to the evaluated st7
+    #     post-hoc reports, dashed on to the Planned explanations (each segment takes the style of its box)
     x_bus, x_dbus = xm + wm + 0.09, xm + wm + 0.18
     y_s1 = b["P_stack"].yc + 0.02
     E([(xm + wm, y_s1), (x_bus, y_s1), (x_bus, b["O_pd"].yc), (xo, b["O_pd"].yc)], "final", "P_stack", "O_pd")
@@ -614,11 +636,15 @@ def overview():
     dot(ax, reg, x_bus, b["O_kaggle"].yc, ACCENT)
     y_db = 0.5 * (b["O_kaggle"].y0 + b["O_decision"].y1)
     reports = ("O_decision", "O_calib", "O_explain")
-    E([(x_bus, y_db), (x_dbus, y_db), (x_dbus, b[reports[-1]].yc)], "plan", "P_stack", None, head=False,
+    if [BOXES[k]["status"] for k in reports] != ["impl", "impl", "plan"]:
+        raise SystemExit("overview: the report bus assumes O_decision, O_calib evaluated and O_explain Planned")
+    E([(x_bus, y_db), (x_dbus, y_db), (x_dbus, b["O_calib"].yc)], "impl", "P_stack", None, head=False,
       name="report bus")
+    E([(x_dbus, b["O_calib"].yc), (x_dbus, b["O_explain"].yc)], "plan", "P_stack", None, head=False,
+      name="report bus (Planned part)")
     dot(ax, reg, x_bus, y_db, ACCENT)
     for k in reports:
-        E([(x_dbus, b[k].yc), (xo, b[k].yc)], "plan", None, k, name=f"report bus->{k}")
+        E([(x_dbus, b[k].yc), (xo, b[k].yc)], BOXES[k]["status"], None, k, name=f"report bus->{k}")
 
     legend_row(ax, reg, M, 0.265, (("final", LEGEND_FINAL),
                                    ("impl", "Evaluated, not a model component"),
@@ -755,9 +781,9 @@ def final_model():
     xs7 = x0 + 0.9
     E([(xs7, gb.y0), (xs7, b["P_stack"].y1)], "final", "G_learners", "P_stack")
     label(ax, reg, xs7 + 0.08, 0.5 * (gb.y0 + b["P_stack"].y1) - 0.04, "11 OOF member logits")
-    for k, style in (("O_pd", "final"), ("O_kaggle", "final"), ("O_post", "plan")):
+    for k in ("O_pd", "O_kaggle", "O_post"):           # each arrow takes the style of its output box
         xk = b[k].x0 + 0.6
-        E([(xk, b["P_stack"].y0), (xk, b[k].y1)], style, "P_stack", k)
+        E([(xk, b["P_stack"].y0), (xk, b[k].y1)], BOXES[k]["status"], "P_stack", k)
     # band labels in the left margin
     for name, top, bot in (("INPUT", b["IN_app"].y1, yi0), ("PROCESS", b["P_agg"].y1, b["P_stack"].y0),
                            ("OUTPUT", b["O_pd"].y1, min(b[k].y0 for k in ("O_pd", "O_kaggle", "O_post")))):
@@ -765,8 +791,12 @@ def final_model():
         _text(ax, reg, None, 0.17, 0.5 * (top + bot), name, kind="band", fontweight="bold", color=INK2,
               rotation=90, va="center", ha="center")
     yl = Y(d_leg)
-    legend_row(ax, reg, M, yl, (("final", LEGEND_FINAL),
-                                ("plan", "Planned for st7 (phase in the box)")))
+    # legend: only the styles drawn in this figure (O_post is an evaluated report box; its italic lines carry the
+    # one Planned part, st7 explanations)
+    used = [st_ for st_ in ("final", "impl", "plan") if any(BOXES[k]["status"] == st_ for k in reg.drawn)]
+    words = {"final": LEGEND_FINAL, "impl": "Evaluated, not a model component",
+             "plan": "Planned for st7 (italic status line)"}
+    legend_row(ax, reg, M, yl, [(s_, words[s_]) for s_ in used])
     for k, line in enumerate(CHALLENGES_FULL):
         _text(ax, reg, None, M, yl - (k + 1) * st.pitch - 0.02, line, kind="legend", color=INK2)
     return fig, reg
@@ -803,10 +833,11 @@ def _segments_cross(p1, p2, p3, p4, eps=1e-6):
 
 def _latex_plain(tex):
     """Caption text as printed: (text, mono) pieces; \\texttt is mono, math and escapes are simplified."""
+    tex = re.sub(r"\\cref\{[^}]*\}", "Section 6.10", tex)        # cleveref prints "Section <n>" (main.tex)
     tex = re.sub(r"\\ref\{[^}]*\}", "3.2", tex).replace("~", "\u00a0").replace("--", "–")
     tex = re.sub(r"\$([^$]*)\$", lambda m: m.group(1).replace(r"\pm", "±").replace(r"\times", "×")
-                 .replace("^{", "").replace("}", "").replace("{", ""), tex)
-    tex = tex.replace(r"\_", "_").replace(r"\%", "%")
+                 .replace(r"\Delta", "Δ").replace("^{", "").replace("}", "").replace("{", ""), tex)
+    tex = tex.replace(r"\_", "_").replace(r"\%", "%").replace(r"\,", "\u2009")
     out, pos = [], 0
     for m in re.finditer(r"\\texttt\{([^}]*)\}", tex):
         out.append((tex[pos:m.start()], False))
@@ -1119,27 +1150,87 @@ def verify_against_repo():
     need("not validated" in status_of("P_macro") and "not validated" in status_of("O_ecl")
          and "not validated on Home Credit labels" in CAPTIONS["ipo_overview"],
          "an R3 box or the overview caption lost the 'not validated' caveat")
-    # R2: approved and launched (commit a0a9e2c, 2026-12-26 16:24; results/revision/r2/runs.jsonl stage full).
-    # The R2.3 box says 'Planned: no result yet' until results/revision/r2/summary.json exists; then it must
-    # carry the R2.3 result label, so a stale 'Planned' stops the render.
-    need((ROOT / "scripts/revision/r2_external_where.py").exists()
-         and (ROOT / "results/smoke/r2_smoke/summary.json").exists(), "R2.3 code or its 2 % smoke run missing")
-    te = status_of("P_te_prior")
-    need("awaits approval" not in te and "await" not in _box_text("P_te_prior", "ov"),
-         "P_te_prior still says R2 awaits approval (R2 was approved and launched: commit a0a9e2c)")
-    r2_sum = ROOT / "results/revision/r2/summary.json"
-    if r2_sum.exists():
-        need(te.startswith("Evaluated"),
-             "results/revision/r2/summary.json exists: switch P_te_prior to its R2.3 result label "
-             "('Evaluated' or 'Evaluated, not in final model'), update current_status.R2 and the overview caption")
-    else:
-        need(te == "Planned: no result yet" and "R2.3 external target-encoding prior: no result yet"
-             in CAPTIONS["ipo_overview"], "no R2 summary yet, but P_te_prior or the caption claims an R2.3 result")
-        runs = ROOT / "results/revision/r2/runs.jsonl"
-        if runs.exists():
-            stages = [json.loads(ln).get("stage") for ln in runs.read_text(encoding="utf-8").splitlines() if ln.strip()]
-            print(f"verify: R2 runs.jsonl stages {stages}; no results/revision/r2/summary.json yet -> "
-                  "'Planned: no result yet'")
+    # R2 (done 2026-12-26 22:42; post-run analyse fixes 2026-12-27, summary.json post_run_changes). The external
+    # TE prior box and the overview caption carry the R2.3 full-data result (T - I, LightGBM default, 10 seeds) and
+    # the caption the pre-registered reading of the WoE scorecard (b) controls (amendment 1).
+    need(status_of("P_te_prior") == "Evaluated, not in final model" and BOXES["P_te_prior"]["status"] == "plan",
+         "P_te_prior must read 'Evaluated, not in final model' and be drawn dashed (R2.3 done, not in st7)")
+    r2 = jload("results/revision/r2/summary.json")
+    if r2:
+        tp = r2["full"]["te_prior"]
+        d, lab, nse = tp["delta"], tp["label"], len(tp["seeds"])
+        need(lab == "equivalent" and tp["delta_margin"] == 0.001 and tp["seed_check"] == "ok" and nse == 10
+             and tp["arm_I_source"] == "r1", "R2.3 te_prior label, margin, seed check or seeds changed")
+        need(um(f"Δ {d:+.6f}: {lab}") in _box_text("P_te_prior", "ov"),
+             f"R2.3 delta {d:+.6f} / label {lab} not in the P_te_prior box")
+        need(f"$\\Delta$AUROC ${d:+.6f}$ vs internal-only (LightGBM, {nse} seeds), {lab} within "
+             f"$\\pm{tp['delta_margin']:g}$" in CAPTIONS["ipo_overview"],
+             "R2.3 delta, seeds or label not in the overview caption")
+        p = ROOT / "tables/external_te_prior.csv"
+        rows = list(csv.DictReader(p.open(encoding="utf-8"))) if p.exists() else []
+        need(len(rows) == 1 and abs(float(rows[0]["delong_delta"]) - d) < 1e-15 and rows[0]["label"] == lab
+             and rows[0]["arm"] == "T" and rows[0]["reference"] == "I" and rows[0]["n_seeds"] == "10"
+             and rows[0]["learner"].startswith("LightGBM default"),
+             "tables/external_te_prior.csv no longer matches results/revision/r2/summary.json full.te_prior")
+        w = r2["woe_b_controls"]
+        need(w["reading"] == "The WoE (b) gain comes from internal information forced into the list, not from "
+             "external content" and w["reading_basis"]["rule_met"] == "internal information"
+             and w["primary"]["H1"]["label"] == "equivalent" and w["primary"]["H2"]["label"] == "helps, < delta",
+             "R2 woe_b_controls reading or H1 / H2 labels changed")
+        need("the pre-registered reading of its exact controls is that the gain comes from internal information"
+             " forced into the scorecard's variable list, not from external content" in CAPTIONS["ipo_overview"],
+             "the WoE (b) control reading is not in the overview caption")
+        tost = ROOT / "tables/external_tost.csv"
+        if tost.exists():
+            hr = [r for r in csv.DictReader(tost.open(encoding="utf-8")) if r["label"] == "helps"]
+            need(len(hr) == 1 and abs(w["r1_woe_b_minus_woe_I"] - float(hr[0]["delong_delta"])) < 1e-12,
+                 "R2 woe_b_controls.r1_woe_b_minus_woe_I differs from the R1 'helps' row")
+    # N1 st7 post-hoc analyses (done 2026-12-27): the overview report boxes say 'Evaluated for st7' and O_pd draws
+    # the st7 PR-AUC only while the N1 summary is a reported full run with passing checks and parity
+    n1 = jload("results/revision/r6_n1/summary.json")
+    if n1:
+        need(n1.get("reported_result") is True and n1.get("smoke") is False and n1["checks"]["all_pass"]
+             and n1["alignment"]["all_pass"] and n1["parity"]["n_fail"] == 0,
+             "results/revision/r6_n1/summary.json is not a reported full run with passing checks")
+        for rel in ("tables/st7_posthoc_approve80.csv", "tables/st7_posthoc_calibration.csv",
+                    "tables/st7_posthoc_h7_subgroups.csv", "tables/st7_posthoc_i8_calibration.csv"):
+            need((ROOT / rel).exists(), f"N1 output {rel} missing, but the st7 reports are drawn as Evaluated")
+        p = ROOT / "tables/st7_posthoc_approve80.csv"
+        rows = [r for r in csv.DictReader(p.open(encoding="utf-8")) if r["model"] == "st7"
+                and r["population"] == "all"] if p.exists() else []
+        prs = {f"{float(r['PR-AUC']):.5f}" for r in rows}
+        aus = {f"{float(r['AUROC']):.5f}" for r in rows}
+        need(len(prs) == 1 and aus == {"0.80500"}, "st7 PR-AUC / AUROC rows in tables/st7_posthoc_approve80.csv changed")
+        if len(prs) == 1:
+            pr = prs.pop()
+            need(f"PR-AUC {pr}" in _box_text("O_pd", "ov") and f"pooled OOF PR-AUC {pr}" in _box_text("O_pd", "fm"),
+                 f"st7 PR-AUC {pr} not in the O_pd boxes")
+    need(bool(n1) and status_of("O_decision") == "Evaluated for st7" and status_of("O_calib") == "Evaluated for st7"
+         and BOXES["O_decision"]["status"] == BOXES["O_calib"]["status"] == BOXES["O_post"]["status"] == "impl",
+         "O_decision / O_calib / O_post must be drawn as evaluated st7 reports (N1 done)")
+    # st7 explanations. SHAP and medoid profiles of st7 itself: Planned (overview O_explain, dashed). N2 distillation
+    # (configs/st7_distill.yaml, runner commit 3c3f2e8; fold-1 time gate stopped it on 2026-12-27, resumed with
+    # --accept-gate after the team's go-ahead, results/revision/r6_n2/gate.json) finished at 16:00 (results commit
+    # c365ea1). Its leak-adjusted H2 (L_soft - st7) and H4 (E_soft - U1) are both 'not equivalent', so no student
+    # is adopted and the final-model O_post line says 'distillation: evaluated, not adopted'.
+    need(status_of("O_explain") == "Planned for st7" and BOXES["O_explain"]["status"] == "plan",
+         "O_explain (SHAP, medoid profiles of st7) must stay 'Planned for st7' and dashed")
+    gate = jload("results/revision/r6_n2/gate.json")
+    if gate:
+        need(gate.get("smoke") is False and gate.get("checks_ok") is True and gate.get("accept_gate_flag") is True
+             and gate.get("decision") == "passed", "results/revision/r6_n2/gate.json: N2 is no longer a full run "
+             "resumed with --accept-gate after a passed check (review the O_post 'result pending' line)")
+    n2 = jload("results/revision/r6_n2/summary.json")
+    need(bool(n2), "results/revision/r6_n2/summary.json missing, but O_post draws N2 as evaluated")
+    if n2:
+        lat = n2.get("leak_adjusted_tests", {})
+        need(n2.get("smoke") is False and str(n2.get("finished_at", "")).startswith("2026-12-27"),
+             "results/revision/r6_n2/summary.json is no longer the full N2 run of 2026-12-27")
+        need(lat.get("H2", {}).get("tost_label") == "not equivalent"
+             and lat.get("H4", {}).get("tost_label") == "not equivalent",
+             "N2 leak-adjusted H2 / H4 labels changed: review O_post 'distillation: evaluated, not adopted'")
+    need(status_of("O_post").endswith("distillation: evaluated, not adopted"),
+         "N2 has a result: O_post must say 'distillation: evaluated, not adopted'")
     # vocabulary: all three status words are visible in the overview (legend + status lines)
     ov_words = LEGEND_FINAL + " " + " ".join(status_of(b) for b in BOXES)
     need(all(w in ov_words for w in ("Implemented", "Evaluated", "Planned")), "a status word is missing")
@@ -1154,6 +1245,15 @@ def verify_against_repo():
              and "065127Z_predict_kaggle/pipelines" in str(a.get("pipelines_dir")), "posthoc_full settings changed")
         med = ROOT / "results/runs/20261205T164039Z_posthoc_full/medoid_profiles.csv"
         need(med.exists() and sum(1 for _ in med.open(encoding="utf-8")) == 31, "medoid pilot is no longer 30 rows")
+    # the report's two IPO captions must equal CAPTIONS (= ipo_facts.json suggested_captions); a warning, not a stop,
+    # because report/latex/ is edited by other sessions
+    tex = ROOT / "report/latex/sections/03_problem_setting.tex"
+    if tex.exists():
+        body = tex.read_text(encoding="utf-8")
+        for stem, cap in CAPTIONS.items():
+            if "\\caption{" + cap + "}" not in body:
+                warn.append(f"the {stem} caption in report/latex/sections/03_problem_setting.tex differs from "
+                            f"CAPTIONS['{stem}'] (update both)")
     for w in warn:
         print("verify WARNING:", w)
     if bad:
@@ -1164,8 +1264,8 @@ def verify_against_repo():
 # ----------------------------------------------------------------------------- facts snapshot
 DRAWN_AS = {
     "final": "thick (2.0 pt) solid blue #257de0 border: part of the final model st7",
-    "impl": "thin (0.9 pt) solid grey #666666 border: evaluated analysis, not a model component",
-    "plan": "thin dashed grey #666666 border: Planned, or evaluated and not in the final model "
+    "impl": "thin (0.9 pt) solid light grey #8a8a8a border: evaluated analysis, not a model component",
+    "plan": "thin (0.9 pt) dashed light grey #8a8a8a border: Planned, or evaluated and not in the final model "
             "(the italic status line says which)",
 }
 
@@ -1248,7 +1348,7 @@ def main():
             fig, reg = build()
             H = fig.get_size_inches()[1]
             problems += len(check_layout(fig, reg, stem, H))
-            fig.savefig(OUT / f"{stem}.pdf")
+            fig.savefig(OUT / f"{stem}.pdf", metadata={"CreationDate": None})   # no date: same drawing, same bytes
             fig.savefig(OUT / f"{stem}.png", dpi=200)
             plt.close(fig)
             runs.append((stem, reg, round(float(H), 3)))

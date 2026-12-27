@@ -1,0 +1,296 @@
+% ---------------------------------------------------------------------
+% Snippet: external data (answer to FB1). \input from 06_results.tex in place
+% of the former subsection "External data: validity analysis and ablation".
+% Revision phases R0--R3 (docs/CLAUDE_CODE_REVISION_PLAN.md).
+% Pre-registrations: configs/external_equivalence.yaml (R1; first commit
+%   7ba1c60, amendment 3 in a0dcb7b), configs/external_r2.yaml (R2; ac8140a,
+%   amendment 1 in a0a9e2c), configs/macro_overlay.yaml (R3; 4994130,
+%   amendment 1 in 6819431).
+% Results: results/external_validity.csv + tables/external_validity_merged.csv
+%   (validity), results/runs/20261205T105017Z_external_legacy_vs_rebuilt/
+%   (2026-12-05 comparison), tables/external_tost.csv,
+%   tables/external_per_source.csv, results/external_v2/summary.json (R1),
+%   results/revision/r2/summary.json and tables/external_{learning_curve,
+%   subgroups,te_prior,placebo,woe_controls}.csv (R2),
+%   tables/macro_scenarios.csv, results/revision/r3_macro/summary.json (R3).
+% Figures (copies in report/latex/figures/, see SOURCES.txt):
+%   external_forest_plot.pdf, external_learning_curve.pdf,
+%   external_placebo.pdf, macro_scenario_ecl.pdf.
+% Labels kept from the old subsection (referenced elsewhere):
+%   sec:res-external, tab:res-ext-validity, tab:res-ext-r3.
+% Rounding: half up from the CSV/JSON values. "Equivalent" always means
+%   that the 90 % CI of Delta AUROC lies inside +/-0.001 (TOST, alpha 0.05).
+% ---------------------------------------------------------------------
+\subsection{External data: is it justified? (外部資料)}
+\label{sec:res-external}
+
+The course requires external data, and the instructors asked at the final presentation whether its use is justified and whether ``helps / does not help'' rests on enough experiments (FB1, \cref{sec:feedback}).
+This subsection answers in four steps: what the external columns can contain at all, whether adding them changes AUROC by more than a pre-set margin (R1), where they could still matter (R2), and where macro data are useful without being a model feature (R3).
+Methods and designs are in \cref{sec:methods-external}.
+Every run in this subsection uses all 307{,}511 training applicants, the five fixed folds and pooled OOF AUROC; each design was committed before its first run. % SRC: configs/external_equivalence.yaml: data (folds.csv, all 307,511 rows); configs/external_r2.yaml: common.metric; git log: 7ba1c60, ac8140a, 4994130
+
+\paragraph{Key facts: what the external columns can carry (full data, \evaluated{}).}
+Home Credit has no calendar date and no country or region code (\cref{sec:methods-external}).
+Every external column is therefore either a constant or a fixed function of internal columns (\cref{tab:res-ext-validity}).
+\begin{itemize}
+  \item \textbf{Legacy source A (World Bank CPI) and the OECD wage benchmark of source C are constants.} Each is one number broadcast to every row (CPI mean 4.7444, CPI volatility 12.4005, stress index 17.1449, OECD wage 55{,}834.83), so its AUROC is 0.500. % SRC: results/external_validity_env.json: scalar_values; tables/external_validity_merged.csv: flag CONSTANT, auroc_max 0.5 (4 rows)
+  \item \textbf{The varying legacy C columns are the applicant's own income and annuity.} The ``cost-of-living'' column has Spearman $\rho=1.000$ with \texttt{AMT\_INCOME\_TOTAL} $-$ \texttt{AMT\_ANNUITY}; it is negative for 7.6\,\% of rows, which makes the derived annuity ratio unstable. % SRC: tables/external_validity_merged.csv: net_disposable_income_after_col spearman_with_base 1.0, flag MONOTONE_TRANSFORM_OF_INTERNAL; results/external_validity_env.json: net_disposable_negative_share 0.0762
+  \item \textbf{Legacy source B (ILOSTAT) is a three-level relabelling of \texttt{OCCUPATION\_TYPE}.} It scores below the occupation field itself (AUROC$_{\max}$ 0.519 vs.\ 0.575). % SRC: tables/external_validity_merged.csv: ext_occ_wage_index n_unique 3, auroc_max 0.519038, base_auroc_max 0.574678
+  Default risk is not monotone in its wage index (default rate 10.31\,\% in the medium bucket, 8.22\,\% in the low and 6.12\,\% in the high bucket), and the low bucket also absorbs the 31.3\,\% of applicants with missing occupation (default rate 6.51\,\%). % SRC: results/external_validity_env.json: occ_bucket_values.{medium,low,high}.default_rate (0.10311, 0.08220, 0.06118); occupation_missing_share 0.31346, occupation_missing_default_rate 0.06513
+  \item \textbf{The rebuilt occupation columns are lookups on \texttt{OCCUPATION\_TYPE}.} They take 13 to 18 distinct values and are missing exactly when the occupation is missing (68.7\,\% coverage). % SRC: tables/external_validity_merged.csv: ext2_occ_wage_rel_cze / _logchange_cze / ext2_occ_emp_share_cze / ext2_occ_wage_rel_us n_unique 13/13/18/18, function_of_base True, coverage_pct_train 68.6545
+  Of the rows with an occupation, 41.4\,\% are joined with high, 18.2\,\% with medium and 40.5\,\% with low mapping confidence. % SRC: tables/external_validity_merged.csv: isco_join_confidence "high 41.4%; low 40.5%; medium 18.2%"
+  Only the income ratio (log income minus log Czech relative wage) varies within an occupation. % SRC: tables/external_validity_merged.csv: ext2_log_income_minus_log_occ_wage_rel_cze n_unique 4153, function_of_base False
+  \item \textbf{The rebuilt regional proxy is \texttt{REGION\_RATING\_CLIENT} under another name.} It maps the three rating levels one-to-one to three Czech regional income values (Spearman $-1.000$) and has exactly the rating's AUROC$_{\max}$ (0.548). % SRC: results/revision/r0_external_keys.json: regional_proxy_vs_REGION_RATING_CLIENT (crosstab one value per level, spearman -1.0); tables/external_validity_merged.csv: ext2_scn_region_disp_income_rel auroc_max 0.548063 = base_auroc_max 0.548063
+  \item \textbf{The final model already contains the legacy columns.} U1 and the st7 members built on the push feature cache use all ten legacy columns, so they are ``internal + all legacy'' models (\cref{fig:ipo-final}). % SRC: audit/R0_inventory.md: §5 risk 8 (src/predict_kaggle.py add_external_features sources A,B,C; results/push/cache/fold1_names.json holds all 10 legacy columns)
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Validity of the external columns on the full training set (307{,}511 rows; legacy audit and its R2.5 extension to the rebuilt columns, computed with the same helpers). $\mathrm{AUROC}_{\max}=\max(\mathrm{AUC},1-\mathrm{AUC})$ on the rows where the column is present; ``base'' is the internal column it derives from (\texttt{OCCUPATION\_TYPE} scored by its 5-fold OOF default rate on all rows, missing as its own level). Cov.: share of training rows with a value.} % SRC: tables/external_validity_merged.csv (17 rows; legacy rows equal results/external_validity.csv); configs/external_r2.yaml: r25_validity; results/external_validity_env.json: n_rows 307511
+  \label{tab:res-ext-validity}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}llrrlcc@{}}
+    \toprule
+    Column & Source & Distinct & Cov.\ (\%) & What it is & $\mathrm{AUROC}_{\max}$ & Base $\mathrm{AUROC}_{\max}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Legacy (in the feature pool of U1 and st7)}} \\
+    \texttt{ext\_cpi\_mean} & A & 1 & 100.0 & constant & 0.500 & -- \\ % SRC: tables/external_validity_merged.csv: ext_cpi_mean (n_unique 1, coverage_pct_train 100, flag CONSTANT, auroc_max 0.5)
+    \texttt{ext\_cpi\_volatility} & A & 1 & 100.0 & constant & 0.500 & -- \\ % SRC: tables/external_validity_merged.csv: ext_cpi_volatility
+    \texttt{ext\_macro\_stress\_index} & A & 1 & 100.0 & constant & 0.500 & -- \\ % SRC: tables/external_validity_merged.csv: ext_macro_stress_index
+    \texttt{ext\_occ\_wage\_index} & B & 3 & 100.0 & function of occupation & 0.519 & 0.575 \\ % SRC: tables/external_validity_merged.csv: ext_occ_wage_index (auroc_max 0.519038, base_auroc_max 0.574678)
+    \texttt{ext\_occ\_wage\_volatility} & B & 3 & 100.0 & function of occupation & 0.519 & 0.575 \\ % SRC: tables/external_validity_merged.csv: ext_occ_wage_volatility
+    \texttt{applicant\_income\_to\_ext\_occ\_ratio} & B & 3{,}406 & 100.0 & income $\div$ one of 3 constants & 0.518 & 0.519 \\ % SRC: tables/external_validity_merged.csv: applicant_income_to_ext_occ_ratio (n_unique 3406, auroc_max 0.517808, base_auroc_max 0.519139)
+    \texttt{ext\_oecd\_annual\_wage\_benchmark} & C & 1 & 100.0 & constant & 0.500 & -- \\ % SRC: tables/external_validity_merged.csv: ext_oecd_annual_wage_benchmark
+    \texttt{net\_disposable\_income\_after\_col} & C & 59{,}861 & 100.0 & monotone in income $-$ annuity & 0.520 & 0.520 \\ % SRC: tables/external_validity_merged.csv: net_disposable_income_after_col (n_unique 59861, spearman_with_base 1.0, auroc_max 0.519988, base 0.519988)
+    \texttt{ext\_source\_mean\_x\_occ\_wage\_ratio} & B$\times$int. & 305{,}187 & 99.9 & below its base & 0.598 & 0.644 \\ % SRC: tables/external_validity_merged.csv: ext_source_mean_x_occ_wage_ratio (n_unique 305187, coverage_pct_train 99.9441, auroc_max 0.598006, base_auroc_max 0.644175)
+    \texttt{annuity\_to\_net\_disposable\_income} & C$\times$int. & 122{,}141 & 100.0 & below its base & 0.515 & 0.519 \\ % SRC: tables/external_validity_merged.csv: annuity_to_net_disposable_income (n_unique 122141, coverage_pct_train 99.9961, auroc_max 0.515078, base_auroc_max 0.519431)
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Rebuilt (tested in R1 and R2 only)}} \\
+    \texttt{ext2\_occ\_wage\_rel\_cze} & B (ILOSTAT CZE) & 13 & 68.7 & lookup on occupation & 0.561 & 0.575 \\ % SRC: tables/external_validity_merged.csv: ext2_occ_wage_rel_cze (n_unique 13, coverage_pct_train 68.6545, auroc_max 0.560559, base_auroc_max 0.574678, function_of_base True)
+    \texttt{ext2\_occ\_wage\_rel\_logchange\_cze} & B (ILOSTAT CZE) & 13 & 68.7 & lookup on occupation & 0.552 & 0.575 \\ % SRC: tables/external_validity_merged.csv: ext2_occ_wage_rel_logchange_cze (13, 68.6545, 0.552157, 0.574678, True)
+    \texttt{ext2\_occ\_emp\_share\_cze} & B (ILOSTAT CZE) & 18 & 68.7 & lookup on occupation & 0.524 & 0.575 \\ % SRC: tables/external_validity_merged.csv: ext2_occ_emp_share_cze (18, 68.6545, 0.524391, 0.574678, True)
+    \texttt{ext2\_occ\_wage\_rel\_us} & B (BLS OEWS) & 18 & 68.7 & lookup on occupation & 0.549 & 0.575 \\ % SRC: tables/external_validity_merged.csv: ext2_occ_wage_rel_us (18, 68.6545, 0.549023, 0.574678, True)
+    \texttt{ext2\_log\_income\_minus\_log\_occ\_wage\_rel\_cze} & B$\times$int. & 4{,}153 & 68.7 & log income $-$ log wage & 0.510 & 0.519 \\ % SRC: tables/external_validity_merged.csv: ext2_log_income_minus_log_occ_wage_rel_cze (4153, 68.6545, 0.510434, base AMT_INCOME_TOTAL 0.519139, spearman 0.7754)
+    \texttt{ext2\_scn\_region\_disp\_income\_rel} & C (OECD regional) & 3 & 100.0 & relabelled \texttt{REGION\_RATING\_CLIENT} & 0.548 & 0.548 \\ % SRC: tables/external_validity_merged.csv: ext2_scn_region_disp_income_rel (3, 100.0, auroc_max 0.548063, base_auroc_max 0.548063, spearman_with_base -1.0)
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{Side effect found by the audit: zero-filled internal columns.}
+The pre-audit external merge filled missing values with 0 in every column whose name starts with \texttt{ext\_}. % SRC: audit/external_data_validity.md: §4.1
+This also hit 11 internal \texttt{EXT\_SOURCE}-derived columns in every configuration, including ``internal only''; \texttt{ext\_source\_1\_3\_product}, for example, had 197{,}769 missing values turned into the worst possible score. % SRC: results/external_validity.csv: 11 rows source_group=collateral; ext_source_1_3_product zero_filled_rows 197769
+The fill is now restricted to the columns the external module creates (commit \texttt{b9f1e10}). % SRC: git log: b9f1e10 (2026-12-05, "stop zero-filling internal ext_source_* columns in external merge")
+
+\paragraph{History: from ``no significant difference'' to an equivalence test.}
+The pre-audit LightGBM external ablation is not reported as a result: its four configurations differed by at most 0.0004 AUROC, but that spread came from random column subsampling changing with the column count, not from the external data. % SRC: audit/external_data_validity.md: §6 (0.77265--0.77301, span 0.0004, colsample_bytree 0.8; pre-audit)
+After the fix, a single-seed comparison on 2026-12-05 (experiment run R3) found no measurable difference between internal-only, legacy and rebuilt features (\cref{tab:res-ext-r3}; rebuilt minus legacy $-0.00029$, $p=0.28$). % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: pairs.R-L (delta -0.000285, p 0.2793)
+A non-significant test is absence of evidence, not evidence of absence, and differences of this size are of the order of the column-subsampling spread above. This motivated the equivalence design of R1.
+
+\begin{table}[htbp]
+  \centering
+  \caption{External data, 2026-12-05 comparison (experiment run R3, before the revision and not to be confused with revision phase R3; 307{,}511 rows, five fixed folds, one seed, same LightGBM configuration in every arm). $\Delta$: arm minus internal-only AUROC with paired DeLong 95\,\% CI and $p$ on the pooled OOF predictions. Superseded by the equivalence test of \cref{tab:res-ext-tost}.} % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/run_meta.json: sample_frac 1.0, official true, seed 42, args.folds 1-5; summary.json: n_rows_evaluated 307511
+  \label{tab:res-ext-r3}
+  \footnotesize
+  \begin{tabular}{@{}lrrrl@{}}
+    \toprule
+    Arm & Features & AUROC & PR-AUC & $\Delta$ vs.\ internal [95\,\% CI], $p$ \\
+    \midrule
+    Internal only (I) & 676 & 0.78479 & 0.2757 & -- \\ % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.I (AUROC 0.784790, PR-AUC 0.275680, n_features 676)
+    Legacy external (L) & 696 & 0.78512 & 0.2763 & $+0.00033$ $[-0.00019, 0.00085]$, $p=0.21$ \\ % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.L (AUROC 0.785121, PR-AUC 0.276288, n_features 696); pairs.L-I (delta 0.000332, ci -0.000190..0.000853, p 0.2124)
+    Rebuilt external (R) & 690 & 0.78484 & 0.2756 & $+0.00005$ $[-0.00048, 0.00057]$, $p=0.86$ \\ % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.R (AUROC 0.784836, PR-AUC 0.275645, n_features 690); pairs.R-I (delta 0.0000463, ci -0.000480..0.000572, p 0.8629)
+    Rebuilt, no regional proxy (Ro) & 688 & 0.78483 & 0.2761 & $+0.00004$ $[-0.00049, 0.00056]$, $p=0.89$ \\ % SRC: results/runs/20261205T105017Z_external_legacy_vs_rebuilt/summary.json: arms.Ro (AUROC 0.784825, PR-AUC 0.276098, n_features 688); pairs.Ro-I (delta 0.0000354, ci -0.000488..0.000559, p 0.8944)
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{R1: is the effect smaller than 0.001 AUROC? (full data, \evaluated{})} % SRC: configs/external_equivalence.yaml: margin.delta_auroc 0.001
+Six arms add one block of external columns each to the internal features I (\cref{sec:methods-external}).
+Each arm is fitted with default LightGBM under 10 seeds; the primary statistic is the paired DeLong $\Delta$ on the seed-averaged OOF predictions, with Holm over the six arms and an equivalence margin of $\pm0.001$ AUROC fixed before the run. % SRC: configs/external_equivalence.yaml: learner_main (300 trees, seeds 42,1..9), analysis.delong_primary, margin.delta_auroc 0.001
+\textbf{All six arms are equivalent to internal-only} (\cref{fig:res-ext-forest,tab:res-ext-tost}): $\Delta$ lies between $-0.000031$ and $+0.000077$, every 90\,\% CI lies inside $[-0.000167, +0.000242]$, and $p_{\mathrm{TOST}}\le2.52\times10^{-20}$. % SRC: tables/external_tost.csv: arms (LightGBM default): delong_delta C_rebuilt -3.10e-5 .. All_legacy 7.67e-5; min delong_ci90_low -0.000167 (C_rebuilt), max delong_ci90_high 0.000242 (All_legacy); p_tost max 2.517e-20
+No arm is close to ``helps'' or ``hurts'' (Holm $p=1$ for all six), and the seed check passes: the seed-paired 90\,\% intervals also lie inside the margin. % SRC: tables/external_tost.csv: arms holm_p 1.0 (6 rows), seed_check ok, seed_ci90 -0.000201..0.000272
+For scale, the seed SD of the internal-only AUROC is 0.00017, and averaging the 10 seeds alone raises it from 0.78491 to 0.78631. % SRC: tables/external_per_source.csv: auroc_ref_seed_sd 0.000174, auroc_ref_mean 0.784912, delong_auroc_ref 0.786309
+On the test-like TL2 rows (descriptive) the arm differences lie between $-0.000006$ and $+0.000179$, all with $p\ge0.33$. % SRC: tables/external_per_source.csv: arms tl2_delta (C_rebuilt -6.06e-6 .. B_legacy 1.79e-4), tl2_p min 0.3368
+
+The learner-dependence check (R1.4) repeats I vs.\ I\,+\,all rebuilt for other learners, one run each, with Holm over six contrasts. % SRC: configs/external_equivalence.yaml: learner_dependence; amendment 3 (Holm family of 6); tables/external_tost.csv: holm_family "learners (R1.4)", holm_m 6
+Logistic regression ($-0.000042$), U1 ($+0.000298$) and WoE scorecard (a), whose 30 variables are selected with the external columns in the pool ($+0.000225$), are equivalent; that scorecard selects no external column in any fold. % SRC: tables/external_tost.csv: Logistic regression -4.15e-5, U1 2.98e-4, WoE scorecard (a) 2.25e-4, all label equivalent; results/external_v2/summary.json: woe_a_selection.{1..5}.external_selected [] (all folds)
+The two pre-registered st7 contrasts are also equivalent: swapping member \texttt{f5\_v3} for \texttt{f5\_v3} plus the rebuilt block gives $+0.000013$, and adding that member gives $-0.000005$ against adding a same-size control member. % SRC: tables/external_tost.csv: Stack f5_v3 replaced (1.27e-5, equivalent); Stack + f5_v3 with All rebuilt vs + control member (-5.08e-6, equivalent)
+Adding the member to st7 without that control gives $+0.000072$, no more than the control member alone ($+0.000077$), so the raw gain reflects the extra member, not the external block (descriptive). % SRC: tables/external_tost.csv: stack contrasts (descriptive): + f5_v3 with All rebuilt vs st7, raw 7.22e-5; st7ctl vs st7 7.73e-5
+\textbf{One row is labelled ``helps'': the WoE scorecard (b)}, arm I's 30 variables with the six rebuilt columns forced in, gains $+0.000918$ (90\,\% CI $[+0.000672, +0.001164]$, Holm $p=5.1\times10^{-9}$). % SRC: tables/external_tost.csv: WoE scorecard (b) delong_delta 0.000918, ci90 0.000672..0.001164, holm_p 5.12e-9, label helps
+It is the lowest-capacity learner, and its variable list is forced rather than selected; R2 tests where the gain comes from (\cref{tab:res-ext-woe}). % SRC: audit/R1_code_review.md: Post-run verification, claims check ("Capacity: the only comparison labelled helps is the lowest-capacity learner")
+
+\emph{Protocol notes.} Amendment 3 (stack control, Holm bookkeeping, presentation) changed no margin, arm, label rule or family size. % SRC: configs/external_equivalence.yaml: amendments[id 3].post_run_note ("None of changes (1)-(7) alters the margin, the arms, the label rules or the Holm family sizes")
+It was committed only after the analysis stage that used it, and its authors had seen partial two-fold comparisons from the code review. The committed code reproduces the tables byte for byte, and both facts are recorded in the configuration file. % SRC: configs/external_equivalence.yaml: amendments[id 3].post_run_note (a), (b); audit/R1_code_review.md: Post-run disclosures 1-2; results/revision/r1_followup/repro_check_a0dcb7b.json
+An independent recompute that does not import the analysis code matched all 476 fields of \texttt{tables/external\_per\_source.csv}. % SRC: audit/R1_code_review.md: Post-run verification (476 fields, max abs diff 3.3e-16); results/revision/r1_followup/independent/check.log
+The R1.4 rows are single runs, and the stack rows test only the direct channel of the rebuilt block (the \texttt{EXT\_SOURCE} imputers of the cached encoding were not refitted). % SRC: audit/R1_code_review.md: Post-run disclosures 4; configs/external_equivalence.yaml: amendment 3 (2)
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth]{external_forest_plot.pdf} % SRC: report/latex/figures/SOURCES.txt: external_forest_plot.pdf (scripts/revision/r1_external_ablation.py; tables/external_tost.csv, tables/external_per_source.csv)
+  \caption{R1 external-data ablation (307{,}511 OOF rows, five fixed folds). Blue: paired DeLong $\Delta$AUROC on seed-averaged predictions, 90\,\% CI (thick; the TOST decision interval) and 95\,\% CI (thin). Orange: seed-paired $t$-interval over the 10 seeds (LightGBM arms only). Grey band: the pre-registered equivalence margin $\pm0.001$. ``Equivalent'': 90\,\% CI inside the band; ``helps'': Holm-adjusted $p<0.05$ and $\Delta>0$. Stack rows are compared with the stack named in the row.} % SRC: configs/external_equivalence.yaml: margin.delta_auroc 0.001, labels; results/external_v2/summary.json: n_rows 307511, seeds (10)
+  \label{fig:res-ext-forest}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{R1 equivalence results. $\Delta$: pooled OOF AUROC of the external arm minus its reference (I, or the stack named). DeLong: paired DeLong 90\,\% CI ($\Delta\pm1.645$ SE); seeds: seed-paired $t$-interval over the 10 seeds. Margin $\delta=0.001$; ``helps, $<\delta$'' would require the whole 90\,\% CI inside $\pm\delta$. Holm within each block of six.} % SRC: configs/external_equivalence.yaml: analysis, labels, margin; tables/external_tost.csv
+  \label{tab:res-ext-tost}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lrllrl@{}}
+    \toprule
+    Comparison & $\Delta$ & 90\,\% CI (DeLong) & 90\,\% CI (seeds) & Holm $p$ & Label \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Default LightGBM, 10 seeds: arm vs.\ I}} \\ % SRC: tables/external_per_source.csv: n_seeds 10
+    I + B legacy (4 columns) & $+0.000067$ & $[-0.000097, +0.000231]$ & $[-0.000081, +0.000192]$ & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: B_legacy (delong_delta 6.68e-5, ci90 -9.72e-5..2.31e-4, seed_ci90 -8.09e-5..1.92e-4, holm_p 1.0); tables/external_per_source.csv: n_raw_external 4
+    I + B rebuilt (5 columns) & $+0.000041$ & $[-0.000127, +0.000209]$ & $[-0.000142, +0.000215]$ & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: B_rebuilt (4.10e-5, -1.27e-4..2.09e-4, seed -1.42e-4..2.15e-4, 1.0); n_raw_external 5
+    I + C legacy (3 columns) & $-0.000002$ & $[-0.000140, +0.000136]$ & $[-0.000187, +0.000150]$ & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: C_legacy (-2.38e-6, -1.40e-4..1.36e-4, seed -1.87e-4..1.50e-4, 1.0); n_raw_external 3
+    I + C rebuilt (regional proxy) & $-0.000031$ & $[-0.000167, +0.000105]$ & $[-0.000201, +0.000159]$ & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: C_rebuilt (-3.10e-5, -1.67e-4..1.05e-4, seed -2.01e-4..1.59e-4, 1.0); n_raw_external 1
+    I + all legacy (10 columns) & $+0.000077$ & $[-0.000089, +0.000242]$ & $[-0.000116, +0.000272]$ & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: All_legacy (7.67e-5, -8.90e-5..2.42e-4, seed -1.16e-4..2.72e-4, 1.0); n_raw_external 10
+    I + all rebuilt (6 columns) & $+0.000010$ & $[-0.000157, +0.000177]$ & $[-0.000133, +0.000139]$ & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: All_rebuilt (1.00e-5, -1.57e-4..1.77e-4, seed -1.33e-4..1.39e-4, 1.0); n_raw_external 6
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Learner dependence (R1.4), single runs: I + all rebuilt vs.\ I}} \\
+    WoE scorecard (a), top-30 selected & $+0.000225$ & $[-0.000131, +0.000580]$ & -- & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: WoE scorecard (a) (2.25e-4, -1.31e-4..5.80e-4, holm_p 1.0, equivalent)
+    WoE scorecard (b), external forced in & $+0.000918$ & $[+0.000672, +0.001164]$ & -- & $5.1\times10^{-9}$ & helps \\ % SRC: tables/external_tost.csv: WoE scorecard (b) (9.18e-4, 6.72e-4..1.164e-3, holm_p 5.12e-9, helps)
+    Logistic regression & $-0.000042$ & $[-0.000142, +0.000059]$ & -- & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: Logistic regression (E2 matrix) (-4.15e-5, -1.42e-4..5.85e-5, 1.0, equivalent)
+    U1 tuned LightGBM, seed 42 & $+0.000298$ & $[-0.000048, +0.000644]$ & -- & 0.78 & equivalent \\ % SRC: tables/external_tost.csv: U1 tuned LightGBM, seed 42 (2.98e-4, -4.79e-5..6.44e-4, holm_p 0.782, equivalent)
+    st7, \texttt{f5\_v3} swapped for \texttt{f5\_v3} + block (vs.\ st7) & $+0.000013$ & $[-0.000066, +0.000092]$ & -- & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: Stack f5_v3 replaced by f5_v3 + All rebuilt (1.27e-5, -6.61e-5..9.16e-5, 1.0, equivalent)
+    st7 + member (vs.\ st7 + control member) & $-0.000005$ & $[-0.000061, +0.000051]$ & -- & 1.00 & equivalent \\ % SRC: tables/external_tost.csv: Stack + f5_v3 with All rebuilt vs + control member (-5.08e-6, -6.11e-5..5.10e-5, 1.0, equivalent)
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Descriptive stack contrasts (no test)}} \\
+    st7 + member (vs.\ st7) & $+0.000072$ & $[+0.000023, +0.000121]$ & -- & -- & -- \\ % SRC: tables/external_tost.csv: Stack + f5_v3 with All rebuilt (vs st7, raw) (7.22e-5, 2.30e-5..1.21e-4, descriptive)
+    st7 + control member (vs.\ st7) & $+0.000077$ & $[+0.000025, +0.000130]$ & -- & -- & -- \\ % SRC: tables/external_tost.csv: Stack + control member (st7ctl vs st7) (7.73e-5, 2.49e-5..1.30e-4, descriptive)
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{R2: where could external data still matter? (full data, \evaluated{})}
+A null effect on 307{,}511 rows does not rule out value where labels are weak. % SRC: results/external_v2/summary.json: n_rows 307511
+R2 looks there: with few training labels (R2.1), in rare or missing categories and thin files (R2.2), as the prior of the occupation target encoding (R2.3), and against placebos that keep the structure but destroy the content (R2.4). % SRC: configs/external_r2.yaml: question (R2.1-R2.5)
+Amendment 1, added after the R1 results had been read but before any R2 fit, adds exact refits of the WoE scorecard (b). % SRC: configs/external_r2.yaml: amendments[id 1] (2026-12-26, before_any_r2_fit true, results_seen: all R1 results read); git log: a0a9e2c
+Nineteen post-run changes to the analysis stage (added rows and columns, a corrected one-sided TOST $p$, redrawn figures, review notes) are listed in the run summary; none changes an estimate or a primary label. % SRC: results/revision/r2/summary.json: post_run_changes (19 entries: 13 from review round 1, 6 from review round 2 [RPT-1, RPT-8/D1, RPT-3, RPT-7, RC1-N1, RPT-11]; SC2: "The label is unchanged"; RC-6: "Primary rows unchanged"; RC1-N1: "No number changed")
+
+\emph{Learning curve (R2.1).} Internal-only AUROC rises from 0.6959 with 0.5\,\% of each training fold to 0.7694 with 25\,\% and 0.7848 with all rows, so the small fractions are genuinely label-scarce (\cref{fig:res-ext-lc}). % SRC: tables/external_learning_curve.csv: R - I, auroc_b_mean (arm I) 0.695918 at 0.005, 0.769362 at 0.25; reference (R1, full data, seed 42) 0.784790
+At no fraction does the rebuilt block help: the primary contrast R $-$ I has Holm $p\ge0.91$ at all six fractions, and none of the 24 contrasts (including the appended block and the external prior) is significant. % SRC: tables/external_learning_curve.csv: R - I primary p_holm min 0.912683 (0.05); all 24 non-reference rows label "not significant"
+The pre-registered statement ``external data substitutes for labels'' is therefore not made. % SRC: results/revision/r2/summary.json: pattern_statement.met false
+This is not an equivalence result: at small fractions the 95\,\% intervals are wide, with upper limits up to $+0.0013$ (2\,\% fraction), so a gain of about that size with very few labels is not excluded. % SRC: tables/external_learning_curve.csv: R - I primary ci_high max 0.001286 (fraction 0.02); ci_low/ci_high 95 % (configs/external_r2.yaml r21_learning_curve.analysis)
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{external_learning_curve.pdf} % SRC: report/latex/figures/SOURCES.txt: external_learning_curve.pdf (scripts/revision/r2_external_where.py; tables/external_learning_curve.csv)
+  \caption{R2.1 learning curve. Training on 0.5--25\,\% of each outer-training fold (five stratified subsamples per fraction), scoring on the full outer-validation fold. (a) Pooled OOF AUROC of internal-only arm I. (b) External arm minus I with 95\,\% CI (subsample SD and DeLong SE combined, $t$ with 4 df): R = all rebuilt columns, re-encoded; T = external target-encoding prior; R\_app = rebuilt block appended without re-encoding. Open markers at 100\,\%: R1 full-data contrasts. Holm over the six fractions: no comparison significant.} % SRC: configs/external_r2.yaml: r21_learning_curve (fractions, subsamples_per_fraction 5, analysis, arms); tables/external_learning_curve.csv: label "not significant" (24 rows)
+  \label{fig:res-ext-lc}
+\end{figure}
+
+\emph{Subgroups (R2.2).} Seven label-free subsets were fixed before any R2 result: rare occupations and organisations, missing occupation (pensioners and others), no credit history, thin files and applicants with at least two of the three \texttt{EXT\_SOURCE} scores missing (\cref{tab:res-ext-subgroups}). % SRC: configs/external_r2.yaml: r22_subgroups.subsets (7 subsets, fixed on all rows before any R2 result)
+None of the 21 primary contrasts is significant (smallest Holm $p$ 0.156). % SRC: tables/external_subgroups.csv: primary == True (21 rows), p_holm min 0.156346, all label "not significant"
+The two smallest unadjusted $p$-values belong to \emph{losses}: B rebuilt in the no-history group ($-0.00233$, $p=0.029$) and the external prior among applicants with an unreported occupation ($-0.00041$, $p=0.022$). % SRC: tables/external_subgroups.csv: B_rebuilt - I no_history (delta -0.002332, p 0.029260, p_holm 0.2048); T - I occ_missing_unreported (delta -0.000414, p 0.022335, p_holm 0.1563)
+The small groups have wide intervals (no history: 2{,}200 applicants, 157 defaults), so they cannot show equivalence either. % SRC: tables/external_subgroups.csv: no_history n 2200, n_default 157
+
+\begin{table}[htbp]
+  \centering
+  \caption{R2.2 subgroups: $\Delta$AUROC of the external arm minus I on the rows of each subset, in units of $10^{-3}$, with paired DeLong 95\,\% CI (seed-averaged R1 predictions; T from R2.3). Holm over the seven subsets within each comparison: all 21 contrasts ``not significant''. No credit history: no row in any of the six relational tables; thin file: 1--2 bureau and previous-application rows.} % SRC: tables/external_subgroups.csv: primary == True; configs/external_r2.yaml: r22_subgroups (test, multiplicity)
+  \label{tab:res-ext-subgroups}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lrrlll@{}}
+    \toprule
+    Subset & $n$ & Defaults & All rebuilt $-$ I & B rebuilt $-$ I & T (external prior) $-$ I \\
+    \midrule
+    Rare occupation ($<1$\,\% of rows) & 9{,}238 & 907 & $+0.32$ $[-0.78, +1.42]$ & $+0.16$ $[-0.92, +1.24]$ & $+0.18$ $[-0.51, +0.87]$ \\ % SRC: tables/external_subgroups.csv: rare_occupation (n 9238, n_default 907; All_rebuilt 3.20e-4 [-7.79e-4, 1.419e-3]; B_rebuilt 1.58e-4 [-9.22e-4, 1.238e-3]; T 1.83e-4 [-5.05e-4, 8.71e-4])
+    Rare organisation ($<500$ rows) & 3{,}972 & 304 & $+0.03$ $[-1.86, +1.91]$ & $+0.27$ $[-1.75, +2.29]$ & $-0.10$ $[-1.38, +1.19]$ \\ % SRC: tables/external_subgroups.csv: rare_organization (3972, 304; All_rebuilt 2.5e-5 [-1.863e-3, 1.914e-3]; B_rebuilt 2.69e-4 [-1.748e-3, 2.286e-3]; T -9.8e-5 [-1.384e-3, 1.189e-3])
+    Occupation missing, pensioner & 55{,}357 & 2{,}982 & $-0.35$ $[-1.02, +0.31]$ & $+0.23$ $[-0.44, +0.90]$ & $-0.29$ $[-0.81, +0.22]$ \\ % SRC: tables/external_subgroups.csv: occ_missing_pensioner (55357, 2982; All_rebuilt -3.5465e-4 [-1.0226e-3, 3.133e-4]; B_rebuilt 2.33e-4 [-4.37e-4, 9.03e-4]; T -2.93e-4 [-8.08e-4, 2.22e-4])
+    Occupation missing, other & 41{,}034 & 3{,}296 & $-0.29$ $[-0.80, +0.22]$ & $-0.13$ $[-0.63, +0.38]$ & $-0.41$ $[-0.77, -0.06]$ \\ % SRC: tables/external_subgroups.csv: occ_missing_unreported (41034, 3296; All_rebuilt -2.88e-4 [-7.96e-4, 2.19e-4]; B_rebuilt -1.26e-4 [-6.32e-4, 3.80e-4]; T -4.14e-4 [-7.69e-4, -5.9e-5])
+    No credit history & 2{,}200 & 157 & $-0.94$ $[-3.05, +1.16]$ & $-2.33$ $[-4.43, -0.24]$ & $+0.37$ $[-1.12, +1.86]$ \\ % SRC: tables/external_subgroups.csv: no_history (2200, 157; All_rebuilt -9.4466e-4 [-3.0488e-3, 1.1595e-3]; B_rebuilt -2.332e-3 [-4.429e-3, -2.35e-4]; T 3.71e-4 [-1.117e-3, 1.859e-3])
+    Thin file (1--2 records) & 30{,}179 & 2{,}847 & $-0.28$ $[-0.82, +0.26]$ & $+0.09$ $[-0.44, +0.63]$ & $-0.01$ $[-0.35, +0.33]$ \\ % SRC: tables/external_subgroups.csv: thin_1_2 (30179, 2847; All_rebuilt -2.81e-4 [-8.21e-4, 2.59e-4]; B_rebuilt 9.1e-5 [-4.44e-4, 6.26e-4]; T -7e-6 [-3.46e-4, 3.32e-4])
+    $\ge2$ of 3 \texttt{EXT\_SOURCE} missing & 36{,}909 & 3{,}659 & $-0.28$ $[-0.82, +0.26]$ & $-0.24$ $[-0.76, +0.29]$ & $-0.12$ $[-0.47, +0.22]$ \\ % SRC: tables/external_subgroups.csv: thin_ext (36909, 3659; All_rebuilt -2.78e-4 [-8.19e-4, 2.62e-4]; B_rebuilt -2.35e-4 [-7.64e-4, 2.94e-4]; T -1.2476e-4 [-4.682e-4, 2.186e-4])
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\emph{External prior for the occupation target encoding (R2.3).} Replacing the global mean by an occupation-wage prior (\cref{eq:methods-te-ext}) changes AUROC by $-0.000074$ (90\,\% CI $[-0.000188, +0.000040]$, 10 seeds, seed-paired with R1's arm I), which is equivalent; the seed check passes. % SRC: tables/external_te_prior.csv: delong_delta -0.000074, delong_ci90 -0.000188..0.000040, n_seeds 10, arm_I_source "R1 arm-I fits, same seeds", label equivalent, seed_check ok
+With the prior set to the training mean, the replacement column reproduces the encoder's column exactly (200 checks, max $|\mathrm{diff}|$ 0). % SRC: results/revision/r2/summary.json: te_check (n_records 200, max_abs_diff 0.0, result pass)
+
+\emph{Placebos (R2.4).} If the benchmarks carried real wage information, the true occupation-to-wage assignment should beat assignments that keep the structure but scramble the content (\cref{fig:res-ext-placebo}).
+It does not. The real occupation block gains $+0.000109$ (95\,\% CI $[-0.000403, +0.000621]$), while the same values permuted across the 18 occupations gain $+0.000240$ on average (SD 0.000144); 16 of the 20 permutations do at least as well, so the one-sided permutation $p$ is $17/21=0.810$. % SRC: tables/external_placebo.csv: B_app (delta 0.000109, ci -0.000403..0.000621); permutation_test (p 0.809524 = 17/21, perm_delta_mean 0.000240, perm_delta_sd 0.000144); 16 of perm1-perm20 with delta >= 0.000109 (counted)
+Wages of other countries ($-0.000068$ to $+0.000429$), random ISCO-08 mappings ($-0.000225$ to $+0.000027$) and random 19-level codes ($-0.000155$ to $+0.000117$) behave the same way; every interval in \cref{fig:res-ext-placebo}, the real one included, contains zero. % SRC: tables/external_placebo.csv: country USA -6.8e-5 .. KAZ 4.29e-4; random_mapping randmap5 -2.25e-4 .. randmap3 2.7e-5; noise noise2 -1.55e-4 .. noise4 1.17e-4; ci_low < 0 < ci_high for all 35 rows real/permutation/country/random_mapping/noise (counted)
+The Czech country variant rebuilds the as-built Czech wage exactly, so it is not an independent benchmark. % SRC: results/revision/r2/summary.json: full.placebo.country_CZE_vs_as_built_wage (18 of 18 occupations, max_abs_diff 4.44e-16)
+The indirect channel through the encoder's \texttt{EXT\_SOURCE} imputers is not detectable at full data (appended vs.\ re-encoded block: $+0.000072$, $p=0.79$). % SRC: tables/external_placebo.csv: protocol_check (delta 0.000072, p 0.785043)
+Because no small-fraction contrast was labelled ``helps'', the conditional small-sample placebo was not triggered. % SRC: results/revision/r2/summary.json: conditional_small_n.triggered false
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{external_placebo.pdf} % SRC: report/latex/figures/SOURCES.txt: external_placebo.pdf (scripts/revision/r2_external_where.py; tables/external_placebo.csv)
+  \caption{R2.4 placebo tests (full data, default LightGBM, seed 42; block appended to arm I's encoding). Each row: $\Delta$AUROC against arm I with its DeLong 95\,\% CI (descriptive). Blue: the real occupation benchmark (5 columns); orange: the benchmark permuted across occupations (20 permutations); grey: other countries or source, random ISCO-08 major-group mappings and random 19-level codes. Dashed line: the real $\Delta$. The test is the permutation $p=(1+\#\{\Delta_{\mathrm{perm}}\ge\Delta_{\mathrm{real}}\})/21=0.810$.} % SRC: configs/external_r2.yaml: r24_placebo (protocol, variants, tests); tables/external_placebo.csv: permutation_test p 0.809524
+  \label{fig:res-ext-placebo}
+\end{figure}
+
+\emph{Exact controls for the WoE scorecard (b) (amendment 1).} Arm I's 30-variable list never contains \texttt{REGION\_RATING\_CLIENT}, and the rebuilt regional proxy is that rating under another name. % SRC: results/external_v2/woe_top30_fold{1..5}.json: key I (no REGION_RATING_CLIENT in any fold; checked); results/revision/r0_external_keys.json: regional_proxy_vs_REGION_RATING_CLIENT spearman -1.0
+Forcing the external columns into the list may therefore help through the rating, not through external content. % SRC: audit/R1_code_review.md: Post-run verification, critic ("WoE (b), alternative explanation (proxy, not a refit)")
+The controls refit the scorecard with chosen variables forced in (\cref{tab:res-ext-woe}); the refit without forced variables reproduces R1's arm-I scorecard exactly (max $|\mathrm{diff}|$ 0). % SRC: results/revision/r2/summary.json: woe_b_controls.parity_W0_vs_r1_woe_I (max_abs_diff 0.0, result pass)
+Forcing \texttt{REGION\_RATING\_CLIENT} alone gains $+0.000624$ (H2: ``helps'', with the whole 90\,\% CI below the margin), and the regional proxy gives identical predictions. % SRC: tables/external_woe_controls.csv: W_rrc - W0 (delta 0.000624, ci90 0.000426..0.000822, p_holm 4.15e-7, label "helps, < delta"); W_reg - W_rrc delta 0, results/revision/r2/summary.json: woe_b_controls.W_reg_vs_W_rrc_max_abs_diff 0.0
+Four internal analogues (occupation, region rating, income and income relative to the occupation's mean) gain $+0.000892$; the six external columns on top of them change AUROC by $-0.000048$ (H1: equivalent). % SRC: tables/external_woe_controls.csv: W_int4 - W0 (0.000892); W_int4_ext6 - W_int4 (H1, delta -0.000048, ci90 -0.000115..0.000020, label equivalent)
+With the occupation part of the external block permuted, 14 of 20 refits gain at least as much as the real block (permutation $p=0.714$). % SRC: tables/external_woe_controls.csv: permutation_test p 0.714286 (= 15/21); W_perm1..20 - W0 deltas, 14 >= 0.000863 (counted)
+Both conditions of the pre-registered reading rule hold (H1 equivalent, H2 helps), so we state it: \emph{the WoE (b) gain comes from internal information forced into the list, not from external content.} % SRC: results/revision/r2/summary.json: woe_b_controls.reading, reading_basis (H1_label equivalent, H2_label "helps, < delta"); configs/external_r2.yaml: woe_b_controls.reading_rule
+Caveat, pre-registered with H1: the scorecard bins \texttt{OCCUPATION\_TYPE} into its top 9 levels, ``other'' and missing, which is coarser than the 13--18 distinct values of the external occupation columns. % SRC: results/revision/r2/summary.json: woe_b_controls.reading_notes (a) (top 9 + other + missing; 13, 13, 18, 18 distinct values)
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exact WoE scorecard controls (R2 amendment~1; full data, deterministic scorecard, paired DeLong on pooled OOF predictions). Base list: arm I's top-30 per fold; variants add forced variables. Internal analogues: \texttt{OCCUPATION\_TYPE}, \texttt{REGION\_RATING\_CLIENT}, \texttt{AMT\_INCOME\_TOTAL} and log income minus the occupation's mean log income. H1 and H2: Holm over the two, margin 0.001.} % SRC: configs/external_r2.yaml: woe_b_controls (scorecard, base_variables, forced_columns, variants, primary, statistic)
+  \label{tab:res-ext-woe}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}llrlrl@{}}
+    \toprule
+    Contrast & Variants & $\Delta$ & 90\,\% CI & Holm $p$ & Label \\
+    \midrule
+    H1: external beyond internal analogues & int.\,+\,ext. $-$ int. & $-0.000048$ & $[-0.000115, +0.000020]$ & 0.24 & equivalent \\ % SRC: tables/external_woe_controls.csv: W_int4_ext6 - W_int4 (delta -4.78e-5, ci90 -1.152e-4..1.96e-5, p_holm 0.2430, equivalent)
+    H2: \texttt{REGION\_RATING\_CLIENT} alone & rating $-$ base & $+0.000624$ & $[+0.000426, +0.000822]$ & $4.1\times10^{-7}$ & helps, $<\delta$ \\ % SRC: tables/external_woe_controls.csv: W_rrc - W0 (6.24e-4, 4.26e-4..8.22e-4, p_holm 4.148e-7, "helps, < delta")
+    \midrule
+    Regional proxy instead of the rating & proxy $-$ rating & 0 & identical predictions & -- & -- \\ % SRC: tables/external_woe_controls.csv: W_reg - W_rrc (delta 0); results/revision/r2/summary.json: woe_b_controls.W_reg_vs_W_rrc_max_abs_diff 0.0
+    Six external columns, direct channel & ext. $-$ base & $+0.000863$ & $[+0.000627, +0.001099]$ & -- & -- \\ % SRC: tables/external_woe_controls.csv: W_ext6 - W0 (8.63e-4, 6.27e-4..1.099e-3, descriptive)
+    Four internal analogues & int. $-$ base & $+0.000892$ & $[+0.000662, +0.001121]$ & -- & -- \\ % SRC: tables/external_woe_controls.csv: W_int4 - W0 (8.92e-4, 6.62e-4..1.121e-3, descriptive)
+    External instead of internal & ext. $-$ int. & $-0.000029$ & $[-0.000109, +0.000052]$ & -- & -- \\ % SRC: tables/external_woe_controls.csv: W_ext6 - W_int4 (-2.9e-5, -1.09e-4..5.2e-5, descriptive)
+    R1 WoE (b), re-encoded (reference) & R1 (b) $-$ R1 base & $+0.000918$ & $[+0.000672, +0.001164]$ & -- & -- \\ % SRC: tables/external_woe_controls.csv: R1 woe_b - woe|I (9.18e-4, 6.72e-4..1.164e-3, reference)
+    Occupation part permuted (20 refits) & ext. $-$ base vs.\ perm. & $+0.000863$ & one-sided $p=0.714$ & -- & $p>0.05$ \\ % SRC: tables/external_woe_controls.csv: permutation_test (delta 8.63e-4, p 0.714286, n_perm 20, label "p > 0.05")
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{R3: macro data as a scenario overlay (full data, \evaluated{} as an analysis; not a model feature).}
+Macro series cannot be joined to applicants, so R3 uses them at portfolio level: a per-country satellite regression links the bank non-performing-loan ratio to unemployment, and the implied default rate shifts the st7 OOF PDs under baseline, adverse and severe unemployment (\cref{sec:methods-external,fig:res-ext-macro}). % SRC: configs/macro_overlay.yaml: purpose, satellite.primary, scenarios, pd_overlay
+For the Czech Republic, the project's assumed country, the unemployment slope is $+0.264$ (HAC SE 0.042; 2008--2025, 18 years, $R^2$ 0.68). % SRC: tables/macro_scenarios.csv: CZE primary st7 (b_unemployment 0.263658, se_hac_b_unemployment 0.042325, fit_years 2008-2025, n_years 18, r2 0.684066); configs/macro_overlay.yaml: countries.baseline CZE ("the project's assumed country")
+The portfolio default rate moves from 0.0807 (baseline, equal to the training rate by construction) to 0.1293 (adverse) and 0.2007 (severe). % SRC: tables/macro_scenarios.csv: CZE primary st7 pi_prime 0.080729 / 0.129305 / 0.200728
+Expected credit loss rises from 3.36\,\% to 5.06\,\% and 7.37\,\% of total exposure at LGD 0.45 (5.59\,\%, 8.43\,\% and 12.28\,\% at LGD 0.75); with illustrative scenario weights 0.6\,/\,0.3\,/\,0.1 it is 4.27\,\% at LGD 0.45. % SRC: tables/macro_scenarios.csv: CZE primary st7 ecl_lgd0.45_pct_ead 3.356992 / 5.055859 / 7.365315, probability_weighted 4.267484; ecl_lgd0.75_pct_ead 5.594986 / 8.426431 / 12.275525; configs/macro_overlay.yaml: scenarios.weights (ILLUSTRATIVE)
+Holding the baseline cut-off that approves 80\,\% of applicants, approval falls to 67.9\,\% (adverse) and 53.1\,\% (severe). % SRC: tables/macro_scenarios.csv: CZE primary st7 approval_at_baseline_cutoff80 0.800001 / 0.679306 / 0.530944
+U1's PDs give almost the same losses (3.35\,\%, 5.09\,\% and 7.49\,\% at LGD 0.45). % SRC: tables/macro_scenarios.csv: CZE primary u1_bag3 ecl_lgd0.45_pct_ead 3.351423 / 5.093012 / 7.489100
+Across the five sensitivity countries, severe ECL at LGD 0.45 ranges from 3.96\,\% (Russia) to 8.09\,\% (USA). % SRC: tables/macro_scenarios.csv: primary st7 severe ecl_lgd0.45_pct_ead RUS 3.963855 (min), USA 8.094551 (max) over USA, RUS, KAZ, SVK, POL
+
+These numbers are arithmetic under stated assumptions, not validated estimates. % SRC: results/revision/r3_macro/summary.json: label ("scenario overlay, NOT a model feature; not validated against Home Credit labels"), assumptions, limitations
+The data have no dates, so the overlay cannot be checked against Home Credit labels, and the training rate is \emph{assumed} to correspond to 2014--2018 conditions. % SRC: results/revision/r3_macro/summary.json: limitations (anchor: "cannot be checked because the data carry no dates")
+The satellite residuals are strongly autocorrelated (Czech Durbin--Watson 0.29), so the slope is not established; the Russian and Kazakh slopes are weak fits ($p\ge0.05$ in both nominal tests). % SRC: tables/macro_scenarios.csv: CZE durbin_watson 0.294755; results/revision/r3_macro/summary.json: limitations (weak satellite slopes RUS primary, KAZ primary)
+The severe Czech scenario (8.03\,\% unemployment) lies outside the fit years' range (maximum 7.28\,\% in 2010), so it extrapolates. % SRC: tables/macro_scenarios.csv: CZE primary severe u_scenario 8.034623, u_scenario_outside_fit_range True; results/revision/r3_macro/summary.json: scenarios.CZE.primary.u_fit_max (2010, 7.281)
+\texttt{TARGET} means payment difficulties, not a 90-day default; the slope is transferred from bank-system NPL ratios; the LGD values are illustrative U8 cells; and the overlay ignores staging, lifetime PD and discounting, so it is not an IFRS~9 expected credit loss. % SRC: results/revision/r3_macro/summary.json: assumptions (event, transfer, LGD U8 cells, single period); ifrs9_5_5_17.how_this_module_relates ("This is not an IFRS 9 ECL.")
+The NPL indicator code was corrected by an amendment made after a first run had produced results; the change does not alter any number, and it is disclosed in the configuration and in \texttt{audit/R3\_review.md}. % SRC: configs/macro_overlay.yaml: amendments[id 1] (before_any_result false; consequence "None for the numbers"); audit/R3_review.md: who saw which R3 results, and when; git log: 6819431
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{macro_scenario_ecl.pdf} % SRC: report/latex/figures/SOURCES.txt: macro_scenario_ecl.pdf (src/macro_overlay.py; tables/macro_scenarios.csv, rows satellite_model=primary, scores=st7)
+  \caption{R3 macro scenario overlay: expected credit loss (ECL) as a percentage of total exposure (\texttt{AMT\_CREDIT}) under baseline, adverse and severe unemployment, per country (primary satellite, st7 OOF PDs). A portfolio-level scenario overlay, not a model feature, and \textbf{not validated on Home Credit labels} (the data have no dates and no country). \textbf{LGD values are illustrative U8 cells} (0.45 and 0.75), not estimates. The baseline equals the training default rate by construction. The notes in the figure list the remaining assumptions (single period, no IFRS~9 staging, pure prior shift, weak fits for Russia and Kazakhstan, extrapolation in the severe scenario for the Czech Republic, Slovakia and Poland).} % SRC: results/revision/r3_macro/summary.json: label, outputs.figure_caption, assumptions; configs/macro_overlay.yaml: ecl.lgd [0.45, 0.75] (U8 cells)
+  \label{fig:res-ext-macro}
+\end{figure}
+
+\paragraph{Verdict.}
+The evidence supports three statements, and points to one use.
+(1) As model inputs, the external sources that can be joined to Home Credit add no detectable AUROC: with default LightGBM, each of the six source sets is equivalent to internal-only within $\pm0.001$, and logistic regression, U1 and st7 agree (\cref{tab:res-ext-tost}). % SRC: tables/external_tost.csv: arms 6 x equivalent; learners logistic, U1, both stack contrasts equivalent
+(2) The one gain we found, in a 30-variable WoE scorecard, comes from forcing the internal region rating into its variable list, not from external content (\cref{tab:res-ext-woe}). % SRC: results/revision/r2/summary.json: woe_b_controls.reading
+(3) We found no value where external knowledge should matter most (few labels, rare or missing categories, a target-encoding prior), and the real benchmarks did no better than scrambled ones. % SRC: results/revision/r2/summary.json: pattern_statement.met false, full.te_prior.label equivalent, full.placebo.perm_p_one_sided 0.8095; tables/external_subgroups.csv: primary all "not significant"
+(4) External data still have a use that needs no join key: the macro scenario overlay gives a portfolio-level view of expected loss and approval under stress, with its assumptions stated.
+The evidence does \emph{not} support three stronger claims.
+``No effect'' is not shown: equivalence means $|\Delta|<0.001$ at the 90\,\% level, and with very few labels or in small subgroups the intervals are too wide to exclude gains of about 0.001--0.002. % SRC: tables/external_learning_curve.csv: R - I ci_high max 0.001286; tables/external_subgroups.csv: no_history / rare_organization ci_high up to 0.002286
+The results do not generalise to external data in general: they hold for these sources and the keys Home Credit offers, and a dataset with application dates or a geographic key could differ.
+The overlay's losses are not validated predictions.
+Finally, st7 and U1 still contain the ten legacy columns; R1 shows they neither help nor hurt beyond $\pm0.001$ with default LightGBM, but st7 was not refitted without them, so none of st7's accuracy should be credited to external data. % SRC: audit/R0_inventory.md: §5 risk 8; tables/external_tost.csv: All_legacy vs I equivalent

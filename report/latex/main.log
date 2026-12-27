@@ -1,0 +1,2140 @@
+This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.12.27)  27 DEC 2026 20:57
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.tex
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/base\size12.clo
+File: size12.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count271
+\c@section=\count272
+\c@subsection=\count273
+\c@subsubsection=\count274
+\c@paragraph=\count275
+\c@subparagraph=\count276
+\c@figure=\count277
+\c@table=\count278
+\abovecaptionskip=\skip49
+\belowcaptionskip=\skip50
+\bibindent=\dimen148
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
+Package: geometry 2026/11/24 v6.3a Page Geometry
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
+\KV@toks@=\toks17
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifvtex.sty
+Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+))
+\Gm@cnth=\count279
+\Gm@cntv=\count280
+\c@Gm@tempcnt=\count281
+\Gm@bindingoffset=\dimen149
+\Gm@wd@mp=\dimen150
+\Gm@odd@mp=\dimen151
+\Gm@even@mp=\dimen152
+\Gm@layoutwidth=\dimen153
+\Gm@layoutheight=\dimen154
+\Gm@layouthoffset=\dimen155
+\Gm@layoutvoffset=\dimen156
+\Gm@dimlist=\toks18
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty
+Package: setspace 2022/12/04 v6.7b set line spacing
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/tools\indentfirst.st
+y
+Package: indentfirst 2023/07/02 v1.03 Indent first paragraph (DPC)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/fontspec\fontspec.sty
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/xparse\xpar
+se.sty
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\expl3.sty
+Package: expl3 2025-12-24 L3 programming layer (loader) 
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-xe
+tex.def
+File: l3backend-xetex.def 2025-10-09 L3 backend support: XeTeX
+\g__graphics_track_int=\count282
+\g__pdfannot_backend_int=\count283
+\g__pdfannot_backend_link_int=\count284
+))
+Package: xparse 2025-10-09 L3 Experimental document command parser
+)
+Package: fontspec 2025/09/29 v2.9g Font selection for XeLaTeX and LuaLaTeX
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/fontspec\fontspec-xete
+x.sty
+Package: fontspec-xetex 2025/09/29 v2.9g Font selection for XeLaTeX and LuaLaTe
+X
+\l__fontspec_script_int=\count285
+\l__fontspec_language_int=\count286
+\l__fontspec_strnum_int=\count287
+\l__fontspec_tmp_int=\count288
+\l__fontspec_tmpa_int=\count289
+\l__fontspec_tmpb_int=\count290
+\l__fontspec_tmpc_int=\count291
+\l__fontspec_em_int=\count292
+\l__fontspec_emdef_int=\count293
+\l__fontspec_strong_int=\count294
+\l__fontspec_strongdef_int=\count295
+\l__fontspec_tmpa_dim=\dimen157
+\l__fontspec_tmpb_dim=\dimen158
+\l__fontspec_tmpc_dim=\dimen159
+ (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty
+Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/fontspec\fontspec.cfg)
+)) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/xelatex/xecjk\xeCJK.sty
+
+LaTeX Warning: You have requested release `2026/06/01' of LaTeX,
+               but only release `2025-11-01' is available.
+
+Package: xeCJK 2026/12/16 v3.11.0 Typesetting CJK scripts with XeLaTeX
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/ctex\ctexhook.sty
+
+LaTeX Warning: You have requested release `2026/06/01' of LaTeX,
+               but only release `2025-11-01' is available.
+
+Package: ctexhook 2026/12/14 v2.6.8 Document and package hooks (CTEX)
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/ctex\ctexpatch.sty
+
+LaTeX Warning: You have requested release `2026/06/01' of LaTeX,
+               but only release `2025-11-01' is available.
+
+Package: ctexpatch 2026/12/14 v2.6.8 Patching commands (CTEX)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/xtemplate\x
+template.sty
+Package: xtemplate 2025-10-09 L3 Experimental prototype document functions
+)
+\l__xeCJK_tmp_int=\count296
+\l__xeCJK_tmp_box=\box53
+\l__xeCJK_tmp_dim=\dimen160
+\l__xeCJK_tmp_skip=\skip51
+\g__xeCJK_space_factor_int=\count297
+\l__xeCJK_begin_int=\count298
+\l__xeCJK_end_int=\count299
+\c__xeCJK_CJK_class_int=\XeTeXcharclass1
+\c__xeCJK_FullLeft_class_int=\XeTeXcharclass2
+\c__xeCJK_FullRight_class_int=\XeTeXcharclass3
+\c__xeCJK_HalfLeft_class_int=\XeTeXcharclass4
+\c__xeCJK_HalfRight_class_int=\XeTeXcharclass5
+\c__xeCJK_NormalSpace_class_int=\XeTeXcharclass6
+\c__xeCJK_CM_class_int=\XeTeXcharclass7
+\c__xeCJK_HangulJamo_class_int=\XeTeXcharclass8
+\c__xeCJK_HangulJamoL_class_int=\XeTeXcharclass9
+\c__xeCJK_HangulJamoV_class_int=\XeTeXcharclass10
+\c__xeCJK_HangulJamoT_class_int=\XeTeXcharclass11
+\c__xeCJK_CJStarter_class_int=\XeTeXcharclass12
+\c__xeCJK_PoZheHao_class_int=\XeTeXcharclass13
+\l__xeCJK_interword_dim=\dimen161
+\l__xeCJK_last_skip=\skip52
+\c__xeCJK_none_node=\count300
+\g__xeCJK_node_int=\count301
+\c__xeCJK_CJK_node_dim=\dimen162
+\c__xeCJK_CJK-space_node_dim=\dimen163
+\c__xeCJK_default_node_dim=\dimen164
+\c__xeCJK_CJK-widow_node_dim=\dimen165
+\c__xeCJK_normalspace_node_dim=\dimen166
+\c__xeCJK_default-space_node_skip=\skip53
+\c__xeCJK_math_node_dim=\dimen167
+\c__xeCJK_math-space_node_dim=\dimen168
+\c__xeCJK_math-space-frozen_node_dim=\dimen169
+\g__xeCJK_boundary_capture_depth_int=\count302
+\g__xeCJK_boundary_suspend_depth_int=\count303
+\g__xeCJK_boundary_par_int=\count304
+\l__xeCJK_boundary_par_int=\count305
+\l__xeCJK_boundary_par_carry_level_int=\count306
+\g__xeCJK_boundary_capture_1_box=\box54
+\g__xeCJK_boundary_capture_2_box=\box55
+\g__xeCJK_boundary_capture_3_box=\box56
+\l__xeCJK_boundary_post_box=\box57
+\l__xeCJK_boundary_math_skip=\skip54
+\l__xeCJK_boundary_math_actual_skip=\skip55
+\l__xeCJK_boundary_math_ecglue_skip=\skip56
+\l__xeCJK_boundary_math_delta_skip=\skip57
+\l__xeCJK_boundary_math_space_dim=\dimen170
+\l__xeCJK_boundary_math_ecglue_dim=\dimen171
+\l__xeCJK_boundary_math_stretch_dim=\dimen172
+\l__xeCJK_boundary_math_shrink_dim=\dimen173
+\g__xeCJK_boundary_probe_type_int=\count307
+\l__xeCJK_boundary_probe_box=\box58
+\l__xeCJK_ccglue_skip=\skip58
+\l__xeCJK_ecglue_skip=\skip59
+\g__xeCJK_par_guard_dim=\dimen174
+\l__xeCJK_punct_kern_skip=\skip60
+\l__xeCJK_indent_box=\box59
+\l__xeCJK_last_penalty_int=\count308
+\l__xeCJK_last_bound_dim=\dimen175
+\l__xeCJK_last_kern_dim=\dimen176
+\l__xeCJK_widow_penalty_int=\count309
+
+LaTeX template Info: Declaring template type 'xeCJK/punctuation' taking 0
+(template)           argument(s) on line 5082.
+
+\l__xeCJK_fixed_punct_width_dim=\dimen177
+\l__xeCJK_mixed_punct_width_dim=\dimen178
+\l__xeCJK_middle_punct_width_dim=\dimen179
+\l__xeCJK_fixed_margin_width_dim=\dimen180
+\l__xeCJK_mixed_margin_width_dim=\dimen181
+\l__xeCJK_middle_margin_width_dim=\dimen182
+\l__xeCJK_bound_punct_width_dim=\dimen183
+\l__xeCJK_bound_margin_width_dim=\dimen184
+\l__xeCJK_margin_minimum_dim=\dimen185
+\l__xeCJK_kerning_total_width_dim=\dimen186
+\l__xeCJK_same_align_margin_dim=\dimen187
+\l__xeCJK_different_align_margin_dim=\dimen188
+\l__xeCJK_kerning_margin_width_dim=\dimen189
+\l__xeCJK_kerning_margin_minimum_dim=\dimen190
+\l__xeCJK_bound_dim=\dimen191
+\l__xeCJK_reverse_bound_dim=\dimen192
+\l__xeCJK_margin_dim=\dimen193
+\l__xeCJK_minimum_bound_dim=\dimen194
+\l__xeCJK_kerning_margin_dim=\dimen195
+\g__xeCJK_family_int=\count310
+\l__xeCJK_fam_int=\count311
+\g__xeCJK_fam_allocation_int=\count312
+\l__xeCJK_verb_case_int=\count313
+\l__xeCJK_verb_exspace_skip=\skip61
+\l__xeCJK_default_char_int=\count314
+\g__xeCJK_siunitx_depth_int=\count315
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/xelatex/xecjk\xeCJK.cfg
+File: xeCJK.cfg 2026/12/16 v3.11.0 Configuration file for xeCJK package
+))
+
+Package fontspec Info: 
+(fontspec)             Font family 'TimesNewRoman(0)' created for font 'Times
+(fontspec)             New Roman' with options [Ligatures=TeX].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"Times New
+(fontspec)             Roman/OT:script=latn;language=dflt;mapping=tex-text;"
+(fontspec)             - 'small caps'  (m/sc) with NFSS spec.: <->"Times New
+(fontspec)             Roman/OT:script=latn;language=dflt;+smcp;mapping=tex-tex
+t;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->"Times New
+(fontspec)             Roman/B/OT:script=latn;language=dflt;mapping=tex-text;"
+(fontspec)             - 'bold small caps'  (b/sc) with NFSS spec.: <->"Times
+(fontspec)             New
+(fontspec)             Roman/B/OT:script=latn;language=dflt;+smcp;mapping=tex-t
+ext;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->"Times New
+(fontspec)             Roman/I/OT:script=latn;language=dflt;mapping=tex-text;"
+(fontspec)             - 'italic small caps'  (m/scit) with NFSS spec.:
+(fontspec)             <->"Times New
+(fontspec)             Roman/I/OT:script=latn;language=dflt;+smcp;mapping=tex-t
+ext;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->"Times New
+(fontspec)             Roman/BI/OT:script=latn;language=dflt;mapping=tex-text;"
+
+(fontspec)             - 'bold italic small caps'  (b/scit) with NFSS spec.:
+(fontspec)             <->"Times New
+(fontspec)             Roman/BI/OT:script=latn;language=dflt;+smcp;mapping=tex-
+text;"
+
+
+Package fontspec Info: 
+(fontspec)             Font family 'DFKai-SB(0)' created for font 'DFKai-SB'
+(fontspec)             with options
+(fontspec)             [Script={CJK},AutoFakeBold={2.5},AutoFakeSlant={0.2}].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.:
+(fontspec)             <->"DFKai-SB/OT:script=hani;language=dflt;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.:
+(fontspec)             <->"DFKai-SB/OT:script=hani;language=dflt;embolden=2.5;"
+
+(fontspec)             - 'italic' (m/it) with NFSS spec.:
+(fontspec)             <->"DFKai-SB/OT:script=hani;language=dflt;slant=0.2;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.:
+(fontspec)             <->"DFKai-SB/OT:script=hani;language=dflt;embolden=2.5;s
+lant=0.2;"
+
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
+\@mathmargin=\skip62
+
+For additional information on amsmath, use the `?' option.
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks19
+\ex@=\dimen196
+))
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen197
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count316
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count317
+\leftroot@=\count318
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count319
+\DOTSCASE@=\count320
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box60
+\strutbox@=\box61
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen198
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count321
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count322
+\dotsspace@=\muskip17
+\c@parentequation=\count323
+\dspbrk@lvl=\count324
+\tag@help=\toks20
+\row@=\count325
+\column@=\count326
+\maxfields@=\count327
+\andhelp@=\toks21
+\eqnshift@=\dimen199
+\alignsep@=\dimen256
+\tagshift@=\dimen257
+\tagwidth@=\dimen258
+\totwidth@=\dimen259
+\lineht@=\dimen260
+\@envbody=\toks22
+\multlinegap=\skip63
+\multlinetaggap=\skip64
+\mathdisplay@stack=\toks23
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.
+cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: xetex.def on input line 106.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\xetex.def
+File: xetex.def 2025/11/01 v5.0p Graphics/color driver for xetex
+))
+\Gin@req@height=\dimen261
+\Gin@req@width=\dimen262
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen263
+\lightrulewidth=\dimen264
+\cmidrulewidth=\dimen265
+\belowrulesep=\dimen266
+\belowbottomsep=\dimen267
+\aboverulesep=\dimen268
+\abovetopsep=\dimen269
+\cmidrulesep=\dimen270
+\cmidrulekern=\dimen271
+\defaultaddspace=\dimen272
+\@cmidla=\count328
+\@cmidlb=\count329
+\@aboverulesep=\dimen273
+\@belowrulesep=\dimen274
+\@thisruleclass=\count330
+\@lastruleclass=\count331
+\@thisrulewidth=\dimen275
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty
+Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
+\col@sep=\dimen276
+\ar@mcellbox=\box62
+\extrarowheight=\dimen277
+\NC@list=\toks24
+\extratabsurround=\skip65
+\backup@length=\skip66
+\ar@cellbox=\box63
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/multirow\multirow.sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip67
+\multirow@cntb=\count332
+\multirow@dima=\skip68
+\bigstrutjot=\dimen278
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/xltabular\xltabular.st
+y
+Package: xltabular 2025/02/28 v0.2i `xltabular' package (hv,RN)
+ (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty
+Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
+\TX@col@width=\dimen279
+\TX@old@table=\dimen280
+\TX@old@col=\dimen281
+\TX@target=\dimen282
+\TX@delta=\dimen283
+\TX@cols=\count333
+\TX@ftn=\toks25
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count334
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/ltablex\ltablex.sty
+Package: ltablex 2014/08/13 v1.1 Modified tabularx
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/tools\longtable.sty
+Package: longtable 2025-10-13 v4.24 Multi-page Table package (DPC)
+\LTleft=\skip69
+\LTright=\skip70
+\LTpre=\skip71
+\LTpost=\skip72
+\LTchunksize=\count335
+\LTcapwidth=\dimen284
+\LT@head=\box64
+\LT@firsthead=\box65
+\LT@foot=\box66
+\LT@lastfoot=\box67
+\LT@gbox=\box68
+\LT@cols=\count336
+\LT@rows=\count337
+\c@LT@tables=\count338
+\c@LT@chunks=\count339
+\LT@p@ftn=\toks26
+))) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/float\float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count340
+\float@exts=\toks27
+\float@box=\box69
+\@float@everytoks=\toks28
+\@floatcapt=\box70
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/siunitx\siunitx.sty
+Package: siunitx 2026-12-02 v3.6.8 A comprehensive (SI) units package
+\l__siunitx_number_uncert_offset_int=\count341
+\l__siunitx_number_exponent_fixed_int=\count342
+\l__siunitx_number_min_decimal_int=\count343
+\l__siunitx_number_min_integer_int=\count344
+\l__siunitx_number_round_precision_int=\count345
+\l__siunitx_number_lower_threshold_int=\count346
+\l__siunitx_number_upper_threshold_int=\count347
+\l__siunitx_number_group_first_int=\count348
+\l__siunitx_number_group_size_int=\count349
+\l__siunitx_number_group_min_int=\count350
+\l__siunitx_number_group_minimum_int=\count351
+\l__siunitx_compound_count_int=\count352
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/translations\translati
+ons.sty
+Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages
+ (CN)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmd
+s.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.
+sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode not found.
+))
+Include code introduced on 2026-09-12
+\l__siunitx_table_tmp_box=\box71
+\l__siunitx_table_tmp_dim=\dimen285
+\l__siunitx_table_column_width_dim=\dimen286
+\l__siunitx_table_integer_box=\box72
+\l__siunitx_table_decimal_box=\box73
+\l__siunitx_table_uncert_box=\box74
+\l__siunitx_table_before_box=\box75
+\l__siunitx_table_after_box=\box76
+\l__siunitx_table_before_dim=\dimen287
+\l__siunitx_table_carry_dim=\dimen288
+\l__siunitx_unit_tmp_int=\count353
+\l__siunitx_unit_position_int=\count354
+\l__siunitx_unit_total_int=\count355
+\l__siunitx_sexagesimal_tmp_dim=\dimen289
+\l__siunitx_sexagesimal_marker_box=\box77
+\l__siunitx_sexagesimal_unit_box=\box78
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: xetex.def on input line 274.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx
+)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty
+Package: enumitem 2025/02/06 v3.11 Customized lists
+\labelindent=\skip73
+\enit@outerparindent=\dimen290
+\enit@toks=\toks29
+\enit@inbox=\box79
+\enit@count@id=\count356
+\enitdp@description=\count357
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+Package: caption 2023/08/05 v3.6o Customizing captions (AR)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty
+Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
+\caption@tempdima=\dimen291
+\captionmargin=\dimen292
+\caption@leftmargin=\dimen293
+\caption@rightmargin=\dimen294
+\caption@width=\dimen295
+\caption@indent=\dimen296
+\caption@parindent=\dimen297
+\caption@hangindent=\dimen298
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count358
+\c@continuedfloat=\count359
+Package caption Info: float package is loaded.
+Package caption Info: longtable package is loaded.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/caption\ltcaption.sty
+Package: ltcaption 2021/01/08 v1.4c longtable captions (AR)
+))
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/titlesec\titlesec.sty
+Package: titlesec 2025/01/04 v2.17 Sectioning titles
+\ttl@box=\box80
+\beforetitleunit=\skip74
+\aftertitleunit=\skip75
+\ttl@plus=\dimen299
+\ttl@minus=\dimen300
+\ttl@toksa=\toks30
+\titlewidth=\dimen301
+\titlewidthlast=\dimen302
+\titlewidthfirst=\dimen303
+) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.st
+y
+Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
+
+\f@nch@headwidth=\skip76
+\f@nch@offset@elh=\skip77
+\f@nch@offset@erh=\skip78
+\f@nch@offset@olh=\skip79
+\f@nch@offset@orh=\skip80
+\f@nch@offset@elf=\skip81
+\f@nch@offset@erf=\skip82
+\f@nch@offset@olf=\skip83
+\f@nch@offset@orf=\skip84
+\f@nch@height=\skip85
+\f@nch@footalignment=\skip86
+\f@nch@widthL=\skip87
+\f@nch@widthC=\skip88
+\f@nch@widthR=\skip89
+\@temptokenb=\toks31
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.sty
+Package: biblatex 2025/07/10 v3.21 programmable bibliographies (PK/MW)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.st
+y
+Package: kvoptions 2026-10-27 v3.17 Key value format for package options (HO)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.st
+y
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+)) (C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.sty
+Package: logreq 2010/08/04 v1.0 xml request logger
+\lrq@indent=\count360
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.def
+File: logreq.def 2010/08/04 v1.0 logreq spec v1.0
+))
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/base\ifthen.sty
+Package: ifthen 2024/03/16 v1.1e Standard LaTeX ifthen package (DPC)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+\c@tabx@nest=\count361
+\c@listtotal=\count362
+\c@listcount=\count363
+\c@liststart=\count364
+\c@liststop=\count365
+\c@citecount=\count366
+\c@citetotal=\count367
+\c@multicitecount=\count368
+\c@multicitetotal=\count369
+\c@instcount=\count370
+\c@maxnames=\count371
+\c@minnames=\count372
+\c@maxitems=\count373
+\c@minitems=\count374
+\c@citecounter=\count375
+\c@maxcitecounter=\count376
+\c@savedcitecounter=\count377
+\c@uniquelist=\count378
+\c@uniquename=\count379
+\c@refsection=\count380
+\c@refsegment=\count381
+\c@maxextratitle=\count382
+\c@maxextratitleyear=\count383
+\c@maxextraname=\count384
+\c@maxextradate=\count385
+\c@maxextraalpha=\count386
+\c@abbrvpenalty=\count387
+\c@highnamepenalty=\count388
+\c@lownamepenalty=\count389
+\c@maxparens=\count390
+\c@parenlevel=\count391
+\blx@tempcnta=\count392
+\blx@tempcntb=\count393
+\blx@tempcntc=\count394
+\c@blx@maxsection=\count395
+\blx@maxsegment@0=\count396
+\blx@notetype=\count397
+\blx@parenlevel@text=\count398
+\blx@parenlevel@foot=\count399
+\blx@sectionciteorder@0=\count400
+\blx@sectionciteorderinternal@0=\count401
+\blx@entrysetcounter=\count402
+\blx@biblioinstance=\count403
+\labelnumberwidth=\skip90
+\labelalphawidth=\skip91
+\biblabelsep=\skip92
+\bibitemsep=\skip93
+\bibnamesep=\skip94
+\bibinitsep=\skip95
+\bibparsep=\skip96
+\bibhang=\skip97
+\blx@bcfin=\read2
+\blx@bcfout=\write3
+\blx@langwohyphens=\language79
+\c@mincomprange=\count404
+\c@maxcomprange=\count405
+\c@mincompwidth=\count406
+Package biblatex Info: Trying to load biblatex default data model...
+Package biblatex Info: ... file 'blx-dm.def' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-dm.def
+File: blx-dm.def 2025/07/10 v3.21 biblatex datamodel (PK/MW)
+)
+Package biblatex Info: Trying to load biblatex style data model...
+Package biblatex Info: ... file 'ieee.dbx' not found.
+Package biblatex Info: Trying to load biblatex custom data model...
+Package biblatex Info: ... file 'biblatex-dm.cfg' not found.
+\c@afterword=\count407
+\c@savedafterword=\count408
+\c@annotator=\count409
+\c@savedannotator=\count410
+\c@author=\count411
+\c@savedauthor=\count412
+\c@bookauthor=\count413
+\c@savedbookauthor=\count414
+\c@commentator=\count415
+\c@savedcommentator=\count416
+\c@editor=\count417
+\c@savededitor=\count418
+\c@editora=\count419
+\c@savededitora=\count420
+\c@editorb=\count421
+\c@savededitorb=\count422
+\c@editorc=\count423
+\c@savededitorc=\count424
+\c@foreword=\count425
+\c@savedforeword=\count426
+\c@holder=\count427
+\c@savedholder=\count428
+\c@introduction=\count429
+\c@savedintroduction=\count430
+\c@namea=\count431
+\c@savednamea=\count432
+\c@nameb=\count433
+\c@savednameb=\count434
+\c@namec=\count435
+\c@savednamec=\count436
+\c@translator=\count437
+\c@savedtranslator=\count438
+\c@shortauthor=\count439
+\c@savedshortauthor=\count440
+\c@shorteditor=\count441
+\c@savedshorteditor=\count442
+\c@labelname=\count443
+\c@savedlabelname=\count444
+\c@institution=\count445
+\c@savedinstitution=\count446
+\c@lista=\count447
+\c@savedlista=\count448
+\c@listb=\count449
+\c@savedlistb=\count450
+\c@listc=\count451
+\c@savedlistc=\count452
+\c@listd=\count453
+\c@savedlistd=\count454
+\c@liste=\count455
+\c@savedliste=\count456
+\c@listf=\count457
+\c@savedlistf=\count458
+\c@location=\count459
+\c@savedlocation=\count460
+\c@organization=\count461
+\c@savedorganization=\count462
+\c@origlocation=\count463
+\c@savedoriglocation=\count464
+\c@origpublisher=\count465
+\c@savedorigpublisher=\count466
+\c@publisher=\count467
+\c@savedpublisher=\count468
+\c@language=\count469
+\c@savedlanguage=\count470
+\c@origlanguage=\count471
+\c@savedoriglanguage=\count472
+\c@pageref=\count473
+\c@savedpageref=\count474
+\shorthandwidth=\skip98
+\shortjournalwidth=\skip99
+\shortserieswidth=\skip100
+\shorttitlewidth=\skip101
+\shortauthorwidth=\skip102
+\shorteditorwidth=\skip103
+\locallabelnumberwidth=\skip104
+\locallabelalphawidth=\skip105
+\localshorthandwidth=\skip106
+\localshortjournalwidth=\skip107
+\localshortserieswidth=\skip108
+\localshorttitlewidth=\skip109
+\localshortauthorwidth=\skip110
+\localshorteditorwidth=\skip111
+Package biblatex Info: Trying to load enhanced support for Unicode engines...
+Package biblatex Info: ... file 'blx-unicode.def' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-unicode.d
+ef)
+Package biblatex Info: Trying to load compatibility code...
+Package biblatex Info: ... file 'blx-compat.def' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-compat.de
+f
+File: blx-compat.def 2025/07/10 v3.21 biblatex compatibility (PK/MW)
+)
+Package biblatex Info: Trying to load generic definitions...
+Package biblatex Info: ... file 'biblatex.def' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.def
+File: biblatex.def 2025/07/10 v3.21 biblatex compatibility (PK/MW)
+\c@textcitecount=\count475
+\c@textcitetotal=\count476
+\c@textcitemaxnames=\count477
+\c@biburlbigbreakpenalty=\count478
+\c@biburlbreakpenalty=\count479
+\c@biburlnumpenalty=\count480
+\c@biburlucpenalty=\count481
+\c@biburllcpenalty=\count482
+\biburlbigskip=\muskip19
+\biburlnumskip=\muskip20
+\biburlucskip=\muskip21
+\biburllcskip=\muskip22
+\c@smartand=\count483
+)
+Package biblatex Info: Trying to load bibliography style 'ieee'...
+Package biblatex Info: ... file 'ieee.bbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex-ieee\ieee.bbx
+File: ieee.bbx 2026-11-04 v1.4g biblatex bibliography style
+Package biblatex Info: Trying to load bibliography style 'numeric-comp'...
+Package biblatex Info: ... file 'numeric-comp.bbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\numeric-c
+omp.bbx
+File: numeric-comp.bbx 2025/07/10 v3.21 biblatex bibliography style (PK/MW)
+Package biblatex Info: Trying to load bibliography style 'numeric'...
+Package biblatex Info: ... file 'numeric.bbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\numeric.b
+bx
+File: numeric.bbx 2025/07/10 v3.21 biblatex bibliography style (PK/MW)
+Package biblatex Info: Trying to load bibliography style 'standard'...
+Package biblatex Info: ... file 'standard.bbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\standard.
+bbx
+File: standard.bbx 2025/07/10 v3.21 biblatex bibliography style (PK/MW)
+\c@bbx:relatedcount=\count484
+\c@bbx:relatedtotal=\count485
+))))
+Package biblatex Info: Trying to load citation style 'ieee'...
+Package biblatex Info: ... file 'ieee.cbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex-ieee\ieee.cbx
+File: ieee.cbx 2026-11-04 v1.4g biblatex citation style
+Package biblatex Info: Trying to load citation style 'numeric-verb'...
+Package biblatex Info: ... file 'numeric-verb.cbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/cbx\numeric-v
+erb.cbx
+File: numeric-verb.cbx 2025/07/10 v3.21 biblatex citation style (PK/MW)
+Package biblatex Info: Redefining '\cite'.
+Package biblatex Info: Redefining '\parencite'.
+Package biblatex Info: Redefining '\footcite'.
+Package biblatex Info: Redefining '\footcitetext'.
+Package biblatex Info: Redefining '\smartcite'.
+Package biblatex Info: Redefining '\textcite'.
+Package biblatex Info: Redefining '\supercite'.
+Package biblatex Info: Redefining '\parencites'.
+Package biblatex Info: Redefining '\smartcites'.
+Package biblatex Info: Redefining '\textcites'.
+))
+Package biblatex Info: Trying to load configuration file...
+Package biblatex Info: ... file 'biblatex.cfg' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.cfg
+File: biblatex.cfg 
+)
+Package biblatex Info: XeTeX detected.
+(biblatex)             Assuming input encoding 'utf8'.
+Package biblatex Info: Document encoding is UTF8 ....
+Package biblatex Info: ... and expl3
+(biblatex)             2025-12-24 L3 programming layer (loader) 
+(biblatex)             is new enough (at least 2020/04/06),
+(biblatex)             setting 'casechanger=expl3'.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-case-expl
+3.sty
+Package: blx-case-expl3 2025/07/10 v3.21 expl3 case changing code for biblatex
+))
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+Package: hyperref 2025-07-12 v7.01o Hypertext links for LaTeX
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefin
+ekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescape.
+sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+Package: nameref 2025-06-21 v2.57 Cross-referencing by name of section
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\getti
+tlestring.sty
+Package: gettitlestring 2026/10/27 v1.6a Cleanup title references (HO)
+)
+\c@section@level=\count486
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringenc.
+sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen304
+\Hy@linkcounter=\count487
+\Hy@pagecounter=\count488
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def
+File: pd1enc.def 2025-07-12 v7.01o Hyperref: PDFDocEncoding definition (HO)
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count489
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def
+File: puenc.def 2025-07-12 v7.01o Hyperref: PDF Unicode definition (HO)
+)
+Package hyperref Info: Option `unicode' set `true' on input line 4066.
+Package hyperref Info: Option `bookmarksnumbered' set `true' on input line 4066
+.
+Package hyperref Info: Hyper figures OFF on input line 4195.
+Package hyperref Info: Link nesting OFF on input line 4200.
+Package hyperref Info: Hyper index ON on input line 4203.
+Package hyperref Info: Plain pages OFF on input line 4210.
+Package hyperref Info: Backreferencing OFF on input line 4215.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4462.
+\c@Hy@tempcnt=\count490
+LaTeX Info: Redefining \url on input line 4801.
+\XeTeXLinkMargin=\dimen305
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintcal
+c.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count491
+\Field@Width=\dimen306
+\Fld@charsize=\dimen307
+Package hyperref Info: Hyper figures OFF on input line 6078.
+Package hyperref Info: Link nesting OFF on input line 6083.
+Package hyperref Info: Hyper index ON on input line 6086.
+Package hyperref Info: backreferencing OFF on input line 6093.
+Package hyperref Info: Link coloring OFF on input line 6098.
+Package hyperref Info: Link coloring with OCG OFF on input line 6103.
+Package hyperref Info: PDF/A mode OFF on input line 6108.
+\Hy@abspage=\count492
+\c@Item=\count493
+\c@Hfootnote=\count494
+)
+Package hyperref Info: Driver (autodetected): hxetex.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hxetex.def
+File: hxetex.def 2025-07-12 v7.01o Hyperref driver for XeTeX
+\pdfm@box=\box81
+\c@Hy@AnnotLevel=\count495
+\HyField@AnnotCount=\count496
+\Fld@listcount=\count497
+\c@bookmark@seq@number=\count498
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerunfi
+lecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\unique
+counter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip112
+)
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/cleveref\cleveref.sty
+Package: cleveref 2018/03/27 v0.21.4 Intelligent cross-referencing
+Package cleveref Info: `hyperref' support loaded on input line 2370.
+LaTeX Info: Redefining \cref on input line 2370.
+LaTeX Info: Redefining \Cref on input line 2370.
+LaTeX Info: Redefining \crefrange on input line 2370.
+LaTeX Info: Redefining \Crefrange on input line 2370.
+LaTeX Info: Redefining \cpageref on input line 2370.
+LaTeX Info: Redefining \Cpageref on input line 2370.
+LaTeX Info: Redefining \cpagerefrange on input line 2370.
+LaTeX Info: Redefining \Cpagerefrange on input line 2370.
+LaTeX Info: Redefining \labelcref on input line 2370.
+LaTeX Info: Redefining \labelcpageref on input line 2370.
+Package cleveref Info: always capitalise cross-reference names on input line 78
+25.
+Package cleveref Info: always capitalise cross-reference names on input line 78
+52.
+Package cleveref Info: no abbreviation of names on input line 7852.
+)
+==> First Aid for cleveref.sty applied!
+Package translations Info: No language package found. I am going to use `englis
+h' as default language. on input line 213.
+\@quotelevel=\count499
+\@quotereset=\count500
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.aux)
+\openout1 = `main.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+
+*geometry* driver: auto-detecting
+*geometry* detected driver: xetex
+*geometry* verbose mode - [ preamble ] result:
+* driver: xetex
+* paper: a4paper
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: 
+* h-part:(L,W,R)=(72.2698pt, 452.96826pt, 72.2698pt)
+* v-part:(T,H,B)=(72.2698pt, 700.50723pt, 72.2698pt)
+* \paperwidth=597.50787pt
+* \paperheight=845.04684pt
+* \textwidth=452.96826pt
+* \textheight=700.50723pt
+* \oddsidemargin=-0.00018pt
+* \evensidemargin=-0.00018pt
+* \topmargin=-37.00018pt
+* \headheight=12.0pt
+* \headsep=25.0pt
+* \topskip=12.0pt
+* \footskip=30.0pt
+* \marginparwidth=35.0pt
+* \marginparsep=10.0pt
+* \columnsep=10.0pt
+* \skip\footins=10.8pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidefalse
+* \@mparswitchfalse
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+
+Package fontspec Info: 
+(fontspec)             Adjusting the maths setup (use [no-math] to avoid
+(fontspec)             this).
+
+\symlegacymaths=\mathgroup6
+LaTeX Font Info:    Overwriting symbol font `legacymaths' in version `bold'
+(Font)                  OT1/cmr/m/n --> OT1/cmr/bx/n on input line 213.
+LaTeX Font Info:    Redeclaring math accent \acute on input line 213.
+LaTeX Font Info:    Redeclaring math accent \grave on input line 213.
+LaTeX Font Info:    Redeclaring math accent \ddot on input line 213.
+LaTeX Font Info:    Redeclaring math accent \tilde on input line 213.
+LaTeX Font Info:    Redeclaring math accent \bar on input line 213.
+LaTeX Font Info:    Redeclaring math accent \breve on input line 213.
+LaTeX Font Info:    Redeclaring math accent \check on input line 213.
+LaTeX Font Info:    Redeclaring math accent \hat on input line 213.
+LaTeX Font Info:    Redeclaring math accent \dot on input line 213.
+LaTeX Font Info:    Redeclaring math accent \mathring on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Gamma on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Delta on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Theta on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Lambda on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Xi on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Pi on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Sigma on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Upsilon on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Phi on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Psi on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \Omega on input line 213.
+LaTeX Font Info:    Redeclaring math symbol \mathdollar on input line 213.
+LaTeX Font Info:    Redeclaring symbol font `operators' on input line 213.
+LaTeX Font Info:    Encoding `OT1' has changed to `TU' for symbol font
+(Font)              `operators' in the math version `normal' on input line 213.
+
+LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
+(Font)                  OT1/cmr/m/n --> TU/TimesNewRoman(0)/m/n on input line 2
+13.
+LaTeX Font Info:    Encoding `OT1' has changed to `TU' for symbol font
+(Font)              `operators' in the math version `bold' on input line 213.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
+(Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/m/n on input line 
+213.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
+(Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/m/n on 
+input line 213.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
+(Font)                  OT1/cmr/m/it --> TU/TimesNewRoman(0)/m/it on input line
+ 213.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
+(Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/b/n on input line 
+213.
+LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
+(Font)                  OT1/cmss/m/n --> TU/lmss/m/n on input line 213.
+LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 213.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
+(Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/b/n on 
+input line 213.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
+(Font)                  OT1/cmr/bx/it --> TU/TimesNewRoman(0)/b/it on input lin
+e 213.
+LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
+(Font)                  OT1/cmss/bx/n --> TU/lmss/b/n on input line 213.
+LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 213.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/translations/dicts\tra
+nslations-basic-dictionary-english.trsl
+File: translations-basic-dictionary-english.trsl (english translation file `tra
+nslations-basic-dictionary')
+)
+Package translations Info: loading dictionary `translations-basic-dictionary' f
+or `english'. on input line 213.
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: hyperref package is loaded.
+Package caption Info: End \AtBeginDocument code.
+Package biblatex Info: Trying to load language 'english'...
+Package biblatex Info: ... file 'english.lbx' found.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\english.l
+bx
+File: english.lbx 2025/07/10 v3.21 biblatex localization (PK/MW)
+)
+Package biblatex Info: XeTeX detected.
+(biblatex)             Assuming input encoding 'utf8'.
+Package biblatex Info: Automatic encoding selection.
+(biblatex)             Assuming data encoding 'utf8'.
+\openout3 = `main.bcf'.
+
+Package biblatex Info: Trying to load bibliographic data...
+Package biblatex Info: ... file 'main.bbl' found.
+ (C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.bbl)
+Package biblatex Info: Reference section=0 on input line 213.
+Package biblatex Info: Reference segment=0 on input line 213.
+Package hyperref Info: Link coloring OFF on input line 213.
+
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.out)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.out)
+\@outlinefile=\write4
+\openout4 = `main.out'.
+
+LaTeX Font Info:    Trying to load font information for U+msa on input line 237
+.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 237
+.
+
+(C:\Users\andrew\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+[1
+
+] (C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.toc [2]
+[3])
+\tf@toc=\write5
+\openout5 = `main.toc'.
+
+ [4]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/01_feedback.
+tex [5
+
+]
+ignored error: Infinite glue shrinkage found in box being split [6]
+ignored error: Infinite glue shrinkage found in box being split [7]
+ignored error: Infinite glue shrinkage found in box being split [8]
+ignored error: Infinite glue shrinkage found in box being split [9]
+ignored error: Infinite glue shrinkage found in box being split [10]
+ignored error: Infinite glue shrinkage found in box being split [11]
+ignored error: Infinite glue shrinkage found in box being split [12]
+\g__xeCJK_boundary_capture_4_box=\box82
+ [13]
+ignored error: Infinite glue shrinkage found in box being split [14]
+ignored error: Infinite glue shrinkage found in box being split [15]
+ignored error: Infinite glue shrinkage found in box being split [16]
+ignored error: Infinite glue shrinkage found in box being split [17]
+ignored error: Infinite glue shrinkage found in box being split [18]
+ignored error: Infinite glue shrinkage found in box being split [19]
+ignored error: Infinite glue shrinkage found in box being split [20])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/02_introduct
+ion.tex [21] [22] [23]
+File: figures/fig_geometry_knn_components.png Graphic file (type bmp)
+<figures/fig_geometry_knn_components.png>
+
+Underfull \hbox (badness 10000) in paragraph at lines 190--196
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Class-balanced FL-Median weights
+ []
+
+
+Underfull \hbox (badness 7030) in paragraph at lines 190--196
+\TU/TimesNewRoman(0)/m/n/10.95 under- and oversampling and SMOTE
+ []
+
+
+Underfull \hbox (badness 3078) in paragraph at lines 190--196
+\TU/TimesNewRoman(0)/m/n/10.95 TENC / undersampling / class weights
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 196--197
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Main comparison (Table []16[]),
+ []
+
+
+Underfull \hbox (badness 4108) in paragraph at lines 196--197
+\TU/TimesNewRoman(0)/m/n/10.95 imbalance treatments H2 (Sec-
+ []
+
+
+Underfull \hbox (badness 1742) in paragraph at lines 196--197
+\TU/TimesNewRoman(0)/m/n/10.95 tion []D.8[]), literature table (Sec-
+ []
+
+
+Underfull \hbox (badness 2486) in paragraph at lines 198--203
+\TU/TimesNewRoman(0)/m/n/10.95 loan-level propagation and lender-policy
+ []
+
+
+Underfull \hbox (badness 7397) in paragraph at lines 198--203
+\TU/TimesNewRoman(0)/m/n/10.95 train/test shift handling by importance
+ []
+
+
+Underfull \hbox (badness 6526) in paragraph at lines 203--204
+\TU/TimesNewRoman(0)/m/n/10.95 AUROC, both significant; E6
+ []
+
+
+Underfull \hbox (badness 3780) in paragraph at lines 204--205
+[]|\TU/TimesNewRoman(0)/m/n/10.95 C3 Missingness,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 204--205
+\TU/TimesNewRoman(0)/m/n/10.95 scales, inter-
+ []
+
+
+Underfull \hbox (badness 1028) in paragraph at lines 210--211
+\TU/TimesNewRoman(0)/m/n/10.95 none significant; Table []18[]) and
+ []
+
+
+Underfull \hbox (badness 4595) in paragraph at lines 210--211
+\TU/TimesNewRoman(0)/m/n/10.95 the U1 ablation (Section []6.3[]);
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 210--211
+\TU/TimesNewRoman(0)/m/n/10.95 interpretability analysis (Ap-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 210--211
+\TU/TimesNewRoman(0)/m/n/10.95 pendix []D.10[]); a matched-$\OML/cmm/m/it/10.95
+ K$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 211--212
+[]|\TU/TimesNewRoman(0)/m/n/10.95 External data
+ []
+
+
+Underfull \hbox (badness 5302) in paragraph at lines 212--216
+\TU/TimesNewRoman(0)/m/n/10.95 rebuilt occupation benchmarks and the
+ []
+
+
+Underfull \hbox (badness 1584) in paragraph at lines 212--216
+\TU/TimesNewRoman(0)/m/n/10.95 overlay ([] as an overlay, not a
+ []
+
+
+Underfull \hbox (badness 3168) in paragraph at lines 216--217
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Validity audit, per-source abla-
+ []
+
+[24] [25]
+Underfull \hbox (badness 1142) in paragraph at lines 282--287
+[]\TU/TimesNewRoman(0)/b/n/12 A reproducible, imbalance-aware evaluation protoc
+ol. \TU/TimesNewRoman(0)/m/n/12 One saved split (\TU/lmtt/m/n/12 data/
+ []
+
+[26] [27] [28] [29])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/03_problem_s
+etting.tex
+File: figures/ipo_overview.pdf Graphic file (type pdf)
+<use figures/ipo_overview.pdf>
+File: figures/ipo_final_model.pdf Graphic file (type pdf)
+<use figures/ipo_final_model.pdf>
+ [30] [31] [32]
+Overfull \hbox (2.53127pt too wide) in paragraph at lines 72--86
+ [][] 
+ []
+
+[33]
+Underfull \hbox (badness 1515) in paragraph at lines 170--171
+[]|\TU/TimesNewRoman(0)/m/n/10.95 primary ranking metric; in-
+ []
+
+[34])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/04_methods.t
+ex [35] [36] [37]
+Underfull \hbox (badness 1033) in paragraph at lines 118--126
+[]\TU/TimesNewRoman(0)/m/n/12 Status: []. All experiments share one outer split
+, \TU/lmtt/m/n/12 StratifiedKFold(n_
+ []
+
+LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <12> not available
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 144.
+[38] [39] [40] [41] [42] [43] [44] [45] [46] [47] [48] [49] [50]
+Underfull \hbox (badness 10000) in paragraph at lines 698--698
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Relational aggregation with temporal
+ []
+
+
+Underfull \hbox (badness 1400) in paragraph at lines 700--700
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Fixed outer folds (\TU/lmtt/m/n/10.95 folds.p
+y\TU/TimesNewRoman(0)/m/n/10.95 , \TU/lmtt/m/n/10.95 folds.
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 702--702
+[]|\TU/lmtt/m/n/10.95 neighbors_target_mean_500\TU/TimesNewRoman(0)/m/n/10.95 ,
+ inner
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 703--703
+[]|\TU/TimesNewRoman(0)/m/n/10.95 OOF EXT_SOURCE regressors (im-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 704--704
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Winsorisation, observed-value
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 704--704
+\TU/TimesNewRoman(0)/m/n/10.95 robust scaling, capped weights
+ []
+
+
+Underfull \hbox (badness 1052) in paragraph at lines 707--707
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Occupation–ISCO-08/SOC mapping ta-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 710--710
+[]|\TU/TimesNewRoman(0)/m/n/10.95 OECD regional proxy (relabelled
+ []
+
+
+Underfull \hbox (badness 8019) in paragraph at lines 712--712
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Balanced class-conditional prototypes,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 714--715
+[]|[] \TU/TimesNewRoman(0)/m/n/10.95 (E5 uses greedy
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 714--715
+\TU/lmtt/m/n/10.95 FLMedianKMedoids\TU/TimesNewRoman(0)/m/n/10.95 ); full
+ []
+
+
+Underfull \hbox (badness 7186) in paragraph at lines 714--715
+\TU/TimesNewRoman(0)/m/n/10.95 Gower/swap solver in E5 and $\OML/cmm/m/it/10.95
+ ^^U[]$
+ []
+
+
+Underfull \hbox (badness 2846) in paragraph at lines 717--717
+[]|\TU/TimesNewRoman(0)/m/n/10.95 U1 tuned LightGBM and 3-seed bag
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 718--718
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Push, added after 2026-12-06: v2,
+ []
+
+
+Underfull \hbox (badness 7740) in paragraph at lines 718--718
+\TU/TimesNewRoman(0)/m/n/10.95 loan-level (ll, ll2) and lender-policy
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 718--718
+\TU/TimesNewRoman(0)/m/n/10.95 blocks (\TU/lmtt/m/n/10.95 features_v2.py\TU/Tim
+esNewRoman(0)/m/n/10.95 , \TU/lmtt/m/n/10.95 loan_
+ []
+
+
+Underfull \hbox (badness 5460) in paragraph at lines 718--718
+\TU/lmtt/m/n/10.95 policy.py\TU/TimesNewRoman(0)/m/n/10.95 ); eleven level-1 le
+arners,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 718--718
+\TU/TimesNewRoman(0)/m/n/10.95 stack st7 (\TU/lmtt/m/n/10.95 scripts/push/stack
+_
+ []
+
+
+Underfull \hbox (badness 5388) in paragraph at lines 719--719
+\TU/TimesNewRoman(0)/m/n/10.95 v2, neighbour target means, bureau-
+ []
+
+
+Underfull \hbox (badness 1983) in paragraph at lines 719--719
+\TU/lmtt/m/n/10.95 policy2.py\TU/TimesNewRoman(0)/m/n/10.95 , \TU/lmtt/m/n/10.9
+5 knn_spaces.py\TU/TimesNewRoman(0)/m/n/10.95 , \TU/lmtt/m/n/10.95 loan_
+ []
+
+ignored error: Infinite glue shrinkage found in box being split [51])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/05_experimen
+tal_setting.tex [52] [53]
+Underfull \hbox (badness 1024) in paragraph at lines 75--76
+[]\TU/TimesNewRoman(0)/m/n/12 World Bank WDI annual series for the macro scenar
+io overlay (R3): bank non-
+ []
+
+[54]
+Underfull \hbox (badness 5652) in paragraph at lines 92--93
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Yes: real consumer-loan applications released
+ by Home
+ []
+
+
+Underfull \hbox (badness 4254) in paragraph at lines 108--114
+[] []\TU/TimesNewRoman(0)/b/n/12 Traditional baselines.[] \TU/TimesNewRoman(0)/
+m/n/12 All traditional models are [] in \TU/lmtt/m/n/12 src/traditional_
+ []
+
+[55] [56]
+Overfull \vbox (54.40009pt too high) detected at line 143
+ []
+
+
+Overfull \vbox (40.80008pt too high) detected at line 143
+ []
+
+
+Underfull \hbox (badness 1237) in paragraph at lines 152--153
+\TU/TimesNewRoman(0)/m/n/12 only author, venue and year (\TU/lmtt/m/n/12 src/re
+produce_papers.py\TU/TimesNewRoman(0)/m/n/12 , \TU/lmtt/m/n/12 docs/CLAUDE_CODE
+_FINAL_
+ []
+
+
+Underfull \hbox (badness 1748) in paragraph at lines 190--194
+[] []\TU/TimesNewRoman(0)/b/n/12 Outer split.[] \TU/TimesNewRoman(0)/m/n/12 All
+ experiments share one outer split: \TU/lmtt/m/n/12 StratifiedKFold(n_splits=5,
+
+ []
+
+[57] [58]
+Underfull \hbox (badness 1205) in paragraph at lines 196--198
+\TU/TimesNewRoman(0)/m/n/12 target feature \TU/lmtt/m/n/12 neighbors_target_mea
+n_500\TU/TimesNewRoman(0)/m/n/12 , winsorisation, imputation, scaling, feature
+ []
+
+[59] [60])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/06_results.t
+ex [61] [62] [63]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_al
+l_metrics.tex [64]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/tables/main_metrics.t
+ex) [65] [66] [67]
+File: figures/fig_main_comparison.png Graphic file (type bmp)
+<figures/fig_main_comparison.png>
+File: figures/fig_cv_vs_lb.png Graphic file (type bmp)
+<figures/fig_cv_vs_lb.png>
+File: figures/fig_profit_curves.png Graphic file (type bmp)
+<figures/fig_profit_curves.png>
+) [68]
+Underfull \hbox (badness 1472) in paragraph at lines 186--186
+[]|\TU/TimesNewRoman(0)/m/n/10 Application + external features,
+ []
+
+
+Underfull \hbox (badness 1147) in paragraph at lines 186--186
+[]|\TU/TimesNewRoman(0)/m/n/10 + Hybrid GBDT (LightGBM +
+ []
+
+[69] [70] [71]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_ex
+ternal.tex [72] [73] [74]
+File: figures/external_forest_plot.pdf Graphic file (type pdf)
+<use figures/external_forest_plot.pdf>
+ [75] [76]
+File: figures/external_learning_curve.pdf Graphic file (type pdf)
+<use figures/external_learning_curve.pdf>
+
+Underfull \hbox (badness 1389) in paragraph at lines 213--215
+\TU/TimesNewRoman(0)/m/n/12 by an occupation-wage prior (Equation ([]9[])) chan
+ges AUROC by $\OMS/cmsy/m/n/12 ^^@\OT1/cmr/m/n/12 0\OML/cmm/m/it/12 :\OT1/cmr/m
+/n/12 000074$ \TU/TimesNewRoman(0)/m/n/12 (90% CI
+ []
+
+
+Underfull \hbox (badness 2173) in paragraph at lines 216--222
+\TU/TimesNewRoman(0)/m/n/12 to-wage assignment should beat assignments that kee
+p the structure but scramble the
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 216--222
+\TU/TimesNewRoman(0)/m/n/12 content (Fig. []9[]). It does not. The real occupat
+ion block gains $\OT1/cmr/m/n/12 +0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 000109$ \T
+U/TimesNewRoman(0)/m/n/12 (95% CI
+ []
+
+[77] [78]
+File: figures/external_placebo.pdf Graphic file (type pdf)
+<use figures/external_placebo.pdf>
+ [79] [80]
+File: figures/macro_scenario_ecl.pdf Graphic file (type pdf)
+<use figures/macro_scenario_ecl.pdf>
+) [81] [82] [83] [84] [85] [86] [87]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_qa
+_followups.tex [88] [89]
+File: figures/fig_qa_thin_file_auroc.png Graphic file (type bmp)
+<figures/fig_qa_thin_file_auroc.png>
+ [90] [91] [92]
+File: figures/fig_qa_smote_auroc_vs_size.png Graphic file (type bmp)
+<figures/fig_qa_smote_auroc_vs_size.png>
+)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_pu
+sh.tex [93] [94] [95] [96] [97] [98]
+LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <8> not available
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 170.
+ [99] [100] [101])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_st
+7_posthoc.tex [102] [103]
+Overfull \hbox (1.88213pt too wide) in paragraph at lines 48--68
+ [][] 
+ []
+
+File: figures/st7_reliability.pdf Graphic file (type pdf)
+<use figures/st7_reliability.pdf>
+File: figures/st7_reliability_tl2.pdf Graphic file (type pdf)
+<use figures/st7_reliability_tl2.pdf>
+[104] [105] [106] [107] [108]
+File: figures/st7_f3_conformal.pdf Graphic file (type pdf)
+<use figures/st7_f3_conformal.pdf>
+ [109] [110])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_di
+still.tex [111] [112] [113] [114])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_li
+ght_mods.tex [115] [116] [117]) [118]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_in
+sights.tex [119] [120] [121]
+Underfull \hbox (badness 1546) in paragraph at lines 48--51
+[]\TU/TimesNewRoman(0)/b/n/12 An external “gain” can be internal information in
+ disguise. \TU/TimesNewRoman(0)/m/n/12 One check did
+ []
+
+
+Underfull \hbox (badness 1127) in paragraph at lines 48--51
+\TU/TimesNewRoman(0)/m/n/12 label external data as helping: a 30-variable WoE s
+corecard with the six rebuilt
+ []
+
+
+Underfull \hbox (badness 1521) in paragraph at lines 48--51
+\TU/TimesNewRoman(0)/m/n/12 columns forced into its variable list, $\OT1/cmr/m/
+n/12 +0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 000918$ \TU/TimesNewRoman(0)/m/n/12 (9
+5% CI $\OT1/cmr/m/n/12 [+0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 00062\OML/cmm/m/it/
+12 ; \OT1/cmr/m/n/12 +0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 00121]$\TU/TimesNewRom
+an(0)/m/n/12 ;
+ []
+
+[122] [123] [124]) [125]
+Underfull \hbox (badness 1546) in paragraph at lines 475--475
+\TU/TimesNewRoman(0)/m/n/10 sioners and the unemployed (18.0% of training
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 476--476
+[]|\TU/TimesNewRoman(0)/m/n/10 22 monotone constraints with signs fixed
+ []
+
+
+Underfull \hbox (badness 3623) in paragraph at lines 476--476
+\TU/TimesNewRoman(0)/m/n/10 from domain logic before any fit cost 0.0012
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 477--477
+[]|\TU/TimesNewRoman(0)/m/n/10 Seven conventional rules (for example annu-
+ []
+
+
+Underfull \hbox (badness 1102) in paragraph at lines 477--477
+\TU/TimesNewRoman(0)/m/n/10 as extra inputs of the st7 combiner. They add
+ []
+
+)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/07_conclusio
+n.tex [126]
+Underfull \hbox (badness 7379) in paragraph at lines 39--39
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Difficulty (audit
+ []
+
+
+Underfull \hbox (badness 3128) in paragraph at lines 41--41
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Prototype model
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 41--41
+[]|\TU/lmtt/m/n/10.95 RobustScaler \TU/TimesNewRoman(0)/m/n/10.95 fitted after
+ []
+
+
+Underfull \hbox (badness 7099) in paragraph at lines 41--41
+\TU/TimesNewRoman(0)/m/n/10.95 columns kept raw currency
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 41--41
+\TU/TimesNewRoman(0)/m/n/10.95 made the RBF similarities
+ []
+
+
+Underfull \hbox (badness 5681) in paragraph at lines 41--41
+\TU/TimesNewRoman(0)/m/n/10.95 with zero-IQR fallback and
+ []
+
+
+Underfull \hbox (badness 1142) in paragraph at lines 41--41
+\TU/TimesNewRoman(0)/m/n/10.95 ities; standardised, calibrated
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 41--42
+[]|\TU/lmtt/m/n/10.95 c6c1e98\TU/TimesNewRoman(0)/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 42--42
+[]|\TU/TimesNewRoman(0)/m/n/10.95 External merge filled NaN
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 42--42
+\TU/TimesNewRoman(0)/m/n/10.95 including 11 internal \TU/lmtt/m/n/10.95 ext_
+ []
+
+
+Underfull \hbox (badness 1082) in paragraph at lines 42--42
+\TU/TimesNewRoman(0)/m/n/10.95 for fold-local imputation and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--43
+[]|\TU/TimesNewRoman(0)/m/n/10.95 In-sample
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--43
+\TU/TimesNewRoman(0)/m/n/10.95 stackers and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--43
+\TU/TimesNewRoman(0)/m/n/10.95 calibrators (P0-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--43
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Cross-fitting of stackers,
+ []
+
+
+Underfull \hbox (badness 1308) in paragraph at lines 43--43
+\TU/TimesNewRoman(0)/m/n/10.95 calibrators and the OC-SVM
+ []
+
+
+Underfull \hbox (badness 5475) in paragraph at lines 43--43
+\TU/TimesNewRoman(0)/m/n/10.95 boundary; no blend weight
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--44
+[]|\TU/lmtt/m/n/10.95 2ec38a0\TU/TimesNewRoman(0)/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 43--44
+\TU/lmtt/m/n/10.95 478757c\TU/TimesNewRoman(0)/m/n/10.95 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 44--44
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Six modules rebuilt
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 44--44
+\TU/lmtt/m/n/10.95 StratifiedKFold \TU/TimesNewRoman(0)/m/n/10.95 inde-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 44--44
+\TU/TimesNewRoman(0)/m/n/10.95 pendently; OOF files of
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 44--44
+[]|\TU/TimesNewRoman(0)/m/n/10.95 One persisted split \TU/lmtt/m/n/10.95 data/
+ []
+
+
+Underfull \hbox (badness 3449) in paragraph at lines 44--44
+\TU/lmtt/m/n/10.95 processed/folds.csv \TU/TimesNewRoman(0)/m/n/10.95 with
+ []
+
+
+Underfull \hbox (badness 1845) in paragraph at lines 45--45
+[]|\TU/TimesNewRoman(0)/m/n/10.95 A sampled smoke run over-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 45--45
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Run-isolated output directo-
+ []
+
+
+Underfull \hbox (badness 4726) in paragraph at lines 45--45
+\TU/TimesNewRoman(0)/m/n/10.95 ries, append-only \TU/lmtt/m/n/10.95 results_
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 45--45
+\TU/lmtt/m/n/10.95 master.csv\TU/TimesNewRoman(0)/m/n/10.95 , environment
+ []
+
+[127] [128]
+Underfull \hbox (badness 5203) in paragraph at lines 77--81
+[] []\TU/TimesNewRoman(0)/b/n/12 D4: fold drift (R3.2-1/2).[] \TU/TimesNewRoman
+(0)/m/n/12 The split was always \TU/lmtt/m/n/12 StratifiedKFold(n_splits=5,
+ []
+
+[129] [130] [131] [132] [133] [134] [135] [136] [137] [138] [139] [140]
+[141] [142])
+Underfull \hbox (badness 1342) in paragraph at lines 270--270
+\TU/TimesNewRoman(0)/m/n/12 ous_application, POS_CASH_balance, credit_card_bala
+nce, installments_payments),
+ []
+
+[143]
+Underfull \hbox (badness 10000) in paragraph at lines 270--270
+[]\TU/TimesNewRoman(0)/m/n/12 OECD. “Average annual wages [OECD.ELS.SAE:DSD_EAR
+NINGS@AV_AN_
+ []
+
+[144]
+Underfull \hbox (badness 1052) in paragraph at lines 270--270
+[]\TU/TimesNewRoman(0)/m/n/12 International Labour Office, \TU/TimesNewRoman(0)
+/m/it/12 International Standard Classification of Occupations:
+ []
+
+
+Underfull \hbox (badness 2538) in paragraph at lines 270--270
+[]\TU/TimesNewRoman(0)/m/n/12 U.S. Bureau of Labor Statistics. “Occupational em
+ployment and wage statistics
+ []
+
+[145] [146]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/09_work_dist
+ribution.tex)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/appendix/progress_log
+.tex [147] [148] [149] [150]
+ignored error: Infinite glue shrinkage found in box being split [151]
+ignored error: Infinite glue shrinkage found in box being split [152]
+ignored error: Infinite glue shrinkage found in box being split [153]
+ignored error: Infinite glue shrinkage found in box being split [154]
+Underfull \hbox (badness 10000) in paragraph at lines 182--182
+[]|\TU/TimesNewRoman(0)/m/n/10.95 Ablation stages: cross-fitted shrinkage-LDA s
+core,
+ []
+
+)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/appendix/model_card.t
+ex [155] [156] [157] [158] [159]
+Overfull \hbox (7.11383pt too wide) in paragraph at lines 142--145
+[]\TU/TimesNewRoman(0)/m/n/12 The bag improves on its seed-42 member by $\OT1/c
+mr/m/n/12 +0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 00069$ \TU/TimesNewRoman(0)/m/n/1
+2 AUROC (95% CI $\OT1/cmr/m/n/12 [0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 00045\OML/
+cmm/m/it/12 ; \OT1/cmr/m/n/12 0\OML/cmm/m/it/12 :\OT1/cmr/m/n/12 00092]$\TU/Tim
+esNewRoman(0)/m/n/12 ,
+ []
+
+[160] [161] [162] [163] [164] [165] [166])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/appendix/prepresentat
+ion_fixes.tex [167]
+ignored error: Infinite glue shrinkage found in box being split [168])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/appendix/extra_result
+s.tex [169]
+File: figures/fig_geometry_pca_lda.png Graphic file (type bmp)
+<figures/fig_geometry_pca_lda.png>
+File: figures/fig_geometry_tsne_outlier.png Graphic file (type bmp)
+<figures/fig_geometry_tsne_outlier.png>
+File: figures/fig_geometry_knn_components.png Graphic file (type bmp)
+<figures/fig_geometry_knn_components.png>
+ [170] [171] [172]
+Underfull \hbox (badness 10000) in paragraph at lines 143--143
+[]|\TU/TimesNewRoman(0)/m/n/10 Tuned LightGBM
+ []
+
+
+Underfull \hbox (badness 7433) in paragraph at lines 143--143
+\TU/TimesNewRoman(0)/m/n/10 (lr 0.02, AUC early
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 143--143
+\TU/TimesNewRoman(0)/m/n/10 stopping on an in-
+ []
+
+
+Underfull \hbox (badness 1831) in paragraph at lines 143--143
+\TU/TimesNewRoman(0)/m/n/10 ner holdout, refit; 16
+ []
+
+
+Underfull \hbox (badness 2435) in paragraph at lines 143--143
+[]|$\OT1/cmr/m/n/10 +0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0089$ $[0\OML/cmm/m/it/
+10 :\OT1/cmr/m/n/10 0030\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\
+OT1/cmr/m/n/10 0147]$\TU/TimesNewRoman(0)/m/n/10 , $\OML/cmm/m/it/10 p \OT1/cmr
+/m/n/10 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 144--144
+[]|\TU/TimesNewRoman(0)/m/n/10 Adversarial impor-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 144--144
+[]|$\OMS/cmsy/m/n/10 ^^@\OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0244
+$ $[\OMS/cmsy/m/n/10 ^^@\OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0353
+\OML/cmm/m/it/10 ; \OMS/cmsy/m/n/10 ^^@\OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\OT1/
+cmr/m/n/10 0136]$\TU/TimesNewRoman(0)/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 144--144
+\TU/lmtt/m/n/10 balance_months \TU/TimesNewRoman(0)/m/n/10 (45.8% of
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 144--145
+[]|\TU/TimesNewRoman(0)/m/n/10 Weighting tried,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 144--145
+\TU/TimesNewRoman(0)/m/n/10 deprioritised;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 144--145
+\TU/TimesNewRoman(0)/m/n/10 subgroup report
+ []
+
+
+Underfull \hbox (badness 7832) in paragraph at lines 145--145
+\TU/TimesNewRoman(0)/m/n/10 target means ($\OML/cmm/m/it/10 k \OT1/cmr/m/n/10 =
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 145--146
+[]|\TU/TimesNewRoman(0)/m/n/10 Tried, depriori-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 146--146
+[]|\TU/TimesNewRoman(0)/m/n/10 Building-information
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 146--147
+[]|\TU/TimesNewRoman(0)/m/n/10 Tried, depriori-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 147--148
+[]|\TU/TimesNewRoman(0)/m/n/10 Tried, depriori-
+ []
+
+
+Underfull \hbox (badness 4168) in paragraph at lines 148--148
+[]|\TU/TimesNewRoman(0)/m/n/10 Same-borrower check:
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 148--148
+[]|\TU/TimesNewRoman(0)/m/n/10 full train
+ []
+
+
+Underfull \hbox (badness 1348) in paragraph at lines 148--148
+[]|\TU/TimesNewRoman(0)/m/n/10 588 pairs; official minus group-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 149--149
+[]|\TU/TimesNewRoman(0)/m/n/10 Remove all 52
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 149--149
+\TU/TimesNewRoman(0)/m/n/10 EXT_SOURCE-
+ []
+
+
+Underfull \hbox (badness 7362) in paragraph at lines 149--149
+[]|\TU/TimesNewRoman(0)/m/n/10 with minus without: $\OT1/cmr/m/n/10 +0\OML/cmm/
+m/it/10 :\OT1/cmr/m/n/10 0288$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 149--150
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (5
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 150--150
+[]|\TU/TimesNewRoman(0)/m/n/10 Mondrian split-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 150--150
+\TU/TimesNewRoman(0)/m/n/10 conformal reject
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 150--150
+[]|\TU/TimesNewRoman(0)/m/n/10 20% f1, 20
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 150--150
+\TU/TimesNewRoman(0)/m/n/10 cal./eval.
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 150--151
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (post-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 151--151
+[]|\TU/TimesNewRoman(0)/m/n/10 Monotone-constrained
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 151--151
+\TU/TimesNewRoman(0)/m/n/10 LightGBM (22 con-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 151--152
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (5
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 152--153
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (5
+ []
+
+
+Underfull \hbox (badness 1418) in paragraph at lines 153--153
+[]|\TU/TimesNewRoman(0)/m/n/10 pooled AUROC 0.485 / 0.496 /
+ []
+
+
+Underfull \hbox (badness 4608) in paragraph at lines 153--153
+\TU/TimesNewRoman(0)/m/n/10 0.519, mean 0.500 (true labels
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 153--154
+[]|\TU/TimesNewRoman(0)/m/n/10 Passed; no full
+ []
+
+
+Underfull \hbox (badness 7649) in paragraph at lines 154--154
+[]|\TU/TimesNewRoman(0)/m/n/10 E3 + shrinkage-LDA
+ []
+
+
+Underfull \hbox (badness 2435) in paragraph at lines 154--154
+[]|$\OT1/cmr/m/n/10 +0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0080$ $[0\OML/cmm/m/it/
+10 :\OT1/cmr/m/n/10 0013\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\
+OT1/cmr/m/n/10 0147]$\TU/TimesNewRoman(0)/m/n/10 , $\OML/cmm/m/it/10 p \OT1/cmr
+/m/n/10 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 154--155
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (R4);
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 155--155
+[]|\TU/TimesNewRoman(0)/m/n/10 E3 +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 155--155
+\TU/TimesNewRoman(0)/m/n/10 IsolationForest($\OML/cmm/m/it/10 y[]\OT1/cmr/m/n/1
+0 0$\TU/TimesNewRoman(0)/m/n/10 )
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 155--156
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (R4);
+ []
+
+
+Underfull \hbox (badness 2435) in paragraph at lines 156--156
+[]|$\OT1/cmr/m/n/10 +0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0085$ $[0\OML/cmm/m/it/
+10 :\OT1/cmr/m/n/10 0019\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 :\
+OT1/cmr/m/n/10 0152]$\TU/TimesNewRoman(0)/m/n/10 , $\OML/cmm/m/it/10 p \OT1/cmr
+/m/n/10 =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 156--157
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (R4);
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 157--157
+[]|\TU/TimesNewRoman(0)/m/n/10 Rebuilt external fea-
+ []
+
+
+Underfull \hbox (badness 1168) in paragraph at lines 157--157
+[]|\TU/TimesNewRoman(0)/m/n/10 20%, 5 folds
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 157--158
+[]|\TU/TimesNewRoman(0)/m/n/10 Promoted (R3);
+ []
+
+[173] [174]
+Underfull \hbox (badness 6808) in paragraph at lines 173--181
+[] []\TU/TimesNewRoman(0)/b/n/12 U2 Train/test shift (weighting tried, depriori
+tised).[] \TU/TimesNewRoman(0)/m/n/12 The Cash/Revolving split is
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 173--181
+\TU/TimesNewRoman(0)/m/n/12 90.48%/9.52% in train but 99.10%/0.90% in test. An 
+adversarial classifier separates
+ []
+
+[175]
+File: figures/fig_pilot_f3_conformal_vs_alpha.png Graphic file (type bmp)
+<figures/fig_pilot_f3_conformal_vs_alpha.png>
+ [176] [177] [178] [179]
+File: figures/fig_gain_vs_n.png Graphic file (type bmp)
+<figures/fig_gain_vs_n.png>
+
+Underfull \hbox (badness 2165) in paragraph at lines 336--341
+[] []\TU/TimesNewRoman(0)/b/n/12 H5 Train/test coverage shift (label-free full 
+data; AUROC on 5% smoke OOF).[]
+ []
+
+[180] [181] [182] [183]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_mi
+ssing.tex
+File: figures/fig_missing_mechanism.png Graphic file (type bmp)
+<figures/fig_missing_mechanism.png>
+ [184] [185] [186])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_im
+balance_calibration.tex [187] [188] [189]
+Overfull \hbox (3.15414pt too wide) in paragraph at lines 108--120
+ [][] 
+ []
+
+)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_ro
+bustness_fairness.tex [190]
+File: figures/fig_rashomon_subgroups.png Graphic file (type bmp)
+<figures/fig_rashomon_subgroups.png>
+ [191] [192] [193]
+File: figures/fig_shift_folds.png Graphic file (type bmp)
+<figures/fig_shift_folds.png>
+ [194]
+File: figures/fig_ext_subgroups.png Graphic file (type bmp)
+<figures/fig_ext_subgroups.png>
+File: figures/fig_archetype_recall.png Graphic file (type bmp)
+<figures/fig_archetype_recall.png>
+)
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_fe
+atures_cost.tex [195] [196] [197]
+File: figures/fig_family_importance.png Graphic file (type bmp)
+<figures/fig_family_importance.png>
+ [198] [199] [200] [201])
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/sections/results/r_cl
+uster_prototypes.tex [202] [203] [204] [205])) [206]
+(C:/Users/andrew/Desktop/credit-default-risk/report/latex/main.aux)
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2026/12/16>
+ ***********
+Package rerunfilecheck Info: File `main.out' has not changed.
+(rerunfilecheck)             Checksum: 553AE77D985B22573149E587ED2D3EF2;21426.
+Package logreq Info: Writing requests to 'main.run.xml'.
+\openout1 = `main.run.xml'.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 32403 strings out of 402987
+ 737237 string characters out of 5448316
+ 1739830 words of memory out of 5000000
+ 60680 multiletter control sequences out of 15000+600000
+ 638564 words of font info for 142 fonts, out of 8000000 for 9000
+ 1348 hyphenation exceptions out of 8191
+ 73i,18n,106p,2175b,5622s stack positions out of 10000i,1000n,20000p,200000b,200000s
+
+Output written on C:/Users\andrew\Desktop\credit-default-risk\report\latex\main
+.xdv (206 pages, 5027176 bytes).

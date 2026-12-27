@@ -58,6 +58,10 @@
       {\setCJKmainfont[AutoFakeBold=2.5,AutoFakeSlant=0.2]{\ReportCJKFontFallback}}
       {\setCJKmainfont[AutoFakeSlant=0.2]{\ReportCJKFontLast}}}}
 \xeCJKsetup{CJKecglue={\hskip 0.15em plus 0.05em minus 0.05em}}
+% CJK text inside sans-serif or monospaced text (status tags, \texttt) uses the
+% main CJK font; without this xeCJK warns "Unknown CJK family" (R7 compile fix).
+\let\CJKsfdefault\CJKrmdefault
+\let\CJKttdefault\CJKrmdefault
 
 % ---------------------------------------------------------------------------
 %  Mathematics, tables, figures, units
@@ -74,6 +78,13 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \setlist{itemsep=0.2em,topsep=0.3em}
+
+% Float placement (R7 compile fix): allow larger floats at the top of text
+% pages and fewer half-empty float pages, so figures stay closer to their text.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.5}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
 
 % Captions: centred; table caption above, figure caption below (official format)
 \usepackage{caption}
@@ -106,7 +117,7 @@
 %  Every contributor keeps an own .bib file; all are loaded (missing files are
 %  skipped with a warning so a partial checkout still compiles).
 % ---------------------------------------------------------------------------
-\usepackage[style=ieee,backend=biber,sorting=none,urldate=iso]{biblatex}
+\usepackage[style=ieee,backend=biber,sorting=none,urldate=iso,seconds=true]{biblatex}% seconds=true: urldate=iso needs it (R7 compile fix; dates have no time, so the output is unchanged)
 \newcommand{\addbibifexists}[1]{%
   \IfFileExists{#1}{\addbibresource{#1}}{\PackageWarning{main}{Bibliography file #1 not found; skipped}}}
 \addbibifexists{bib/frame.bib}
@@ -160,6 +171,28 @@
 % \src{...}: inline source note; prints nothing (the % SRC comment is the rule,
 % \src is available where a comment cannot be used, e.g. inside a macro argument).
 \newcommand{\src}[1]{}
+
+% Line breaking (R7 compile fix): file paths and identifiers in \texttt may
+% break after "/" and "_" (and, less readily, after "."), so long paths no
+% longer stick out into the margin. A little emergency stretch lets TeX move a
+% long unbreakable word to the next line instead of overfilling the line.
+\setlength{\emergencystretch}{3em}
+\NewCommandCopy{\ReportOrigTexttt}{\texttt}
+\ExplSyntaxOn
+\tl_new:N \l__report_tt_tl
+\RenewDocumentCommand{\texttt}{m}
+  {
+    \tl_set:Nn \l__report_tt_tl {#1}
+    \tl_replace_all:Nnn \l__report_tt_tl { / } { / \allowbreak }
+    \tl_replace_all:Nnn \l__report_tt_tl { \_ } { \_ \allowbreak }
+    \tl_replace_all:Nnn \l__report_tt_tl { . } { . \penalty 100 \relax }
+    \exp_args:NV \ReportOrigTexttt \l__report_tt_tl
+  }
+\ExplSyntaxOff
+% URLs in the bibliography may break after any character.
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
 
 % \inputsection{file}: \input if the file exists, otherwise a visible TODO.
 \newcommand{\inputsection}[1]{%
@@ -242,8 +275,11 @@
 %  Appendix
 % ---------------------------------------------------------------------------
 \appendix
+\crefalias{section}{appendix}\crefalias{subsection}{appendix}\crefalias{subsubsection}{appendix}% R7 fix (N5): appendix cross-references print ``Appendix D.x'', not ``Section D.x''
 \titleformat{\section}{\Large\bfseries}{Appendix \thesection\quad}{0pt}{}
 \inputsection{appendix/progress_log}
 \inputsection{appendix/model_card}
+\inputsection{appendix/prepresentation_fixes}  % audit fixes made before the Final Presentation (moved from Section 1.2, R7)
+\inputsection{appendix/extra_results}          % additional results moved from Section 6 (R7): sec:app-extra
 
 \end{document}

@@ -31,7 +31,7 @@ Two limits: ``no history'' means no history in Home Credit's data, not unbanked 
   \caption{Q\&A follow-up: U1 (3-seed bag) by credit-history group, full-data OOF (307{,}511 rows, 5 folds). AUROC with DeLong 95\,\% CI. Approved and DR approved: approval rate and default rate among approved at the cross-fitted 80\,\% approval cut-off. Six-table gain: AUROC(E1) $-$ AUROC(E0) of the R4 ablation (default LightGBM learner) on the same rows, paired DeLong. The full-history, thin-file and no-row groups are disjoint (they do not cover all applicants); the two groups below the rule overlap with them.}
   \label{tab:res-qa-thin}
   \scriptsize
-  \begin{tabular}{@{}lrrrcrrr@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}rrrcrrr@{}}% R7 compile fix: wrapped first column (the table was 83 pt too wide)
     \toprule
     Group & $n$ train & $n$ test & Default rate & U1 AUROC [95\,\% CI] & Approved & DR approved & Six-table gain ($p$) \\
     \midrule

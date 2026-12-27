@@ -1,71 +1,18 @@
 % Bibliography for Section 2 (Introduction) and Section 3 (Problem Setting).
-% Style: biblatex-ieee (biber). Keys may also appear in other .bib files of
-% the report; if so, keep the entries identical (biber skips duplicates).
-
-% ---------------------------------------------------------------------
-% Entries shared with other .bib files of the report. They carry the same key
-% and the same fields as the source file below. When several .bib files are
-% loaded, biber keeps the first definition and warns about the duplicate key;
-% the reference list still prints each work once. Keep them identical if edited.
-%   kaggle_hcdr_dataset, kaggle_hcdr_leaderboard  <- bib/frame.bib
-%   meth-worldbank-cpi, meth-ilostat-earnings, meth-oecd-avwage,
-%   meth-ke2017lightgbm                           <- bib/methods.bib
-%   gower1971general  defined only here; cited by bib/conclusion.bib's section
-%                     (bib/methods.bib has the same paper as meth-gower1971)
-% Kaggle author list: frame.bib notes that the plan (§0) writes the first
-% author as "Ana Lina Morelia"; the audit and Kaggle's citation use Montoya.
-% ---------------------------------------------------------------------
-@online{kaggle_hcdr_dataset,
-  author       = {Montoya, Anna and {inversion} and {KirillOdintsov} and Kotek, Martin},
-  title        = {Home Credit Default Risk},
-  organization = {Kaggle},
-  year         = {2018},
-  url          = {https://www.kaggle.com/competitions/home-credit-default-risk},
-  % urldate omitted on purpose, as in bib/frame.bib: add it only with the date
-  % someone actually opens the Kaggle page to check the Citation box.
-  note         = {Competition dataset: 7 relational tables (application, bureau, bureau\_balance, previous\_application, POS\_CASH\_balance, credit\_card\_balance, installments\_payments)},
-}
-
-@online{kaggle_hcdr_leaderboard,
-  title        = {Home Credit Default Risk -- Private Leaderboard},
-  organization = {Kaggle},
-  year         = {2018},
-  url          = {https://www.kaggle.com/competitions/home-credit-default-risk/leaderboard},
-  urldate      = {2026-12-03},
-}
-
-@online{meth-worldbank-cpi,
-  author       = {{World Bank}},
-  title        = {Inflation, Consumer Prices (Annual \%) [{FP.CPI.TOTL.ZG}]},
-  organization = {World Development Indicators},
-  url          = {https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG},
-  urldate      = {2026-12-01}
-}
-
-@online{meth-ilostat-earnings,
-  author       = {{International Labour Organization}},
-  title        = {{ILOSTAT}: Average Hourly Earnings of Employees by Sex and Occupation},
-  organization = {ILOSTAT database},
-  url          = {https://ilostat.ilo.org/data/},
-  urldate      = {2026-12-01}
-}
-
-@online{meth-oecd-avwage,
-  author       = {{OECD}},
-  title        = {Average Annual Wages [{OECD.ELS.SAE:DSD\_EARNINGS@AV\_AN\_WAGE}]},
-  organization = {OECD Data Explorer},
-  url          = {https://data-explorer.oecd.org/},
-  urldate      = {2026-12-01}
-}
-
-@inproceedings{meth-ke2017lightgbm,
-  author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
-  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
-  booktitle = {Advances in Neural Information Processing Systems},
-  volume    = {30},
-  pages     = {3146--3154},
-  year      = {2017}
-}
+% Style: biblatex-ieee (biber). main.tex loads every .bib file of the report.
+%
+% One key per work (R7 de-duplication, 2026-12-27). Works cited in Sections 2-3
+% whose only definition lives in another .bib file (the identical same-key
+% copies that used to be repeated here were removed):
+%   kaggle_hcdr_dataset, kaggle_hcdr_leaderboard          -> bib/frame.bib
+%   meth-worldbank-cpi, meth-ilostat-earnings,
+%   meth-oecd-avwage, meth-ke2017lightgbm                 -> bib/methods.bib
+% Keys defined here that replaced duplicate keys of other files (the \cite
+% commands were renamed):
+%   gower1971general    <- meth-gower1971 (bib/methods.bib)
+%   delong1988comparing <- res_delong1988 (bib/results.bib)
+%   sun2014fast         <- res_sun2014fastdelong (bib/results.bib)
+% Kaggle author list: see the VERIFY note in bib/frame.bib.
 
 % ---------------------------------------------------------------------
 % Credit scoring and imbalanced learning
