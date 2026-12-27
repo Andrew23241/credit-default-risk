@@ -1,0 +1,33 @@
+model,rule,fold,threshold,lowest_rejected_score,highest_approved_score,margin,lgd,decision,source,status
+st7,crossfit80,1,0.12449019846758304,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+st7,crossfit80,2,0.12354580446655535,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+st7,crossfit80,3,0.12233973649537015,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+st7,crossfit80,4,0.12360849280678737,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+st7,crossfit80,5,0.12227088408903418,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+st7,f1,1,0.18215741480739095,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+st7,f1,2,0.18215741480739095,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+st7,f1,3,0.18222646881136906,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+st7,f1,4,0.18217590236290962,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+st7,f1,5,0.18217590236290962,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+st7,h7_global,all,0.12325054197114461,,,,,"approve iff p <= threshold (np.quantile of pooled OOF p, 0.8)","h7_fairness.py:42-44, :64",descriptive
+st7,global80,all,,0.12325236813918708,0.12325054197114461,,,reject the round(0.2 n) highest pooled scores (mergesort order); rank rule,qa_cost_80.py:112-118,descriptive
+st7,i8_breakeven,all,0.1,,,0.05,0.45,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+st7,i8_breakeven,all,0.0625,,,0.05,0.75,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+st7,i8_breakeven,all,0.25,,,0.15,0.45,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+st7,i8_breakeven,all,0.16666666666666666,,,0.15,0.75,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+u1_bag3,crossfit80,1,0.11912559607581415,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+u1_bag3,crossfit80,2,0.11918234194126576,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+u1_bag3,crossfit80,3,0.11903499719979799,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+u1_bag3,crossfit80,4,0.11947625261127712,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+u1_bag3,crossfit80,5,0.1192047238190508,,,,,reject iff p >= threshold (fold k; cut-off from folds != k),make_metrics_table.py:68-70; src/metrics.py:105,descriptive
+u1_bag3,f1,1,0.1548837397582968,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+u1_bag3,f1,2,0.170141544998296,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+u1_bag3,f1,3,0.1777315079367233,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+u1_bag3,f1,4,0.1645391003191707,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+u1_bag3,f1,5,0.1777315079367233,,,,,flag iff p >= threshold (fold k; F1-optimal on folds != k),make_metrics_table.py:63-65; src/metrics.py:77-99,descriptive
+u1_bag3,h7_global,all,0.1191968162316944,,,,,"approve iff p <= threshold (np.quantile of pooled OOF p, 0.8)","h7_fairness.py:42-44, :64",descriptive
+u1_bag3,global80,all,,0.1191986685830389,0.1191968162316944,,,reject the round(0.2 n) highest pooled scores (mergesort order); rank rule,qa_cost_80.py:112-118,descriptive
+u1_bag3,i8_breakeven,all,0.1,,,0.05,0.45,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+u1_bag3,i8_breakeven,all,0.0625,,,0.05,0.75,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+u1_bag3,i8_breakeven,all,0.25,,,0.15,0.45,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive
+u1_bag3,i8_breakeven,all,0.16666666666666666,,,0.15,0.75,"approve iff PD < margin / (margin + LGD); context, model-independent",i8_prior_shift.py:125,descriptive

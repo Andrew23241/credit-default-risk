@@ -1,0 +1,16 @@
+model,population,metric,estimate,boot_mean,ci_low,ci_high,estimate_inside_ci,n_boot,seed,reading,status
+st7,all,mean_pd,0.08052623417618893,0.08053104369134388,0.08024005005289842,0.0808960855656383,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+u1_bag3,all,mean_pd,0.080092847501098,0.08010150546836758,0.0798144974251605,0.080461035285005,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+st7 - u1_bag3,all,mean_pd,0.00043338667509092155,0.000429538222976296,0.00031686274842607047,0.0005737268701300442,True,200,42,paired st7 - U1 contrast (the CI that is read),descriptive
+st7,all,pd_minus_dr,-0.0002025852806760292,-0.0002230106351680209,-0.001123364398602851,0.0007172686486360587,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+u1_bag3,all,pd_minus_dr,-0.0006359719557669508,-0.0006525488581443169,-0.0016279616918778092,0.00031174668535907657,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+st7 - u1_bag3,all,pd_minus_dr,0.00043338667509092155,0.000429538222976296,0.00031686274842607047,0.0005737268701300442,True,200,42,paired st7 - U1 contrast (the CI that is read),descriptive
+st7,all,ece_uniform10,0.0007416842806164508,0.0010940414472417755,0.0005498993291494751,0.0017793410844612007,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+u1_bag3,all,ece_uniform10,0.0019711621965657457,0.002104347884878925,0.0013677004229284706,0.00289044089058311,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+st7 - u1_bag3,all,ece_uniform10,-0.0012294779159492948,-0.0010103064376371495,-0.0019799864839806663,-0.00012259751028919263,True,200,42,paired st7 - U1 contrast (the CI that is read),descriptive
+st7,all,ece_quantile20,0.0020233013537569525,0.0023587591561032117,0.0017508387474486561,0.003096399360578881,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+u1_bag3,all,ece_quantile20,0.002562433800428482,0.0028980432357366575,0.002251167768248351,0.0035749064711616896,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+st7 - u1_bag3,all,ece_quantile20,-0.0005391324466715295,-0.0005392840796334457,-0.001267238453011324,0.00025057492189974225,True,200,42,paired st7 - U1 contrast (the CI that is read),descriptive
+st7,all,brier,0.06457294220933507,0.0645936677773184,0.06388883524754026,0.06530902881610762,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+u1_bag3,all,brier,0.0656941757925555,0.06571162840961758,0.06499927914412339,0.06642503253743463,True,200,42,"level CI, descriptive (resampling biases ECE upward)",descriptive
+st7 - u1_bag3,all,brier,-0.0011212335832204295,-0.0011179606322991858,-0.0012297751926738498,-0.0010116347820153537,True,200,42,paired st7 - U1 contrast (the CI that is read),descriptive

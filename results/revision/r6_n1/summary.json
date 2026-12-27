@@ -1,0 +1,2835 @@
+{
+  "phase": "R6 N1 st7 post-hoc analyses (A-F), analysis only",
+  "script": {
+    "path": "scripts/revision/r6_n1_st7_posthoc.py",
+    "sha256": "dc8518eaba04a01d40424f3f614ef8ef9cff67140b61f354302678ec1027a869",
+    "git_blob_hash_object": "eb9885945133aa4f95c787a4c3d20716204f77f9",
+    "tracked": false,
+    "git_status_porcelain": "?? scripts/revision/r6_n1_st7_posthoc.py",
+    "read_at": "start of main(), before the config guard and before any data is read",
+    "sha256_at_end": "dc8518eaba04a01d40424f3f614ef8ef9cff67140b61f354302678ec1027a869",
+    "unchanged_during_run": true
+  },
+  "provenance_flags": [],
+  "smoke": false,
+  "smoke_frac": null,
+  "reported_result": true,
+  "run": {
+    "started_utc": "2026-12-27T06:40:01Z",
+    "runtime_s": 763.1,
+    "argv": [],
+    "canonical_command": "mkdir -p results/revision/r6_n1 && OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 .venv/Scripts/python.exe scripts/revision/r6_n1_st7_posthoc.py > results/revision/r6_n1/run.log 2>&1",
+    "canonical_command_note": "the documented command for the reported result (run from the repository root); actual_command is what this process was started with",
+    "actual_command": "'C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe' scripts/revision/r6_n1_st7_posthoc.py",
+    "actual_command_note": "sys.executable and sys.argv of this process, joined with shlex.join; environment variables and the shell redirect are not visible to the process (see env.threads_env, python_dont_write_bytecode and run_log)",
+    "cwd_at_start": "C:/Users/andrew/Desktop/credit-default-risk",
+    "python_dont_write_bytecode": true,
+    "env_PYTHONDONTWRITEBYTECODE": "1",
+    "run_log": "results/revision/r6_n1/run.log (shell redirect of stdout and stderr)",
+    "out_root": "C:/Users/andrew/Desktop/credit-default-risk",
+    "timings_s": {
+      "imports": 3.4,
+      "input + parity-target SHA-256 (start)": 0.7,
+      "adapter + alignment": 3.7,
+      "A calibration + B recalibration": 65.7,
+      "C approve80": 5.7,
+      "C bootstrap": 137.6,
+      "tests T1-T2": 0.0,
+      "D H7 subgroups": 324.2,
+      "D H7 parity run (h7_parity_oof)": 114.3,
+      "E I8 prior shift": 31.3,
+      "diagnostic: calib_intercept / calib_slope (lbfgs tol 1e-4) vs exact MLE": 14.1,
+      "F F3 conformal": 52.8,
+      "F F3 smoke-OOF parity run": 0.3,
+      "parity": 2.9,
+      "write tables + figures": 3.5
+    },
+    "stale_failure_files": {
+      "removed": [],
+      "kept_not_written_by_this_script": [],
+      "rule": "on success only: *_failure.json in results/revision/r6_n1 under out_root whose name is one of ['alignment_failure.json', 'f3_redriver_failure.json', 'checks_failure.json', 'parity_failure.json'] and whose content names scripts/revision/r6_n1_st7_posthoc.py (written_by or script.path) is removed; any other is kept"
+    }
+  },
+  "pre_specification": {
+    "config": "configs/st7_posthoc.yaml",
+    "tracked": true,
+    "git_status_porcelain": "",
+    "git_ls_files_v_tag": "H",
+    "git_commit_at_guard": "029b6c53ac6c11a6c67603308ef7884b548a2e9a",
+    "sha256": "4f6ad366077fcd43296403b1def4845c254cd675b3bec7f7a334d0c2cdd7f4b6",
+    "sha256_git_head_bytes": "4f6ad366077fcd43296403b1def4845c254cd675b3bec7f7a334d0c2cdd7f4b6",
+    "working_copy_equals_git_head": true,
+    "working_copy_equals_git_head_after_crlf_to_lf": true,
+    "settings_parsed_from": "git show 029b6c53ac6c11a6c67603308ef7884b548a2e9a:configs/st7_posthoc.yaml (bytes equal to the working copy after CRLF -> LF; checked)",
+    "git_blob_hash_object": "40201ae4b3442678d27b92aab4c5f7647053280c",
+    "git_blob_index": "40201ae4b3442678d27b92aab4c5f7647053280c",
+    "last_commit": "c447f03b248dd505d78a4817629803fa2b379cf8 prereg(R6 N1): configs/st7_posthoc.yaml before any N1 run",
+    "prereg_commit": "c447f03b248dd505d78a4817629803fa2b379cf8",
+    "commits_after_prereg": [],
+    "amendments_at_run": [],
+    "amendment_check": "0 commit(s) changed the config after the prereg commit; 0 amendment(s) listed",
+    "before_any_result": false,
+    "created": "2026-12-26",
+    "sha256_at_end": "4f6ad366077fcd43296403b1def4845c254cd675b3bec7f7a334d0c2cdd7f4b6",
+    "unchanged_during_run": true
+  },
+  "git": {
+    "commit_at_start": "029b6c53ac6c11a6c67603308ef7884b548a2e9a",
+    "commit_at_end": "029b6c53ac6c11a6c67603308ef7884b548a2e9a",
+    "head_moved_during_run": false,
+    "branch_at_start": "final-upgrade",
+    "branch_at_end": "final-upgrade",
+    "status_porcelain_at_start": [
+      " M figures/ipo_final_model.pdf",
+      " M figures/ipo_final_model.png",
+      " M figures/ipo_overview.pdf",
+      " M figures/ipo_overview.png",
+      " M figures/src/ipo.py",
+      " M figures/src/ipo_facts.json",
+      " M report/latex/appendix/model_card.tex",
+      " M report/latex/figures/SOURCES.txt",
+      " M report/latex/figures/ipo_final_model.pdf",
+      " M report/latex/figures/ipo_overview.pdf",
+      " M report/latex/sections/01_feedback.tex",
+      " M report/latex/sections/03_problem_setting.tex",
+      " M report/latex/sections/04_methods.tex",
+      " M report/latex/sections/07_conclusion.tex",
+      " M scripts/revision/r2_external_where.py",
+      " M scripts/revision/r2_validity.py",
+      " M tables/external_validity_merged.csv",
+      "?? figures/external_learning_curve.pdf",
+      "?? figures/external_learning_curve.png",
+      "?? figures/external_placebo.pdf",
+      "?? figures/external_placebo.png",
+      "?? figures/st7_f3_conformal.pdf",
+      "?? figures/st7_f3_conformal.png",
+      "?? figures/st7_reliability.pdf",
+      "?? figures/st7_reliability.png",
+      "?? figures/st7_reliability_tl2.pdf",
+      "?? figures/st7_reliability_tl2.png",
+      "?? report/latex/appendix/prepresentation_fixes.tex",
+      "?? report/latex/figures/external_forest_plot.pdf",
+      "?? report/latex/figures/external_learning_curve.pdf",
+      "?? report/latex/figures/external_placebo.pdf",
+      "?? report/latex/figures/macro_scenario_ecl.pdf",
+      "?? report/latex/figures/st7_f3_conformal.pdf",
+      "?? report/latex/figures/st7_reliability.pdf",
+      "?? report/latex/figures/st7_reliability_tl2.pdf",
+      "?? report/latex/sections/results/r_external.tex",
+      "?? report/latex/sections/results/r_insights.tex",
+      "?? report/latex/sections/results/r_st7_posthoc.tex",
+      "?? scripts/revision/r6_n1_st7_posthoc.py",
+      "?? tables/external_learning_curve.csv",
+      "?? tables/external_placebo.csv",
+      "?? tables/external_subgroups.csv",
+      "?? tables/external_te_prior.csv",
+      "?? tables/external_woe_controls.csv",
+      "?? tables/st7_posthoc_approve80.csv",
+      "?? tables/st7_posthoc_approve80_boot.csv",
+      "?? tables/st7_posthoc_calibration.csv",
+      "?? tables/st7_posthoc_calibration_boot.csv",
+      "?? tables/st7_posthoc_f3.csv",
+      "?? tables/st7_posthoc_f3_by_fold.csv",
+      "?? tables/st7_posthoc_h7_delong.csv",
+      "?? tables/st7_posthoc_h7_gaps.csv",
+      "?? tables/st7_posthoc_h7_subgroups.csv",
+      "?? tables/st7_posthoc_i8_by_fold.csv",
+      "?? tables/st7_posthoc_i8_calibration.csv",
+      "?? tables/st7_posthoc_i8_contract.csv",
+      "?? tables/st7_posthoc_i8_contract_profit.csv",
+      "?? tables/st7_posthoc_i8_thresholds.csv",
+      "?? tables/st7_posthoc_parity.csv",
+      "?? tables/st7_posthoc_reliability.csv",
+      "?? tables/st7_posthoc_thresholds.csv"
+    ],
+    "status_porcelain_at_end": [
+      " M figures/ipo_final_model.pdf",
+      " M figures/ipo_final_model.png",
+      " M figures/ipo_overview.pdf",
+      " M figures/ipo_overview.png",
+      " M figures/src/ipo.py",
+      " M figures/src/ipo_facts.json",
+      " M report/FEEDBACK_LOG.md",
+      " M report/latex/appendix/model_card.tex",
+      " M report/latex/figures/SOURCES.txt",
+      " M report/latex/figures/ipo_final_model.pdf",
+      " M report/latex/figures/ipo_overview.pdf",
+      " M report/latex/main.tex",
+      " M report/latex/sections/01_feedback.tex",
+      " M report/latex/sections/02_introduction.tex",
+      " M report/latex/sections/03_problem_setting.tex",
+      " M report/latex/sections/04_methods.tex",
+      " M report/latex/sections/05_experimental_setting.tex",
+      " M report/latex/sections/06_results.tex",
+      " M report/latex/sections/07_conclusion.tex",
+      " M scripts/revision/r2_external_where.py",
+      " M scripts/revision/r2_validity.py",
+      " M tables/external_validity_merged.csv",
+      "?? audit/R2_review.md",
+      "?? figures/external_learning_curve.pdf",
+      "?? figures/external_learning_curve.png",
+      "?? figures/external_placebo.pdf",
+      "?? figures/external_placebo.png",
+      "?? figures/st7_f3_conformal.pdf",
+      "?? figures/st7_f3_conformal.png",
+      "?? figures/st7_reliability.pdf",
+      "?? figures/st7_reliability.png",
+      "?? figures/st7_reliability_tl2.pdf",
+      "?? figures/st7_reliability_tl2.png",
+      "?? report/latex/appendix/extra_results.tex",
+      "?? report/latex/appendix/prepresentation_fixes.tex",
+      "?? report/latex/figures/external_forest_plot.pdf",
+      "?? report/latex/figures/external_learning_curve.pdf",
+      "?? report/latex/figures/external_placebo.pdf",
+      "?? report/latex/figures/macro_scenario_ecl.pdf",
+      "?? report/latex/figures/st7_f3_conformal.pdf",
+      "?? report/latex/figures/st7_reliability.pdf",
+      "?? report/latex/figures/st7_reliability_tl2.pdf",
+      "?? report/latex/sections/results/r_distill.tex",
+      "?? report/latex/sections/results/r_external.tex",
+      "?? report/latex/sections/results/r_insights.tex",
+      "?? report/latex/sections/results/r_light_mods.tex",
+      "?? report/latex/sections/results/r_st7_posthoc.tex",
+      "?? scripts/revision/light_mods_b1.py",
+      "?? scripts/revision/r6_n1_st7_posthoc.py",
+      "?? tables/external_learning_curve.csv",
+      "?? tables/external_placebo.csv",
+      "?? tables/external_subgroups.csv",
+      "?? tables/external_te_prior.csv",
+      "?? tables/external_woe_controls.csv",
+      "?? tables/st7_posthoc_approve80.csv",
+      "?? tables/st7_posthoc_approve80_boot.csv",
+      "?? tables/st7_posthoc_calibration.csv",
+      "?? tables/st7_posthoc_calibration_boot.csv",
+      "?? tables/st7_posthoc_f3.csv",
+      "?? tables/st7_posthoc_f3_by_fold.csv",
+      "?? tables/st7_posthoc_h7_delong.csv",
+      "?? tables/st7_posthoc_h7_gaps.csv",
+      "?? tables/st7_posthoc_h7_subgroups.csv",
+      "?? tables/st7_posthoc_i8_by_fold.csv",
+      "?? tables/st7_posthoc_i8_calibration.csv",
+      "?? tables/st7_posthoc_i8_contract.csv",
+      "?? tables/st7_posthoc_i8_contract_profit.csv",
+      "?? tables/st7_posthoc_i8_thresholds.csv",
+      "?? tables/st7_posthoc_parity.csv",
+      "?? tables/st7_posthoc_reliability.csv",
+      "?? tables/st7_posthoc_thresholds.csv"
+    ]
+  },
+  "env": {
+    "python": "3.14.0",
+    "executable": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pyyaml": "6.0.4",
+    "threads_env": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "n_jobs": 1,
+    "processes": 1
+  },
+  "settings": {
+    "from_config": {
+      "models": [
+        "st7",
+        "u1_bag3"
+      ],
+      "populations": [
+        "all",
+        "tl2"
+      ],
+      "inputs": {
+        "st7_oof": "results/push/stack/st7/oof.npy",
+        "st7_combiners": "results/push/stack/st7/oof_combiners.npz",
+        "meta": "results/push/cache/meta.json",
+        "folds": "data/processed/folds.csv",
+        "u1_oof": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+        "raw": "data/raw/application_train.csv",
+        "tl2_mask": "results/push/analysis/tl2_mask.npz",
+        "h7_parity_oof": "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+        "f3_smoke_oof": "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv"
+      },
+      "n_rows": 307511,
+      "oof_tol": 1e-12,
+      "n_tl2": 91849,
+      "n_pos": 24825,
+      "A_n_boot": 200,
+      "A_seed": 42,
+      "A_bins": 10,
+      "A_bd_bins": 10,
+      "A_boot_metrics": [
+        "mean_pd",
+        "pd_minus_dr",
+        "ece_uniform10",
+        "ece_quantile20",
+        "brier"
+      ],
+      "C_q": 0.8,
+      "C_reject_share": 0.2,
+      "C_n_boot": 2000,
+      "C_batch": 25,
+      "C_seed": 42,
+      "C_margins": [
+        0.05,
+        0.15
+      ],
+      "C_lgds": [
+        0.45,
+        0.75
+      ],
+      "D_q": 0.8,
+      "D_n_boot": 200,
+      "D_seed": 42,
+      "D_min_n": 100,
+      "D_age_edges": [
+        0,
+        25,
+        35,
+        45,
+        55,
+        65,
+        200
+      ],
+      "D_attributes": [
+        "CODE_GENDER",
+        "age_band",
+        "NAME_CONTRACT_TYPE",
+        "NAME_EDUCATION_TYPE"
+      ],
+      "E_priors": [
+        0.02,
+        0.04,
+        null,
+        0.12,
+        0.16
+      ],
+      "E_margins": [
+        0.05,
+        0.15
+      ],
+      "E_lgds": [
+        0.45,
+        0.75
+      ],
+      "F_alphas": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "F_n_repeats": 20,
+      "F_headline_alpha": 0.1,
+      "F_seed_base": 42,
+      "T_m": 2,
+      "T_alpha": 0.05,
+      "T_n_pos": 24825,
+      "T_n_neg": 282686,
+      "tol_det": 1e-09,
+      "tol_flag": 1e-06,
+      "f3_smoke_repeats": 5,
+      "f3_smoke_rows": 15375,
+      "F_caveat": "Auto-reject not recommended (06_results:615)",
+      "seed": 42
+    },
+    "used": {
+      "A_n_boot": 200,
+      "C_n_boot": 2000,
+      "C_batch": 25,
+      "D_n_boot": 200,
+      "F_n_repeats": 20,
+      "f3_smoke_parity_repeats": 5
+    },
+    "settings_vs_code": [
+      {
+        "item": "D age edges (h7.AGE_EDGES)",
+        "config": [
+          0,
+          25,
+          35,
+          45,
+          55,
+          65,
+          200
+        ],
+        "code": [
+          0,
+          25,
+          35,
+          45,
+          55,
+          65,
+          200
+        ],
+        "equal": true
+      },
+      {
+        "item": "D attributes (h7.GROUP_COLUMNS)",
+        "config": [
+          "CODE_GENDER",
+          "age_band",
+          "NAME_CONTRACT_TYPE",
+          "NAME_EDUCATION_TYPE"
+        ],
+        "code": [
+          "CODE_GENDER",
+          "age_band",
+          "NAME_CONTRACT_TYPE",
+          "NAME_EDUCATION_TYPE"
+        ],
+        "equal": true
+      },
+      {
+        "item": "E margins (i8.MARGINS)",
+        "config": [
+          0.05,
+          0.15
+        ],
+        "code": [
+          0.05,
+          0.15
+        ],
+        "equal": true
+      },
+      {
+        "item": "E LGD (i8.LGDS)",
+        "config": [
+          0.45,
+          0.75
+        ],
+        "code": [
+          0.45,
+          0.75
+        ],
+        "equal": true
+      },
+      {
+        "item": "C margins (qa.MARGINS)",
+        "config": [
+          0.05,
+          0.15
+        ],
+        "code": [
+          0.05,
+          0.15
+        ],
+        "equal": true
+      },
+      {
+        "item": "C LGD (qa.LGDS)",
+        "config": [
+          0.45,
+          0.75
+        ],
+        "code": [
+          0.45,
+          0.75
+        ],
+        "equal": true
+      },
+      {
+        "item": "C seed (qa.SEED)",
+        "config": 42,
+        "code": 42,
+        "equal": true
+      },
+      {
+        "item": "C quantile (qa.decide_crossfit80 uses approve=0.80)",
+        "config": 0.8,
+        "code": 0.8,
+        "equal": true
+      },
+      {
+        "item": "C global80 share (qa.decide_global80 default; L283 literal 0.2)",
+        "config": 0.2,
+        "code": 0.2,
+        "equal": true
+      },
+      {
+        "item": "F alphas (f3.ALPHAS)",
+        "config": [
+          0.05,
+          0.1,
+          0.2
+        ],
+        "code": [
+          0.05,
+          0.1,
+          0.2
+        ],
+        "equal": true
+      },
+      {
+        "item": "F n_repeats (f3.N_SPLITS)",
+        "config": 20,
+        "code": 20,
+        "equal": true
+      },
+      {
+        "item": "F seed base (scripts/pilots/common.py SEED via f3.SEED)",
+        "config": 42,
+        "code": 42,
+        "equal": true
+      },
+      {
+        "item": "EPS (d3.EPS)",
+        "config": 1e-06,
+        "code": 1e-06,
+        "equal": true
+      },
+      {
+        "item": "EPS (u4.EPS)",
+        "config": 1e-06,
+        "code": 1e-06,
+        "equal": true
+      },
+      {
+        "item": "EPS (i8.EPS)",
+        "config": 1e-06,
+        "code": 1e-06,
+        "equal": true
+      },
+      {
+        "item": "seeds",
+        "config": 42,
+        "code": 42,
+        "equal": true
+      },
+      {
+        "item": "A seed",
+        "config": 42,
+        "code": 42,
+        "equal": true
+      },
+      {
+        "item": "D seed",
+        "config": 42,
+        "code": 42,
+        "equal": true
+      }
+    ]
+  },
+  "inputs": {
+    "st7_oof": {
+      "path": "results/push/stack/st7/oof.npy",
+      "sha256": "c272a8b032217a15e5d48acd68a5d9acbfe74960fe29d64d3dfc88efff73e505",
+      "bytes": 2460216,
+      "sha256_at_end": "c272a8b032217a15e5d48acd68a5d9acbfe74960fe29d64d3dfc88efff73e505",
+      "unchanged_during_run": true
+    },
+    "st7_combiners": {
+      "path": "results/push/stack/st7/oof_combiners.npz",
+      "sha256": "c71c639de212bcc5a57200acba48a8819c78035f456c13833494a1a85c34dfd2",
+      "bytes": 14762036,
+      "sha256_at_end": "c71c639de212bcc5a57200acba48a8819c78035f456c13833494a1a85c34dfd2",
+      "unchanged_during_run": true
+    },
+    "meta": {
+      "path": "results/push/cache/meta.json",
+      "sha256": "bfc25625ac5ab6e210ba2151d16aeaf9157867c03ba6c9f06110cb8b324f7fc1",
+      "bytes": 15517863,
+      "sha256_at_end": "bfc25625ac5ab6e210ba2151d16aeaf9157867c03ba6c9f06110cb8b324f7fc1",
+      "unchanged_during_run": true
+    },
+    "folds": {
+      "path": "data/processed/folds.csv",
+      "sha256": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+      "bytes": 2767615,
+      "sha256_at_end": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+      "unchanged_during_run": true
+    },
+    "u1_oof": {
+      "path": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+      "sha256": "85a5a2525130e3c98be231633157e9f720043324dafeb95174a6e6e5db7065f3",
+      "bytes": 28534677,
+      "sha256_at_end": "85a5a2525130e3c98be231633157e9f720043324dafeb95174a6e6e5db7065f3",
+      "unchanged_during_run": true
+    },
+    "raw": {
+      "path": "data/raw/application_train.csv",
+      "sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+      "bytes": 166133370,
+      "sha256_at_end": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+      "unchanged_during_run": true
+    },
+    "tl2_mask": {
+      "path": "results/push/analysis/tl2_mask.npz",
+      "sha256": "4cbfe07175799c87e97fc562e5b2be4f7f2173965a77e48c5b5d4bf07264950e",
+      "bytes": 513272,
+      "sha256_at_end": "4cbfe07175799c87e97fc562e5b2be4f7f2173965a77e48c5b5d4bf07264950e",
+      "unchanged_during_run": true
+    },
+    "h7_parity_oof": {
+      "path": "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+      "sha256": "40f01d19dbc574d55dd8e44b1ba5fa6371c1a94ed7de7f69b0cc1c36633e48b0",
+      "bytes": 7828679,
+      "sha256_at_end": "40f01d19dbc574d55dd8e44b1ba5fa6371c1a94ed7de7f69b0cc1c36633e48b0",
+      "unchanged_during_run": true
+    },
+    "f3_smoke_oof": {
+      "path": "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv",
+      "sha256": "ce72b04f67c3b76a4121d2ea2213b7949126c8ca78e0dc8faced549c7c8155de",
+      "bytes": 1006882,
+      "sha256_at_end": "ce72b04f67c3b76a4121d2ea2213b7949126c8ca78e0dc8faced549c7c8155de",
+      "unchanged_during_run": true
+    }
+  },
+  "parity_targets": {
+    "posthoc_calibration_summary": {
+      "path": "results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv",
+      "sha256": "a9ebf1badfd4020ee25a9ee4e0c43d648632f9ce2458a1ae96e1dc44e3395181",
+      "bytes": 512,
+      "sha256_at_end": "a9ebf1badfd4020ee25a9ee4e0c43d648632f9ce2458a1ae96e1dc44e3395181",
+      "unchanged_during_run": true
+    },
+    "posthoc_calibration_bins": {
+      "path": "results/runs/20261206T014254Z_posthoc_full/calibration.csv",
+      "sha256": "0c8efd55a4de21ae0ce952ea9d603ba46bff0883ce8a10950a3fbe838a959c25",
+      "bytes": 5180,
+      "sha256_at_end": "0c8efd55a4de21ae0ce952ea9d603ba46bff0883ce8a10950a3fbe838a959c25",
+      "unchanged_during_run": true
+    },
+    "posthoc_summary": {
+      "path": "results/runs/20261206T014254Z_posthoc_full/summary.json",
+      "sha256": "748a06d2a898d28ce02f951578d1fbb2a5565e292e9fc7c19526cfc4fd4d41a3",
+      "bytes": 2781,
+      "sha256_at_end": "748a06d2a898d28ce02f951578d1fbb2a5565e292e9fc7c19526cfc4fd4d41a3",
+      "unchanged_during_run": true
+    },
+    "d3_overall": {
+      "path": "results/findings/d3_calibration_shift/20261206T014442Z/d3_overall.csv",
+      "sha256": "cd98a1ce712d61b1610989a5add6cc6d09a337baaaa906ad34538ba690910556",
+      "bytes": 766,
+      "sha256_at_end": "cd98a1ce712d61b1610989a5add6cc6d09a337baaaa906ad34538ba690910556",
+      "unchanged_during_run": true
+    },
+    "u4_summary": {
+      "path": "results/runs/20261206T013143Z_u4_blend_calibrate/summary.json",
+      "sha256": "5d643678d4223c3b17d89aff031affce4ea21e10915c278c9e606685a4b2ddf0",
+      "bytes": 6779,
+      "sha256_at_end": "5d643678d4223c3b17d89aff031affce4ea21e10915c278c9e606685a4b2ddf0",
+      "unchanged_during_run": true
+    },
+    "main_metrics": {
+      "path": "tables/main_metrics_full.csv",
+      "sha256": "36212b0e45b19cba6e8fd32b7d67a81ac77420b5d7fe54657dab790ed84d5a1a",
+      "bytes": 5954,
+      "sha256_at_end": "36212b0e45b19cba6e8fd32b7d67a81ac77420b5d7fe54657dab790ed84d5a1a",
+      "unchanged_during_run": true
+    },
+    "qa_counts": {
+      "path": "results/findings/qa_cost_80/20261214T000000Z/approve80_counts.csv",
+      "sha256": "9ab7c7874159c356da2161a4a890225bc2fef716dfb0d100fa5cc41e9c7d90bb",
+      "bytes": 1652,
+      "sha256_at_end": "9ab7c7874159c356da2161a4a890225bc2fef716dfb0d100fa5cc41e9c7d90bb",
+      "unchanged_during_run": true
+    },
+    "qa_summary": {
+      "path": "results/findings/qa_cost_80/20261214T000000Z/summary.json",
+      "sha256": "0c480c41d20449fd97144c7c8c75e4b1933ad36b6cf436df5991630df4c0691d",
+      "bytes": 5078,
+      "sha256_at_end": "0c480c41d20449fd97144c7c8c75e4b1933ad36b6cf436df5991630df4c0691d",
+      "unchanged_during_run": true
+    },
+    "i8_calibration": {
+      "path": "results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_calibration.csv",
+      "sha256": "8165107a46b971d765d56e5621951cb68c72ab0408eb0ae19dd938957c4150a5",
+      "bytes": 2719,
+      "sha256_at_end": "8165107a46b971d765d56e5621951cb68c72ab0408eb0ae19dd938957c4150a5",
+      "unchanged_during_run": true
+    },
+    "i8_by_fold": {
+      "path": "results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_by_fold.csv",
+      "sha256": "5b3a13e5d69cbf82f2919c2da98017dd3e2cfe55f0e8bedabeb7c4d3a7e535de",
+      "bytes": 2911,
+      "sha256_at_end": "5b3a13e5d69cbf82f2919c2da98017dd3e2cfe55f0e8bedabeb7c4d3a7e535de",
+      "unchanged_during_run": true
+    },
+    "i8_thresholds": {
+      "path": "results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_thresholds.csv",
+      "sha256": "61f45a06e81347201422f7dac27ce2577f6ad726cffcfad097ae8f23dfd0e0a3",
+      "bytes": 5491,
+      "sha256_at_end": "61f45a06e81347201422f7dac27ce2577f6ad726cffcfad097ae8f23dfd0e0a3",
+      "unchanged_during_run": true
+    },
+    "i8_contract": {
+      "path": "results/findings/i8_prior_shift_full/20261206T015334Z/contract_type_calibration.csv",
+      "sha256": "06f45ef036a99be8d215b3a0c8c3ede8b198359cf884f254e144e453435e819b",
+      "bytes": 1050,
+      "sha256_at_end": "06f45ef036a99be8d215b3a0c8c3ede8b198359cf884f254e144e453435e819b",
+      "unchanged_during_run": true
+    },
+    "i8_contract_profit": {
+      "path": "results/findings/i8_prior_shift_full/20261206T015334Z/contract_type_profit.csv",
+      "sha256": "3ffa49d60f5b6ef0341af777d7d71c3be233854dfd1087dd9c126d8616fdc003",
+      "bytes": 1613,
+      "sha256_at_end": "3ffa49d60f5b6ef0341af777d7d71c3be233854dfd1087dd9c126d8616fdc003",
+      "unchanged_during_run": true
+    },
+    "h7_subgroups": {
+      "path": "results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv",
+      "sha256": "c8c7a3452d642094798ebe0e7b9e3d391df9d46dd34b3bdc75fcb397be854858",
+      "bytes": 3070,
+      "sha256_at_end": "c8c7a3452d642094798ebe0e7b9e3d391df9d46dd34b3bdc75fcb397be854858",
+      "unchanged_during_run": true
+    },
+    "h7_gaps": {
+      "path": "results/runs/20261205T161414Z_findings_h7_fairness/h7_gaps.csv",
+      "sha256": "d764f106ea28109f65e8c5ccd018da4e88522a6d431d8aa92efc5c1f4cfe5c96",
+      "bytes": 621,
+      "sha256_at_end": "d764f106ea28109f65e8c5ccd018da4e88522a6d431d8aa92efc5c1f4cfe5c96",
+      "unchanged_during_run": true
+    },
+    "h7_summary": {
+      "path": "results/runs/20261205T161414Z_findings_h7_fairness/summary.json",
+      "sha256": "4cb58f05524c8b4128f2501ca2bd5407c1c12ccce15c67cade053293b4448d64",
+      "bytes": 1746,
+      "sha256_at_end": "4cb58f05524c8b4128f2501ca2bd5407c1c12ccce15c67cade053293b4448d64",
+      "unchanged_during_run": true
+    },
+    "f3_smoke_pooled": {
+      "path": "results/smoke/20261205T110028Z_findings_f3_conformal_reject_lightgbm/per_repeat_pooled.csv",
+      "sha256": "7739a88917646d5acda56294b48c159413c100ca71cd8130502abd5f2abf6e61",
+      "bytes": 9888,
+      "sha256_at_end": "7739a88917646d5acda56294b48c159413c100ca71cd8130502abd5f2abf6e61",
+      "unchanged_during_run": true
+    },
+    "f3_smoke_by_alpha": {
+      "path": "results/smoke/20261205T110028Z_findings_f3_conformal_reject_lightgbm/summary_by_alpha.csv",
+      "sha256": "ddaabfe2513c749b5e705f0ba363453e4b253e184ed2341ac6c46ce086f31989",
+      "bytes": 4501,
+      "sha256_at_end": "ddaabfe2513c749b5e705f0ba363453e4b253e184ed2341ac6c46ce086f31989",
+      "unchanged_during_run": true
+    },
+    "gap_members": {
+      "path": "results/push/analysis/gap_members.csv",
+      "sha256": "77d8bba6311e26effff430273e838e12b395190cf573126dda89d5b125dac07b",
+      "bytes": 5355,
+      "sha256_at_end": "77d8bba6311e26effff430273e838e12b395190cf573126dda89d5b125dac07b",
+      "unchanged_during_run": true
+    },
+    "st7_summary": {
+      "path": "results/push/stack/st7/summary.json",
+      "sha256": "6d8f793e12d0e7f2f1a451b801322536930e5939df5f94a469e47bbe1d11d160",
+      "bytes": 26820,
+      "sha256_at_end": "6d8f793e12d0e7f2f1a451b801322536930e5939df5f94a469e47bbe1d11d160",
+      "unchanged_during_run": true
+    }
+  },
+  "input_hashes_taken": "sha256: before the adapter reads the inputs (and before the parity step reads the targets); sha256_at_end: after the outputs were written",
+  "inputs_not_read": "test predictions (submission_st7.csv, kaggle_test_predictions.csv), test features; no Kaggle API. meta.json also holds test_ids (ids only); they are not used.",
+  "alignment": {
+    "all_pass": true,
+    "checks": [
+      {
+        "check": "oof.npy length",
+        "pass": true,
+        "value": 307511,
+        "expected": 307511
+      },
+      {
+        "check": "oof.npy finite values in (0, 1)",
+        "pass": true,
+        "n_nonfinite": 0,
+        "min": 0.0007711149859488184,
+        "max": 0.8826671486487436
+      },
+      {
+        "check": "max |oof.npy[rows] - expit(c_lr)|",
+        "pass": true,
+        "value": 2.220446049250313e-16,
+        "tol": 1e-12,
+        "n_combiner_rows": 307511,
+        "combiner_rows_cover_all": true
+      },
+      {
+        "check": "tl2 ids = train_ids",
+        "pass": true
+      },
+      {
+        "check": "tl2 rows",
+        "pass": true,
+        "value": 91849,
+        "expected": 91849
+      },
+      {
+        "check": "train_ids unique, strictly ascending",
+        "pass": true,
+        "n_ids": 307511
+      },
+      {
+        "check": "sum(y)",
+        "pass": true,
+        "value": 24825,
+        "expected": 24825
+      },
+      {
+        "check": "every row in one meta fold",
+        "pass": true,
+        "n_unassigned": 0
+      },
+      {
+        "check": "y equals raw TARGET (merge validate 1:1)",
+        "pass": true,
+        "n_missing": 0,
+        "n_mismatch": 0
+      },
+      {
+        "check": "meta fold = data/processed/folds.csv on every row",
+        "pass": true,
+        "n_rows_folds_csv": 307511,
+        "n_mismatch": 0
+      },
+      {
+        "check": "src.folds.folds_sha256() = meta folds_sha256",
+        "pass": true,
+        "value": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14",
+        "expected": "3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14"
+      },
+      {
+        "check": "U1 CSV covers the same ids (merge 1:1)",
+        "pass": true,
+        "n_rows_u1": 307511,
+        "n_missing": 0
+      },
+      {
+        "check": "U1 TARGET = adapter TARGET",
+        "pass": true
+      },
+      {
+        "check": "U1 fold = adapter fold",
+        "pass": true
+      },
+      {
+        "check": "U1 u1_bag3 finite in (0, 1)",
+        "pass": true
+      }
+    ]
+  },
+  "checks": {
+    "all_pass": true,
+    "n": 24,
+    "n_fatal": 20,
+    "n_informational": 4,
+    "informational_all_pass": true,
+    "enforced": "logged in run.log; any failure of a fatal check exits 2 (checks_failure.json) before any table is written; entries with fatal false (row order: each file's SK_ID_CURR in stored order vs meta train_ids) are informational and never stop the run",
+    "rows": [
+      {
+        "check": "row order: U1 CSV (u1_oof) SK_ID_CURR = meta train_ids (positional, np.array_equal)",
+        "pass": true,
+        "fatal": false,
+        "file": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+        "n_rows_file": 307511,
+        "n_train_ids": 307511,
+        "first_differing_position": null
+      },
+      {
+        "check": "row order: raw CSV (application_train.csv) SK_ID_CURR = meta train_ids (positional, np.array_equal)",
+        "pass": true,
+        "fatal": false,
+        "file": "data/raw/application_train.csv",
+        "n_rows_file": 307511,
+        "n_train_ids": 307511,
+        "first_differing_position": null
+      },
+      {
+        "check": "row order: folds.csv SK_ID_CURR = meta train_ids (positional, np.array_equal)",
+        "pass": true,
+        "fatal": false,
+        "file": "data/processed/folds.csv",
+        "n_rows_file": 307511,
+        "n_train_ids": 307511,
+        "first_differing_position": null
+      },
+      {
+        "check": "row order: h7_parity_oof SK_ID_CURR = meta train_ids (positional, np.array_equal)",
+        "pass": true,
+        "fatal": false,
+        "file": "results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv",
+        "n_rows_file": 307511,
+        "n_train_ids": 307511,
+        "first_differing_position": null
+      },
+      {
+        "check": "A st7 all: d3 ece_uniform10 = src.metrics ECE",
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "check": "A st7 tl2: d3 ece_uniform10 = src.metrics ECE",
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "check": "A u1_bag3 all: d3 ece_uniform10 = src.metrics ECE",
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "check": "A u1_bag3 tl2: d3 ece_uniform10 = src.metrics ECE",
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "check": "C st7: qa.decide_crossfit80 thresholds = crossfit_approval_thresholds(q)",
+        "pass": true
+      },
+      {
+        "check": "C st7 all: apply_thresholds TP/FP = qa counts caught/good_rejected",
+        "pass": true
+      },
+      {
+        "check": "C metrics_from_counts (copy of make_metrics_table L80-92) = apply_thresholds on the crossfit80 decisions",
+        "pass": true
+      },
+      {
+        "check": "C st7 tl2: apply_thresholds TP/FP = qa counts caught/good_rejected",
+        "pass": true
+      },
+      {
+        "check": "C u1_bag3: qa.decide_crossfit80 thresholds = crossfit_approval_thresholds(q)",
+        "pass": true
+      },
+      {
+        "check": "C u1_bag3 all: apply_thresholds TP/FP = qa counts caught/good_rejected",
+        "pass": true
+      },
+      {
+        "check": "C u1_bag3 tl2: apply_thresholds TP/FP = qa counts caught/good_rejected",
+        "pass": true
+      },
+      {
+        "check": "T1: class size = config (24825)",
+        "pass": true
+      },
+      {
+        "check": "T2: class size = config (282686)",
+        "pass": true
+      },
+      {
+        "check": "T1: rate difference = (b - c) / n_class",
+        "pass": true
+      },
+      {
+        "check": "T2: rate difference = (b - c) / n_class",
+        "pass": true
+      },
+      {
+        "check": "D attach_groups CODE_GENDER = adapter column",
+        "pass": true
+      },
+      {
+        "check": "D attach_groups NAME_CONTRACT_TYPE = adapter column",
+        "pass": true
+      },
+      {
+        "check": "D attach_groups NAME_EDUCATION_TYPE = adapter column",
+        "pass": true
+      },
+      {
+        "check": "D attach_groups DAYS_BIRTH = adapter column",
+        "pass": true
+      },
+      {
+        "check": "F3 all-rows re-driver = posthoc_rows",
+        "pass": true,
+        "detail": [
+          {
+            "model": "st7",
+            "pooled_identical": true,
+            "per_fold_identical": true,
+            "message": ""
+          },
+          {
+            "model": "u1_bag3",
+            "pooled_identical": true,
+            "per_fold_identical": true,
+            "message": ""
+          }
+        ]
+      }
+    ]
+  },
+  "parity": {
+    "n_comparisons": 253,
+    "n_fail": 0,
+    "n_flag": 0,
+    "n_fail_not_enforced_smoke": 0,
+    "enforced": true,
+    "by_target": [
+      {
+        "target": "posthoc_full calibration_summary",
+        "model": "u1_bag3",
+        "file": "results/runs/20261206T014254Z_posthoc_full/calibration_summary.csv",
+        "n_compared": 11,
+        "max_abs_diff": 5.551115123125783e-17,
+        "statuses": "pass"
+      },
+      {
+        "target": "posthoc_full calibration.csv",
+        "model": "u1_bag3",
+        "file": "results/runs/20261206T014254Z_posthoc_full/calibration.csv",
+        "n_compared": 10,
+        "max_abs_diff": 1.1102230246251565e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "d3_calibration_shift d3_overall (unweighted)",
+        "model": "u1_bag3",
+        "file": "results/findings/d3_calibration_shift/20261206T014442Z/d3_overall.csv",
+        "n_compared": 10,
+        "max_abs_diff": 1.1102230246251565e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "u4_blend_calibrate best_single_platt",
+        "model": "u1_bag3",
+        "file": "results/runs/20261206T013143Z_u4_blend_calibrate/summary.json",
+        "n_compared": 7,
+        "max_abs_diff": 1.3877787807814457e-17,
+        "statuses": "pass"
+      },
+      {
+        "target": "tables/main_metrics_full.csv (u1_bag3 row)",
+        "model": "u1_bag3",
+        "file": "tables/main_metrics_full.csv",
+        "n_compared": 32,
+        "max_abs_diff": 1.1102230246251565e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "make_metrics_table.model_row(U1 CSV) vs in-memory replica",
+        "model": "u1_bag3",
+        "file": "results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv",
+        "n_compared": 32,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "qa_cost_80 approve80_counts.csv (u1_bag3)",
+        "model": "u1_bag3",
+        "file": "results/findings/qa_cost_80/20261214T000000Z/approve80_counts.csv",
+        "n_compared": 13,
+        "max_abs_diff": 7.632783294297951e-17,
+        "statuses": "pass"
+      },
+      {
+        "target": "qa_cost_80 summary crossfit80_thresholds_by_fold.u1_bag3",
+        "model": "u1_bag3",
+        "file": "results/findings/qa_cost_80/20261214T000000Z/summary.json",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "posthoc_full summary models.u1_bag3.thresholds_by_fold (f1)",
+        "model": "u1_bag3",
+        "file": "results/runs/20261206T014254Z_posthoc_full/summary.json",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "i8_prior_shift_full prior_shift_calibration.csv",
+        "model": "u1_bag3",
+        "file": "results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_calibration.csv",
+        "n_compared": 15,
+        "max_abs_diff": 5.820766091346741e-11,
+        "statuses": "pass"
+      },
+      {
+        "target": "i8_prior_shift_full prior_shift_by_fold.csv",
+        "model": "u1_bag3",
+        "file": "results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_by_fold.csv",
+        "n_compared": 7,
+        "max_abs_diff": 9.8879238130678e-17,
+        "statuses": "pass"
+      },
+      {
+        "target": "i8_prior_shift_full prior_shift_thresholds.csv",
+        "model": "u1_bag3",
+        "file": "results/findings/i8_prior_shift_full/20261206T015334Z/prior_shift_thresholds.csv",
+        "n_compared": 17,
+        "max_abs_diff": 7.275957614183426e-12,
+        "statuses": "pass"
+      },
+      {
+        "target": "i8_prior_shift_full contract_type_calibration.csv",
+        "model": "u1_bag3",
+        "file": "results/findings/i8_prior_shift_full/20261206T015334Z/contract_type_calibration.csv",
+        "n_compared": 16,
+        "max_abs_diff": 4.85722573273506e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "i8_prior_shift_full contract_type_profit.csv",
+        "model": "u1_bag3",
+        "file": "results/findings/i8_prior_shift_full/20261206T015334Z/contract_type_profit.csv",
+        "n_compared": 9,
+        "max_abs_diff": 1.8189894035458565e-12,
+        "statuses": "pass"
+      },
+      {
+        "target": "h7_fairness h7_subgroups.csv",
+        "model": "lightgbm_tuned_u1_all_features (PREDICTION)",
+        "file": "results/runs/20261205T161414Z_findings_h7_fairness/h7_subgroups.csv",
+        "n_compared": 12,
+        "max_abs_diff": 1.1102230246251565e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "h7_fairness h7_gaps.csv",
+        "model": "lightgbm_tuned_u1_all_features (PREDICTION)",
+        "file": "results/runs/20261205T161414Z_findings_h7_fairness/h7_gaps.csv",
+        "n_compared": 8,
+        "max_abs_diff": 8.326672684688674e-17,
+        "statuses": "pass"
+      },
+      {
+        "target": "h7_fairness summary.json threshold",
+        "model": "lightgbm_tuned_u1_all_features (PREDICTION)",
+        "file": "results/runs/20261205T161414Z_findings_h7_fairness/summary.json",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "f3_conformal_reject smoke per_repeat_pooled.csv",
+        "model": "lightgbm (smoke OOF)",
+        "file": "results/smoke/20261205T110028Z_findings_f3_conformal_reject_lightgbm/per_repeat_pooled.csv",
+        "n_compared": 17,
+        "max_abs_diff": 1.1102230246251565e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "f3_conformal_reject smoke summary_by_alpha.csv",
+        "model": "lightgbm (smoke OOF)",
+        "file": "results/smoke/20261205T110028Z_findings_f3_conformal_reject_lightgbm/summary_by_alpha.csv",
+        "n_compared": 30,
+        "max_abs_diff": 1.1102230246251565e-16,
+        "statuses": "pass"
+      },
+      {
+        "target": "f3_conformal_reject smoke OOF row count (config parity target)",
+        "model": "lightgbm (smoke OOF)",
+        "file": "results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "gap_members.csv st7 pooled",
+        "model": "st7",
+        "file": "results/push/analysis/gap_members.csv",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "st7/summary.json combiners.c_lr.auroc",
+        "model": "st7",
+        "file": "results/push/stack/st7/summary.json",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      },
+      {
+        "target": "gap_members.csv st7 cash_bb (= TL2)",
+        "model": "st7",
+        "file": "results/push/analysis/gap_members.csv",
+        "n_compared": 1,
+        "max_abs_diff": 0.0,
+        "statuses": "pass"
+      }
+    ],
+    "non_pass": [],
+    "table": "tables/st7_posthoc_parity.csv"
+  },
+  "tests": {
+    "family": "Holm, m = 2, alpha 0.05, two-sided; population all; crossfit80 decisions",
+    "rows": [
+      {
+        "kind": "test",
+        "model": "st7 - u1_bag3",
+        "population": "all",
+        "rule": "crossfit80",
+        "test": "T1",
+        "metric": "Sensitivity",
+        "n_class": 24825,
+        "n_class_expected": 24825,
+        "st7_correct_only": 1636,
+        "u1_bag3_correct_only": 1076,
+        "n_discordant": 2712,
+        "st7_rate": 0.5964149043303122,
+        "u1_bag3_rate": 0.5738569989929506,
+        "point": 0.022557905337361572,
+        "rate_check": true,
+        "st7_rate_table": 0.5964149043303122,
+        "u1_bag3_rate_table": 0.5738569989929506,
+        "flag_rate_st7": 0.19995382279007906,
+        "flag_rate_u1_bag3": 0.20000910536533653,
+        "p_value": 4.647511811872727e-27,
+        "method": "exact McNemar: scipy.stats.binomtest(st7_correct_only, n_discordant, 0.5), two-sided",
+        "holm_rank": 1,
+        "p_holm": 9.295023623745454e-27,
+        "holm_m": 2,
+        "alpha": 0.05,
+        "label": "st7 higher"
+      },
+      {
+        "kind": "test",
+        "model": "st7 - u1_bag3",
+        "population": "all",
+        "rule": "crossfit80",
+        "test": "T2",
+        "metric": "Specificity",
+        "n_class": 282686,
+        "n_class_expected": 282686,
+        "st7_correct_only": 9393,
+        "u1_bag3_correct_only": 8816,
+        "n_discordant": 18209,
+        "st7_rate": 0.8348627098618255,
+        "u1_bag3_rate": 0.8328215758827816,
+        "point": 0.00204113397904393,
+        "rate_check": true,
+        "st7_rate_table": 0.8348627098618255,
+        "u1_bag3_rate_table": 0.8328215758827816,
+        "flag_rate_st7": 0.19995382279007906,
+        "flag_rate_u1_bag3": 0.20000910536533653,
+        "p_value": 1.9645928810203854e-05,
+        "method": "exact McNemar: scipy.stats.binomtest(st7_correct_only, n_discordant, 0.5), two-sided",
+        "holm_rank": 2,
+        "p_holm": 1.9645928810203854e-05,
+        "holm_m": 2,
+        "alpha": 0.05,
+        "label": "st7 higher"
+      }
+    ]
+  },
+  "headline": {
+    "A_calibration (tables/st7_posthoc_calibration.csv, variant raw, scope pooled)": {
+      "st7": {
+        "all": {
+          "mean_pd": 0.08052623417618893,
+          "default_rate": 0.08072881945686496,
+          "pd_minus_dr": -0.0002025852806760292,
+          "ece_uniform10": 0.0007416842806164508,
+          "ece_quantile20": 0.0020233013537569525,
+          "brier": 0.06457294220933507,
+          "calib_intercept": -0.00015445026731360646,
+          "calib_slope": 0.9983155629641015,
+          "auroc_pooled": 0.8050036147630243
+        },
+        "tl2": {
+          "mean_pd": 0.0831086594601284,
+          "default_rate": 0.08162309878169605,
+          "pd_minus_dr": 0.0014855606784323488,
+          "ece_uniform10": 0.001632881042537338,
+          "ece_quantile20": 0.003609898845170764,
+          "brier": 0.06589537251786101,
+          "calib_intercept": -0.023769760989283153,
+          "calib_slope": 0.9993385096262063,
+          "auroc_pooled": 0.8005307411912665
+        }
+      },
+      "u1_bag3": {
+        "all": {
+          "mean_pd": 0.080092847501098,
+          "default_rate": 0.08072881945686496,
+          "pd_minus_dr": -0.0006359719557669508,
+          "ece_uniform10": 0.0019711621965657457,
+          "ece_quantile20": 0.002562433800428482,
+          "brier": 0.0656941757925555,
+          "calib_intercept": 0.036999558346611394,
+          "calib_slope": 1.013605509303067,
+          "auroc_pooled": 0.790563166677329
+        },
+        "tl2": {
+          "mean_pd": 0.08169906340496859,
+          "default_rate": 0.08162309878169605,
+          "pd_minus_dr": 7.59646232725425e-05,
+          "ece_uniform10": 0.0022581135612586884,
+          "ece_quantile20": 0.004435248923132239,
+          "brier": 0.06704414372048706,
+          "calib_intercept": -0.005088639765003363,
+          "calib_slope": 0.9979991013552165,
+          "auroc_pooled": 0.7864757514664945
+        }
+      }
+    },
+    "A_bootstrap_st7_minus_u1 (tables/st7_posthoc_calibration_boot.csv, model 'st7 - u1_bag3')": {
+      "mean_pd": {
+        "estimate": 0.00043338667509092155,
+        "ci_low": 0.00031686274842607047,
+        "ci_high": 0.0005737268701300442
+      },
+      "pd_minus_dr": {
+        "estimate": 0.00043338667509092155,
+        "ci_low": 0.00031686274842607047,
+        "ci_high": 0.0005737268701300442
+      },
+      "ece_uniform10": {
+        "estimate": -0.0012294779159492948,
+        "ci_low": -0.0019799864839806663,
+        "ci_high": -0.00012259751028919263
+      },
+      "ece_quantile20": {
+        "estimate": -0.0005391324466715295,
+        "ci_low": -0.001267238453011324,
+        "ci_high": 0.00025057492189974225
+      },
+      "brier": {
+        "estimate": -0.0011212335832204295,
+        "ci_low": -0.0012297751926738498,
+        "ci_high": -0.0010116347820153537
+      }
+    },
+    "C_crossfit80 (tables/st7_posthoc_approve80.csv, rule crossfit80)": {
+      "st7": {
+        "all": {
+          "approval_rate": 0.800046177209921,
+          "default_rate_among_approved": 0.04072383476341643,
+          "Sensitivity": 0.5964149043303122,
+          "Specificity": 0.8348627098618255,
+          "FlagRate": 0.19995382279007906,
+          "caught_defaulters_rejected": 14806.0
+        },
+        "tl2": {
+          "approval_rate": 0.7869873379133142,
+          "default_rate_among_approved": 0.04067290133362846,
+          "Sensitivity": 0.6078431372549019,
+          "Specificity": 0.8220789074355084,
+          "FlagRate": 0.21301266208668576,
+          "caught_defaulters_rejected": 4557.0
+        }
+      },
+      "u1_bag3": {
+        "all": {
+          "approval_rate": 0.7999908946346634,
+          "default_rate_among_approved": 0.043003016186597076,
+          "Sensitivity": 0.5738569989929506,
+          "Specificity": 0.8328215758827816,
+          "FlagRate": 0.20000910536533653,
+          "caught_defaulters_rejected": 14246.0
+        },
+        "tl2": {
+          "approval_rate": 0.7894587856155211,
+          "default_rate_among_approved": 0.04359338583111528,
+          "Sensitivity": 0.5783646792050153,
+          "Specificity": 0.8221500379362671,
+          "FlagRate": 0.21054121438447887,
+          "caught_defaulters_rejected": 4336.0
+        }
+      }
+    },
+    "T1_T2 (tables/st7_posthoc_approve80_boot.csv, kind test)": [
+      {
+        "test": "T1",
+        "metric": "Sensitivity",
+        "st7_rate": 0.5964149043303122,
+        "u1_bag3_rate": 0.5738569989929506,
+        "st7_correct_only": 1636,
+        "u1_bag3_correct_only": 1076,
+        "p_value": 4.647511811872727e-27,
+        "p_holm": 9.295023623745454e-27,
+        "label": "st7 higher",
+        "flag_rate_st7": 0.19995382279007906,
+        "flag_rate_u1_bag3": 0.20000910536533653
+      },
+      {
+        "test": "T2",
+        "metric": "Specificity",
+        "st7_rate": 0.8348627098618255,
+        "u1_bag3_rate": 0.8328215758827816,
+        "st7_correct_only": 9393,
+        "u1_bag3_correct_only": 8816,
+        "p_value": 1.9645928810203854e-05,
+        "p_holm": 1.9645928810203854e-05,
+        "label": "st7 higher",
+        "flag_rate_st7": 0.19995382279007906,
+        "flag_rate_u1_bag3": 0.20000910536533653
+      }
+    ],
+    "F3_alpha_0.1 (tables/st7_posthoc_f3.csv, conformal_mondrian)": {
+      "st7": {
+        "all": {
+          "coverage_class0_mean": 0.8999695779829496,
+          "coverage_class0_std": 0.0009741074995612231,
+          "coverage_class1_mean": 0.9000040273862263,
+          "coverage_class1_std": 0.0034345414325194115,
+          "share_review_mean": 0.4164177939646202,
+          "share_review_std": 0.0036187760934177724,
+          "share_singleton_mean": 0.5835822060353798,
+          "share_approve_mean": 0.45407323100936525,
+          "share_reject_mean": 0.12950897502601458,
+          "share_empty_mean": 0.0,
+          "default_rate_approved_mean": 0.01777766464925435
+        },
+        "tl2": {
+          "coverage_class0_mean": 0.8925327409633166,
+          "coverage_class0_std": 0.0012617486135452214,
+          "coverage_class1_mean": 0.9098703685879386,
+          "coverage_class1_std": 0.0033013763517270125,
+          "share_review_mean": 0.4324920165779738,
+          "share_review_std": 0.004216890884131367,
+          "share_singleton_mean": 0.5675079834220262,
+          "share_approve_mean": 0.43063391077980995,
+          "share_reject_mean": 0.13687407264221624,
+          "share_empty_mean": 0.0,
+          "default_rate_approved_mean": 0.01711207435269971
+        }
+      },
+      "u1_bag3": {
+        "all": {
+          "coverage_class0_mean": 0.8998871555414057,
+          "coverage_class0_std": 0.0011734719623388767,
+          "coverage_class1_mean": 0.899134111961337,
+          "coverage_class1_std": 0.0036169497124822086,
+          "share_review_mean": 0.4519286550468262,
+          "share_review_std": 0.004042709682547776,
+          "share_singleton_mean": 0.5480713449531738,
+          "share_approve_mean": 0.42049460197710714,
+          "share_reject_mean": 0.1275767429760666,
+          "share_empty_mean": 0.0,
+          "default_rate_approved_mean": 0.0193635358456899
+        },
+        "tl2": {
+          "coverage_class0_mean": 0.892725489786713,
+          "coverage_class0_std": 0.0014279357059144666,
+          "coverage_class1_mean": 0.9061856476649472,
+          "coverage_class1_std": 0.003961690171423898,
+          "share_review_mean": 0.45545674288134463,
+          "share_review_std": 0.004256743092758199,
+          "share_singleton_mean": 0.5445432571186554,
+          "share_approve_mean": 0.41023151984531225,
+          "share_reject_mean": 0.1343117372733431,
+          "share_empty_mean": 0.0,
+          "default_rate_approved_mean": 0.018694157181462463
+        }
+      }
+    },
+    "F3_alpha_0.1_caveat (config analyses.F_f3_conformal.summary)": "Auto-reject not recommended (06_results:615); the singleton {1} share is descriptive",
+    "D_h7_cutoffs (tables/st7_posthoc_thresholds.csv, rule h7_global)": {
+      "st7": 0.12325054197114461,
+      "u1_bag3": 0.1191968162316944
+    },
+    "E_i8_folds_where_correction_lowers_ece (i8_prior_shift.py:248-254)": {
+      "st7": {
+        "0.02": 5,
+        "0.04": 5,
+        "0.08072881945686496": 0,
+        "0.12": 5,
+        "0.16": 5
+      },
+      "u1_bag3": {
+        "0.02": 5,
+        "0.04": 5,
+        "0.08072881945686496": 0,
+        "0.12": 5,
+        "0.16": 5
+      }
+    }
+  },
+  "column_labels": {
+    "calib_intercept": "intercept of the joint recalibration (calibration-in-the-large is pd_minus_dr); sklearn lbfgs at its default tol 1e-4 (d3:90-93), not the converged MLE: precision in implementation_notes and diagnostics.recalibration_lbfgs_vs_exact_mle",
+    "calib_slope": "slope of the joint recalibration (logistic regression of y on logit p); same solver and precision note as calib_intercept"
+  },
+  "diagnostics": {
+    "recalibration_lbfgs_vs_exact_mle": {
+      "what": "Addition, not pre-specified (added after the results were seen, review RC2-1; see deviations_or_interpretations): every table row with calib_intercept / calib_slope: the table value (d3.calib_slope_intercept, sklearn LogisticRegression(C=1e6, max_iter=1000), default tol 1e-4) vs the exact optimum of the same objective; no table value is changed",
+      "method": "Newton-Raphson with step halving on sum_i w_i * logloss_i(b0 + b1 z_i) + b1^2 / (2C), C = 1e6, intercept unpenalised (sklearn's lbfgs objective times sum(w)), z = log(clip(p, 1e-6, 1 - 1e-6) / (1 - clip(p, 1e-6, 1 - 1e-6))) as d3:91; w = prior weights (i8 prior_weights) for i8_calibration, 1 otherwise; stop when max |step| < 1e-13. grad_max_per_weight = max |gradient| / sum(w), the quantity L-BFGS-B compares with tol",
+      "by_table": {
+        "tables/st7_posthoc_calibration.csv": {
+          "n_rows": 12,
+          "max_intercept_abs_diff": 0.0010630031628953845,
+          "max_slope_abs_diff": 0.0005480999972546918,
+          "grad_max_per_weight_at_table_range": [
+            1.3601030922562896e-06,
+            5.390307280972987e-05
+          ],
+          "grad_max_per_weight_at_mle_max": 2.724935147710142e-17,
+          "all_newton_converged": true
+        },
+        "tables/st7_posthoc_i8_calibration.csv": {
+          "n_rows": 20,
+          "max_intercept_abs_diff": 0.011389219364675851,
+          "max_slope_abs_diff": 0.005040099934641384,
+          "grad_max_per_weight_at_table_range": [
+            4.2166911982661355e-06,
+            9.427418982567231e-05
+          ],
+          "grad_max_per_weight_at_mle_max": 4.425107685404409e-17,
+          "all_newton_converged": true
+        },
+        "tables/st7_posthoc_i8_contract.csv": {
+          "n_rows": 6,
+          "max_intercept_abs_diff": 0.0018322530074420529,
+          "max_slope_abs_diff": 0.0008670761633222668,
+          "grad_max_per_weight_at_table_range": [
+            1.5758437268718474e-05,
+            9.23497199504388e-05
+          ],
+          "grad_max_per_weight_at_mle_max": 2.724935147710142e-17,
+          "all_newton_converged": true
+        },
+        "tables/st7_posthoc_calibration.csv, variant raw only": {
+          "n_rows": 4,
+          "max_intercept_abs_diff": 0.0006248253470486319,
+          "max_slope_abs_diff": 0.0003522788193793813,
+          "grad_max_per_weight_at_table_range": [
+            8.271755109133503e-06,
+            3.3458275517476235e-05
+          ],
+          "grad_max_per_weight_at_mle_max": 2.724935147710142e-17,
+          "all_newton_converged": true
+        }
+      },
+      "decimal_stability": {
+        "rule": "per table (and for the raw rows of the calibration table): stable_decimals = the largest d in 0..10 with round(table value, d) == round(exact MLE, d) for calib_intercept and calib_slope on every row (Python round: correctly rounded, half to even); deciding_values differ at stable_decimals + 1; coarser_decimals_with_differences: smaller d at which a value still rounds differently. At a larger precision the last digit of a table value can differ from the converged optimum.",
+        "tables": {
+          "tables/st7_posthoc_calibration.csv": {
+            "n_rows": 12,
+            "n_values": 24,
+            "stable_decimals": 2,
+            "stable_decimals_is_search_cap": false,
+            "n_values_differing_by_decimals": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 8,
+              "4": 24,
+              "5": 24,
+              "6": 24,
+              "7": 24,
+              "8": 24,
+              "9": 24,
+              "10": 24
+            },
+            "deciding_values": [
+              {
+                "model": "st7",
+                "population": "all",
+                "variant": "isotonic_crossfit",
+                "column": "calib_intercept",
+                "table_value": -0.01297823638247609,
+                "mle_value": -0.013533755425905694,
+                "decimals": 3,
+                "table_rounded": -0.013,
+                "mle_rounded": -0.014
+              },
+              {
+                "model": "u1_bag3",
+                "population": "all",
+                "variant": "raw",
+                "column": "calib_slope",
+                "table_value": 1.013605509303067,
+                "mle_value": 1.0134284643022045,
+                "decimals": 3,
+                "table_rounded": 1.014,
+                "mle_rounded": 1.013
+              },
+              {
+                "model": "u1_bag3",
+                "population": "all",
+                "variant": "platt_crossfit",
+                "column": "calib_intercept",
+                "table_value": -7.067443553410895e-05,
+                "mle_value": -0.0008041525428338356,
+                "decimals": 3,
+                "table_rounded": -0.0,
+                "mle_rounded": -0.001
+              },
+              {
+                "model": "u1_bag3",
+                "population": "all",
+                "variant": "isotonic_crossfit",
+                "column": "calib_slope",
+                "table_value": 0.9935991589178625,
+                "mle_value": 0.9933062888238564,
+                "decimals": 3,
+                "table_rounded": 0.994,
+                "mle_rounded": 0.993
+              },
+              {
+                "model": "u1_bag3",
+                "population": "tl2",
+                "variant": "raw",
+                "column": "calib_intercept",
+                "table_value": -0.005088639765003363,
+                "mle_value": -0.005500288932931563,
+                "decimals": 3,
+                "table_rounded": -0.005,
+                "mle_rounded": -0.006
+              },
+              {
+                "model": "u1_bag3",
+                "population": "tl2",
+                "variant": "platt_crossfit",
+                "column": "calib_intercept",
+                "table_value": -0.04190667389295924,
+                "mle_value": -0.04261591262372492,
+                "decimals": 3,
+                "table_rounded": -0.042,
+                "mle_rounded": -0.043
+              },
+              {
+                "model": "u1_bag3",
+                "population": "tl2",
+                "variant": "isotonic_crossfit",
+                "column": "calib_intercept",
+                "table_value": -0.049999605223544824,
+                "mle_value": -0.05106260838644021,
+                "decimals": 3,
+                "table_rounded": -0.05,
+                "mle_rounded": -0.051
+              },
+              {
+                "model": "u1_bag3",
+                "population": "tl2",
+                "variant": "isotonic_crossfit",
+                "column": "calib_slope",
+                "table_value": 0.9808702598129919,
+                "mle_value": 0.9803221598157372,
+                "decimals": 3,
+                "table_rounded": 0.981,
+                "mle_rounded": 0.98
+              }
+            ],
+            "coarser_decimals_with_differences": {
+              "1": [
+                {
+                  "model": "u1_bag3",
+                  "population": "tl2",
+                  "variant": "isotonic_crossfit",
+                  "column": "calib_intercept",
+                  "table_value": -0.049999605223544824,
+                  "mle_value": -0.05106260838644021,
+                  "decimals": 1,
+                  "table_rounded": -0.0,
+                  "mle_rounded": -0.1
+                }
+              ]
+            }
+          },
+          "tables/st7_posthoc_i8_calibration.csv": {
+            "n_rows": 20,
+            "n_values": 40,
+            "stable_decimals": 0,
+            "stable_decimals_is_search_cap": false,
+            "n_values_differing_by_decimals": {
+              "0": 0,
+              "1": 1,
+              "2": 5,
+              "3": 19,
+              "4": 37,
+              "5": 38,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40,
+              "10": 40
+            },
+            "deciding_values": [
+              {
+                "model": "st7",
+                "variant": "raw",
+                "target_rate": 0.04,
+                "column": "calib_intercept",
+                "table_value": -0.7509385234398522,
+                "mle_value": -0.749325437405314,
+                "decimals": 1,
+                "table_rounded": -0.8,
+                "mle_rounded": -0.7
+              }
+            ],
+            "coarser_decimals_with_differences": {}
+          },
+          "tables/st7_posthoc_i8_contract.csv": {
+            "n_rows": 6,
+            "n_values": 12,
+            "stable_decimals": 2,
+            "stable_decimals_is_search_cap": false,
+            "n_values_differing_by_decimals": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 6,
+              "4": 12,
+              "5": 12,
+              "6": 12,
+              "7": 12,
+              "8": 12,
+              "9": 12,
+              "10": 12
+            },
+            "deciding_values": [
+              {
+                "model": "st7",
+                "contract_type": "Cash loans",
+                "column": "calib_intercept",
+                "table_value": -0.0053064225733016205,
+                "mle_value": -0.005675057775869519,
+                "decimals": 3,
+                "table_rounded": -0.005,
+                "mle_rounded": -0.006
+              },
+              {
+                "model": "st7",
+                "contract_type": "Revolving loans",
+                "column": "calib_intercept",
+                "table_value": 0.1294999506060767,
+                "mle_value": 0.12766769759863464,
+                "decimals": 3,
+                "table_rounded": 0.129,
+                "mle_rounded": 0.128
+              },
+              {
+                "model": "st7",
+                "contract_type": "Revolving loans",
+                "column": "calib_slope",
+                "table_value": 1.0403433479381914,
+                "mle_value": 1.0394762717748691,
+                "decimals": 3,
+                "table_rounded": 1.04,
+                "mle_rounded": 1.039
+              },
+              {
+                "model": "u1_bag3",
+                "contract_type": "ALL",
+                "column": "calib_slope",
+                "table_value": 1.013605509303067,
+                "mle_value": 1.0134284643022045,
+                "decimals": 3,
+                "table_rounded": 1.014,
+                "mle_rounded": 1.013
+              },
+              {
+                "model": "u1_bag3",
+                "contract_type": "Revolving loans",
+                "column": "calib_intercept",
+                "table_value": 0.15172358168500516,
+                "mle_value": 0.150529972412844,
+                "decimals": 3,
+                "table_rounded": 0.152,
+                "mle_rounded": 0.151
+              },
+              {
+                "model": "u1_bag3",
+                "contract_type": "Revolving loans",
+                "column": "calib_slope",
+                "table_value": 1.0748469928191202,
+                "mle_value": 1.0741190191105878,
+                "decimals": 3,
+                "table_rounded": 1.075,
+                "mle_rounded": 1.074
+              }
+            ],
+            "coarser_decimals_with_differences": {}
+          },
+          "tables/st7_posthoc_calibration.csv, variant raw only": {
+            "n_rows": 4,
+            "n_values": 8,
+            "stable_decimals": 2,
+            "stable_decimals_is_search_cap": false,
+            "n_values_differing_by_decimals": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": 8,
+              "5": 8,
+              "6": 8,
+              "7": 8,
+              "8": 8,
+              "9": 8,
+              "10": 8
+            },
+            "deciding_values": [
+              {
+                "model": "u1_bag3",
+                "population": "all",
+                "variant": "raw",
+                "column": "calib_slope",
+                "table_value": 1.013605509303067,
+                "mle_value": 1.0134284643022045,
+                "decimals": 3,
+                "table_rounded": 1.014,
+                "mle_rounded": 1.013
+              },
+              {
+                "model": "u1_bag3",
+                "population": "tl2",
+                "variant": "raw",
+                "column": "calib_intercept",
+                "table_value": -0.005088639765003363,
+                "mle_value": -0.005500288932931563,
+                "decimals": 3,
+                "table_rounded": -0.005,
+                "mle_rounded": -0.006
+              }
+            ],
+            "coarser_decimals_with_differences": {}
+          }
+        }
+      },
+      "i8_raw_vs_prior_corrected_slope": [
+        {
+          "model": "st7",
+          "target_rate": 0.02,
+          "slope_raw_minus_prior_corrected_table": -0.0003760303462614356,
+          "slope_raw_minus_prior_corrected_mle": -2.220446049250313e-16
+        },
+        {
+          "model": "st7",
+          "target_rate": 0.04,
+          "slope_raw_minus_prior_corrected_table": -0.00125080317548254,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "st7",
+          "target_rate": 0.08072881945686496,
+          "slope_raw_minus_prior_corrected_table": 0.0,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "st7",
+          "target_rate": 0.12,
+          "slope_raw_minus_prior_corrected_table": 7.630208843578679e-05,
+          "slope_raw_minus_prior_corrected_mle": 1.1102230246251565e-16
+        },
+        {
+          "model": "st7",
+          "target_rate": 0.16,
+          "slope_raw_minus_prior_corrected_table": 0.00023009430526532704,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "u1_bag3",
+          "target_rate": 0.02,
+          "slope_raw_minus_prior_corrected_table": -0.0060540335296912495,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "u1_bag3",
+          "target_rate": 0.04,
+          "slope_raw_minus_prior_corrected_table": -0.002141804914759682,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "u1_bag3",
+          "target_rate": 0.08072881945686496,
+          "slope_raw_minus_prior_corrected_table": 0.0,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "u1_bag3",
+          "target_rate": 0.12,
+          "slope_raw_minus_prior_corrected_table": 0.00017715482331159826,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        },
+        {
+          "model": "u1_bag3",
+          "target_rate": 0.16,
+          "slope_raw_minus_prior_corrected_table": 0.00036100400727967497,
+          "slope_raw_minus_prior_corrected_mle": 0.0
+        }
+      ],
+      "solver_check_vs_sklearn_lbfgs_tol_1e-12": [
+        {
+          "row": "st7, population all, raw, unweighted",
+          "sklearn_lbfgs_tol_1e-12": [
+            -0.0003944298289679723,
+            0.9981738424940179
+          ],
+          "newton": [
+            -0.00039442980424028983,
+            0.9981738425163328
+          ],
+          "max_abs_diff": 2.4727682466745005e-11
+        },
+        {
+          "row": "st7, I8 weighted, target_rate 0.02, raw",
+          "sklearn_lbfgs_tol_1e-12": [
+            -1.4649311731252666,
+            0.9959560126068604
+          ],
+          "newton": [
+            -1.4649311700927652,
+            0.995956013848414
+          ],
+          "max_abs_diff": 3.0325013611331997e-09
+        }
+      ],
+      "rows": [
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "st7",
+          "population": "all",
+          "variant": "raw",
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": -0.00015445026731360646,
+          "intercept_mle": -0.00039442980424028983,
+          "intercept_abs_diff": 0.00023997953692668337,
+          "slope_table": 0.9983155629641015,
+          "slope_mle": 0.9981738425163328,
+          "slope_abs_diff": 0.00014172044776872283,
+          "grad_max_per_weight_at_table": 1.5758437268718474e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.539507040745619e-18,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "st7",
+          "population": "all",
+          "variant": "platt_crossfit",
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": -0.0025487685093328314,
+          "intercept_mle": -0.0028925260828618856,
+          "intercept_abs_diff": 0.0003437575735290542,
+          "slope_table": 0.9989149507175288,
+          "slope_mle": 0.998716159088673,
+          "slope_abs_diff": 0.00019879162885583224,
+          "grad_max_per_weight_at_table": 2.1102188774208388e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 5.549890750912028e-18,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "st7",
+          "population": "all",
+          "variant": "isotonic_crossfit",
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": -0.01297823638247609,
+          "intercept_mle": -0.013533755425905694,
+          "intercept_abs_diff": 0.0005555190434296045,
+          "slope_table": 0.993459009432776,
+          "slope_mle": 0.9931116397622548,
+          "slope_abs_diff": 0.0003473696705211804,
+          "grad_max_per_weight_at_table": 4.198695112931048e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.2804640867452559e-17,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "st7",
+          "population": "tl2",
+          "variant": "raw",
+          "n": 91849,
+          "weighted": false,
+          "intercept_table": -0.023769760989283153,
+          "intercept_mle": -0.024394586336331785,
+          "intercept_abs_diff": 0.0006248253470486319,
+          "slope_table": 0.9993385096262063,
+          "slope_mle": 0.9989862308068269,
+          "slope_abs_diff": 0.0003522788193793813,
+          "grad_max_per_weight_at_table": 3.3458275517476235e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 6.2681079372755576e-18,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "st7",
+          "population": "tl2",
+          "variant": "platt_crossfit",
+          "n": 91849,
+          "weighted": false,
+          "intercept_table": -0.027244714856916808,
+          "intercept_mle": -0.0273321349934582,
+          "intercept_abs_diff": 8.742013654139055e-05,
+          "slope_table": 0.9993691024254584,
+          "slope_mle": 0.9993301996261589,
+          "slope_abs_diff": 3.890279929952278e-05,
+          "grad_max_per_weight_at_table": 1.3601030922562896e-06,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.621981227212307e-17,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "st7",
+          "population": "tl2",
+          "variant": "isotonic_crossfit",
+          "n": 91849,
+          "weighted": false,
+          "intercept_table": -0.033582224811555206,
+          "intercept_mle": -0.03421846285182541,
+          "intercept_abs_diff": 0.0006362380402702011,
+          "slope_table": 0.9961632461973274,
+          "slope_mle": 0.9957936138064302,
+          "slope_abs_diff": 0.0003696323908972676,
+          "grad_max_per_weight_at_table": 3.667855516729732e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.9349824354494085e-17,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -1.4638745643997675,
+          "intercept_mle": -1.4649311700927652,
+          "intercept_abs_diff": 0.001056605692997703,
+          "slope_table": 0.996341322896959,
+          "slope_mle": 0.995956013848414,
+          "slope_abs_diff": 0.0003853090485449462,
+          "grad_max_per_weight_at_table": 6.815330816669166e-06,
+          "newton_iterations": 7,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.621250854506669e-19,
+          "target_rate": 0.02,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -0.010054490447572229,
+          "intercept_mle": -0.011497932650594837,
+          "intercept_abs_diff": 0.0014434422030226088,
+          "slope_table": 0.9967173532432204,
+          "slope_mle": 0.9959560138484143,
+          "slope_abs_diff": 0.0007613393948061598,
+          "grad_max_per_weight_at_table": 8.172359631271536e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 9.933411293956954e-18,
+          "target_rate": 0.02,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -0.7509385234398522,
+          "intercept_mle": -0.749325437405314,
+          "intercept_abs_diff": 0.001613086034538247,
+          "slope_table": 0.9962208424689653,
+          "slope_mle": 0.9967420753681153,
+          "slope_abs_diff": 0.0005212328991500703,
+          "grad_max_per_weight_at_table": 2.28701971017765e-05,
+          "newton_iterations": 6,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.62645867163495e-18,
+          "target_rate": 0.04,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -0.0043119316300628,
+          "intercept_mle": -0.006186143464362964,
+          "intercept_abs_diff": 0.0018742118343001634,
+          "slope_table": 0.9974716456444478,
+          "slope_mle": 0.9967420753681153,
+          "slope_abs_diff": 0.0007295702763324696,
+          "grad_max_per_weight_at_table": 3.4990104496906254e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 6.197683962167218e-18,
+          "target_rate": 0.04,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -0.00015445026731360646,
+          "intercept_mle": -0.00039442980424028983,
+          "intercept_abs_diff": 0.00023997953692668337,
+          "slope_table": 0.9983155629641015,
+          "slope_mle": 0.9981738425163328,
+          "slope_abs_diff": 0.00014172044776872283,
+          "grad_max_per_weight_at_table": 1.5758437268718474e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.539507040745619e-18,
+          "target_rate": 0.08072881945686496,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -0.00015445026731360646,
+          "intercept_mle": -0.00039442980424028983,
+          "intercept_abs_diff": 0.00023997953692668337,
+          "slope_table": 0.9983155629641015,
+          "slope_mle": 0.9981738425163328,
+          "slope_abs_diff": 0.00014172044776872283,
+          "grad_max_per_weight_at_table": 1.5758437268718474e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.539507040745619e-18,
+          "target_rate": 0.08072881945686496,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.4428937917248498,
+          "intercept_mle": 0.4425571859500738,
+          "intercept_abs_diff": 0.00033660577477595544,
+          "slope_table": 0.9994659732139167,
+          "slope_mle": 0.9994017406034833,
+          "slope_abs_diff": 6.423261043342343e-05,
+          "grad_max_per_weight_at_table": 2.9761893851183274e-05,
+          "newton_iterations": 6,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.224740582908758e-17,
+          "target_rate": 0.12,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.0027673159259231977,
+          "intercept_mle": 0.0027650868181533362,
+          "intercept_abs_diff": 2.2291077698614707e-06,
+          "slope_table": 0.9993896711254809,
+          "slope_mle": 0.9994017406034832,
+          "slope_abs_diff": 1.2069478002252332e-05,
+          "grad_max_per_weight_at_table": 4.2166911982661355e-06,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.0333503759829346e-18,
+          "target_rate": 0.12,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.7796848735828841,
+          "intercept_mle": 0.7794657576906856,
+          "intercept_abs_diff": 0.00021911589219847372,
+          "slope_table": 1.0005501573788138,
+          "slope_mle": 1.0005452184966876,
+          "slope_abs_diff": 4.938882126159783e-06,
+          "grad_max_per_weight_at_table": 4.6100003483188024e-05,
+          "newton_iterations": 6,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.9692395292388615e-17,
+          "target_rate": 0.16,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "st7",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.004523459960858117,
+          "intercept_mle": 0.00478616372878187,
+          "intercept_abs_diff": 0.00026270376792375365,
+          "slope_table": 1.0003200630735485,
+          "slope_mle": 1.0005452184966876,
+          "slope_abs_diff": 0.00022515542313916725,
+          "grad_max_per_weight_at_table": 3.3378271911088614e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.599539460878328e-17,
+          "target_rate": 0.16,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_contract.csv",
+          "model": "st7",
+          "population": null,
+          "variant": null,
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": -0.00015445026731360646,
+          "intercept_mle": -0.00039442980424028983,
+          "intercept_abs_diff": 0.00023997953692668337,
+          "slope_table": 0.9983155629641015,
+          "slope_mle": 0.9981738425163328,
+          "slope_abs_diff": 0.00014172044776872283,
+          "grad_max_per_weight_at_table": 1.5758437268718474e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.539507040745619e-18,
+          "target_rate": null,
+          "contract_type": "ALL"
+        },
+        {
+          "table": "tables/st7_posthoc_i8_contract.csv",
+          "model": "st7",
+          "population": null,
+          "variant": null,
+          "n": 278232,
+          "weighted": false,
+          "intercept_table": -0.0053064225733016205,
+          "intercept_mle": -0.005675057775869519,
+          "intercept_abs_diff": 0.0003686352025678982,
+          "slope_table": 0.9967518332431335,
+          "slope_mle": 0.9965360424766352,
+          "slope_abs_diff": 0.00021579076649835827,
+          "grad_max_per_weight_at_table": 2.3194089119669068e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 5.814281173069651e-18,
+          "target_rate": null,
+          "contract_type": "Cash loans"
+        },
+        {
+          "table": "tables/st7_posthoc_i8_contract.csv",
+          "model": "st7",
+          "population": null,
+          "variant": null,
+          "n": 29279,
+          "weighted": false,
+          "intercept_table": 0.1294999506060767,
+          "intercept_mle": 0.12766769759863464,
+          "intercept_abs_diff": 0.0018322530074420529,
+          "slope_table": 1.0403433479381914,
+          "slope_mle": 1.0394762717748691,
+          "slope_abs_diff": 0.0008670761633222668,
+          "grad_max_per_weight_at_table": 6.815609894901556e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.4423650685161754e-18,
+          "target_rate": null,
+          "contract_type": "Revolving loans"
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "u1_bag3",
+          "population": "all",
+          "variant": "raw",
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": 0.036999558346611394,
+          "intercept_mle": 0.03669341713332509,
+          "intercept_abs_diff": 0.00030614121328630117,
+          "slope_table": 1.013605509303067,
+          "slope_mle": 1.0134284643022045,
+          "slope_abs_diff": 0.00017704500086246355,
+          "grad_max_per_weight_at_table": 1.9346779559846926e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.724935147710142e-17,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "u1_bag3",
+          "population": "all",
+          "variant": "platt_crossfit",
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": -7.067443553410895e-05,
+          "intercept_mle": -0.0008041525428338356,
+          "intercept_abs_diff": 0.0007334781072997267,
+          "slope_table": 1.0000357487892508,
+          "slope_mle": 0.9995897816518914,
+          "slope_abs_diff": 0.0004459671373594487,
+          "grad_max_per_weight_at_table": 5.390307280972987e-05,
+          "newton_iterations": 3,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 9.13287034064261e-18,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "u1_bag3",
+          "population": "all",
+          "variant": "isotonic_crossfit",
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": -0.012744048098213496,
+          "intercept_mle": -0.01336429077065057,
+          "intercept_abs_diff": 0.0006202426724370748,
+          "slope_table": 0.9935991589178625,
+          "slope_mle": 0.9933062888238564,
+          "slope_abs_diff": 0.00029287009400613684,
+          "grad_max_per_weight_at_table": 1.6394085623858375e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 8.139331067165996e-18,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "u1_bag3",
+          "population": "tl2",
+          "variant": "raw",
+          "n": 91849,
+          "weighted": false,
+          "intercept_table": -0.005088639765003363,
+          "intercept_mle": -0.005500288932931563,
+          "intercept_abs_diff": 0.00041164916792820003,
+          "slope_table": 0.9979991013552165,
+          "slope_mle": 0.9978123750449974,
+          "slope_abs_diff": 0.00018672631021909858,
+          "grad_max_per_weight_at_table": 8.271755109133503e-06,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.069482677857142e-17,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "u1_bag3",
+          "population": "tl2",
+          "variant": "platt_crossfit",
+          "n": 91849,
+          "weighted": false,
+          "intercept_table": -0.04190667389295924,
+          "intercept_mle": -0.04261591262372492,
+          "intercept_abs_diff": 0.0007092387307656781,
+          "slope_table": 0.9844473968916816,
+          "slope_mle": 0.9841043900766425,
+          "slope_abs_diff": 0.0003430068150390708,
+          "grad_max_per_weight_at_table": 2.1693949733436217e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 6.508970222560204e-18,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_calibration.csv",
+          "model": "u1_bag3",
+          "population": "tl2",
+          "variant": "isotonic_crossfit",
+          "n": 91849,
+          "weighted": false,
+          "intercept_table": -0.049999605223544824,
+          "intercept_mle": -0.05106260838644021,
+          "intercept_abs_diff": 0.0010630031628953845,
+          "slope_table": 0.9808702598129919,
+          "slope_mle": 0.9803221598157372,
+          "slope_abs_diff": 0.0005480999972546918,
+          "grad_max_per_weight_at_table": 4.196977358804269e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.6133521308207187e-17,
+          "target_rate": null,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -1.448959624671718,
+          "intercept_mle": -1.4375704053070422,
+          "intercept_abs_diff": 0.011389219364675851,
+          "slope_table": 1.0019318357975622,
+          "slope_mle": 1.0069719357322036,
+          "slope_abs_diff": 0.005040099934641384,
+          "grad_max_per_weight_at_table": 4.5689092896245054e-05,
+          "newton_iterations": 7,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.1347002090263251e-17,
+          "target_rate": 0.02,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.03417819802710278,
+          "intercept_mle": 0.031938749931034675,
+          "intercept_abs_diff": 0.002239448096068103,
+          "slope_table": 1.0079858693272534,
+          "slope_mle": 1.0069719357322036,
+          "slope_abs_diff": 0.0010139335950498651,
+          "grad_max_per_weight_at_table": 9.427418982567231e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 5.662863539220048e-18,
+          "target_rate": 0.02,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": -0.7207722923420302,
+          "intercept_mle": -0.7180541813779145,
+          "intercept_abs_diff": 0.002718110964115672,
+          "slope_table": 1.008659719776536,
+          "slope_mle": 1.0094709524249181,
+          "slope_abs_diff": 0.0008112326483822319,
+          "grad_max_per_weight_at_table": 4.564994679830504e-05,
+          "newton_iterations": 6,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.8798972499808235e-17,
+          "target_rate": 0.04,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.03793521533886242,
+          "intercept_mle": 0.03457535978186694,
+          "intercept_abs_diff": 0.0033598555569954794,
+          "slope_table": 1.0108015246912956,
+          "slope_mle": 1.0094709524249181,
+          "slope_abs_diff": 0.00133057226637745,
+          "grad_max_per_weight_at_table": 7.349315768433898e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 3.826119731206628e-18,
+          "target_rate": 0.04,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.036999558346611394,
+          "intercept_mle": 0.03669341713332509,
+          "intercept_abs_diff": 0.00030614121328630117,
+          "slope_table": 1.013605509303067,
+          "slope_mle": 1.0134284643022045,
+          "slope_abs_diff": 0.00017704500086246355,
+          "grad_max_per_weight_at_table": 1.9346779559846926e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.724935147710142e-17,
+          "target_rate": 0.08072881945686496,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.036999558346611394,
+          "intercept_mle": 0.03669341713332509,
+          "intercept_abs_diff": 0.00030614121328630117,
+          "slope_table": 1.013605509303067,
+          "slope_mle": 1.0134284643022045,
+          "slope_abs_diff": 0.00017704500086246355,
+          "grad_max_per_weight_at_table": 1.9346779559846926e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.724935147710142e-17,
+          "target_rate": 0.08072881945686496,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.4842886063621433,
+          "intercept_mle": 0.48385663987958727,
+          "intercept_abs_diff": 0.0004319664825560565,
+          "slope_table": 1.016548271658245,
+          "slope_mle": 1.0164698728053148,
+          "slope_abs_diff": 7.83988529302615e-05,
+          "grad_max_per_weight_at_table": 4.235619911615744e-05,
+          "newton_iterations": 6,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 4.425107685404409e-17,
+          "target_rate": 0.12,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.0364487311912099,
+          "intercept_mle": 0.03655361757799939,
+          "intercept_abs_diff": 0.0001048863867894878,
+          "slope_table": 1.0163711168349334,
+          "slope_mle": 1.0164698728053148,
+          "slope_abs_diff": 9.875597038133677e-05,
+          "grad_max_per_weight_at_table": 1.7763524023863882e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.280847288913315e-17,
+          "target_rate": 0.12,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "raw",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.8244741366471969,
+          "intercept_mle": 0.824269860752096,
+          "intercept_abs_diff": 0.00020427589510096933,
+          "slope_table": 1.0191875582504435,
+          "slope_mle": 1.019113244198025,
+          "slope_abs_diff": 7.43140524184227e-05,
+          "grad_max_per_weight_at_table": 5.164302785857604e-06,
+          "newton_iterations": 6,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 3.978115809235866e-17,
+          "target_rate": 0.16,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_calibration.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": "prior_corrected",
+          "n": 307511,
+          "weighted": true,
+          "intercept_table": 0.0349316579420636,
+          "intercept_mle": 0.03521383447601995,
+          "intercept_abs_diff": 0.0002821765339563534,
+          "slope_table": 1.0188265542431638,
+          "slope_mle": 1.019113244198025,
+          "slope_abs_diff": 0.00028668995486125226,
+          "grad_max_per_weight_at_table": 4.92858915832563e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.1111304640151717e-17,
+          "target_rate": 0.16,
+          "contract_type": null
+        },
+        {
+          "table": "tables/st7_posthoc_i8_contract.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": null,
+          "n": 307511,
+          "weighted": false,
+          "intercept_table": 0.036999558346611394,
+          "intercept_mle": 0.03669341713332509,
+          "intercept_abs_diff": 0.00030614121328630117,
+          "slope_table": 1.013605509303067,
+          "slope_mle": 1.0134284643022045,
+          "slope_abs_diff": 0.00017704500086246355,
+          "grad_max_per_weight_at_table": 1.9346779559846926e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 2.724935147710142e-17,
+          "target_rate": null,
+          "contract_type": "ALL"
+        },
+        {
+          "table": "tables/st7_posthoc_i8_contract.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": null,
+          "n": 278232,
+          "weighted": false,
+          "intercept_table": 0.030391910002037486,
+          "intercept_mle": 0.02996701721351528,
+          "intercept_abs_diff": 0.0004248927885222055,
+          "slope_table": 1.0090400348911348,
+          "slope_mle": 1.0087867017397365,
+          "slope_abs_diff": 0.00025333315139830503,
+          "grad_max_per_weight_at_table": 2.9176785489691055e-05,
+          "newton_iterations": 4,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.433463362614948e-17,
+          "target_rate": null,
+          "contract_type": "Cash loans"
+        },
+        {
+          "table": "tables/st7_posthoc_i8_contract.csv",
+          "model": "u1_bag3",
+          "population": null,
+          "variant": null,
+          "n": 29279,
+          "weighted": false,
+          "intercept_table": 0.15172358168500516,
+          "intercept_mle": 0.150529972412844,
+          "intercept_abs_diff": 0.0011936092721611669,
+          "slope_table": 1.0748469928191202,
+          "slope_mle": 1.0741190191105878,
+          "slope_abs_diff": 0.0007279737085323923,
+          "grad_max_per_weight_at_table": 9.23497199504388e-05,
+          "newton_iterations": 5,
+          "converged": true,
+          "grad_max_per_weight_at_mle": 1.6852744944476322e-17,
+          "target_rate": null,
+          "contract_type": "Revolving loans"
+        }
+      ]
+    }
+  },
+  "deviations_or_interpretations": [
+    {
+      "item": "parity tolerance: absolute or relative",
+      "config": "parity_checks.stop_rule: 'Deterministic values (tol 1e-9) and counts (exact) that fail stop the run ...; lbfgs fits and bootstrap CIs: max |diff|, flagged above 1e-6' (absolute or relative is not stated for the 1e-9 tolerance)",
+      "used": "absolute bound: a deterministic value passes iff |new - target| <= 1e-09; counts exact; lbfgs fits and bootstrap CIs flagged iff max |diff| > 1e-06 (the config's 'max |diff|'). max_rel_diff (|diff| / |target|, target 0 -> 1) is reported next to it in tables/st7_posthoc_parity.csv",
+      "reason": "closest literal reading ('max |diff|' is the only metric the stop rule names). In this run the outcome is the same under either reading: over the 146 enforced deterministic comparisons the largest absolute |diff| is 5.82e-11 and the largest relative diff 3.56e-13 (0 above 1e-09 absolute, 0 above 1e-09 relative); over all 189 deterministic comparisons, including the flag-only F3 smoke ones, 5.82e-11 absolute and 3.56e-13 relative (the two maxima can come from different rows)."
+    },
+    {
+      "item": "C bootstrap: qa_cost_80.py L252-286 / L302-345 re-implemented",
+      "config": "C_approve80.bootstrap: 'qa_cost_80.py L252-286: n_boot 2000, batch 25, default_rng(42) (L65, L165-166), multinomial (L274), crossfit80 decisions fixed (L311), global80 recomputed, 2.5/97.5 (L158-160), metrics L302-345'; outputs.never_called includes main() of qa_cost_80",
+      "used": "bootstrap_C in this script: a re-implementation of the inline bootstrap loop (L252-286) and the contrast metrics (L302-345) for {crossfit80, global80} x {st7, u1_bag3}, contrast st7 - u1_bag3. RNG use unchanged: one default_rng(42), batches of 25 rows of np.bincount(rng.integers(0, n, n)) (the 'multinomial' of L274), so the resample weights equal those of the qa_cost_80 run (which drew them for 4 models from the same stream; qa_cost_80.load() keeps the U1 CSV row order, which equals meta train_ids order in this run: informational row-order check in summary.json checks); crossfit80 decisions fixed, global80 top share recomputed per resample; qa.ci (L158-160) gives mean and 2.5/97.5 percentiles",
+      "reason": "the bootstrap and its metrics are inline in qa_cost_80.main(), which the config forbids calling (it writes into results/ and docs/qa); there is no helper function to import."
+    },
+    {
+      "item": "same-rows / descriptive labels in the tables",
+      "config": "same_rows_fits (labels yes / labels no), cross_fitted, descriptive_vs_tested",
+      "used": "each analysis table gets a last column `status` ('tested' / 'descriptive') and, where the config lists a same-rows fit with labels, a column `same_rows_fit_columns` naming the affected columns on that row; the three config entries are copied verbatim into summary.json (disclosure)",
+      "reason": "the config lists these properties but names no table column for them; appended columns leave every existing column and value unchanged."
+    },
+    {
+      "item": "config guard: exit conditions beyond the config_guard text",
+      "config": "config_guard: 'exits 2 before reading data if the file is untracked or listed by `git status --porcelain`'; header (L4): 'Any later change must be committed before the run that uses it and listed under `amendments`'",
+      "used": "also exit 2 if the working copy differs from the config bytes at git HEAD after CRLF -> LF (e.g. assume-unchanged / skip-worktree set), and if a commit changed the config after its prereg commit (the oldest commit that added it) while `amendments` is empty; more such commits than amendments with `amendments` non-empty is a warning only (pre_specification.amendment_check). Settings are parsed from the config bytes of the HEAD commit resolved in the guard (git.commit_at_start)",
+      "reason": "review finding P3 (guard bypasses); the extra stops enforce the header rule (L4). A commit-by-commit match of amendments is not possible (an amendment commit cannot name its own hash), so only an empty list is a hard stop. In this run: 0 commit(s) changed the config after the prereg commit; 0 amendment(s) listed; working copy equal to the HEAD bytes: True (after CRLF -> LF: True); git ls-files -v tag 'H'."
+    },
+    {
+      "item": "C row: make_metrics_table.model_row (L95-112)",
+      "config": "row: make_metrics_table.model_row (L95-112)",
+      "used": "in-memory replica of model_row L96-112 (threshold_free + apply_thresholds with the same helpers)",
+      "reason": "model_row reads a CSV and calls path.relative_to(ROOT); st7 exists only as oof.npy and the config adapter is in memory (no file). model_row itself is called on the U1 CSV and its output equals the replica's U1 row (parity target 'make_metrics_table.model_row(U1 CSV) vs in-memory replica')."
+    },
+    {
+      "item": "C global80 F1 ... FN",
+      "config": "per rule F1, Sensitivity, ..., TP, FP, TN, FN (L73-92)",
+      "used": "metrics_from_counts: the formulas of make_metrics_table.py:80-92 copied unchanged",
+      "reason": "apply_thresholds needs per-fold thresholds; global80 is a rank rule (decision vector). The copy is checked equal to apply_thresholds on the crossfit80 decisions (checks)."
+    },
+    {
+      "item": "C TL2 rows",
+      "config": "tl2 rows at the full-data cut-offs",
+      "used": "crossfit80 / F1 full-data per-fold thresholds and the full-data global80 decisions, restricted to TL2 rows; threshold-free metrics, fold AUROC and qa counts on the TL2 rows",
+      "reason": "closest literal reading; caught_per_100k_applicants uses the TL2 row count."
+    },
+    {
+      "item": "D tl2 attribute",
+      "config": "plus tl2 / non-tl2 (choice: test-like lens)",
+      "used": "a fifth group_table attribute named 'tl2' with groups 'tl2' and 'non-tl2' (strings)",
+      "reason": "labels are not specified in the config."
+    },
+    {
+      "item": "A/B table layout",
+      "config": "B has no separate output table",
+      "used": "B rows are in tables/st7_posthoc_calibration.csv with variant platt_crossfit / isotonic_crossfit; brier decomposition (bd_*) only for variant raw, scope pooled; per-fold rows only for population all, variant raw",
+      "reason": "the outputs list has no B table; brier_decomposition and per_fold are listed under A only."
+    },
+    {
+      "item": "A calib_intercept label",
+      "config": "calib_intercept labelled 'intercept of the joint recalibration'",
+      "used": "column calib_intercept_label = 'intercept of the joint recalibration' on pooled rows",
+      "reason": "a CSV column cannot carry a label otherwise."
+    },
+    {
+      "item": "approve80_boot table content",
+      "config": "approve80_boot (T1-T2, Holm)",
+      "used": "bootstrap contrast rows (kind bootstrap_contrast) and the two McNemar tests (kind test) in one table; columns that do not apply are empty",
+      "reason": "the config puts both in this table."
+    },
+    {
+      "item": "thresholds table, i8_breakeven rows",
+      "config": "I8 break-even PD m/(m+LGD) per U8 cell (i8:125), context",
+      "used": "listed once per model (identical values) to keep the model column",
+      "reason": "the config asks for a model column in every table."
+    },
+    {
+      "item": "figures",
+      "config": "a copy of plot_calibration (L295-319) with a per-population title; st7_f3_conformal (f3 L135-169)",
+      "used": "same data, binning (quantile), Wilson CIs, series and panels, drawn at the report width 6.27 in (minimum font 7 pt; grid #e7e7e7; ink #191919 / #666666; st7 #257de0, U1 #f47230; markers differ by series; legends of the F3 panels below the axes; a note line under the reliability panel) instead of 6.2 x 5.2 in / 11 x 4.2 in. F3 left panel (coverage): the two class series are drawn side by side, x offset -0.004 (y = 0, hollow circles, drawn last) and +0.004 (y = 1, filled squares) around each alpha, and the target 1 - alpha is a short horizontal bar at each alpha (width +-0.012) instead of a line joining the alphas, so the offset does not move a point off its target; the x label states the offset. F3 second subtitle line: the config's caveat (analyses.F_f3_conformal.summary, 'Auto-reject not recommended') with '; the singleton {1} share is descriptive' (figure 6.27 x 3.61 in, title block 0.82 in; axes size as before)",
+      "reason": "the coordinator's print specification for report figures; the plotted numbers are unchanged. F3: the class-0 and class-1 coverages agree to about 1e-3 with SD <= 0.005 on a y-range of about 0.17, so drawn at the same x the class-1 series and the target line hid the class-0 series (review finding R2-FIG1)."
+    },
+    {
+      "item": "F3 TL2 per-fold rows",
+      "config": "a re-driver of L342-362 applies the same masks to TL2 rows",
+      "used": "the re-driver also yields per-fold TL2 rows (L351-353 lie inside L342-362); they are in tables/st7_posthoc_f3_by_fold.csv with population tl2; the exactness check covers pooled and per-fold rows",
+      "reason": "closest literal reading of L342-362."
+    },
+    {
+      "item": "addition, not pre-specified: exact-MLE recalibration diagnostic and decimal-stability check",
+      "config": "not in configs/st7_posthoc.yaml (config_guard: 'Settings come only from configs/st7_posthoc.yaml'; outputs.results lists no diagnostics block); calib_intercept / calib_slope come from d3.calib_slope_intercept (d3:90-93)",
+      "used": "summary.json diagnostics.recalibration_lbfgs_vs_exact_mle (every table row with calib_intercept / calib_slope vs the exact optimum of the same objective, Newton-Raphson in memory) and its decimal_stability block (per table, the largest d with round(table, d) == round(MLE, d) on every row); the precision note in implementation_notes is generated from it",
+      "reason": "addition, not pre-specified; added after the results were seen (review RC2-1: the lbfgs values at tol 1e-4 are not the converged MLE; the decimal-stability check after review round 3, R3-SC-2 / R3-RC-1 / R3-PR1); summary.json only; no table value changed; the fit stays d3:90-93."
+    },
+    {
+      "item": "extra hard stops beyond the config's stop rules",
+      "config": "stop rules: config_guard (exit 2), alignment_checks (any failure: exit 2), the F3 re-driver ('else exit 2', analyses.F_f3_conformal.summary), parity_checks.stop_rule",
+      "used": "2 alignment checks the config's alignment_checks do not list, ['every row in one meta fold', 'U1 u1_bag3 finite in (0, 1)'], and any exception while the adapter is built (check 'adapter built without error'), exit 2 with alignment_failure.json; 20 entries of summary.json checks are fatal, and 19 of them (all except 'F3 all-rows re-driver = posthoc_rows', which is the config's own stop and exits with f3_redriver_failure.json) are internal consistency checks beyond the config's stop rules: any failure exits 2 with checks_failure.json before any table is written",
+      "reason": "a failed cross-check between two code paths or against a config count means a table could be wrong, so nothing is written. In this run every one passed: extra alignment checks [True, True], internal checks FAIL 0; no number is affected."
+    },
+    {
+      "item": "model column values",
+      "config": "outputs.tables: 'each with a model column (st7, u1_bag3)'",
+      "used": "analysis rows carry st7 or u1_bag3; contrast rows carry model 'st7 - u1_bag3' (in this run in ['st7_posthoc_calibration_boot.csv', 'st7_posthoc_approve80_boot.csv', 'st7_posthoc_h7_delong.csv']); st7_posthoc_parity.csv rows name the model whose scores and existing file are compared (in this run ['u1_bag3', 'lightgbm_tuned_u1_all_features (PREDICTION)', 'lightgbm (smoke OOF)', 'st7'])",
+      "reason": "a contrast or a parity comparison belongs to neither model alone; the value says which scores the row is about."
+    }
+  ],
+  "implementation_notes": [
+    "Row order: every analysis uses the adapter frame in meta train_ids order (RangeIndex); the adapter merges on SK_ID_CURR and does not depend on file order. The U1 CSV, the raw CSV, folds.csv and h7_parity_oof are stored in the same order as meta train_ids: checked in this run (np.array_equal of each file's SK_ID_CURR column, in stored row order, with train_ids: 4 of 4 True; informational entries 'row order: ...' in summary.json checks, logged in run.log), so U1 parity runs see the same rows in the same order as the original runs.",
+    "Precision of calib_intercept / calib_slope (tables/st7_posthoc_calibration.csv, st7_posthoc_i8_calibration.csv, st7_posthoc_i8_contract.csv; summary.json headline): the values are those of the config's code, d3.calib_slope_intercept (d3:90-93), i.e. sklearn LogisticRegression(C=1e6, max_iter=1000) at its default tol=1e-4 (L-BFGS-B stops once the largest gradient component per unit weight is below 1e-4), not the converged MLE. They are written with full float digits but are not that precise. In this run the exact optimum of the same objective (Newton-Raphson in memory; diagnostics.recalibration_lbfgs_vs_exact_mle) differs from the table values by at most 0.0011 (intercept) / 0.00055 (slope) in the calibration table (12 pooled rows, unweighted; 0.00062 / 0.00035 over its 4 raw rows, the summary.json headline values), 0.011 / 0.005 in i8_calibration (20 rows, prior weights) and 0.0018 / 0.00087 in i8_contract (6 rows, unweighted on each group's rows). The raw vs prior_corrected slope differences in i8_calibration (table: up to 0.0061 in absolute value) are optimiser artefacts, not effects: the prior correction is a pure logit shift, so the exact slopes are equal (exact-MLE difference at most 2.2e-16). Decimals to quote, computed in code per table: the largest d at which round(table value, d) == round(exact MLE, d) for both columns on every row (Python round, i.e. correctly rounded, half to even; searched over d = 0..10; diagnostics.recalibration_lbfgs_vs_exact_mle.decimal_stability). In this run: calibration (12 pooled rows) 2 (decided by 8 of 24 values that round differently at 3 (listed in diagnostics)) [not monotone: at 1 decimal(s) 1 value(s) round differently: u1_bag3, tl2, isotonic_crossfit, calib_intercept: table -0.0499996052 -> -0.0, exact MLE -0.0510626084 -> -0.1]; its 4 raw rows (the summary.json headline values) 2 (decided by 2 of 8 values that round differently at 3: u1_bag3, all, raw, calib_slope: table 1.01360551 -> 1.014, exact MLE 1.01342846 -> 1.013; u1_bag3, tl2, raw, calib_intercept: table -0.00508863977 -> -0.005, exact MLE -0.00550028893 -> -0.006); i8_calibration (20 rows) 0 (decided by 1 of 40 values that round differently at 1: st7, raw, target_rate 0.04, calib_intercept: table -0.750938523 -> -0.8, exact MLE -0.749325437 -> -0.7); i8_contract (6 rows) 2 (decided by 6 of 12 values that round differently at 3 (listed in diagnostics)). Quote these two columns at these decimals, not more (where a 'not monotone' entry is listed, that value also rounds differently at the coarser precision named there); a value needed more precisely can be taken from the exact MLE in diagnostics rows. At any larger precision the last digit of a table value can differ from the converged optimum. This check, like the diagnostic itself, is an addition made after the results were seen (deviations_or_interpretations). The table values and the fit are unchanged: they are the config's code (d3:90-93), and another solver or tol would depart from it; the U1 parity comparisons of these columns are of kind 'lbfgs' (flagged above the config's 1e-6, never enforced).",
+    "F TL2: f3_masked_rows re-drives f3_conformal_reject.py:338-362 with the same halves and decisions (calibration on the fold's whole calibration half) and keeps only TL2 evaluation rows in the statistics; with an all-rows mask it reproduced posthoc_rows exactly (pooled and per-fold, every repeat, alpha, method).",
+    "F3 caveat (config analyses.F_f3_conformal.summary): Auto-reject not recommended (06_results:615); the singleton {1} share is descriptive. share_reject (the {1} singleton) and share_singleton (= share_approve + share_reject, labelled 'auto decision' in figures/st7_f3_conformal) are reported as descriptive set shares, not as a recommended auto-reject rule; the caveat is also the second subtitle line of that figure and the F3 caveat entry of the summary.json headline.",
+    "E: i8.BAG set to the model column before each prior_shift_tables / contract_tables call and restored afterwards; i8.load() and i8.main() are not called.",
+    "D: attach_groups is called once on the adapter ids (group columns do not depend on the model) and its columns are checked equal to the adapter's raw columns.",
+    "Provenance: the script's SHA-256 and git blob id are read at start; git HEAD is resolved inside the config guard (git.commit_at_start) and the config bytes of that commit are compared with the working copy; input and parity-target SHA-256 values are taken before the adapter reads them and again at the end. Any difference between start and end is listed in provenance_flags.",
+    "Internal checks (checks) are logged one by one in run.log; any failure of a fatal check exits 2 with checks_failure.json before any table is written. The row-order entries (fatal false) are informational: the config's alignment_checks do not list them, so a difference is reported, not a stop."
+  ],
+  "not_done": [
+    "I8: TL2 and the EM estimate of pi' (config analyses.E_i8_prior_shift.not_done).",
+    "Kept U1-only (config limitations 13): SHAP, medoids, D2, D3 reweighting, O9, H5, thin-file, C3/D1, asymmetric costs, U8.",
+    "submission_st7.csv is not re-made (B is descriptive).",
+    "C bootstrap: only the st7 - u1_bag3 contrasts of qa_cost_80.py:302-345 (no per-model level CIs; the asymmetric-cost block L346-359 is not part of the config)."
+  ],
+  "outputs": {
+    "tables/st7_posthoc_calibration.csv": "cecb50834aab27c076f26dccd7b2e16e1c63899be723ca9d08dc16bc58f46ede",
+    "tables/st7_posthoc_reliability.csv": "30e71b9c8d00adca2ea655753657430aa4e140e46505188782f6e2875045f888",
+    "tables/st7_posthoc_calibration_boot.csv": "cae4b396e41a48926c592521ad13c1489431cce3df276e0ab16552393939a9d7",
+    "tables/st7_posthoc_approve80.csv": "bf0aa5cd8cdc224aadeeee7b46e5f1261074b1266ac81cf9d2109de86436e33d",
+    "tables/st7_posthoc_approve80_boot.csv": "100dabe5276746496efdac4bc05a1993c138db3d36c9ec7140386d3487d868ce",
+    "tables/st7_posthoc_thresholds.csv": "b11ecf815ac26fbdab785b2c9192dbf028016671eec8eb3dad640705a792759c",
+    "tables/st7_posthoc_h7_subgroups.csv": "ac99bc8f7f2bd8d956021f04e334abf238b58831b1a3f0fcfaae916c0be2dca2",
+    "tables/st7_posthoc_h7_gaps.csv": "ebbea412870228ae0dd6116fb01955c3a21cbf3a66274395868e658c62a2eb98",
+    "tables/st7_posthoc_h7_delong.csv": "8d9ddaf060fe787edf68e605405291a0624927ae5171cbcef62235a2dc123cea",
+    "tables/st7_posthoc_i8_calibration.csv": "91ff3310cf9e383eb8c2eb8af4ef0a1391b2681c167c19adf701bfd33616a641",
+    "tables/st7_posthoc_i8_by_fold.csv": "8cfab74f42e8064bd159ddaf9ee514b3ae7abfc4c9986eaa342e263da7dc03dc",
+    "tables/st7_posthoc_i8_thresholds.csv": "2d5e4ffdcafdf99c6108c4ea6ff41b0daf4cfb2bde2ce7c1c69000095f873e88",
+    "tables/st7_posthoc_i8_contract.csv": "55945c3643b1cf9db6ff4560597f1b94290124353013eb7c0ab635e433a2ee56",
+    "tables/st7_posthoc_i8_contract_profit.csv": "324e286c83551d9f9302d7b2618a6fca98eed1dc518366b91c1c13ecc4f6c4b0",
+    "tables/st7_posthoc_f3.csv": "d097bf04558a3c02280602efb0dc060fca10c68edc894e9bb39ea465e2338d67",
+    "tables/st7_posthoc_f3_by_fold.csv": "cfba1caba895a18eb46375c4f46757a60a83179eba3e4fb4266d50bf96a760ee",
+    "tables/st7_posthoc_parity.csv": "5aa9d9e9f5872cf02d64eca9ba6765ade2ebaa1cedf7322a94862b0c54c087c2",
+    "results/revision/r6_n1/f3_per_repeat.csv": "1e310ff8b552c7a242ea22db0f4322a21f20c2fb4c444a35bfa64b3c4373bce0",
+    "figures/st7_reliability.pdf": "d15f60b1ef769a8441dbfdbc62b94ce2a5a4619131d95297cdbe6841347ee175",
+    "figures/st7_reliability.png": "74eb2e5194fb3cdb27d942a5a4da480e1e819f65aade6a7f775ff43807455967",
+    "figures/st7_reliability_tl2.pdf": "952b31c17c0f21bf1aecf577286cd13ff5e6afbda8fd6a08f9492391739eff4a",
+    "figures/st7_reliability_tl2.png": "dc0a37115aaca3124fd197db297df6f9ca61f49346f8d4284c3fba388a7ede98",
+    "figures/st7_f3_conformal.pdf": "fba1f0c1710a3b36c087c43e6d009657e85bdc11e224a03be7d3909c22f67b81",
+    "figures/st7_f3_conformal.png": "793136617632c7a6bb5d79946af5fe3c2d2b8bcf2067e938d42650b3776f411e"
+  },
+  "disclosure": {
+    "same_rows_fits": [
+      "labels yes: I8 oracle_insample cut-off, all rows (i8:126; 'in-sample (optimistic)', i8:261)",
+      "labels yes: I8 contract_profit oracle_threshold per contract type (i8:211)",
+      "labels yes: I8 contract-type correction to each group's own default rate (i8:197-199; caveat i8:263-264)",
+      "labels yes: F3 threshold_matched / symmetric shares, calibration half scored against itself (f3:314-316)",
+      "labels yes: calib_intercept / calib_slope in A and E, on all evaluated rows (d3:90-93; a diagnostic)",
+      "labels no: H7 t (h7:42-44), global80 (qa_cost_80.py:112-118), quantile bin edges (posthoc_full.py:263, d3:81)"
+    ],
+    "cross_fitted": "every other fit (B, crossfit80, F1, I8 crossfit) uses folds != k of folds.csv; F3 the other half of fold k",
+    "descriptive_vs_tested": {
+      "descriptive": "all of A-F except T1-T2; every bootstrap CI, every per-group DeLong and every TL2 number",
+      "tests": {
+        "T1": "sensitivity st7 vs u1_bag3, exact McNemar on the 24,825 defaulters (scipy binomtest, discordant pairs, p 0.5)",
+        "T2": "specificity st7 vs u1_bag3, exact McNemar on the 282,686 non-defaulters (same test)",
+        "reason": "paired binary decisions on the same rows, exact, no resampling; both flag rates are reported next to them",
+        "redundancy": "Nearly one test: both flag about 20 % of rows (U1 approve80_FlagRate 0.200009, tables/main_metrics_full.csv), so a TP gain is roughly an FP loss. Holm is valid under any dependence, only conservative.\n",
+        "labels": "\"st7 higher\" / \"st7 lower\" if the Holm-adjusted p < 0.05, else \"no difference shown\"",
+        "not_retested": "pooled AUROC st7 vs U1 (already tested in st7/summary.json combiners.c_lr.vs_u1)"
+      }
+    },
+    "source": "copied verbatim from configs/st7_posthoc.yaml",
+    "table_columns": {
+      "status": "'tested' on the T1 / T2 rows of tables/st7_posthoc_approve80_boot.csv (kind test; config descriptive_vs_tested.tests, one Holm family m = 2); 'descriptive' on every other row of every analysis table (config descriptive_vs_tested.descriptive: all of A-F except T1-T2, every bootstrap CI, every per-group DeLong and every TL2 number). Not added to st7_posthoc_parity.csv (a check, not an analysis) or results/revision/r6_n1/f3_per_repeat.csv (raw per-repeat rows).",
+      "same_rows_fit_columns": {
+        "tables/st7_posthoc_calibration.csv": {
+          "rows": "scope pooled (every variant and population)",
+          "value": "calib_intercept, calib_slope (joint recalibration fitted on the rows it is evaluated on, d3:90-93; a diagnostic)"
+        },
+        "tables/st7_posthoc_i8_calibration.csv": {
+          "rows": "every row",
+          "value": "calib_intercept, calib_slope (weighted joint recalibration on all rows, d3:90-93; a diagnostic)"
+        },
+        "tables/st7_posthoc_i8_contract.csv": {
+          "rows": "every row",
+          "value": "calib_intercept, calib_slope (on the contract type's own rows, d3:90-93; a diagnostic); ece_after_global_to_group_correction, mean_pd_after_correction (correction to the contract type's own default rate, i8:197-199)"
+        },
+        "tables/st7_posthoc_i8_thresholds.csv": {
+          "rows": "every row",
+          "value": "oracle_raw_threshold, oracle_insample_approval, oracle_insample_profit_pa (oracle cut-off chosen on all rows, i8:126; 'in-sample (optimistic)', i8:261)"
+        },
+        "tables/st7_posthoc_i8_contract_profit.csv": {
+          "rows": "every row",
+          "value": "oracle_threshold, oracle_approval, oracle_profit_pa (oracle cut-off chosen per contract type on its own rows, i8:211)"
+        },
+        "tables/st7_posthoc_f3.csv": {
+          "rows": "method threshold_matched / threshold_symmetric",
+          "value": "every metric column: the target shares a, r come from the calibration half scored against itself (f3:314-316); the cut-offs are then applied to the evaluation half"
+        },
+        "tables/st7_posthoc_f3_by_fold.csv": {
+          "rows": "method threshold_matched / threshold_symmetric",
+          "value": "every metric column: the target shares a, r come from the calibration half scored against itself (f3:314-316); the cut-offs are then applied to the evaluation half"
+        }
+      },
+      "not_flagged_in_tables": "label-free same-rows fits (config same_rows_fits, 'labels no'): H7 t (h7:42-44), global80 (qa_cost_80.py:112-118), quantile bin edges (posthoc_full.py:263, d3:81)"
+    }
+  },
+  "limitations": "(1) Nested cross-fit: st7's fold-j OOF comes from a combiner fitted on the other folds (stack_multi.py:29-30, :314-323), so label-using fits on folds != k (B, F1, I8 crossfit) use scores whose models saw fold k's labels (U1 likewise); they are descriptive. crossfit80 cut-offs are label-free quantiles, so no label enters them directly. (2) Selection: st7 was chosen by a pooled-OOF-AUROC rule on these rows (model_card.tex:43) among several stacks (results/push/stack/), so st7 - U1 contrasts and T1-T2 carry some selection optimism; context only: vs_u1 delta 0.014440, p 4.6e-144 (combiners.c_lr.vs_u1), Kaggle private 0.80217 (tables/kaggle_submissions.csv:40). (3) The crossfit80 bootstrap holds decisions fixed (qa_cost_80.py:311): no threshold noise in its CIs. (4) OOF rows share fitted models: McNemar, DeLong and the row bootstrap assume more independence than exists. (5) same_rows_fits are in-sample. (6) TL2 matches test on contract type and bureau_balance coverage only. (7) I8 assumes pure prior shift and a known pi'. (8) F3 coverage is class-conditional, marginal over calibration draws, not per subgroup or on TL2. (9) ECE noise grows as n shrinks; per-group ECE is not comparable across sizes. (10) Profit uses illustrative U8 economics. (11) At n = 307,511 tiny differences can be significant; no calibration claim rests on a test. (12) audit/R0_inventory.md \u00a75: st7's OOF came from system Python 3.11 (item 2; N1 reads saved arrays only); levels listed over train and test rows, no test information in any model (item 1); legacy external columns in st7 (item 8). (13) Kept U1-only: SHAP, medoids, D2, D3 reweighting, O9, H5, thin-file, C3/D1, asymmetric costs, U8 (st7 test_like already holds the adversarial top-quintile lens).\n"
+}

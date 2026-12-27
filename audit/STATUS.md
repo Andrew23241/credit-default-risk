@@ -1,6 +1,6 @@
 # STATUS — running checklist
 
-Last update: 2026-12-27 15:10 (post-Q&A revision plan R0–R7; R0–R4 done; N1 run and in final review; N2 distillation running (resumed 2026-12-27 14:25 after the fold-1 gate stop, with the owner's go-ahead); light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
+Last update: 2026-12-27 15:10 (post-Q&A revision plan R0–R7; R0–R4 and R6 N1 done; N2 distillation running (resumed 2026-12-27 14:25 after the fold-1 gate stop, with the owner's go-ahead); light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
@@ -73,7 +73,17 @@ Last update: 2026-12-27 15:10 (post-Q&A revision plan R0–R7; R0–R4 done; N1 
     - The overview caption uses phase names (R1, R2.3, R3). Swap them for section references when R7 restructures the external-data section.
     - The slides still need the overview figure (FB2).
 - [ ] R5 paper baselines (FB3) — needs P1–P5 PDFs (or approval to look them up online) and the teammate's OOF + folds; checkpoint before runs
-- [ ] R6 new methods N1–N7 — not started
+- [ ] R6 new methods. In scope (owner, 2026-12-27): N1 st7 post-hoc, N2 distillation, light-mods batch 1. N3–N7 not run.
+  - [x] **N1 st7 post-hoc analyses** — done 2026-12-27. Pre-specification `configs/st7_posthoc.yaml` (c447f03). Code `scripts/revision/r6_n1_st7_posthoc.py`; outputs `results/revision/r6_n1/summary.json`, 17 `tables/st7_posthoc_*.csv`, `figures/st7_reliability{,_tl2}.*`, `figures/st7_f3_conformal.*`. No model refitted (OOF of st7 vs U1 u1_bag3). Four review rounds plus verifiers; final run 2026-12-27 14:40–14:52, exit 0; parity 253 comparisons, 0 FAIL.
+    - Calibration (raw, pooled OOF): ECE (10 uniform bins) st7 0.000742 vs U1 0.001971; Brier 0.064573 vs 0.065694; bootstrap st7 − U1 Brier −0.00112 [−0.00123, −0.00101].
+    - Calibration intercept/slope: quote at 2 decimals only (summary.json `diagnostics` decimal_stability; lbfgs vs exact MLE).
+    - 80 % approval (cross-fit cut-off): default rate among approved 0.0407 vs 0.0430; sensitivity 0.596 vs 0.574 (Holm p 9.3e-27), specificity 0.835 vs 0.833 (Holm p 1.96e-5).
+    - F3 Mondrian conformal, α 0.10: review share 0.416 (st7) vs 0.452 (U1) at class coverage 0.900; auto-reject not recommended (descriptive).
+    - I8 prior-shift correction lowers ECE in 5 of 5 folds at every non-base prior, for both models.
+    - Disclosed additions after the results were seen: the exact-MLE recalibration diagnostic and the decimal-stability check (summary.json `deviations_or_interpretations`).
+    - Open: a stale `scripts/revision/__pycache__/r6_n1_st7_posthoc.cpython-314.pyc` (gitignored, never loaded for a script run); deleting it needs the owner's OK.
+  - [ ] **N2 distillation** (`configs/st7_distill.yaml`, 100385a; runner 3c3f2e8). Fold 1 passed parity; the fold-1 gate projected 295.7 min > 120 min and stopped the queue (exit 3, 13:38). The owner chose to resume (2026-12-27); resumed with `--accept-gate` at 14:25.
+  - [ ] **Light-mods batch 1** (`configs/light_mods_b1.yaml`, 029b6c5): runs after N2, 90-min ceiling.
 - [ ] R7 report clean-up — not started
 - Open risks: [R0_inventory.md](R0_inventory.md) §5. In particular, U1/f5_v3/st7 already contain the 10 legacy external columns (risk 8), and `features_v2` picks levels using test applicants' rows (risk 1).
 

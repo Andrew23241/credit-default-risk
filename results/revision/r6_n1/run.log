@@ -1,0 +1,166 @@
+[     0.0s] R6 N1 st7 post-hoc | started 2026-12-27T06:40:01Z | smoke=False | out_root=C:/Users/andrew/Desktop/credit-default-risk
+[     0.1s] script scripts/revision/r6_n1_st7_posthoc.py: sha256 dc8518eaba04a01d40424f3f614ef8ef9cff67140b61f354302678ec1027a869 | git blob eb9885945133aa4f95c787a4c3d20716204f77f9 | tracked False | git status '?? scripts/revision/r6_n1_st7_posthoc.py'
+[     0.9s] config guard ok: configs/st7_posthoc.yaml sha256 4f6ad366077fcd43 blob 40201ae4b344 | last commit c447f03b248dd505d78a4817629803fa2b379cf8 prereg(R6 N1): conf | prereg commit c447f03b248d | 0 commit(s) changed the config after the prereg commit; 0 amendment(s) listed | amendments []
+[     0.9s] git HEAD at start 029b6c53ac6c11a6c67603308ef7884b548a2e9a (branch final-upgrade)
+[     0.9s] settings: A n_boot 200, C n_boot 2000 batch 25, H7 n_boot 200, F3 alphas [0.05, 0.1, 0.2] repeats 20, priors [0.02, 0.04, None, 0.12, 0.16], tol 1e-09 / 1e-06
+[     0.9s] imports: start
+[     4.4s] imports: done in 3.4s
+[     4.4s] input + parity-target SHA-256 (start): start
+[     5.0s] input + parity-target SHA-256 (start): done in 0.7s
+[     5.0s]   input st7_oof: results/push/stack/st7/oof.npy sha256 c272a8b032217a15 (2,460,216 bytes)
+[     5.0s]   input st7_combiners: results/push/stack/st7/oof_combiners.npz sha256 c71c639de212bcc5 (14,762,036 bytes)
+[     5.0s]   input meta: results/push/cache/meta.json sha256 bfc25625ac5ab6e2 (15,517,863 bytes)
+[     5.0s]   input folds: data/processed/folds.csv sha256 3c08cd838764b3fb (2,767,615 bytes)
+[     5.0s]   input u1_oof: results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv sha256 85a5a2525130e3c9 (28,534,677 bytes)
+[     5.0s]   input raw: data/raw/application_train.csv sha256 52e96b895b1112e1 (166,133,370 bytes)
+[     5.0s]   input tl2_mask: results/push/analysis/tl2_mask.npz sha256 4cbfe07175799c87 (513,272 bytes)
+[     5.0s]   input h7_parity_oof: results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv sha256 40f01d19dbc574d5 (7,828,679 bytes)
+[     5.0s]   input f3_smoke_oof: results/smoke/20261205T005826Z_predict_kaggle/kaggle_oof_predictions.csv sha256 ce72b04f67c3b76a (1,006,882 bytes)
+[     5.0s] adapter + alignment: start
+[     8.8s] adapter + alignment: done in 3.7s
+[     8.8s]   alignment ok   oof.npy length | value=307511, expected=307511
+[     8.8s]   alignment ok   oof.npy finite values in (0, 1) | n_nonfinite=0, min=0.0007711149859488184, max=0.8826671486487436
+[     8.8s]   alignment ok   max |oof.npy[rows] - expit(c_lr)| | value=2.220446049250313e-16, tol=1e-12, n_combiner_rows=307511, combiner_rows_cover_all=True
+[     8.8s]   alignment ok   tl2 ids = train_ids
+[     8.8s]   alignment ok   tl2 rows | value=91849, expected=91849
+[     8.8s]   alignment ok   train_ids unique, strictly ascending | n_ids=307511
+[     8.8s]   alignment ok   sum(y) | value=24825, expected=24825
+[     8.8s]   alignment ok   every row in one meta fold | n_unassigned=0
+[     8.8s]   alignment ok   y equals raw TARGET (merge validate 1:1) | n_missing=0, n_mismatch=0
+[     8.8s]   alignment ok   meta fold = data/processed/folds.csv on every row | n_rows_folds_csv=307511, n_mismatch=0
+[     8.8s]   alignment ok   src.folds.folds_sha256() = meta folds_sha256 | value=3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14, expected=3c08cd838764b3fbe44fbbe8933e5335fe5a956050f5c26370aee917b1b96f14
+[     8.8s]   alignment ok   U1 CSV covers the same ids (merge 1:1) | n_rows_u1=307511, n_missing=0
+[     8.8s]   alignment ok   U1 TARGET = adapter TARGET
+[     8.8s]   alignment ok   U1 fold = adapter fold
+[     8.8s]   alignment ok   U1 u1_bag3 finite in (0, 1)
+[     9.6s] A calibration + B recalibration: start
+[    18.7s] A bootstrap: n_boot 200, default_rng(42)
+[    32.1s]   A bootstrap 50/200 (13.2s)
+[    47.2s]   A bootstrap 100/200 (28.3s)
+[    61.1s]   A bootstrap 150/200 (42.2s)
+[    75.2s]   A bootstrap 200/200 (56.3s)
+[    75.2s] A calibration + B recalibration: done in 65.7s
+[    75.2s] C approve80: start
+[    81.0s] C approve80: done in 5.7s
+[    81.0s] C bootstrap: start
+[   100.3s]   C bootstrap 250/2000 (19.1s)
+[   118.3s]   C bootstrap 500/2000 (37.1s)
+[   134.8s]   C bootstrap 750/2000 (53.6s)
+[   152.3s]   C bootstrap 1000/2000 (71.0s)
+[   169.6s]   C bootstrap 1250/2000 (88.3s)
+[   185.9s]   C bootstrap 1500/2000 (104.6s)
+[   201.9s]   C bootstrap 1750/2000 (120.7s)
+[   218.6s]   C bootstrap 2000/2000 (137.3s)
+[   218.6s] C bootstrap: done in 137.6s
+[   218.6s] tests T1-T2: start
+[   218.6s]   T1 Sensitivity: st7 0.596415 vs U1 0.573857; discordant 1636 / 1076; p 4.648e-27, Holm 9.295e-27 -> st7 higher
+[   218.6s]   T2 Specificity: st7 0.834863 vs U1 0.832822; discordant 9393 / 8816; p 1.965e-05, Holm 1.965e-05 -> st7 higher
+[   218.6s] tests T1-T2: done in 0.0s
+[   218.6s] D H7 subgroups: start
+[   396.3s]   D st7: group_table (18 groups, n_boot 200) 175.6s
+[   530.8s]   D u1_bag3: group_table (18 groups, n_boot 200) 133.9s
+[   542.8s] D H7 subgroups: done in 324.2s
+[   542.8s] D H7 parity run (h7_parity_oof): start
+[   657.2s] D H7 parity run (h7_parity_oof): done in 114.3s
+[   657.2s] E I8 prior shift: start
+[   672.9s]   E st7: prior_shift_tables + contract_tables 15.7s
+[   688.5s]   E u1_bag3: prior_shift_tables + contract_tables 15.6s
+[   688.5s] E I8 prior shift: done in 31.3s
+[   688.5s] diagnostic: calib_intercept / calib_slope (lbfgs tol 1e-4) vs exact MLE: start
+[   702.6s]   tables/st7_posthoc_calibration.csv: 12 rows, max |table - MLE| intercept 0.00106, slope 0.000548; max |grad| / sum(w) at the table values 1.4e-06 to 5.4e-05, at the MLE 2.7e-17; Newton converged True
+[   702.6s]   tables/st7_posthoc_i8_calibration.csv: 20 rows, max |table - MLE| intercept 0.0114, slope 0.00504; max |grad| / sum(w) at the table values 4.2e-06 to 9.4e-05, at the MLE 4.4e-17; Newton converged True
+[   702.6s]   tables/st7_posthoc_i8_contract.csv: 6 rows, max |table - MLE| intercept 0.00183, slope 0.000867; max |grad| / sum(w) at the table values 1.6e-05 to 9.2e-05, at the MLE 2.7e-17; Newton converged True
+[   702.6s]   tables/st7_posthoc_calibration.csv, variant raw only: 4 rows, max |table - MLE| intercept 0.000625, slope 0.000352; max |grad| / sum(w) at the table values 8.3e-06 to 3.3e-05, at the MLE 2.7e-17; Newton converged True
+[   702.6s]   tables/st7_posthoc_calibration.csv: round(table, d) == round(MLE, d) on every row up to d = 2; values differing by d {'0': 0, '1': 1, '2': 0, '3': 8, '4': 24, '5': 24, '6': 24, '7': 24, '8': 24, '9': 24, '10': 24}
+[   702.6s]   tables/st7_posthoc_i8_calibration.csv: round(table, d) == round(MLE, d) on every row up to d = 0; values differing by d {'0': 0, '1': 1, '2': 5, '3': 19, '4': 37, '5': 38, '6': 40, '7': 40, '8': 40, '9': 40, '10': 40}
+[   702.6s]   tables/st7_posthoc_i8_contract.csv: round(table, d) == round(MLE, d) on every row up to d = 2; values differing by d {'0': 0, '1': 0, '2': 0, '3': 6, '4': 12, '5': 12, '6': 12, '7': 12, '8': 12, '9': 12, '10': 12}
+[   702.6s]   tables/st7_posthoc_calibration.csv, variant raw only: round(table, d) == round(MLE, d) on every row up to d = 2; values differing by d {'0': 0, '1': 0, '2': 0, '3': 2, '4': 8, '5': 8, '6': 8, '7': 8, '8': 8, '9': 8, '10': 8}
+[   702.6s]   solver check (st7, population all, raw, unweighted): Newton vs sklearn lbfgs tol 1e-12, max |diff| 2.47e-11
+[   702.6s]   solver check (st7, I8 weighted, target_rate 0.02, raw): Newton vs sklearn lbfgs tol 1e-12, max |diff| 3.03e-09
+[   702.6s] diagnostic: calib_intercept / calib_slope (lbfgs tol 1e-4) vs exact MLE: done in 14.1s
+[   702.6s] F F3 conformal: start
+[   728.9s]   F st7: posthoc_rows + re-driver (all, tl2), 20 repeats, 26.3s; all-rows re-driver identical: pooled True, per fold True
+[   755.3s]   F u1_bag3: posthoc_rows + re-driver (all, tl2), 20 repeats, 26.4s; all-rows re-driver identical: pooled True, per fold True
+[   755.4s] F F3 conformal: done in 52.8s
+[   755.4s] F F3 smoke-OOF parity run: start
+[   755.6s]   F3 smoke OOF: 15,375 rows (config: 15,375), 5 repeats
+[   755.6s] F F3 smoke-OOF parity run: done in 0.3s
+[   755.6s]   check info ok row order: U1 CSV (u1_oof) SK_ID_CURR = meta train_ids (positional, np.array_equal) | fatal=False, file=results/runs/20261205T174713Z_predict_kaggle_u1/kaggle_oof_predictions.csv, n_rows_file=307511, n_train_ids=307511, first_differing_position=None
+[   755.6s]   check info ok row order: raw CSV (application_train.csv) SK_ID_CURR = meta train_ids (positional, np.array_equal) | fatal=False, file=data/raw/application_train.csv, n_rows_file=307511, n_train_ids=307511, first_differing_position=None
+[   755.6s]   check info ok row order: folds.csv SK_ID_CURR = meta train_ids (positional, np.array_equal) | fatal=False, file=data/processed/folds.csv, n_rows_file=307511, n_train_ids=307511, first_differing_position=None
+[   755.6s]   check info ok row order: h7_parity_oof SK_ID_CURR = meta train_ids (positional, np.array_equal) | fatal=False, file=results/runs/20261205T113854Z_run_experiments_baselines/oof/lightgbm_tuned_u1_all_features.csv, n_rows_file=307511, n_train_ids=307511, first_differing_position=None
+[   755.6s]   check ok   A st7 all: d3 ece_uniform10 = src.metrics ECE | abs_diff=0.0
+[   755.6s]   check ok   A st7 tl2: d3 ece_uniform10 = src.metrics ECE | abs_diff=0.0
+[   755.6s]   check ok   A u1_bag3 all: d3 ece_uniform10 = src.metrics ECE | abs_diff=0.0
+[   755.6s]   check ok   A u1_bag3 tl2: d3 ece_uniform10 = src.metrics ECE | abs_diff=0.0
+[   755.6s]   check ok   C st7: qa.decide_crossfit80 thresholds = crossfit_approval_thresholds(q)
+[   755.6s]   check ok   C st7 all: apply_thresholds TP/FP = qa counts caught/good_rejected
+[   755.6s]   check ok   C metrics_from_counts (copy of make_metrics_table L80-92) = apply_thresholds on the crossfit80 decisions
+[   755.6s]   check ok   C st7 tl2: apply_thresholds TP/FP = qa counts caught/good_rejected
+[   755.6s]   check ok   C u1_bag3: qa.decide_crossfit80 thresholds = crossfit_approval_thresholds(q)
+[   755.6s]   check ok   C u1_bag3 all: apply_thresholds TP/FP = qa counts caught/good_rejected
+[   755.6s]   check ok   C u1_bag3 tl2: apply_thresholds TP/FP = qa counts caught/good_rejected
+[   755.6s]   check ok   T1: class size = config (24825)
+[   755.6s]   check ok   T2: class size = config (282686)
+[   755.6s]   check ok   T1: rate difference = (b - c) / n_class
+[   755.6s]   check ok   T2: rate difference = (b - c) / n_class
+[   755.6s]   check ok   D attach_groups CODE_GENDER = adapter column
+[   755.6s]   check ok   D attach_groups NAME_CONTRACT_TYPE = adapter column
+[   755.6s]   check ok   D attach_groups NAME_EDUCATION_TYPE = adapter column
+[   755.6s]   check ok   D attach_groups DAYS_BIRTH = adapter column
+[   755.6s]   check ok   F3 all-rows re-driver = posthoc_rows
+[   755.6s] internal checks: 24 (4 informational), FAIL 0, informational differs 0
+[   755.6s] parity: start
+[   758.5s] parity: done in 2.9s
+[   758.5s]   parity target posthoc_full calibration_summary: 11 compared, max |diff| 5.55e-17, status pass
+[   758.5s]   parity target posthoc_full calibration.csv: 10 compared, max |diff| 1.11e-16, status pass
+[   758.5s]   parity target d3_calibration_shift d3_overall (unweighted): 10 compared, max |diff| 1.11e-16, status pass
+[   758.5s]   parity target u4_blend_calibrate best_single_platt: 7 compared, max |diff| 1.39e-17, status pass
+[   758.5s]   parity target tables/main_metrics_full.csv (u1_bag3 row): 32 compared, max |diff| 1.11e-16, status pass
+[   758.5s]   parity target make_metrics_table.model_row(U1 CSV) vs in-memory replica: 32 compared, max |diff| 0, status pass
+[   758.5s]   parity target qa_cost_80 approve80_counts.csv (u1_bag3): 13 compared, max |diff| 7.63e-17, status pass
+[   758.5s]   parity target qa_cost_80 summary crossfit80_thresholds_by_fold.u1_bag3: 1 compared, max |diff| 0, status pass
+[   758.5s]   parity target posthoc_full summary models.u1_bag3.thresholds_by_fold (f1): 1 compared, max |diff| 0, status pass
+[   758.5s]   parity target i8_prior_shift_full prior_shift_calibration.csv: 15 compared, max |diff| 5.82e-11, status pass
+[   758.5s]   parity target i8_prior_shift_full prior_shift_by_fold.csv: 7 compared, max |diff| 9.89e-17, status pass
+[   758.5s]   parity target i8_prior_shift_full prior_shift_thresholds.csv: 17 compared, max |diff| 7.28e-12, status pass
+[   758.5s]   parity target i8_prior_shift_full contract_type_calibration.csv: 16 compared, max |diff| 4.86e-16, status pass
+[   758.5s]   parity target i8_prior_shift_full contract_type_profit.csv: 9 compared, max |diff| 1.82e-12, status pass
+[   758.5s]   parity target h7_fairness h7_subgroups.csv: 12 compared, max |diff| 1.11e-16, status pass
+[   758.5s]   parity target h7_fairness h7_gaps.csv: 8 compared, max |diff| 8.33e-17, status pass
+[   758.5s]   parity target h7_fairness summary.json threshold: 1 compared, max |diff| 0, status pass
+[   758.5s]   parity target f3_conformal_reject smoke per_repeat_pooled.csv: 17 compared, max |diff| 1.11e-16, status pass
+[   758.5s]   parity target f3_conformal_reject smoke summary_by_alpha.csv: 30 compared, max |diff| 1.11e-16, status pass
+[   758.5s]   parity target f3_conformal_reject smoke OOF row count (config parity target): 1 compared, max |diff| 0, status pass
+[   758.5s]   parity target gap_members.csv st7 pooled: 1 compared, max |diff| 0, status pass
+[   758.5s]   parity target st7/summary.json combiners.c_lr.auroc: 1 compared, max |diff| 0, status pass
+[   758.5s]   parity target gap_members.csv st7 cash_bb (= TL2): 1 compared, max |diff| 0, status pass
+[   758.5s] parity: 253 comparisons, FAIL 0, flag 0, not enforced (smoke) 0
+[   758.5s] write tables + figures: start
+[   758.5s]   wrote tables/st7_posthoc_calibration.csv (22 rows, 29 columns)
+[   758.5s]   wrote tables/st7_posthoc_reliability.csv (76 rows, 12 columns)
+[   758.5s]   wrote tables/st7_posthoc_calibration_boot.csv (15 rows, 12 columns)
+[   758.5s]   wrote tables/st7_posthoc_approve80.csv (12 rows, 36 columns)
+[   758.5s]   wrote tables/st7_posthoc_approve80_boot.csv (14 rows, 35 columns)
+[   758.5s]   wrote tables/st7_posthoc_thresholds.csv (32 rows, 11 columns)
+[   758.5s]   wrote tables/st7_posthoc_h7_subgroups.csv (36 rows, 22 columns)
+[   758.5s]   wrote tables/st7_posthoc_h7_gaps.csv (10 rows, 10 columns)
+[   758.5s]   wrote tables/st7_posthoc_h7_delong.csv (18 rows, 15 columns)
+[   758.6s]   wrote tables/st7_posthoc_i8_calibration.csv (20 rows, 18 columns)
+[   758.6s]   wrote tables/st7_posthoc_i8_by_fold.csv (50 rows, 9 columns)
+[   758.6s]   wrote tables/st7_posthoc_i8_thresholds.csv (40 rows, 20 columns)
+[   758.6s]   wrote tables/st7_posthoc_i8_contract.csv (6 rows, 19 columns)
+[   758.6s]   wrote tables/st7_posthoc_i8_contract_profit.csv (24 rows, 12 columns)
+[   758.6s]   wrote tables/st7_posthoc_f3.csv (36 rows, 35 columns)
+[   758.6s]   wrote tables/st7_posthoc_f3_by_fold.csv (180 rows, 36 columns)
+[   758.6s]   wrote tables/st7_posthoc_parity.csv (253 rows, 12 columns)
+[   762.1s]   wrote figures/st7_reliability.pdf
+[   762.1s]   wrote figures/st7_reliability.png
+[   762.1s]   wrote figures/st7_reliability_tl2.pdf
+[   762.1s]   wrote figures/st7_reliability_tl2.png
+[   762.1s]   wrote figures/st7_f3_conformal.pdf
+[   762.1s]   wrote figures/st7_f3_conformal.png
+[   762.1s] write tables + figures: done in 3.5s
+[   763.1s] provenance: git HEAD start 029b6c53ac6c / end 029b6c53ac6c; script, config, 9 inputs, 20 parity targets compared start vs end; 0 flag(s)
+[   763.1s] stale failure files: 0 removed, 0 kept
+[   763.2s] wrote results/revision/r6_n1/summary.json | runtime 763.1s
