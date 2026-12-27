@@ -5,5 +5,5 @@
   "user_words": null,
   "basis": "tables/light_mods_b1.csv: no arm has adopted = yes (log line 'adopted: []; pipeline suspect: False; failed: []'). Per configs/light_mods_b1.yaml kaggle step (3), when nothing is adopted decision.json reads 'nothing adopted; st7 stays final' and may be part of the results commit (2). No batch-1 leaderboard score has been retrieved.",
   "run_log": "results/revision/r6_light_b1/run_log_20261227T120714Z.json",
-  "written_by": "coordinator (Claude Code), 2026-12-27 20:20 +0800"
+  "written_by": "coordinator (Claude Code), 2026-12-27 20:14 +0800 (file mtime)"
 }
