@@ -1,6 +1,6 @@
 # STATUS — running checklist
 
-Last update: 2026-12-27 19:45 (post-Q&A revision plan R0–R7; R0–R4, R6 N1 and R6 N2 done; light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
+Last update: 2026-12-27 20:25 (post-Q&A revision plan R0–R7; R0–R4, R6 N1, R6 N2 and light-mods batch 1 done; light-mods batch 1 pre-registered (029b6c5); R7 report integration running) · Branch `final-upgrade`
 
 ## Post-Q&A revision (docs/CLAUDE_CODE_REVISION_PLAN.md, started 2026-12-24)
 - [x] **R0 read-only inventory** → [R0_inventory.md](R0_inventory.md). Checkpoint R0 presented. User decisions (2026-12-24): drop `I+A`, split C into legacy and rebuilt, revision runs before refit Phase 2 and the cf screen.
@@ -91,7 +91,10 @@ Last update: 2026-12-27 19:45 (post-Q&A revision plan R0–R7; R0–R4, R6 N1 an
       - H4: E_soft − U1 on TL2 −0.00175 (not significant; TOST p 0.715); leak-adjusted −0.00419 (TOST p 0.967). The EBM student is not shown equivalent to U1.
     - **Kaggle** (descriptive only; `tables/kaggle_submissions.csv`), public / private: n2_lgbm_student 0.80178 / 0.80010; n2_ebm_student 0.78352 / 0.78239 (st7 0.80330 / 0.80217).
     - Local only (never commit): `models/` (180 MB), `parts/`, `leak_c/`, `teacher_e1.npz`, the oof/test npy files.
-  - [ ] **Light-mods batch 1** (`configs/light_mods_b1.yaml`, 029b6c5): runs after N2, 90-min ceiling.
+  - [x] **Light-mods batch 1** — done 2026-12-27. Pre-registration `configs/light_mods_b1.yaml` (029b6c5); amendment 1 (9e0fc22, before the run: the descriptive Wald test fitted to the MLE). Runner `scripts/revision/light_mods_b1.py` (1655df1; two review rounds). Run 20:07–20:14 (422 s, ceiling 90 min); parity P0–P2 pass (rebuilt st7 OOF AUROC 0.8050036). Outputs: `tables/light_mods_b1.csv`, `tables/light_mods_b1_rules.csv`, `results/revision/r6_light_b1/<name>/summary.json` (d773e7f).
+    - **Nothing adopted; st7 stays final** (`results/revision/r6_light_b1/decision.json`). Confirmatory family (Holm m = 4, TL2): pairwise_logistic +0.0000095, spline_additive −0.0001037, rules_joint −0.0000792, u1_as_input −0.0000249; all not significant (Holm p ≥ 0.994) and equivalent to st7 at δ 0.001. Exploratory arms (seedsd_interaction, fwls_ext13): no gain. Descriptive hard_decline rule: TL2 −0.0161. Pipeline-suspect flag false; no arm failed.
+    - **Kaggle** (descriptive, after the results commit per the config; `tables/kaggle_submissions.csv`), public / private: b1_pair 0.80315 / 0.80216, b1_gam 0.80249 / 0.80209, b1_seedsd 0.80333 / 0.80210, b1_rules 0.80305 / 0.80217, b1_u1enc 0.80330 / 0.80207, b1_fwls 0.80313 / 0.80237.
+    - Local only: `oof.npy`, `oof_arms.npz`. 5 % smoke runs were code-path checks only (outcomes not displayed).
 - [ ] R7 report clean-up — not started
 - Open risks: [R0_inventory.md](R0_inventory.md) §5. In particular, U1/f5_v3/st7 already contain the 10 legacy external columns (risk 8), and `features_v2` picks levels using test applicants' rows (risk 1).
 

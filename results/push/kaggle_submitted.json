@@ -315,5 +315,47 @@
   "private": "0.78239",
   "ref": "60545456",
   "cv": 0.7895551761376636
+ },
+ "light_b1:b1_pair@1798373655": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_light_b1\\b1_pair\\submission_b1_pair.csv",
+  "public": "0.80315",
+  "private": "0.80216",
+  "ref": "60557305",
+  "cv": 0.8050110970079221
+ },
+ "light_b1:b1_gam@1798373655": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_light_b1\\b1_gam\\submission_b1_gam.csv",
+  "public": "0.80249",
+  "private": "0.80209",
+  "ref": "60557335",
+  "cv": 0.8049675274803605
+ },
+ "light_b1:b1_seedsd@1798373656": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_light_b1\\b1_seedsd\\submission_b1_seedsd.csv",
+  "public": "0.80333",
+  "private": "0.80210",
+  "ref": "60557358",
+  "cv": 0.8049967220291943
+ },
+ "light_b1:b1_rules@1798373656": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_light_b1\\b1_rules\\submission_b1_rules.csv",
+  "public": "0.80305",
+  "private": "0.80217",
+  "ref": "60557391",
+  "cv": 0.8049633625711301
+ },
+ "light_b1:b1_u1enc@1798373656": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_light_b1\\b1_u1enc\\submission_b1_u1enc.csv",
+  "public": "0.80330",
+  "private": "0.80207",
+  "ref": "60557415",
+  "cv": 0.8049674466844273
+ },
+ "light_b1:b1_fwls@1798373656": {
+  "file": "C:\\Users\\andrew\\Desktop\\credit-default-risk\\results\\revision\\r6_light_b1\\b1_fwls\\submission_b1_fwls.csv",
+  "public": "0.80313",
+  "private": "0.80237",
+  "ref": "60557446",
+  "cv": 0.8050911633552055
  }
 }

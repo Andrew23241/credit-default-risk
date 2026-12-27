@@ -1,0 +1,21 @@
+[20:15:24      0.7s] code: scripts/revision/light_mods_b1.py sha256 1f7861c316e635c2..., tracked True, git status ''
+[20:15:24      0.9s] config configs/light_mods_b1.yaml: sha256 9a9c72260e7070e3..., blob db3d6e0341a7, last commit 9e0fc22f165200f6c3c44875feefd47ffc8065d5 prereg(R6 light mods batch 1); amendments 1
+[20:15:25      1.8s] settings: parsed from the config and matched with the code; ceiling 90 min, gate 5.25 x F1 + 5 min
+[20:15:25      2.2s] kaggle plan b1_pair: results/revision/r6_light_b1/b1_pair/submission_b1_pair.csv key light_b1:b1_pair@1798373655 (233 chars)
+[20:15:25      2.2s]   description: R6 light-mods batch 1: b1_pair, arm pairwise_logistic (confirmatory), a modification of st7's level-2 combiner. OOF AUROC TL2 0.80054, pooled 0.80501; TL2 label not_significant; adoption: no. Descriptive only, not used for selection.
+[20:15:25      2.2s] kaggle plan b1_gam: results/revision/r6_light_b1/b1_gam/submission_b1_gam.csv key light_b1:b1_gam@1798373655 (230 chars)
+[20:15:25      2.2s]   description: R6 light-mods batch 1: b1_gam, arm spline_additive (confirmatory), a modification of st7's level-2 combiner. OOF AUROC TL2 0.80043, pooled 0.80497; TL2 label not_significant; adoption: no. Descriptive only, not used for selection.
+[20:15:25      2.2s] kaggle plan b1_seedsd: results/revision/r6_light_b1/b1_seedsd/submission_b1_seedsd.csv key light_b1:b1_seedsd@1798373656 (306 chars)
+[20:15:25      2.2s]   description: EXPLORATORY (not eligible for adoption). R6 light-mods batch 1: b1_seedsd, arm seedsd_interaction (exploratory), a modification of st7's level-2 combiner. OOF AUROC TL2 0.80050, pooled 0.80500; TL2 label raw_p_not_significant (exploratory); adoption: not_eligible. Descriptive only, not used for selection.
+[20:15:25      2.2s] kaggle plan b1_rules: results/revision/r6_light_b1/b1_rules/submission_b1_rules.csv key light_b1:b1_rules@1798373656 (228 chars)
+[20:15:25      2.2s]   description: R6 light-mods batch 1: b1_rules, arm rules_joint (confirmatory), a modification of st7's level-2 combiner. OOF AUROC TL2 0.80045, pooled 0.80496; TL2 label not_significant; adoption: no. Descriptive only, not used for selection.
+[20:15:25      2.2s] kaggle plan b1_u1enc: results/revision/r6_light_b1/b1_u1enc/submission_b1_u1enc.csv key light_b1:b1_u1enc@1798373656 (228 chars)
+[20:15:25      2.2s]   description: R6 light-mods batch 1: b1_u1enc, arm u1_as_input (confirmatory), a modification of st7's level-2 combiner. OOF AUROC TL2 0.80051, pooled 0.80497; TL2 label not_significant; adoption: no. Descriptive only, not used for selection.
+[20:15:25      2.2s] kaggle plan b1_fwls: results/revision/r6_light_b1/b1_fwls/submission_b1_fwls.csv key light_b1:b1_fwls@1798373656 (296 chars)
+[20:15:25      2.2s]   description: EXPLORATORY (not eligible for adoption). R6 light-mods batch 1: b1_fwls, arm fwls_ext13 (exploratory), a modification of st7's level-2 combiner. OOF AUROC TL2 0.80025, pooled 0.80509; TL2 label raw_p_not_significant (exploratory); adoption: not_eligible. Descriptive only, not used for selection.
+[20:16:07     44.1s] kaggle b1_pair: public 0.80315 private 0.80216 ref 60557305
+[20:16:46     83.0s] kaggle b1_gam: public 0.80249 private 0.80209 ref 60557335
+[20:17:27    123.8s] kaggle b1_seedsd: public 0.80333 private 0.80210 ref 60557358
+[20:18:08    164.6s] kaggle b1_rules: public 0.80305 private 0.80217 ref 60557391
+[20:18:50    207.0s] kaggle b1_u1enc: public 0.80330 private 0.80207 ref 60557415
+[20:19:30    247.0s] kaggle b1_fwls: public 0.80313 private 0.80237 ref 60557446
